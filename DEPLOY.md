@@ -26,25 +26,26 @@ Whichever you use:
 - Keep **transfer lock** on. It is on by default at Cloudflare.
 - Check the **renewal price** as well as the first year, especially for .io.
 
-## 3. Build the website copy
+## 3. Put the code on GitHub
 
-In a terminal, in the Orbis folder:
+The Orbis folder is already a git repository with a first commit. Protect your GitHub account like the others: a passkey or security key, and backup codes kept offline (Settings → Password and authentication).
 
-```
-node tools/build-site.mjs
-```
+Create the repository on GitHub and push to it (Claude can do this with the `gh` command once you choose public or private). Then, in the repository's **Settings → Branches**, add a rule for `main` that blocks force pushes and deletion, so history can't be rewritten.
 
-This creates the `site` folder: the game, its data, a favicon and the security settings file (`_headers`). Never edit `site` by hand; it is rebuilt from `index.html` each time.
+## 4. Connect Cloudflare Pages to GitHub
 
-To try it first exactly as Cloudflare will serve it, run `node tools/serve-site.mjs` and open http://localhost:5191.
+1. In Cloudflare: **Workers & Pages → Create → Pages → Connect to Git**.
+2. Allow Cloudflare's GitHub app, and give it access to **only the Orbis repository**, not all repositories.
+3. Choose the repository and set:
+   - Production branch: `main`
+   - Framework preset: None
+   - Build command: `node tools/build-site.mjs`
+   - Build output directory: `site`
+4. Press **Save and Deploy**. After a minute or two it is live at an address like `orbis-xyz.pages.dev`. Open it and play a round to check.
 
-## 4. Upload it
+From then on, every push to `main` rebuilds and publishes the site by itself.
 
-1. In Cloudflare: **Workers & Pages → Create → Pages → Upload assets**.
-2. Name the project (for example `orbis`) and drag the whole **`site`** folder onto the page.
-3. Press **Deploy**. After a minute it is live at an address like `orbis-xyz.pages.dev`. Open it and play a round to check.
-
-If Cloudflare offers "Workers" instead of "Pages" for new projects, choose its static-site option: it reads the same `_headers` file.
+To try the website copy on your computer first, exactly as Cloudflare will serve it: `node tools/build-site.mjs`, then `node tools/serve-site.mjs`, and open http://localhost:5191. Never edit the `site` folder by hand; it is rebuilt each time and isn't stored in git.
 
 ## 5. Connect your domain
 
@@ -81,12 +82,9 @@ Set up a free uptime monitor, such as UptimeRobot. Use a **keyword** check that 
 ## 8. Updating the site
 
 1. Change `index.html` (or ask Claude to), and test it locally.
-2. Run `node tools/build-site.mjs`.
-3. In the Pages project: **Create deployment** → drag the new `site` folder.
+2. Commit and push to `main`. Cloudflare rebuilds and publishes it in a minute or two.
 
-Every upload is kept. If something is wrong, go to **Deployments**, find the last good one and choose **Rollback**. It takes seconds.
-
-(Later, if you'd like a full history of changes, the project can deploy from a private GitHub repository instead. Protect that account the same way as in step 1.)
+Every deployment is kept. If something is wrong, go to the Pages project's **Deployments**, find the last good one and choose **Rollback**. It takes seconds. Fix the problem in git afterwards, because the next push publishes whatever is on `main`.
 
 ## 9. Things to remember
 
