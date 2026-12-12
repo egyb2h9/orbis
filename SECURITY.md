@@ -1,6 +1,6 @@
 # Security
 
-Orbis is a static website: plain files, with no server, accounts or stored data beyond what your own browser keeps.
+Orbis is a static website: plain files, with no accounts. The only server code is a small Cloudflare Worker (`worker/index.js`) that receives the anonymous feedback form and stores the message, without anything about the sender.
 
 ## Reporting a problem
 

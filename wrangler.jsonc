@@ -1,17 +1,35 @@
-// Cloudflare settings: Orbis is published as plain files (no server code).
+// Cloudflare settings for orbisglobe.com.
 // Cloudflare runs `node tools/build-site.mjs`, then `npx wrangler deploy` uploads the site/ folder.
-// site/_headers holds the security headers Cloudflare sends with every page.
+// The site is plain files; site/_headers holds the security headers sent with every page.
+// The only server code is worker/index.js, which runs just for /api/* (the anonymous feedback form).
 {
   "name": "orbis",
+  "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
   "assets": {
-    "directory": "./site"
+    "directory": "./site",
+    "binding": "ASSETS",
+    // only feedback requests run the script; every other file is served directly (free and unlimited)
+    "run_worker_first": ["/api/*"]
   },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "orbis-feedback",
+      "database_id": "07dc43c7-e084-4a81-8ad3-a26ff1c9adc1",
+      "migrations_dir": "worker/migrations"
+    }
+  ],
+  // at most 5 messages a minute from one connection (the address is used only for counting, never stored)
+  "ratelimits": [
+    { "name": "FEEDBACK_LIMIT", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }
+  ],
   "routes": [
     { "pattern": "orbisglobe.com", "custom_domain": true },
     { "pattern": "www.orbisglobe.com", "custom_domain": true }
   ],
   // only the real domain serves the site; the *.workers.dev address is off
   "workers_dev": false,
-  "preview_urls": false
+  "preview_urls": false,
+  "observability": { "enabled": false }
 }

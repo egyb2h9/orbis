@@ -24,6 +24,9 @@ let js = m[1];
 const shareLine = "const SHARE_URL = 'https://claude.ai/artifact/NKPqpunjcKeodM54rEzpzp';";
 if (!js.includes(shareLine)) throw new Error('build-site: SHARE_URL line not found');
 js = js.replace(shareLine, "const SHARE_URL = location.origin + '/'; // the website shares its own address");
+const fbLine = "const FEEDBACK_URL = null; // the website build sets this to '/api/feedback'; the claude.ai version has no feedback service";
+if (!js.includes(fbLine)) throw new Error('build-site: FEEDBACK_URL line not found');
+js = js.replace(fbLine, "const FEEDBACK_URL = '/api/feedback'; // served by worker/index.js");
 const ver = crypto.createHash('sha256').update(js).digest('hex').slice(0, 10); // changes whenever the script does, so browsers never mix old and new
 html = html.replace(m[0], () => `<script type="module" src="app.js?v=${ver}"></script>`);
 

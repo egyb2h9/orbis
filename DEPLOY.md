@@ -87,7 +87,21 @@ Set up a free uptime monitor, such as UptimeRobot. Use a **keyword** check that 
 
 Every deployment is kept. If something is wrong, open the Worker's **Deployments** tab, find the last good version and choose **Rollback**. It takes seconds. Fix the problem in git afterwards, because the next push publishes whatever is on `main`.
 
-## 9. Things to remember
+## 9. Reading feedback
+
+The "Send feedback" and "Report a problem" forms save messages in a Cloudflare D1 database called `orbis-feedback` (nothing about the sender is stored). To read them, in the Orbis folder:
+
+```
+node tools/feedback.mjs            # new messages
+node tools/feedback.mjs done 3 4   # mark 3 and 4 as dealt with
+node tools/feedback.mjs all        # everything
+```
+
+Or ask Claude to "check the Orbis feedback". You can also browse them in the Cloudflare dashboard under **Storage & databases → D1 → orbis-feedback → Console**.
+
+The Worker refuses messages from other websites and limits each connection to 5 a minute; it accepts at most 1,000 messages a day in total. If spam ever gets through, Cloudflare's free rate-limiting rule (Security → WAF → Rate limiting rules, on the path `/api/feedback`) can tighten this further.
+
+## 10. Things to remember
 
 - **Credits and licences:** the Data panel lists every source and must stay there. Several sources require credit, including the Wikimedia Commons photos and historical-basemaps. CShapes, used for the 1900–1990 maps, allows **non-commercial use only**. That fits "never monetized", but it rules out ads, paid features or sponsorship unless those maps are replaced.
 - **Don't add outside scripts.** No analytics, ad, chat or font services. The About panel promises no tracking and nothing loaded from other sites, and the security policy would block them anyway.

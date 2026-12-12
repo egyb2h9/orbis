@@ -250,6 +250,7 @@ dd small{color:var(--mute);font-size:13px}
 #loading p{color:var(--mute);margin:0 0 18px}
 #bar{height:4px;background:rgba(143,211,255,.15);border-radius:4px;overflow:hidden}
 #bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
+#fbk{position:fixed;inset:0;display:none;place-items:center;z-index:9;background:rgba(2,6,14,.6);padding:16px}#fbk.open{display:grid}#fbk>div{position:relative;width:min(520px,100%);max-height:85vh;overflow:auto;padding:24px}#fbk h3{font:600 22px/1.2 Sora;margin:0 0 8px;padding-right:40px}#fbk label{display:block;font-weight:600;margin:10px 0 6px}#fbk textarea{width:100%;box-sizing:border-box;min-height:120px;resize:vertical;padding:10px 12px;border-radius:12px;border:1px solid rgba(143,211,255,.35);background:rgba(4,12,26,.7);color:inherit;font:inherit}#fbk .ctx{font-size:14px;color:var(--mute);background:rgba(143,211,255,.07);border-radius:10px;padding:8px 10px;margin:0}#fbk .note{font-size:14px;color:var(--mute);margin:8px 0}#fbkStatus{min-height:22px;margin:8px 0 0}.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}#fbReport{display:block;margin-top:6px;font-size:14px}#factsReport{display:block;margin:14px 0 4px;font-size:14px}
 #info{position:fixed;inset:0;display:none;place-items:center;z-index:8;background:rgba(2,6,14,.6);padding:16px}#info.open{display:grid}#info>div{position:relative;width:min(560px,100%);max-height:85vh;overflow:auto;padding:26px}#info h3{font:600 24px/1.2 Sora;margin:0 0 6px;padding-right:40px}#info h4{font:600 16px Sora;margin:16px 0 4px;color:var(--sky)}#info p{margin:0 0 8px}#info ul{margin:0 0 8px;padding-left:20px}#info li{margin-bottom:4px}#info a{color:var(--sky)}.linkish{background:none;border:0;padding:0;min-height:0;font:inherit;color:var(--sky);text-decoration:underline;cursor:pointer}
 #about,#summary,#players{position:fixed;inset:0;display:none;place-items:center;z-index:8;background:rgba(2,6,14,.6);padding:16px}
 #about.open,#summary.open,#players.open{display:grid}
@@ -376,9 +377,10 @@ body.touring .score{display:none}
   </div>
   <div class="row hidden" id="nbtns"><button class="primary" id="next" type="button">Next country ⏎</button></div>
   <div id="fb"></div>
+  <button type="button" id="fbReport" class="linkish hidden">Report a problem with this question</button>
 </section>
 
-<aside id="facts" class="glass" aria-label="Country facts"><div id="grip" role="separator" aria-label="Drag to resize the facts panel" title="Drag to resize"></div><button id="close" aria-label="Close facts">✕</button><div id="factsBody"></div><div class="fnext hidden" id="fnext"><button class="primary" id="next2" type="button">Next country</button></div></aside>
+<aside id="facts" class="glass" aria-label="Country facts"><div id="grip" role="separator" aria-label="Drag to resize the facts panel" title="Drag to resize"></div><button id="close" aria-label="Close facts">✕</button><div id="factsBody"></div><button type="button" id="factsReport" class="linkish hidden">Report a problem with these facts</button><div class="fnext hidden" id="fnext"><button class="primary" id="next2" type="button">Next country</button></div></aside>
 
 <div id="about"><div class="glass">
   <h3>Where the facts come from</h3>
@@ -421,6 +423,7 @@ body.touring .score{display:none}
   <p>A free geography game for all ages: spin the globe, name countries, flags, capitals, rivers and famous places, and travel back in time to old maps.</p>
   <h4>A learning project</h4>
   <p>Orbis is a hobby project, "vibe coded" with the help of an AI assistant (Claude). Every fact comes from a public source and was checked, but mistakes can still slip through. Corrections and ideas for new features are very welcome: please <a href="https://github.com/egyb2h9/orbis/issues" target="_blank" rel="noopener noreferrer">open an issue on GitHub</a> (a free GitHub account is needed). Security problems can be reported privately from the same page's Security tab.</p>
+  <p id="infoFb" class="hidden">Or send a message straight from here, with no account: <button type="button" class="linkish" id="infoFbBtn">Send feedback</button>. There is also a "Report a problem" link after every answer and under every set of facts.</p>
   <h4>Where the facts come from</h4>
   <p>Every map, photo and fact has its source listed under <button type="button" class="linkish" id="infoData">Data</button>, including the hand corrections. Disputed borders follow United Nations positions, and every disputed area is marked so you can read about both sides.</p>
   <h4>Free, always</h4>
@@ -430,10 +433,21 @@ body.touring .score{display:none}
     <li>No accounts, no logins, no email addresses, no ads, no analytics and no tracking. Orbis sets no cookies.</li>
     <li>The maps, photos and fonts are all part of the page, so Orbis loads nothing from other websites while you play. Links to Wikipedia only open if you click them.</li>
     <li>To remember your progress, settings, daily challenge scores and family players' names, Orbis saves them in your own browser on this device. They are never sent anywhere. "Clear my progress" on the Progress page removes your progress, and clearing this site's data in your browser removes everything.</li>
+    <li id="infoFbPriv" class="hidden">If you send feedback, only your message and the game details shown in the form are sent. Orbis doesn't record who sent it: no name, email, IP address or browser details are kept.</li>
     <li>The speaker buttons use your device's own voices. Some browsers, such as Chrome and Edge, may send the word to an online voice service to say it.</li>
     <li>The page is hosted on claude.ai, by Anthropic, whose own privacy policy covers the hosting.</li>
   </ul>
   <div class="row"><button class="primary" id="infoOk" type="button">Close</button></div>
+</div></div>
+<div id="fbk" role="dialog" aria-modal="true" aria-labelledby="fbkTitle"><div class="glass"><button id="fbkClose" class="mclose" type="button" aria-label="Close">✕</button>
+  <h3 id="fbkTitle">Send feedback</h3>
+  <p class="ctx hidden" id="fbkCtx"></p>
+  <label for="fbkText" id="fbkLabel">Your message</label>
+  <textarea id="fbkText" maxlength="2000"></textarea>
+  <input id="fbkHp" class="hp" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <p class="note">Anonymous: Orbis doesn't record who sent it. Please don't include your name, email or other personal details. Only the person who makes Orbis reads these messages.</p>
+  <div class="row"><button class="primary" id="fbkSend" type="button">Send</button><button id="fbkCancel" type="button">Cancel</button></div>
+  <p id="fbkStatus" role="status" aria-live="polite"></p>
 </div></div>
 <div id="players" role="dialog" aria-label="Family turns"><div class="glass">
   <h3>Family turns</h3>
@@ -448,6 +462,7 @@ body.touring .score{display:none}
 
 <script type="module">
 import * as THREE from './vendor/three.module.js';
+const FEEDBACK_URL = null; // the website build sets this to '/api/feedback'; the claude.ai version has no feedback service
 {
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1893,7 +1908,7 @@ function startRound(list) {
   nextQ();
 }
 function updateScore() { const p = game.turnOf && FAM.cur; $('#sScore').textContent = p ? p.score : game.score; $('#sStreak').textContent = p ? p.streak : game.streak; $('#sDone').textContent = `${game.done}/${game.deck.length}`; }
-function setFb(msg, cls = '') { if (game.turnOf || game.mode === 'daily') msg = msg.replace(' It will come back later in this round.', ''); const f = $('#fb'); f.textContent = msg; f.className = cls; }
+function setFb(msg, cls = '') { if (game.turnOf || game.mode === 'daily') msg = msg.replace(' It will come back later in this round.', ''); const f = $('#fb'); f.textContent = msg; f.className = cls; $('#fbReport').classList.toggle('hidden', !FEEDBACK_URL || !msg || !game.revealed); }
 function nextQ() {
   closeFacts(); clearNbrs(); dnTarget = 0; DN.live = true; DN.play = false;
   if (game.i >= game.deck.length) return endRound();
@@ -2442,6 +2457,57 @@ $('#infoClose').onclick = closeInfo; $('#infoOk').onclick = closeInfo;
 $('#info').addEventListener('click', (e) => { if (e.target.id === 'info') closeInfo(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeInfo(); });
 $('#infoData').onclick = () => { closeInfo(); $('#about').classList.add('open'); };
+
+// ---- Feedback: anonymous messages, sent only when the player presses Send ----
+const FBK = { kind: 'general', ctx: {}, t0: 0, sending: false };
+const selText = (sel) => (sel && sel.selectedOptions[0] ? sel.selectedOptions[0].textContent.trim() : '');
+function fbkOpen(kind) {
+  if (!FEEDBACK_URL) return;
+  const ctx = {}, era = selText($('#era'));
+  if (kind === 'question') {
+    ctx.mode = game.mode === 'daily' ? 'Daily challenge' : selText($('#quiz'));
+    ctx.era = era;
+    if (game.cur) ctx.item = (game.cur.name || game.cur.id || '') + (game.raw && game.raw !== game.cur.id ? ` (${game.raw})` : '');
+    ctx.shown = $('#fb').textContent.trim();
+  } else if (kind === 'facts') {
+    ctx.mode = 'Facts panel';
+    ctx.era = era;
+    const h = $('#factsBody h2'); if (h) ctx.item = h.textContent.trim();
+  }
+  FBK.kind = kind; FBK.ctx = ctx; FBK.t0 = Date.now();
+  $('#fbkTitle').textContent = kind === 'general' ? 'Send feedback' : 'Report a problem';
+  $('#fbkLabel').textContent = kind === 'general' ? 'Your message: a correction, an idea, or anything else' : 'What looks wrong? If you know the right answer, or where to check it, please say.';
+  const parts = [ctx.mode, ctx.era && `Map: ${ctx.era}`, ctx.item, ctx.shown && `“${ctx.shown}”`].filter(Boolean);
+  $('#fbkCtx').textContent = parts.length ? 'Sent with your message: ' + parts.join(' · ') : '';
+  $('#fbkCtx').classList.toggle('hidden', !parts.length);
+  $('#fbkStatus').textContent = ''; $('#fbkSend').disabled = false; $('#fbkHp').value = '';
+  $('#fbk').classList.add('open'); $('#fbkText').focus();
+}
+function fbkClose() { $('#fbk').classList.remove('open'); }
+async function fbkSend() {
+  if (FBK.sending) return;
+  const text = $('#fbkText').value.trim(), say = (m) => { $('#fbkStatus').textContent = m; };
+  if (text.length < 3) { say('Please write a little more first.'); return; }
+  FBK.sending = true; $('#fbkSend').disabled = true; say('Sending…');
+  try {
+    const r = await fetch(FEEDBACK_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kind: FBK.kind, text, ctx: FBK.ctx, website: $('#fbkHp').value, ms: Date.now() - FBK.t0 }) });
+    if (r.ok) { say('Thank you! Your message has been sent.'); $('#fbkText').value = ''; setTimeout(fbkClose, 1800); return; }
+    say(r.status === 429 ? 'That was a lot of messages at once. Please try again in a minute.'
+      : r.status === 503 ? 'The feedback box is full for today. Please try again tomorrow, or use GitHub.'
+      : 'Sorry, that didn\'t work. Please try again later, or use GitHub.');
+  } catch { say('Sorry, that didn\'t send. Please check your connection and try again.'); }
+  finally { FBK.sending = false; if (!$('#fbkStatus').textContent.startsWith('Thank')) $('#fbkSend').disabled = false; }
+}
+if (FEEDBACK_URL) { for (const id of ['#infoFb', '#infoFbPriv', '#factsReport']) $(id).classList.remove('hidden'); }
+$('#infoFbBtn').onclick = () => fbkOpen('general');
+$('#fbReport').onclick = () => fbkOpen('question');
+$('#factsReport').onclick = () => fbkOpen('facts');
+$('#fbkSend').onclick = fbkSend;
+$('#fbkClose').onclick = fbkClose; $('#fbkCancel').onclick = fbkClose;
+$('#fbk').addEventListener('click', (e) => { if (e.target.id === 'fbk') fbkClose(); });
+// While the form is open, keys belong to it: Escape closes it, and game shortcuts (Enter for next, arrows in the tour) are paused.
+window.addEventListener('keydown', (e) => { if (!$('#fbk').classList.contains('open')) return; if (e.key === 'Escape') fbkClose(); e.stopImmediatePropagation(); }, true);
 $('#zoomFar').checked = zoomFar;
 $('#zoomFar').onchange = () => {
   zoomFar = $('#zoomFar').checked; store.set('zoomFar', zoomFar);
