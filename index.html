@@ -331,6 +331,7 @@ body.touring .score{display:none}
       <optgroup label="Find it on the globe"><option value="findc">Find countries</option><option value="findcap">Find capitals</option><option value="findw">Find famous places</option></optgroup>
       <optgroup label="Rivers, mountains and deserts"><option value="rivers">Rivers</option><option value="ranges">Mountain ranges</option><option value="deserts">Deserts</option><option value="phys">All three</option></optgroup>
       <optgroup label="Seas, straits, lakes and islands"><option value="seas">Seas and gulfs</option><option value="straits">Straits</option><option value="lakes">Lakes</option><option value="islands">Islands</option><option value="water">All four</option></optgroup>
+      <optgroup label="Restless Earth"><option value="volcanoes">Volcanoes</option><option value="plates">Tectonic plates</option></optgroup>
       <optgroup label="Climate"><option value="climq">Climate zones</option></optgroup>
       <optgroup label="Day and night"><option value="tz">Time zones</option></optgroup>
       <optgroup label="World data"><option value="higher">Which is higher?</option></optgroup>
@@ -410,6 +411,7 @@ body.touring .score{display:none}
     <li><b>Seas, straits, lakes and islands:</b> name 27 seas, gulfs and bays, 16 straits and channels, 23 lakes and 30 islands from their shapes, with every inhabited continent included and no more from Europe than from Africa. The outlines are Natural Earth's public-domain marine areas, lakes and islands; a sea includes the smaller seas and gulfs that are part of it (the Mediterranean includes the Adriatic and Aegean, for example). Natural Earth has no outline for the Strait of Hormuz or the Bering Strait, so a ring marks where they are, and small places get a ring too, so they can be found. Areas, depths, highest points and countries come from Wikidata and were checked against Wikipedia by hand, which corrected several. Where names are disputed, both are accepted and the facts say so: the Persian Gulf (Arabian Gulf), the Sea of Japan (East Sea), the South China Sea, and the Gulf of Mexico, which the United States government has called the Gulf of America since 2025. Lake Chad's outline is only approximate, because its size changes so much.</li>
     <li><b>Day and night:</b> the sun's position is worked out for the exact moment with the formulas of the US National Oceanic and Atmospheric Administration's solar calculator (after Jean Meeus), accurate to within about a minute. Twilight bands are drawn where the sun is 0–6° (civil), 6–12° (nautical) and 12–18° (astronomical) below the horizon. Sunrise and sunset are when the top of the sun meets a flat horizon, allowing for the usual bending of light by the air, so real times can differ by a minute or two, more near the poles or among mountains. The night side shows the Earth's lights from space: NASA Earth Observatory's Black Marble 2016 (Joshua Stevens, using Suomi NPP VIIRS data from Miguel Román, NASA Goddard; public domain).</li>
     <li><b>Time zones:</b> local times come from the IANA time zone database, the one that phones and computers use, read through your own browser, so summer time is applied on the dates each country really changes its clocks. Each country is given the time zone of its capital (zone list from the database's zone.tab, checked by hand for the 29 countries and territories with more than one zone); where a country has several, the answer says so. Questions use today's date, because some time differences change during the year. Kosovo, which has no entry of its own, keeps Central European Time, the same as Belgrade.</li>
+    <li><b>Volcanoes, tectonic plates and earthquakes:</b> volcanoes from the Smithsonian Institution's Global Volcanism Program, <i>Volcanoes of the World</i> (December 2026): the 1,209 volcanoes active in the last 12,000 years, with their heights, types and latest eruptions; the quiz's descriptions are the opening of each volcano's Smithsonian summary. Mount Kilimanjaro is not on that list, so it is not in the quiz. Plates and their edges from Peter Bird (2003), "An updated digital model of plate boundaries", <i>Geochemistry, Geophysics, Geosystems</i> 4(3), converted by Hugo Ahlenius (Open Data Commons Attribution License). Bird divides the Earth into 52 plates; the quiz asks for 17 of them, and some, such as the Somali and Sunda plates, are joined to their neighbours on simpler maps. Earthquakes of magnitude 7 or more since 1900 from the US Geological Survey (public domain).</li>
     <li><b>Climate zones:</b> the Köppen-Geiger climate map of Beck and others (2023), "High-resolution (1 km) Köppen-Geiger maps for 1901–2099 based on constrained CMIP6 projections", <i>Scientific Data</i> 10, 724, for the years 1991–2020 (CC BY 4.0). The map on the globe is the 0.1° version; each capital's climate is read from the 1 km version. The quiz asks only about the 205 capitals whose surroundings, for about 5 km around, share one climate, and leaves out the 38 that lie near a boundary (such as Beijing, Nairobi and Lisbon), where sources often disagree. Other sources, using other years or methods, may class a few places differently. The quiz asks for the five main groups: tropical, dry, temperate, continental and polar; the answer also gives the detailed type.</li>
     <li><b>World data and Which is higher?:</b> figures from the World Bank's World Development Indicators (CC BY 4.0), downloaded on <span id="wdWhen">12 December 2026</span>. Most are for 2024 or 2025, and the year is always shown beside a figure; anything older than 2015 is left out rather than shown as current. Countries are coloured in seven groups with roughly the same number of places in each, so the colours show rank more than size. Places the World Bank has no figure for, such as Taiwan, Vatican City and Western Sahara, are grey. In Which is higher?, the two places always differ clearly (for example by at least 3 years of life expectancy, or 15% for most figures), so small differences in how countries count don't decide the answer.</li>
     <li><b>Border journeys:</b> get from one country to another by crossing land borders, one neighbour at a time, using the same border lists as the Neighbours quiz. The puzzle says how many countries the shortest route crosses in between, worked out by searching every route. Moving around inside a country is free, even by sea, so borders that only an outlying part of a country has also count: France borders Brazil through French Guiana, Spain borders Morocco at Ceuta and Melilla, and Russia borders Poland and Lithuania through Kaliningrad. The answer explains these whenever a route uses one. Each country more than the shortest costs 2 points.</li>
@@ -845,6 +847,7 @@ function pick(e) {
   if (quizzing) return;
   if (game.mode === 'size') { if (id && byId[id]) addShape(byId[id]); return; }
   if (game.mode === 'dn') { if (id && byId[id]) { DN.sel = byId[id]; highlight(id); dnSay(byId[id]); } else { DN.sel = null; highlight(null); const el = sunElev(dnTime(), lon, lat); setFb(`Here (${latTxt(lat)}, ${lonTxt(lon)}) the sun is ${el > 0 ? `${Math.round(el)}° above` : `${Math.round(-el)}° below`} the horizon.`); } return; }
+  if (game.mode === 'wdata' && ER_KEYS.has(wdKey)) { highlight(id && byId[id] ? id : null); const h = erAt(lon, lat); setFb(h ? h.say : 'Nothing here on this map.'); return; }
   if (game.mode === 'wdata' && wdKey.startsWith('clim')) { highlight(id && byId[id] ? id : null); clSay(lon, lat, id && byId[id]); return; }
   if (game.mode === 'wdata') { if (id && byId[id]) { highlight(id); wdSay(byId[id]); } else { highlight(null); wdIntro(false); } return; }
   if (game.mode === 'tour') pauseTour('Paused. Press Play to carry on with the tour.');
@@ -1057,8 +1060,8 @@ $('#factsBody').addEventListener('click', (e) => { const s = e.target.closest('.
 $('#close').onclick = () => closeFacts();
 
 // ---------- famous art, architecture and nature (today's map only) ----------
-const WTYPES = new Set(['art', 'arch', 'nature', 'animal', 'instrument', 'textile']), QUIZ = new Set(['globe', 'flags', 'mixed', 'script', 'nbrs', 'capq', 'journey', 'art', 'arch', 'nature', 'animal', 'instrument', 'textile', 'findc', 'findcap', 'findw', 'review', 'rivers', 'ranges', 'deserts', 'phys', 'seas', 'straits', 'lakes', 'islands', 'water', 'climq', 'tz', 'higher', 'daily']);
-const PHM = { rivers: 'river', ranges: 'range', deserts: 'desert', phys: ['river', 'range', 'desert'], seas: 'sea', straits: 'strait', lakes: 'lake', islands: 'island', water: ['sea', 'strait', 'lake', 'island'] }; // the physical quizzes, and the kinds each asks
+const WTYPES = new Set(['art', 'arch', 'nature', 'animal', 'instrument', 'textile']), QUIZ = new Set(['globe', 'flags', 'mixed', 'script', 'nbrs', 'capq', 'journey', 'art', 'arch', 'nature', 'animal', 'instrument', 'textile', 'findc', 'findcap', 'findw', 'review', 'rivers', 'ranges', 'deserts', 'phys', 'seas', 'straits', 'lakes', 'islands', 'water', 'volcanoes', 'plates', 'climq', 'tz', 'higher', 'daily']);
+const PHM = { rivers: 'river', ranges: 'range', deserts: 'desert', phys: ['river', 'range', 'desert'], seas: 'sea', straits: 'strait', lakes: 'lake', islands: 'island', water: ['sea', 'strait', 'lake', 'island'], volcanoes: 'volcano', plates: 'plate' }; // the physical quizzes, and the kinds each asks
 const FIND = new Set(['findc', 'findcap', 'findw']); // the name is given; the player clicks the globe
 const ERA_OK = new Set(['globe', 'findc', 'review', 'art', 'arch', 'findw']); // quizzes that also work on the maps of the past
 const BROWSE = new Set(['explore', 'progress', 'size', 'dn', 'wdata']); // click anything to read about it; nothing is asked
@@ -1086,19 +1089,19 @@ const PH_EASY = new Set(['nile', 'congo', 'niger', 'zambezi', 'yangtze', 'yellow
   'madagascar', 'britain', 'ireland', 'iceland', 'sicily', 'borneo', 'sumatra', 'java', 'honshu', 'srilanka', 'greenland', 'cuba', 'hispaniola', 'newguineaisland', 'northisland', 'southisland', 'tasmania']);
 async function loadPhys() {
   if (PHY) return PHY;
-  const r = await fetch('data/physical.json'); if (!r.ok) throw new Error('physical ' + r.status);
-  PHY = (await r.json()).map((x) => ({ ...x, key: x.id, id: 'ph-' + x.id, ph: true, easy: PH_EASY.has(x.id) }));
+  const [r] = await Promise.all([fetch('data/physical.json'), loadEarth()]); if (!r.ok) throw new Error('physical ' + r.status);
+  PHY = [...(await r.json()), ...EARTH.items].map((x) => ({ ...x, key: x.id, id: 'ph-' + x.id, ph: true, easy: x.easy ?? PH_EASY.has(x.id) }));
   PBY = Object.fromEntries(PHY.map((x) => [x.id, x])); return PHY;
 }
-const PH_WORD = { river: 'river', range: 'mountain range', desert: 'desert', sea: 'sea, gulf or bay', strait: 'strait or channel', lake: 'lake', island: 'island' }; // as asked
-const PH_PL = { river: 'rivers', range: 'mountain ranges', desert: 'deserts', sea: 'seas, gulfs and bays', strait: 'straits and channels', lake: 'lakes', island: 'islands' };
+const PH_WORD = { river: 'river', range: 'mountain range', desert: 'desert', sea: 'sea, gulf or bay', strait: 'strait or channel', lake: 'lake', island: 'island', volcano: 'volcano', plate: 'tectonic plate' }; // as asked
+const PH_PL = { river: 'rivers', range: 'mountain ranges', desert: 'deserts', sea: 'seas, gulfs and bays', strait: 'straits and channels', lake: 'lakes', island: 'islands', volcano: 'volcanoes', plate: 'tectonic plates' };
 const PH_OLD = new Set(['river', 'range', 'desert']);
-const physWord = (x) => x.type || (x.kind === 'strait' ? (/Channel/.test(x.name) ? 'channel' : /Passage/.test(x.name) ? 'passage' : 'strait') : x.kind === 'range' ? 'mountain range' : x.kind);
+const physWord = (x) => x.type || (x.kind === 'plate' ? 'tectonic plate' : x.kind === 'strait' ? (/Channel/.test(x.name) ? 'channel' : /Passage/.test(x.name) ? 'passage' : 'strait') : x.kind === 'range' ? 'mountain range' : x.kind);
 const aWord = (w) => (/^[aeiou]/.test(w) ? 'an ' : 'a ') + w;
 const PH_NOART = new Set(['hudson', 'cook', 'bass', 'vanern', 'issykkul']);
-const physThe = (x) => (x.kind === 'island' || /^(Lake|Kati) /.test(x.name) || PH_NOART.has(x.key) ? x.name : 'the ' + x.name);
+const physThe = (x) => (x.kind === 'island' || x.kind === 'volcano' || /^(Lake|Kati) /.test(x.name) || PH_NOART.has(x.key) ? x.name : 'the ' + x.name);
 const physIs = (x) => (x.kind === 'range' && /s$/.test(x.name) ? 'are' : 'is'); // the Alps are, the Indus is
-const physAlso = (x) => { const seen = new Set([norm(x.name)]), al = x.alt.filter((a) => !seen.has(norm(a)) && seen.add(norm(a))).slice(0, 3); return al.length < 2 ? al.join('') : al.slice(0, -1).join(', ') + ' or ' + al[al.length - 1]; };
+const physAlso = (x) => { const seen = new Set([norm(x.name)]), al = (x.aka || x.alt).filter((a) => !seen.has(norm(a)) && seen.add(norm(a))).slice(0, 3); return al.length < 2 ? al.join('') : al.slice(0, -1).join(', ') + ' or ' + al[al.length - 1]; };
 const physKey = (t) => norm(t).replace(/^(river|rio|mounts?|riviere)(?=.{3})/, '').replace(/(river|mountains?|range|desert|highlands)$/, '') || norm(t);
 function physPts(x) { const s = [...(x.line || x.poly || []), ...(x.ring || [])], P = []; for (const a of s) for (let i = 0; i < a.length; i += 8) P.push([a[i], a[i + 1]]); return P; }
 function physView(x) {
@@ -1125,8 +1128,10 @@ function physPaint(x) {
     path(); pctx.strokeStyle = '#6fe0ff'; pctx.lineWidth = 2.2; pctx.stroke();
     phLines = new THREE.LineSegments(openLineGeo(x.line, 1.0012), new THREE.LineBasicMaterial({ color: 0xa8f0ff }));
   } else {
-    const fill = { range: '#ff8a3d', desert: '#ffd24d', sea: '#2fe6cf', strait: '#2fe6cf', lake: '#2fe6cf', island: '#ff6fd8' }[x.kind], edge = { range: 0xffd0a8, desert: 0xfff0b0, island: 0xffc8f0 }[x.kind] || 0xc8fff6;
-    if (x.poly) { pctx.globalAlpha = x.kind === 'sea' ? 0.62 : 0.85; pctx.fillStyle = fill; eqPath(pctx, x.poly, W, H); pctx.fill('evenodd'); pctx.globalAlpha = 1; }
+    const fill = { range: '#ff8a3d', desert: '#ffd24d', sea: '#2fe6cf', strait: '#2fe6cf', lake: '#2fe6cf', island: '#ff6fd8', plate: '#ffb347' }[x.kind], edge = { range: 0xffd0a8, desert: 0xfff0b0, island: 0xffc8f0, plate: 0xffe0b0, volcano: 0xffe066 }[x.kind] || 0xc8fff6;
+    if (x.kind === 'plate' && EARTH) erBounds(0.55); // the edges of every plate, faintly, for context
+    if (x.kind === 'volcano') { const px = ((x.at[0] + 180) / 360) * W, py = ((90 - x.at[1]) / 180) * H; pctx.beginPath(); pctx.moveTo(px, py - 5); pctx.lineTo(px + 4.5, py + 3.5); pctx.lineTo(px - 4.5, py + 3.5); pctx.closePath(); pctx.fillStyle = '#ff4d2e'; pctx.fill(); pctx.strokeStyle = '#0a2c55'; pctx.lineWidth = 1.2; pctx.stroke(); }
+    if (x.poly) { pctx.globalAlpha = x.kind === 'sea' ? 0.62 : x.kind === 'plate' ? 0.6 : 0.85; pctx.fillStyle = fill; eqPath(pctx, x.poly, W, H); pctx.fill('evenodd'); pctx.globalAlpha = 1; }
     if (x.ring) { // a ring round places too small to see from far away
       const path = () => { pctx.beginPath(); for (const a of x.ring) for (let i = 0; i < a.length; i += 2) { const px = ((a[i] + 180) / 360) * W, py = ((90 - a[i + 1]) / 180) * H; i ? pctx.lineTo(px, py) : pctx.moveTo(px, py); } };
       path(); pctx.strokeStyle = '#0a2c55'; pctx.lineWidth = 5; pctx.stroke(); path(); pctx.strokeStyle = '#ffe066'; pctx.lineWidth = 2.5; pctx.stroke();
@@ -1139,10 +1144,16 @@ const phCountries = (x) => x.c.map((id) => NOW.byId[id]).filter(Boolean);
 function physHints(x) {
   const cs = phCountries(x), H = [], inName = (c) => [x.name, ...x.alt].some((t) => norm(t).includes(norm(c.name))); // never give the answer away (Ireland, the Gulf of Mexico)
   const shown = cs.find((c) => !inName(c)), first = shown && countryThe(shown.name);
-  const one = { river: `It flows only through ${first}.`, sea: `Its only coast is ${first}.`, island: `It belongs to ${first}.` }[x.kind] || `It lies entirely in ${first}.`;
-  const many = { river: 'It flows through', range: 'It stretches across', desert: 'It covers parts of', sea: 'Its coasts touch', strait: 'It lies between', lake: 'It is shared by', island: 'It is shared by' }[x.kind];
+  const one = { river: `It flows only through ${first}.`, sea: `Its only coast is ${first}.`, island: `It belongs to ${first}.`, volcano: `It is in ${first}.` }[x.kind] || `It lies entirely in ${first}.`;
+  const many = { river: 'It flows through', range: 'It stretches across', desert: 'It covers parts of', sea: 'Its coasts touch', strait: 'It lies between', lake: 'It is shared by', island: 'It is shared by', volcano: 'It stands on the border between' }[x.kind];
   if (cs.length && !shown) H.push({ cost: 2, label: 'Countries', text: x.kind === 'island' ? `The ${cs[0].country ? 'country' : 'territory'} on it has the same name.` : `It shares its name with the country ${x.kind === 'sea' ? 'on its coast' : 'it lies in'}.` });
   else if (cs.length) H.push({ cost: 2, label: 'Countries', text: cs.length === 1 ? one : `${many} ${cs.length} ${cs.every((c) => c.country) ? 'countries' : 'countries and territories'}, including ${first}.` });
+  if (x.kind === 'volcano') {
+    H.push({ cost: 2, label: 'Height', text: `Its summit is ${fmt(x.elev)} m above sea level.` });
+    H.push({ cost: 2, label: 'Latest eruption', text: erupted(x.erupt, true) });
+    if (VTYPE[x.vtype]) H.push({ cost: 1, label: 'Type', text: `It is ${aWord(x.vtype.toLowerCase())}: ${VTYPE[x.vtype]}.` });
+  }
+  if (x.kind === 'plate' && x.nb.length) H.push({ cost: 3, label: 'Neighbours', text: `Of the plates in this quiz, it meets ${x.nb.length > 3 ? x.nb.slice(0, 3).map((n) => 'the ' + n).join(', ') + ' and others' : listAnd(x.nb.map((n) => 'the ' + n))}.` });
   if (x.depth) H.push({ cost: 2, label: 'Depth', text: `It is up to ${fmt(x.depth)} m deep.` });
   if (x.km) H.push({ cost: 2, label: 'Length', text: `It is about ${fmt(+x.km.toPrecision(3))} km long.` });
   if (x.km2) H.push({ cost: 2, label: 'Size', text: `It covers about ${fmt(+x.km2.toPrecision(3))} km².` });
@@ -1155,7 +1166,9 @@ function physJudge(text, x) {
   const k0 = physKey(text), k1 = nKey(text); if (!k0 && !k1) return null;
   const kv = (y) => (PH_OLD.has(y.kind) ? k0 : k1), k = kv(x);
   const keys = (y) => [y.name, ...y.alt].map(PH_OLD.has(y.kind) ? physKey : nKey);
-  for (const t of keys(x)) { if (t === k) return { kind: 'right' }; const max = t.length >= 7 ? 2 : t.length >= 4 ? 1 : 0; if (max && lev(k, t, max) <= max) { const other = PHY.find((y) => y !== x && keys(y).includes(kv(y))); if (!other) return { kind: 'right', typo: true }; } }
+  if (keys(x).includes(k)) return { kind: 'right' };
+  for (const t of keys(x)) { const max = t.length >= 7 ? 2 : t.length >= 4 ? 1 : 0; if (max && lev(k, t, max) <= max) { const other = PHY.find((y) => y !== x && keys(y).includes(kv(y))); if (!other) return { kind: 'right', typo: true }; } }
+  const nr = (x.near || []).find(([t]) => nKey(t) === k1); if (nr) return { kind: 'near', msg: nr[1] || x.near[0][1] };
   const other = PHY.find((y) => y !== x && keys(y).includes(kv(y)));
   if (keys(x).some((t) => t.length > k.length && t.endsWith(k) && k.length >= 4) || (!other && keys(x).some((t) => t.startsWith(k) && k.length >= 4))) return { kind: 'near', msg: 'Nearly: there is more to its name.' };
   if (other) return { kind: 'wrong', other };
@@ -1181,14 +1194,19 @@ function showPhys(x) {
     x.km && ['Length', `about ${sig(x.km)} km <small>${sig(x.km * 0.621371)} miles</small>${x.note ? `<br><small>${esc(x.note)}</small>` : ''}`],
     x.km2 && ['Area', `about ${sig(x.km2)} km² <small>${sig(x.km2 * 0.386102)} sq mi</small>`],
     x.top && ['Highest point', `${esc(x.top.name)} <small>${fmt(x.top.m)} m · ${fmt(Math.round(x.top.m * 3.28084))} ft</small>`],
+    x.kind === 'volcano' && ['Height', `${fmt(x.elev)} m <small>${fmt(Math.round(x.elev * 3.28084))} ft</small>`],
+    x.kind === 'volcano' && ['Latest eruption', erupted(x.erupt)],
+    x.kind === 'volcano' && ['Type', `${esc(x.vtype)}${VTYPE[x.vtype] ? `<br><small>${esc(capFirst(VTYPE[x.vtype]))}</small>` : ''}`],
+    x.kind === 'plate' && ['Meets', esc(x.nb.length ? listAnd(x.nb.map((n) => 'the ' + n)) : '')],
+    x.kind === 'plate' && ['Its edges', `${x.edges.d}% pulling apart · ${x.edges.c}% pushing together · ${x.edges.t}% sliding past <small>by length</small>`],
     x.depth && ['Deepest point', `${fmt(x.depth)} m <small>${fmt(Math.round(x.depth * 3.28084))} ft</small>`],
     x.note && !x.km && ['Note', esc(x.note)],
-    [x.regions ? 'Regions' : 'Region', esc((x.regions || [x.region]).join(', '))],
+    (x.regions ? x.regions.length : x.region) && [x.regions ? 'Regions' : 'Region', esc((x.regions || [x.region]).join(', '))],
     cs.length && [x.kind === 'river' ? 'Flows through' : x.kind === 'sea' ? 'Coasts' : x.kind === 'island' ? (cs.length > 1 ? 'Shared by' : 'Part of') : 'Countries', `<div class="chips">${cs.map((c) => `<button data-go="${esc(c.id)}">${esc(c.name)}</button>`).join('')}</div>${x.more ? `<small>${esc(x.more)}</small>` : ''}`],
   ].filter(Boolean);
   $('#factsBody').innerHTML = `<div class="fhead"><div><p class="kicker">${esc(capFirst(physWord(x)))}</p><h2>${esc(x.name)}${sayBtn(x.name)}</h2>${physAlso(x) ? `<p class="off">Also called ${esc(physAlso(x))}</p>` : ''}</div></div>
     ${colsHtml(`<dl>${rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`, x.about ? `<section class="dyk"><h3>About</h3><p>${esc(x.about)}</p></section>` : '')}
-    <p class="src">Shape: ${x.poly || x.line ? 'Natural Earth (public domain)' : 'Natural Earth has no outline for it, so a ring marks where it is'}. Facts: Wikidata, checked against Wikipedia, December 2026; the description is the opening of the Wikipedia article. <a href="https://en.wikipedia.org/wiki/${encodeURIComponent(x.wiki.replace(/ /g, '_'))}">Read more on Wikipedia</a></p>`;
+    ${x.kind === 'volcano' ? `<p class="src">Facts and description: Smithsonian Institution, Global Volcanism Program, <i>Volcanoes of the World</i> (December 2026), where it is listed as ${esc(x.gname)}. <a href="https://volcano.si.edu/volcano.cfm?vn=${x.gvp}">Read more at the Smithsonian</a></p>` : x.kind === 'plate' ? `<p class="src">Plate outline and edges: Peter Bird (2003), "An updated digital model of plate boundaries", converted by Hugo Ahlenius (Open Data Commons Attribution License). Area and edges measured from that map. This map divides the Earth into 52 plates; simpler maps join some of them together.</p>` : `<p class="src">Shape: ${x.poly || x.line ? 'Natural Earth (public domain)' : 'Natural Earth has no outline for it, so a ring marks where it is'}. Facts: Wikidata, checked against Wikipedia, December 2026; the description is the opening of the Wikipedia article. <a href="https://en.wikipedia.org/wiki/${encodeURIComponent(x.wiki.replace(/ /g, '_'))}">Read more on Wikipedia</a></p>`}`;
   $('#facts').classList.add('open'); document.body.classList.add('fo'); $('#facts').scrollTop = 0;
 }
 async function loadWonders() {
@@ -1970,6 +1988,7 @@ function wdBins(k) { // seven groups with about the same number of places in eac
 const wdBin = (cuts, v) => { let i = 0; while (i < cuts.length && v >= cuts[i]) i++; return i; };
 function wdDraw() {
   wdKeySync();
+  if (ER_KEYS.has(wdKey)) return erDraw(wdKey);
   if (wdKey.startsWith('clim')) return clDraw(wdKey === 'climd');
   if (!WD) return;
   const W = pCanvas.width, H = pCanvas.height, cuts = wdBins(wdKey), ind = WD.ind[wdKey];
@@ -1983,9 +2002,10 @@ function wdDraw() {
 function wdIntro(fly = true) {
   if (!WD) return;
   const sel = $('#wdSel');
-  if (!sel.options.length) { sel.innerHTML = (CLIM ? '<optgroup label="Climate"><option value="clim">Climate zones</option><option value="climd">Climate zones, in detail</option></optgroup>' : '') + '<optgroup label="World Bank figures">' + WD.indicators.map((i) => `<option value="${i.k}">${esc(i.name)}</option>`).join('') + '</optgroup>'; sel.onchange = () => { wdKey = sel.value; store.set('wdKey', wdKey); wdDraw(); wdIntro(false); }; }
-  if (!WD.ind[wdKey] && !(CLIM && wdKey.startsWith('clim'))) wdKey = 'life';
+  if (!sel.options.length) { sel.innerHTML = (CLIM ? '<optgroup label="Climate"><option value="clim">Climate zones</option><option value="climd">Climate zones, in detail</option></optgroup>' : '') + (EARTH ? '<optgroup label="Restless Earth"><option value="plates">Tectonic plates</option><option value="volc">Volcanoes</option><option value="quake">Large earthquakes</option></optgroup>' : '') + '<optgroup label="World Bank figures">' + WD.indicators.map((i) => `<option value="${i.k}">${esc(i.name)}</option>`).join('') + '</optgroup>'; sel.onchange = () => { wdKey = sel.value; store.set('wdKey', wdKey); wdDraw(); wdIntro(false); }; }
+  if (!WD.ind[wdKey] && !(CLIM && wdKey.startsWith('clim')) && !(EARTH && ER_KEYS.has(wdKey))) wdKey = 'life';
   sel.value = wdKey; closeFacts(); $('#go').textContent = 'Go';
+  if (ER_KEYS.has(wdKey)) { $('#ptext').textContent = 'World data'; $('#pnote').textContent = ER_INTRO[wdKey][0]; setFb(erTouch(ER_INTRO[wdKey][1])); if (fly) { highlight(null); spin = true; } return; }
   if (wdKey.startsWith('clim')) { $('#ptext').textContent = 'World data'; $('#pnote').textContent = 'Climate zones'; setFb('Climates sorted by the Köppen-Geiger system, for 1991–2020. Click anywhere on land to see its climate, or type a country to see the climate of its capital. Source: Beck et al. (2023).'); if (fly) { highlight(null); spin = true; } return; }
   const ind = WD.ind[wdKey];
   $('#ptext').textContent = 'World data'; $('#pnote').textContent = ind.name;
@@ -2061,6 +2081,90 @@ function hiReveal(gotIt, pts) {
   $('#next').focus({ preventScroll: true }); game.i++;
 }
 
+// ---- Restless Earth: plates (Bird, 2003), volcanoes (Smithsonian GVP) and large earthquakes (USGS): tools/earth-build.mjs ----
+let EARTH = null;
+async function loadEarth() {
+  if (EARTH) return EARTH;
+  const r = await fetch('data/earth.json'); if (!r.ok) throw new Error('earth ' + r.status);
+  const e = await r.json();
+  for (const p of e.plates) p.bbs = p.poly.map((a) => { let x0 = 180, y0 = 90, x1 = -180, y1 = -90; for (let i = 0; i < a.length; i += 2) { x0 = Math.min(x0, a[i]); x1 = Math.max(x1, a[i]); y0 = Math.min(y0, a[i + 1]); y1 = Math.max(y1, a[i + 1]); } return [x0, y0, x1, y1]; });
+  e.qByCode = Object.fromEntries(e.items.filter((x) => x.kind === 'plate').map((x) => [x.id.slice(5).toUpperCase(), x]));
+  return (EARTH = e);
+}
+const ER_KEYS = new Set(['plates', 'volc', 'quake']);
+const erTouch = (t) => (matchMedia('(pointer:coarse)').matches ? t.replace('Hover over or click', 'Tap').replace('Hover over the map, or click it,', 'Tap the map') : t); // phones cannot hover
+const ER_PART = { OK: 'North American', AM: 'Eurasian', YA: 'Eurasian', ND: 'South American', AP: 'South American' }; // small plates of Bird's map that simpler maps join to a big one
+const ER_INTRO = {
+  plates: ['Tectonic plates', "The Earth's outer shell is broken into plates that move a few centimetres a year. Red edges push together, yellow edges pull apart and blue edges slide past each other. Hover over or click a plate to see its name, or type a country to see which plate its capital is on. Source: Bird (2003)."],
+  volc: ['Volcanoes', 'The 1,209 volcanoes known to have erupted in the last 12,000 years, coloured by their latest eruption. Most lie along the edges of plates. Hover over or click one to read about it. Source: Smithsonian Global Volcanism Program.'],
+  quake: ['Large earthquakes', 'Every earthquake of magnitude 7 or more since 1900, sized by magnitude and coloured by depth. Most strike along the edges of plates. Hover over or click one to read about it. Source: US Geological Survey.'],
+};
+const ER_LINE = { c: ['#ff4d4d', 'Pushing together'], d: ['#ffd84d', 'Pulling apart'], t: ['#5ad2ff', 'Sliding past'] };
+const ER_FILL = ['#5b8def', '#4fbf8f', '#c98be0', '#e8a85a', '#e0607e'];
+const VTYPE = { Stratovolcano: 'a steep cone built up from layers of lava and ash', 'Shield volcano': 'a broad, gently sloping volcano built from runny lava', Caldera: 'a huge hollow left when the ground collapses after a large eruption', 'Volcanic field': 'an area with many small vents and cones' };
+const listAnd = (a) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
+// The Smithsonian gives the year the latest known eruption began; older dates come from radiocarbon and other methods.
+function erupted(y, sentence) {
+  if (y == null) return sentence ? 'No eruption of it has been dated, though it is on the list of volcanoes active in the last 12,000 years.' : 'none dated';
+  const t = y < 0 ? `around ${fmt(-y)} BCE` : y < 1500 ? `around ${y} CE` : String(y);
+  return sentence ? `Its latest known eruption began ${y < 1500 ? '' : 'in '}${t}.` : `${t} <small>the year its latest known eruption began</small>`;
+}
+const erAge = (y) => (y == null ? 3 : y >= 1900 ? 0 : y >= 1500 ? 1 : 2), ER_AGE = [['#ff3b30', 'Erupted since 1900'], ['#ff9f0a', '1500 to 1899'], ['#ffd60a', 'Before 1500'], ['#9aa4b2', 'No dated eruption']];
+const erDepth = (d) => (d == null || d < 70 ? 0 : d < 300 ? 1 : 2), ER_DEPTH = [['#ff6a4d', 'Shallow, under 70 km'], ['#ffc34d', '70 to 300 km deep'], ['#6ac8ff', 'Deeper than 300 km']];
+const erR = (m) => (m >= 8.5 ? 6.5 : m >= 8 ? 4.5 : m >= 7.5 ? 2.9 : 1.9);
+function erBounds(alpha) {
+  const W = pCanvas.width, H = pCanvas.height; pctx.save(); pctx.globalAlpha = alpha; pctx.lineJoin = pctx.lineCap = 'round';
+  for (const [k, [col]] of Object.entries(ER_LINE)) for (const pass of [0, 1]) {
+    pctx.beginPath(); for (const a of EARTH.lines[k]) for (let i = 0; i < a.length; i += 2) { const x = ((a[i] + 180) / 360) * W, y = ((90 - a[i + 1]) / 180) * H; i ? pctx.lineTo(x, y) : pctx.moveTo(x, y); }
+    pctx.strokeStyle = pass ? col : 'rgba(5,15,35,.9)'; pctx.lineWidth = pass ? 2.8 : 5.2; pctx.stroke();
+  }
+  pctx.restore();
+}
+function erDraw(key) {
+  if (!EARTH) return;
+  const W = pCanvas.width, H = pCanvas.height, X = (lon) => ((lon + 180) / 360) * W, Y = (lat) => ((90 - lat) / 180) * H;
+  pctx.clearRect(0, 0, W, H);
+  if (key === 'plates') {
+    pctx.globalAlpha = 0.5; for (const p of EARTH.plates) { pctx.fillStyle = ER_FILL[p.col % ER_FILL.length]; eqPath(pctx, p.poly, W, H); pctx.fill('evenodd'); } pctx.globalAlpha = 1;
+    erBounds(1);
+  } else if (key === 'volc') {
+    erBounds(0.45);
+    for (const age of [3, 2, 1, 0]) { pctx.fillStyle = ER_AGE[age][0]; for (const v of EARTH.volcs) if (erAge(v[3]) === age) { const x = X(v[0]), y = Y(v[1]); pctx.beginPath(); pctx.moveTo(x, y - 3.6); pctx.lineTo(x + 3.2, y + 2.4); pctx.lineTo(x - 3.2, y + 2.4); pctx.closePath(); pctx.fill(); pctx.strokeStyle = 'rgba(5,15,35,.85)'; pctx.lineWidth = 0.8; pctx.stroke(); } }
+  } else {
+    erBounds(0.45);
+    for (const q of [...EARTH.quakes].sort((a, b) => a[2] - b[2])) { pctx.beginPath(); pctx.arc(X(q[0]), Y(q[1]), erR(q[2]), 0, 2 * Math.PI); pctx.fillStyle = ER_DEPTH[erDepth(q[5])][0]; pctx.globalAlpha = 0.85; pctx.fill(); pctx.globalAlpha = 1; pctx.strokeStyle = 'rgba(5,15,35,.8)'; pctx.lineWidth = 0.8; pctx.stroke(); }
+  }
+  pTex.needsUpdate = true; uni.pv.value = 1;
+  if (game.mode !== 'wdata') return;
+  const sw = (c, round) => `<i style="background:${c}${round ? ';border-radius:50%' : ''}"></i>`;
+  $('#wdLegend').innerHTML = key === 'plates' ? Object.values(ER_LINE).map(([c, t]) => `<span>${sw(c)}${t}</span>`).join('') + '<span>Neighbouring plates have different colours</span>'
+    : key === 'volc' ? ER_AGE.map(([c, t]) => `<span>${sw(c)}${t}</span>`).join('')
+    : ER_DEPTH.map(([c, t]) => `<span>${sw(c, true)}${t}</span>`).join('') + '<span>Bigger circle: stronger earthquake</span>';
+}
+function erPlate(lon, lat) {
+  if (!EARTH) return null;
+  const p = EARTH.plates.find((p) => inRings(p.poly, p.bbs, lon, lat)); if (!p) return null;
+  const q = EARTH.qByCode[p.code]; return { ...p, name: q ? q.name.replace(/ Plate$/, '') : p.name, q, part: ER_PART[p.code] };
+}
+// what is under the pointer on the Restless Earth maps: { tip (short, for hovering), say (a sentence, for clicking) }
+function erAt(lon, lat) {
+  if (!EARTH) return null;
+  const thr = Math.max(0.35, (view.d - 1) * 1.1), c = Math.cos(lat * DEG);
+  const near = (list) => { let best = null, bd = thr * thr; for (const v of list) { let dx = Math.abs(v[0] - lon); if (dx > 180) dx = 360 - dx; dx *= c; const dy = v[1] - lat, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = v; } } return best; };
+  if (wdKey === 'plates') {
+    const p = erPlate(lon, lat); if (!p) return null;
+    return { tip: `<b>${esc(p.name)} Plate</b>${p.q ? '' : `<br><small>One of the smaller plates on this map${p.part ? `; often counted as part of the ${p.part} Plate` : ''}</small>`}`, say: `The ${p.name} Plate. ${p.q ? p.q.about : `It is one of the smaller plates on this map (Bird, 2003), which divides the Earth into 52 plates.${p.part ? ` Many maps count it as part of the ${p.part} Plate.` : ''}`}` };
+  }
+  if (wdKey === 'volc') {
+    const v = near(EARTH.volcs); if (!v) return null;
+    const when = v[3] == null ? 'no eruption dated' : `latest eruption ${v[3] < 0 ? 'around ' + fmt(-v[3]) + ' BCE' : v[3] < 1500 ? 'around ' + v[3] + ' CE' : v[3]}`;
+    return { tip: `<i style="background:${ER_AGE[erAge(v[3])][0]}"></i><b>${esc(v[4])}</b><br><small>${esc(v[5])} · ${fmt(v[2])} m · ${when}</small>`, say: `${v[4]}, ${v[5]}: ${fmt(v[2])} m high; ${when}.` };
+  }
+  const q = near(EARTH.quakes); if (!q) return null;
+  const day = new Date(q[3] + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  return { tip: `<i style="background:${ER_DEPTH[erDepth(q[5])][0]};border-radius:50%"></i><b>Magnitude ${q[2]}</b> · ${esc(day)}<br><small>${esc(q[4])}${q[5] != null ? ` · ${fmt(q[5])} km deep` : ''}</small>`, say: `Magnitude ${q[2]} earthquake, ${day}: ${q[4]}${q[5] != null ? `, ${fmt(q[5])} km deep` : ''}.` };
+}
+
 // ---- Climate zones: the Köppen-Geiger map of Beck et al. (2023) for 1991–2020 ----
 let CLIM = null, clImg = null, clCtx = null;
 async function loadClim() {
@@ -2101,7 +2205,8 @@ function tipShow() {
   const hit = ray.intersectObject(earth)[0]; if (!hit) { tip.classList.add('hidden'); return; }
   const p = hit.point, lat = (Math.asin(p.y) * 180) / Math.PI, lon = (Math.atan2(-p.z, p.x) * 180) / Math.PI;
   let html = '';
-  if (wdKey.startsWith('clim')) { const v = clAt(lon, lat); if (v) { const c = clCls(v), g = clGroup(v); html = `<i style="background:${wdKey === 'climd' ? CL_COL[v - 1] : g[1]}"></i><b>${esc(c[1])}</b> (${esc(c[0])})<br><small>${esc(g[0])}: ${esc(c[2])}</small>`; } }
+  if (ER_KEYS.has(wdKey)) { const h = erAt(lon, lat); if (h) html = h.tip; }
+  else if (wdKey.startsWith('clim')) { const v = clAt(lon, lat); if (v) { const c = clCls(v), g = clGroup(v); html = `<i style="background:${wdKey === 'climd' ? CL_COL[v - 1] : g[1]}"></i><b>${esc(c[1])}</b> (${esc(c[0])})<br><small>${esc(g[0])}: ${esc(c[2])}</small>`; } }
   else if (WD) { const id = countryAt(lon, lat), u = id && byId[id]; if (u) { const ind = WD.ind[wdKey], v = wdVal(u.id, wdKey); html = `<b>${esc(u.name)}</b><br><small>${v ? `${esc(wdFmt(ind, v[0]))} (${v[1]})` : 'no figure'}</small>`; } }
   if (!html) { tip.classList.add('hidden'); return; }
   tip.innerHTML = html; tip.style.left = e.clientX + 'px'; tip.style.top = e.clientY + 'px'; tip.classList.remove('hidden');
@@ -2290,7 +2395,7 @@ function nextQ() {
   game.cur = c; game.raw = raw; game.tries = 0; game.hints = 0; game.revealed = false; game.hit = null;
   game.q = fq || (c.ph ? 'phys' : c.cat ? (game.mode === 'findw' ? 'findw' : 'wonder') : game.mode === 'mixed' ? (Math.random() < 0.5 ? 'globe' : 'flags') : game.mode);
   if (game.q === 'flags' && (c.flagNote || !flagURL[c.id])) game.q = 'globe'; // no undisputed flag to ask about
-  $('#jback').classList.toggle('hidden', game.q !== 'journey'); $('#jback').disabled = true; $('#next').textContent = game.q === 'phys' || game.q === 'tz' || game.q === 'higher' || game.q === 'climq' ? 'Next ⏎' : 'Next country ⏎';
+  $('#jback').classList.toggle('hidden', game.q !== 'journey'); $('#jback').disabled = true; { const lab = game.q === 'phys' || game.q === 'tz' || game.q === 'higher' || game.q === 'climq' ? 'Next' : 'Next country'; $('#next').textContent = lab + ' ⏎'; $('#next2').textContent = lab; }
   $('#qbtns').classList.remove('hidden'); $('#nbtns').classList.add('hidden'); $('#fnext').classList.add('hidden'); $('#form').classList.toggle('hidden', FIND.has(game.q) || game.q === 'tz' || game.q === 'higher' || game.q === 'climq');
   $('#answer').value = ''; setFb(''); setupHints(c); showChoices(c);
   $('#pnote').textContent = `${game.i + 1} of ${game.deck.length}`;
@@ -2453,7 +2558,7 @@ $('#form').addEventListener('submit', (e) => {
   const text = $('#answer').value;
   if (game.mode === 'size') { const r = judgeAny(text); if (r && byId[r.id]) { addShape(r); $('#answer').value = ''; } else setFb(ERA ? `Nothing by that name on the ${ERA.label} map.` : 'No country by that name.', 'bad'); return; }
   if (game.mode === 'dn') { const r = judgeAny(text); if (r && byId[r.id]) { DN.sel = r; highlight(r.id); flyTo(r.label[0], r.label[1], Math.max(2.4, distFor(r))); dnSay(r); $('#answer').value = ''; } else setFb(ERA ? `Nothing by that name on the ${ERA.label} map.` : 'No country by that name.', 'bad'); return; }
-  if (game.mode === 'wdata') { const r = judgeAny(text); if (r && byId[r.id]) { highlight(r.id); flyTo(r.label[0], r.label[1], distFor(r)); if (wdKey.startsWith('clim')) { const cp = capOf(r); cp ? clSay(cp.at[0], cp.at[1], r, cp) : setFb(`No capital is listed for ${countryThe(r.name)}.`); } else wdSay(r); $('#answer').value = ''; } else setFb(`Nothing called “${text}” on this map.`); return; }
+  if (game.mode === 'wdata') { const r = judgeAny(text); if (r && byId[r.id]) { highlight(r.id); flyTo(r.label[0], r.label[1], distFor(r)); if (ER_KEYS.has(wdKey)) { const cp = capOf(r), p = cp && erPlate(cp.at[0], cp.at[1]); setFb(p ? `${countryThe(r.name)}: its capital, ${cp.name}, sits on the ${p.name} Plate${p.part ? `, which many maps count as part of the ${p.part} Plate` : ''}. Hover over the map, or click it, to read more.` : `Hover over the map, or click it, to read more.`); if (ER_KEYS.has(wdKey)) setFb(erTouch($('#fb').textContent)); } else if (wdKey.startsWith('clim')) { const cp = capOf(r); cp ? clSay(cp.at[0], cp.at[1], r, cp) : setFb(`No capital is listed for ${countryThe(r.name)}.`); } else wdSay(r); $('#answer').value = ''; } else setFb(`Nothing called “${text}” on this map.`); return; }
   if (BROWSE.has(game.mode)) { const r = judgeAny(text); if (r) { highlight(r.id); flyTo(r.label[0], r.label[1], distFor(r)); showFacts(r); setFb(''); } else setFb(ERA ? `Nothing by that name on the ${ERA.label} map.` : 'No country by that name.', 'bad'); return; }
   if (game.revealed) return nextQ();
   if (game.q === 'nbrs') return nbrAnswer(text);
@@ -2637,6 +2742,7 @@ async function setMode(m) {
   else loadScripts().catch(() => {});
   if (m in PHM || m === 'daily' || ((m === 'review' || m === 'progress') && !ERA)) { try { await loadPhys(); } catch (e) { setFb('Could not load the physical geography: ' + e.message, 'bad'); if (m in PHM) m = 'globe'; } }
   if (m === 'tz' || m === 'dn' || ((m === 'review' || m === 'progress') && !ERA)) { try { await loadTz(); } catch (e) { setFb('Could not load the time zones: ' + e.message, 'bad'); if (m === 'tz') m = 'globe'; } }
+  if (m === 'wdata') { try { await loadEarth(); } catch (e) { setFb('Could not load the plates, volcanoes and earthquakes: ' + e.message, 'bad'); } }
   if (m === 'wdata' || m === 'climq' || ((m === 'review' || m === 'progress') && !ERA)) { try { await loadClim(); } catch (e) { setFb('Could not load the climate map: ' + e.message, 'bad'); if (m === 'climq') m = 'globe'; } }
   if (m === 'wdata' || m === 'higher' || ((m === 'review' || m === 'progress') && !ERA)) { try { await loadWD(); } catch (e) { setFb('Could not load the world data: ' + e.message, 'bad'); m = m === 'higher' ? 'globe' : 'explore'; } }
   if (m === 'findcap' || m === 'capq' || m === 'tz' || m === 'climq' || m === 'wdata' || m === 'daily' || m === 'dn' || ((m === 'review' || m === 'progress') && !ERA)) { try { await loadCaps(); } catch (e) { setFb('Could not load the capitals: ' + e.message, 'bad'); m = 'globe'; } }
@@ -2703,7 +2809,7 @@ function showProgress() {
   const n = { known: 0, learn: 0, miss: 0, none: 0 }; const missed = [];
   for (const u of pool) { const s = statusOf(u.id); n[s || 'none']++; if (s === 'miss') missed.push(u); }
   const word = ERA ? 'states' : terr ? 'countries and territories' : 'countries';
-  const NAME = { globe: ERA ? 'Name the highlighted state' : 'Name the highlighted country', flags: 'Flags', script: 'Writing systems', nbrs: 'Neighbours', capq: 'Name the capital', tz: 'Time zones', higher: 'Which is higher?', climq: 'Climate zones', journey: 'Border journeys', phys: 'Physical geography', findc: ERA ? 'Find states' : 'Find countries', findcap: 'Find capitals', findw: 'Find famous places' };
+  const NAME = { globe: ERA ? 'Name the highlighted state' : 'Name the highlighted country', flags: 'Flags', script: 'Writing systems', nbrs: 'Neighbours', capq: 'Name the capital', tz: 'Time zones', higher: 'Which is higher?', climq: 'Climate zones', volcanoes: 'Volcanoes', plates: 'Tectonic plates', journey: 'Border journeys', phys: 'Physical geography', findc: ERA ? 'Find states' : 'Find countries', findcap: 'Find capitals', findw: 'Find famous places' };
   const rows = {};
   for (const { q, it, r } of eraRecords()) { if (!inRegion(it, reg)) continue; const name = q === 'wonder' ? WCAT[it.cat] : NAME[q]; const t = (rows[name] ||= { known: 0, learn: 0, miss: 0 }); t[level(r[0])]++; }
   const due = dueList().length, tot = pool.length || 1, seg = (k) => `<i style="width:${(n[k] / tot) * 100}%;background:${PCOL[k]}"></i>`;
