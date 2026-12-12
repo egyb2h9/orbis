@@ -381,7 +381,7 @@ body.touring .score{display:none}
   <div id="lbox" class="hidden" aria-label="Names to place"></div>
   <div id="tiles" aria-label="Letters of the answer"></div>
   <ul id="clues" aria-label="Hints so far"></ul>
-  <div class="row" id="qbtns"><button id="hint" type="button">Hint</button><button id="reveal" type="button">Reveal</button><button id="skip" type="button">Skip</button><button id="jback" type="button" class="hidden">◀ Back</button></div>
+  <div class="row" id="qbtns"><button id="hint" type="button">Hint</button><button id="reveal" type="button">Reveal</button><button id="skip" type="button">Skip</button><button id="studyBtn" type="button" class="hidden" title="See every answer in this round first, then take the quiz">Study first</button><button id="jback" type="button" class="hidden">◀ Back</button></div>
   <div class="row hidden" id="tbtns"><button id="tprev" type="button">◀ Back</button><button class="primary" id="tplay" type="button">Start the tour</button><button id="tnext" type="button">Next ▶</button></div>
   <div id="tbar" class="hidden"><i></i></div>
   <div class="row hidden" id="sbtns"></div>
@@ -398,7 +398,7 @@ body.touring .score{display:none}
     <label>Date <input type="range" id="dnDay" min="0" max="364" step="1" aria-label="Day of the year"></label>
     <div class="row"><button type="button" id="dnNow" aria-pressed="true">Now</button><button type="button" id="dnPlay" aria-pressed="false">▶ Spin the day</button><select id="dnSeason" aria-label="Jump to a solstice or equinox"><option value="">Seasons…</option><option value="0">March equinox</option><option value="90">June solstice</option><option value="180">September equinox</option><option value="270">December solstice</option></select></div>
   </div>
-  <div class="row hidden" id="nbtns"><button class="primary" id="next" type="button">Next country ⏎</button></div>
+  <div class="row hidden" id="nbtns"><button id="stBack" type="button" class="hidden">◀ Back</button><button class="primary" id="next" type="button">Next country ⏎</button><button id="stGo" type="button" class="hidden">Quiz me now</button></div>
   <div id="fb"></div>
   <button type="button" id="fbReport" class="linkish hidden">Report a problem with this question</button>
 </section>
@@ -2705,6 +2705,7 @@ function qcSet(max) {
   return off ? 0 : +box.value;
 }
 function startRound(list) {
+  stEnd();
   if (game.mode === 'labelm' && !list) return lbStart();
   if (game.mode === 'daily' && !list) DAILY.key = dayKey();
   if (list) CH.active = false; // practising misses leaves the challenge
@@ -2720,14 +2721,35 @@ function startRound(list) {
   if (!game.deck.length) { closeFacts(); highlight(null); game.cur = null; $('#choices').classList.add('hidden'); $('#ptext').textContent = 'Nothing to ask here'; $('#pnote').textContent = ''; $('#flagq').style.display = 'none'; $('#qbtns').classList.add('hidden'); setFb(game.mode === 'review' ? 'Nothing is due for review here yet. Play any quiz: what you miss comes back here straight away, and what you know comes back after a few days, then weeks, to check it has stuck.' : `This region has no places in the quiz for ${ERA ? ERA.label : 'today'}. Pick "Whole world" or another region.`); return; }
   nextQ();
 }
+// ---- Study first: walk through the round's answers, then take the same questions in a new order ----
+const STUDY = { on: false, deck: [], i: 0 };
+const stOk = () => QUIZ.has(game.mode) && game.mode !== 'daily' && game.mode !== 'labelm' && !CH.active && !game.turnOf && game.deck.length > 0;
+const goNext = () => (STUDY.on ? stShow(STUDY.i + 1) : nextQ());
+function stEnd() { STUDY.on = false; $('#stBack').classList.add('hidden'); $('#stGo').classList.add('hidden'); $('.score').classList.remove('hidden'); }
+function stStart() { if (!stOk()) return; STUDY.on = true; STUDY.deck = game.deck.slice(); $('.score').classList.add('hidden'); stShow(0); }
+function stShow(i) {
+  const n = STUDY.deck.length; if (i < 0) i = 0;
+  if (i >= n) return stGo();
+  STUDY.i = i; game.deck = STUDY.deck.slice(); game.i = i; nextQ();
+  if (!STUDY.on || game.cur == null) return;
+  reveal(false);
+  $('#pnote').textContent = `Studying ${i + 1} of ${n}`;
+  $('#stBack').classList.toggle('hidden', i === 0); $('#stGo').classList.remove('hidden');
+  $('#next').textContent = i === n - 1 ? 'Start the quiz ⏎' : 'Next ▶'; $('#next2').textContent = $('#next').textContent.replace(' ⏎', '');
+  $('#stGo').textContent = 'Quiz me now'; $('#stGo').classList.toggle('hidden', i === n - 1);
+  if (i === 0) $('#fb').textContent += ` Look through each answer, then take the quiz on the same ${n} in a new order.`;
+  $('#fb').textContent = capFirst($('#fb').textContent.replace(/^That was /, 'This is ').replace(/ You found 0 of \d+\./, ''));
+  $('#fb').className = ''; // nothing was got wrong
+}
+function stGo() { const d = STUDY.deck.slice(); stEnd(); closeFacts(); startRound(d); setFb(`Now the quiz: the same ${d.length} you just studied, in a new order.`); }
 function updateScore() { const p = game.turnOf && FAM.cur; $('#sScore').textContent = p ? p.score : game.score; $('#sStreak').textContent = p ? p.streak : game.streak; $('#sDone').textContent = `${game.done}/${game.deck.length}`; }
-function setFb(msg, cls = '') { if (game.turnOf || game.mode === 'daily' || CH.active) msg = msg.replace(' It will come back later in this round.', ''); const f = $('#fb'); f.textContent = msg; f.className = cls; $('#fbReport').classList.toggle('hidden', !FEEDBACK_URL || !msg || !game.revealed); }
+function setFb(msg, cls = '') { if (game.turnOf || game.mode === 'daily' || CH.active || STUDY.on) msg = msg.replace(' It will come back later in this round.', ''); const f = $('#fb'); f.textContent = msg; f.className = cls; $('#fbReport').classList.toggle('hidden', !FEEDBACK_URL || !msg || !game.revealed); }
 function nextQ() {
   closeFacts(); clearNbrs(); dnTarget = 0; DN.live = true; DN.play = false;
   if (game.i >= game.deck.length) return endRound();
   const raw = game.deck[game.i], c = itemOf(raw);
   if (!c) { game.deck.splice(game.i, 1); if (game.turnOf) game.turnOf.splice(game.i, 1); return nextQ(); }
-  FAM.cur = game.turnOf ? FAM.players[game.turnOf[game.i]] : null; famBar(); $('#skip').classList.toggle('hidden', !!game.turnOf || game.mode === 'daily' || CH.active); updateScore(); // not on this map any more
+  FAM.cur = game.turnOf ? FAM.players[game.turnOf[game.i]] : null; famBar(); $('#skip').classList.toggle('hidden', !!game.turnOf || game.mode === 'daily' || CH.active); $('#studyBtn').classList.toggle('hidden', STUDY.on || game.i > 0 || game.done > 0 || !stOk()); updateScore(); // not on this map any more
   const fq = raw.includes('~') ? raw.slice(0, raw.indexOf('~')) : null;
   game.cur = c; game.raw = raw; game.tries = 0; game.hints = 0; game.revealed = false; game.hit = null;
   game.q = fq || (c.ph ? 'phys' : c.cat ? (game.mode === 'findw' ? 'findw' : 'wonder') : game.mode === 'mixed' ? (Math.random() < 0.5 ? 'globe' : 'flags') : game.mode);
@@ -2811,12 +2833,12 @@ function nextQ() {
 }
 function reveal(gotIt, extra = '') {
   const c = game.cur; game.revealed = true;
-  const pts = gotIt ? Math.max(1, BASE - WRONG * game.tries - game.h.cost) : 0;
-  game.score += pts; game.streak = gotIt ? game.streak + 1 : 0;
+  const st = STUDY.on, pts = gotIt && !st ? Math.max(1, BASE - WRONG * game.tries - game.h.cost) : 0;
+  if (!st) { game.score += pts; game.streak = gotIt ? game.streak + 1 : 0; }
   if (!game.turnOf && game.streak > best.streak) { best.streak = game.streak; store.set('bestStreak', best.streak); }
-  game.done++; game.results.push({ id: game.raw, ok: gotIt, pts, q: game.q }); if (!game.turnOf) record(game.q, c.id, gotIt, pts === BASE);
+  if (!st) { game.done++; game.results.push({ id: game.raw, ok: gotIt, pts, q: game.q }); if (!game.turnOf) record(game.q, c.id, gotIt, pts === BASE); }
   $('#choices').classList.add('hidden');
-  if (!gotIt && !game.turnOf && game.mode !== 'daily' && !CH.active) { const at = Math.min(game.deck.length, game.i + 5); game.deck.splice(at, 0, game.raw); }
+  if (!st && !gotIt && !game.turnOf && game.mode !== 'daily' && !CH.active) { const at = Math.min(game.deck.length, game.i + 5); game.deck.splice(at, 0, game.raw); }
   updateScore();
   if (game.turnOf) setTimeout(() => famAfterReveal(gotIt, pts), 0); // after the reveal below has set up the buttons
   if (game.q === 'tz') return tzReveal(gotIt, pts);
@@ -2864,8 +2886,8 @@ function reveal(gotIt, extra = '') {
   setTimeout(() => { if (game.cur !== c || !game.revealed) return; showFacts(c); if (cp) pin(cp.at); }, reduce ? 0 : 700);
   $('#qbtns').classList.add('hidden'); $('#nbtns').classList.remove('hidden'); $('#fnext').classList.remove('hidden'); $('#flagq').style.display = 'none'; $('#sq').style.display = 'none'; $('#clues').innerHTML = ''; showTiles(true);
   const sq = game.q === 'script' && scrOf(c);
-  const said = sq ? `${sq.t} (${sq.rom}) is ${c.name}` : game.q === 'capq' ? capSaid(c) : cp ? `${cp.name} is the capital of ${c.name}` : game.q === 'findc' ? (gotIt ? `That's ${c.name}` : `Here is ${c.name}`) : null;
-  setFb(gotIt ? `Yes! ${said || c.name}. +${pts}${extra ? ' · ' + extra : ''}` : `${said ? said + '.' : `That was ${c.name}.`} It will come back later in this round.`, gotIt ? 'good' : 'bad');
+  const said = sq ? `${sq.t} (${sq.rom}) is ${c.name}` : game.q === 'capq' ? capSaid(c) : cp ? `${cp.name} is the capital of ${countryThe(c.name)}` : game.q === 'findc' ? (gotIt ? `That's ${countryThe(c.name)}` : `Here is ${countryThe(c.name)}`) : null;
+  setFb(gotIt ? `Yes! ${said || c.name}. +${pts}${extra ? ' · ' + extra : ''}` : `${said ? said + '.' : `That was ${countryThe(c.name)}.`} It will come back later in this round.`, gotIt ? 'good' : 'bad');
   $('#next').focus({ preventScroll: true });
   game.i++;
 }
@@ -2970,7 +2992,7 @@ function findHints(c, q) {
   if (c.hist) { const tl = (c.today || []).filter(([id]) => NOW.byId[id]).slice(0, 3).map(([id]) => NOW.byId[id].name); if (tl.length) H.push({ cost: 2, label: "On today's map", text: `Today this land lies in ${andList(tl)}.` }); }
   else { const nb = (c.borders || []).filter((b) => byId[b]); H.push({ cost: 2, label: 'Neighbour', text: nb.length ? `${q === 'findcap' ? 'Its country' : 'It'} borders ${byId[rnd(nb)].name}.` : `${q === 'findcap' ? 'Its country' : 'It'} has no land border with any other country.` }); }
   H.push({ cost: 2, label: 'Where on the globe', text: 'The globe has turned towards it.', act: () => { const j = () => (Math.random() - 0.5) * 12; flyTo(c.label[0] + j(), c.label[1] + j() * 0.5, 3.0, { ms: 1600 }); } });
-  if (q === 'findcap') H.push({ cost: 3, label: 'Country', text: `It is the capital of ${c.name}.` });
+  if (q === 'findcap') H.push({ cost: 3, label: 'Country', text: `It is the capital of ${countryThe(c.name)}.` });
   else H.push({ cost: 4, label: 'Outline', text: 'Its outline is now lit up. Click it.', act: () => { highlight(c.id); flyTo(c.label[0], c.label[1], distFor(c) + 0.6, { ms: 1400 }); } });
   return H;
 }
@@ -3061,11 +3083,12 @@ $('#hint').onclick = () => {
   $('#answer').focus({ preventScroll: true });
 };
 $('#reveal').onclick = () => reveal(false);
+$('#studyBtn').onclick = stStart; $('#stBack').onclick = () => stShow(STUDY.i - 1); $('#stGo').onclick = stGo;
 $('#skip').onclick = () => { game.deck.push(game.deck.splice(game.i, 1)[0]); nextQ(); };
-$('#next').onclick = nextQ; $('#next2').onclick = () => (game.mode === 'tour' ? tourStep(1) : nextQ());
+$('#next').onclick = goNext; $('#next2').onclick = () => (game.mode === 'tour' ? tourStep(1) : goNext());
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { closeFacts(); $('#about').classList.remove('open'); }
-  if (e.key === 'Enter' && game.revealed && document.activeElement !== $('#answer') && !BROWSE.has(game.mode) && game.mode !== 'tour') { e.preventDefault(); nextQ(); }
+  if (e.key === 'Enter' && game.revealed && document.activeElement !== $('#answer') && !BROWSE.has(game.mode) && game.mode !== 'tour') { e.preventDefault(); goNext(); }
   if (game.mode === 'tour' && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) && !$('#about').classList.contains('open')) {
     if (e.key === 'ArrowRight') { e.preventDefault(); tourStep(1); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); tourStep(-1); }
@@ -3077,7 +3100,7 @@ async function setMode(m) {
   if (m === 'quiz') m = $('#quiz').value;
   DAILY.replay = false;
   if (FAM.on && m === 'review') m = 'globe'; // review is personal: it follows one player's progress
-  clearNbrs(); clearShapes(); lbClear(); $('#sbtns').classList.toggle('hidden', m !== 'size');
+  clearNbrs(); clearShapes(); lbClear(); stEnd(); $('#sbtns').classList.toggle('hidden', m !== 'size');
   $('#dnbox').classList.toggle('hidden', m !== 'dn'); $('#wdbox').classList.toggle('hidden', m !== 'wdata'); $('#pjbox').classList.toggle('hidden', m !== 'proj'); $('#pjCv').classList.toggle('hidden', m !== 'proj'); document.body.classList.toggle('pj', m === 'proj'); $('#hoverTip').classList.add('hidden'); dnTarget = m === 'dn' ? 1 : 0; DN.play = false; DN.live = true;
   if (ERA && QUIZ.has(m) && (!ERA_OK.has(m) || $('#quiz').querySelector(`[value="${m}"]`).disabled)) m = 'globe';
   if (WTYPES.has(m) || m === 'findw' || m === 'review' || m === 'progress' || m === 'daily') { try { await loadWonders(); } catch (e) { setFb('Could not load the famous places: ' + e.message, 'bad'); m = 'globe'; } }
