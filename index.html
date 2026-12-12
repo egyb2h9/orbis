@@ -139,11 +139,11 @@ header{position:fixed;top:12px;left:12px;right:12px;display:flex;gap:10px;align-
 header>*{pointer-events:auto}
 .brand{font:700 22px/1 Sora,sans-serif;letter-spacing:.01em;padding:10px 14px;display:flex;align-items:center;gap:10px}
 .brand small{font:400 13px Figtree;color:var(--mute)}
-.tabs{display:flex;padding:4px;gap:4px}
-.tabs button{border:0;background:none;border-radius:10px;min-height:38px;padding:0 14px;color:var(--mute)}
+.tabs{display:flex;flex-wrap:wrap;padding:4px;gap:4px}
+.tabs button{border:0;background:none;border-radius:10px;min-height:38px;padding:0 14px;color:var(--mute);white-space:nowrap}
 .tabs button[aria-pressed=true]{background:rgba(143,211,255,.18);color:var(--ink)}
 .tabs select{min-height:38px;border:0;background:rgba(143,211,255,.08);border-radius:10px;padding:0 8px;font-size:15px;max-width:12.5em}
-.tabs select:disabled{opacity:.5}
+.tabs select:disabled{opacity:.5}#qcount{width:4.2em;min-height:38px;border:0;background:rgba(143,211,255,.08);border-radius:10px;padding:0 6px;font:inherit;font-size:15px;color:inherit;text-align:center}#qcount:disabled{opacity:.5}#qcount.hidden{display:none}
 #wq{display:none;margin:2px 0 12px;text-align:center}
 #wq img{display:block;margin:0 auto;max-height:min(240px,30vh);max-width:100%;border-radius:8px;box-shadow:0 8px 30px rgba(0,0,0,.5);background:#0a1428}
 #wq figcaption{margin-top:8px;font:600 16px/1.3 Sora;color:var(--ink)}
@@ -319,7 +319,8 @@ body.touring .score{display:none}
   <div class="brand glass">Orbis <small>name the country</small></div>
   <select id="era" aria-label="Time period"><option value="now">Today</option></select>
   <div class="tabs glass" role="group" aria-label="Game mode">
-    <button data-mode="quiz" aria-pressed="true" id="quizBtn">Quiz</button>
+    <button data-mode="daily" aria-pressed="false" title="The same 10 questions for everyone today">Daily</button>
+    <button data-mode="quiz" aria-pressed="true" id="quizBtn">Quiz on:</button>
     <select id="quiz" aria-label="What the quiz asks about">
       <optgroup label="Countries"><option value="globe">Globe</option><option value="flags">Flags</option><option value="mixed">Globe and flags</option><option value="script">Writing systems</option><option value="nbrs">Neighbours</option><option value="capq">Capitals</option></optgroup>
       <optgroup label="Famous places"><option value="art">Famous art</option><option value="arch">Famous architecture</option><option value="nature">Famous nature</option></optgroup>
@@ -331,7 +332,7 @@ body.touring .score{display:none}
       <optgroup label="Puzzles"><option value="journey">Border journeys</option></optgroup>
       <optgroup label="Practice"><option value="review">Review what's due</option></optgroup>
     </select>
-    <button data-mode="daily" aria-pressed="false" title="The same 10 questions for everyone today">Daily</button>
+    <input id="qcount" type="number" min="1" step="1" inputmode="numeric" aria-label="Number of questions" title="How many questions: type a smaller number for a shorter quiz">
     <button data-mode="tour" aria-pressed="false">Tour</button>
     <button data-mode="explore" aria-pressed="false">Explore</button>
     <button data-mode="size" aria-pressed="false">True size</button>
@@ -344,7 +345,7 @@ body.touring .score{display:none}
   <label class="chk glass"><input type="checkbox" id="terr"> <span>Territories<span class="long"> too</span></span></label>
   <label class="chk glass hidden" id="peopleWrap" title="Show the lands of peoples and nations as well as states"><input type="checkbox" id="peopleChk" checked> <span>Peoples<span class="long"> and nations</span></span></label>
   <label class="chk glass" title="Keep the globe zoomed out when it turns to a place, so you can see the neighbours"><input type="checkbox" id="zoomFar"> <span><span class="long">Stay zoomed out</span><span class="short">Zoomed out</span></span></label>
-  <button class="glass" id="famBtn" aria-pressed="false" title="Take turns with 2 to 4 players on this device">Players</button>
+  <button class="glass" id="famBtn" aria-pressed="false" title="Take turns with 2 to 6 players on this device">Players</button>
   <label class="chk glass" id="easyWrap" title="For younger players: bigger, better-known countries, and four answers to pick from"><input type="checkbox" id="easy"> <span>Easy<span class="long"> level</span></span></label>
   <button class="glass" id="infoBtn" aria-label="About Orbis">About</button>
   <button class="glass" id="aboutBtn" aria-label="Where the facts come from">Data</button>
@@ -405,7 +406,7 @@ body.touring .score{display:none}
     <li><b>Easy level:</b> for younger players. Every question shows four names to pick from (typing still works), and the country quizzes (the globe, flags, find countries and find capitals) use only the better-known countries: in each region, the quarter of its countries that are largest by area and the quarter with the most people. That makes 66 countries, from every part of the world. Writing systems, famous places, animals, instruments, textiles and past periods keep all their items, since the picture and the four names already make them easier.</li>
     <li><b>Find it and capitals:</b> in Find it, the game names a place and you click it on the globe. Very small countries, capitals by the sea and places offshore (such as the Great Barrier Reef) also count from a click close by. Capital locations are the coordinates given in each capital's English Wikipedia article, December 2026, each checked to fall inside its own country. Where a country has more than one capital, the quiz asks about the first one listed.</li>
     <li><b>Daily challenge:</b> ten questions a day, worked out from the date alone, so everyone who plays on the same date gets the same ones, in the same order. They mix the globe, flags, capitals, finding places, famous places, rivers, mountains and deserts, and writing systems; the first three use better-known countries, and the countries are spread across the regions. It always uses today's map and every country, whatever the settings; Easy adds answer buttons and is shown in your result. Only your first try each day is kept, in this browser. Sharing copies a short text with your score and a coloured square for each question; nothing is sent anywhere unless you paste it.</li>
-    <li><b>Family turns:</b> press Players to take turns with 2 to 4 people on one device, in any quiz except Review. Each player gets the same number of questions, and anyone can be on Easy, which picks their questions from the easier list and gives them four answers to choose from. A missed question does not come back, so every player gets fresh ones. Family games are not saved to the progress on the device, and names are kept only in this browser.</li>
+    <li><b>Family turns:</b> press Players to take turns with 2 to 6 people on one device, in any quiz except Review. Each player gets the same number of questions, and anyone can be on Easy, which picks their questions from the easier list and gives them four answers to choose from. A missed question does not come back, so every player gets fresh ones. Family games are not saved to the progress on the device, and names are kept only in this browser.</li>
     <li><b>Your progress:</b> your results are saved only in this browser on this device, and never sent anywhere. Clearing your browser's site data, or "Clear my progress", removes them.</li>
     <li><b>Famous places:</b> 156 works of art, buildings and natural sites, chosen by hand to cover every part of the world. Africa, Asia, Europe and the Americas have 10 to 15 places each in every list, and Oceania, with far fewer countries, has 4 to 6. (The moai of Rapa Nui and Hawaiian feather cloaks count under the Americas, because Chile and the United States govern those islands today.) Among art and buildings with a named maker, half are by women; for buildings, a woman who commissioned or paid for it (such as Fatima al-Fihri, who founded al-Qarawiyyin) counts. Art is placed where it was made, not where it is kept now; the facts panel says where it is kept, and notes where return is being asked for. The short descriptions are from the English Wikipedia articles (CC BY-SA 4.0), December 2026. Photos are from Wikimedia Commons, reduced in size; each one's author and licence are shown under it, with a link to its Commons page.</li>
     <li><b>Time periods, 1900–1990:</b> borders from <a href="https://icr.ethz.ch/data/cshapes/">CShapes 2.0</a> (Schvitz, Girardin, Rüegger, Weidmann, Cederman and Gleditsch, ETH Zürich; CC BY-NC-SA 4.0), a research dataset of states and colonies since 1886. Each map shows one day, given under the period picker. Which places were independent follows the Gleditsch and Ward list of states. Colonial status, names and capitals at the time were checked by hand. CShapes often gives a colony its present-day capital, so those were corrected (Lagos, not Abuja, for Nigeria in 1914). On these maps the quiz asks about every state and colony.</li>
@@ -452,7 +453,7 @@ body.touring .score{display:none}
 <div id="players" role="dialog" aria-label="Family turns"><div class="glass">
   <h3>Family turns</h3>
   <p>Take turns on one device: each question goes to the next player. Anyone can play on Easy, with bigger, better-known places and four answers to pick from.</p>
-  <p class="flab">How many players?</p><div class="row seg" id="famN"><button type="button" data-n="1">Just me</button><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button><button type="button" data-n="4">4</button></div>
+  <p class="flab">How many players?</p><div class="row seg" id="famN"><button type="button" data-n="1">Just me</button><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button><button type="button" data-n="4">4</button><button type="button" data-n="5">5</button><button type="button" data-n="6">6</button></div>
   <div id="famRows"></div>
   <p class="flab">Questions for each player</p><div class="row seg" id="famEach"><button type="button" data-e="3">3</button><button type="button" data-e="5">5</button><button type="button" data-e="10">10</button></div>
   <p class="src">Family games are not saved to anyone's progress. Names are kept only on this device.</p>
@@ -507,8 +508,8 @@ const EASY = new Set();
   for (const L of Object.values(by)) { const k = Math.max(4, Math.round(L.length / 4));
     L.slice().sort((a, b) => b.area - a.area).slice(0, k).forEach((c) => EASY.add(c.id));
     L.filter((c) => c.pop).sort((a, b) => b.pop.v - a.pop.v).slice(0, k).forEach((c) => EASY.add(c.id)); } }
-const FAM_COL = ['#ffc24d', '#6fe0ff', '#ff8ad8', '#7ee08a'];
-const FAM = (() => { const f = store.get('fam', {}); return { on: false, cur: null, form: null, n: f.n || 2, each: f.each || 5, players: [0, 1, 2, 3].map((k) => ({ name: (f.players && f.players[k] && f.players[k].name) || `Player ${k + 1}`, easy: !!(f.players && f.players[k] && f.players[k].easy), score: 0, streak: 0, right: 0, turns: 0 })) }; })();
+const FAM_COL = ['#ffc24d', '#6fe0ff', '#ff8ad8', '#7ee08a', '#ff9550', '#b39dff'];
+const FAM = (() => { const f = store.get('fam', {}); return { on: false, cur: null, form: null, n: f.n || 2, each: f.each || 5, players: [0, 1, 2, 3, 4, 5].map((k) => ({ name: (f.players && f.players[k] && f.players[k].name) || `Player ${k + 1}`, easy: !!(f.players && f.players[k] && f.players[k].easy), score: 0, streak: 0, right: 0, turns: 0 })) }; })();
 const easy = () => (FAM.on && FAM.cur ? FAM.cur.easy : $('#easy').checked); // in family turns, the player whose turn it is
 
 // ---------- geometry decode ----------
@@ -1686,7 +1687,7 @@ function tzReveal(gotIt, pts) {
   $('#next').focus({ preventScroll: true }); game.i++;
 }
 // ---------- family turns ----------
-// 2 to 4 players share one device. Each question goes to the next player; anyone can be on Easy, which gives
+// 2 to 6 players share one device. Each question goes to the next player; anyone can be on Easy, which gives
 // them questions from the easy list and four answers to pick from. Family games are not saved to progress.
 function famDeck() {
   const P = FAM.players.slice(0, FAM.n), idOf = (c) => (typeof c === 'string' ? c : c.id);
@@ -1897,12 +1898,24 @@ function choiceButtons(names) {
   box.classList.remove('hidden');
 }
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+// The box beside the quiz menu: it shows how many questions the chosen quiz has, and a smaller number gives a shorter quiz.
+// Daily (always 10), family turns (questions for each player) and practice rounds don't use it.
+const QC = { custom: null, max: 0 };
+function qcSet(max) {
+  const box = $('#qcount'), off = !max;
+  QC.max = max; box.disabled = off; box.max = max || '';
+  box.value = off ? '' : QC.custom && QC.custom < max ? QC.custom : max;
+  box.title = off ? (game.mode === 'daily' ? 'The daily challenge always has 10 questions' : FAM.on ? 'In family turns, choose questions for each player under Players' : '') : `How many questions: up to ${max}. Type a smaller number for a shorter quiz.`;
+  return off ? 0 : +box.value;
+}
 function startRound(list) {
   if (game.mode === 'daily' && !list) DAILY.key = dayKey();
   const fam = FAM.on && !list && game.mode !== 'review' && game.mode !== 'daily' ? famDeck() : null;
   const src = fam ? fam.deck : list || poolFor(), ids = src.map((c) => (typeof c === 'string' ? c : c.id));
   game.turnOf = fam ? fam.turn : null; FAM.cur = null;
-  game.deck = fam ? ids : (game.mode === 'review' || game.mode === 'daily') && !list ? ids : shuffle(ids); game.i = 0; game.done = 0; game.score = 0; game.streak = 0; game.results = [];
+  game.deck = fam ? ids : (game.mode === 'review' || game.mode === 'daily') && !list ? ids : shuffle(ids);
+  if (!fam && !list && game.mode !== 'daily') game.deck = game.deck.slice(0, qcSet(game.deck.length)); else qcSet(0);
+  game.i = 0; game.done = 0; game.score = 0; game.streak = 0; game.results = [];
   $('#summary').classList.remove('open'); updateScore();
   if (!game.deck.length) { closeFacts(); highlight(null); game.cur = null; $('#choices').classList.add('hidden'); $('#ptext').textContent = 'Nothing to ask here'; $('#pnote').textContent = ''; $('#flagq').style.display = 'none'; $('#qbtns').classList.add('hidden'); setFb(game.mode === 'review' ? 'Nothing is due for review here yet. Play any quiz: what you miss comes back here straight away, and what you know comes back after a few days, then weeks, to check it has stuck.' : `This region has no places in the quiz for ${ERA ? ERA.label : 'today'}. Pick "Whole world" or another region.`); return; }
   nextQ();
@@ -2273,7 +2286,7 @@ async function setMode(m) {
   else if (tr) startTour();
   else if (m === 'daily') { $('#go').textContent = 'Check'; dailyIntro(); }
   else { $('#go').textContent = 'Check'; startRound(); }
-  if (!QUIZ.has(m)) { game.turnOf = null; FAM.cur = null; $('#skip').classList.remove('hidden'); } famBar();
+  if (!QUIZ.has(m)) { game.turnOf = null; FAM.cur = null; $('#skip').classList.remove('hidden'); qcSet(0); } famBar();
 }
 // ---------- progress and review ----------
 // Each record is [box, day last asked, times asked, times right]. Box 0 = missed last time; 1-2 = learning;
@@ -2438,7 +2451,13 @@ $('#tplay').onclick = () => (tour.playing ? pauseTour('Paused. Press Play to car
 $('#tnext').onclick = () => tourStep(1); $('#tprev').onclick = () => tourStep(-1);
 document.addEventListener('visibilitychange', () => { if (document.hidden) pauseTour('Paused while you were away. Press Play to carry on.'); });
 document.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => setMode(b.dataset.mode)));
-$('#quiz').onchange = () => setMode($('#quiz').value);
+$('#quiz').onchange = () => { QC.custom = null; setMode($('#quiz').value); };
+$('#qcount').onchange = () => {
+  const v = Math.round(+$('#qcount').value), max = +$('#qcount').max || 1;
+  QC.custom = v >= 1 && v < max ? v : null; // a full-length quiz needs no custom number
+  if (QUIZ.has(game.mode) && game.mode !== 'daily') startRound(); else qcSet(QC.max);
+};
+$('#qcount').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); $('#qcount').blur(); } });
 $('#peopleChk').checked = showPeople;
 $('#peopleChk').onchange = () => {
   showPeople = $('#peopleChk').checked; store.set('people', showPeople);
