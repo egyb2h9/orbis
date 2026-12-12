@@ -1,0 +1,134 @@
+// Build data/wonders.json and data/wonders/*.jpg from the fetched Wikipedia/Commons data (wonders-fetch.mjs).
+// usage: node wonders-build.mjs <wonders.json from wonders-fetch> [--images]
+// Dates and display names are set by hand here, each checked against the Wikipedia article.
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import { execFileSync } from 'node:child_process';
+import { THEN } from './wonders-eras.mjs';
+const src = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+const withImages = process.argv.includes('--images');
+const root = new URL('../data/', import.meta.url);
+
+const NAME = {
+  'Twyfelfontein': 'Twyfelfontein rock engravings', 'Nkisi': 'Nkisi power figures', 'Ajanta Caves': 'Ajanta Caves paintings',
+  'Copán': 'Copán stone carvings', 'Ubirr': 'Ubirr rock art', 'Malagan': 'Malagan carvings', 'Dong Son drum': 'Đông Sơn drums',
+  'Ayn Ghazal statues': 'ʿAin Ghazal statues', 'Rock-Hewn Churches, Lalibela': 'Rock-hewn churches of Lalibela',
+  'University of al-Qarawiyyin': 'Al-Qarawiyyin mosque and university', 'Rani ki vav': 'Rani ki Vav', 'Taputapuatea marae': 'Taputapuātea marae',
+  "Ha'amonga 'a Maui": 'Haʻamonga ʻa Maui', 'Aqua (Chicago)': 'Aqua tower', 'Christ the Redeemer (statue)': 'Christ the Redeemer',
+  'Dallol (hydrothermal system)': 'Dallol', 'Pitons (Saint Lucia)': 'The Pitons', 'Cenote': 'Cenotes of the Yucatán',
+  'Tsingy de Bemaraha National Park': 'Tsingy de Bemaraha', 'Plitvice Lakes National Park': 'Plitvice Lakes', 'Torres del Paine National Park': 'Torres del Paine',
+  'Judith Slaying Holofernes (Artemisia Gentileschi, Florence)': 'Judith Slaying Holofernes', 'Self-portrait by Judith Leyster': 'Self-portrait',
+  'The Cradle (painting)': 'The Cradle', 'Three Girls (painting)': 'Three Girls', 'Twelve Prophets of Aleijadinho': 'The Twelve Prophets',
+  'Kilwa Kisiwani': 'Kilwa Kisiwani', 'Mortuary Temple of Hatshepsut': 'Temple of Hatshepsut', 'Lake Retba': 'Lake Retba (the Pink Lake)',
+};
+const DATE = { // only where the date is well established
+  'Mask of Tutankhamun': 'about 1323 BCE', 'Nefertiti Bust': 'about 1345 BCE', 'Benin Bronzes': 'from the 1200s onwards',
+  'Lydenburg Heads': 'about 500 CE', "Tassili n'Ajjer": 'this painting about 6000–4000 BCE', 'Garima Gospels': '300s–600s CE',
+  'Djenné-Djenno': '1200s–1400s', 'Virgil Mosaic': '200s CE', 'The Great Wave off Kanagawa': 'about 1831',
+  'Along the River During the Qingming Festival': 'early 1100s', 'Terracotta Army': 'about 210 BCE', 'Shin Saimdang': '1500s',
+  'Three Girls (painting)': '1935', 'Ajanta Caves': '100s BCE to about 480 CE', 'Shahnameh of Shah Tahmasp': 'about 1522–1525',
+  'Standard of Ur': 'about 2600 BCE', 'Ayn Ghazal statues': '7200–6250 BCE', 'Dong Son drum': 'about 600 BCE to 200s CE', 'Afrasiab murals': '600s CE',
+  'Mona Lisa': '1503–1519', 'Judith Slaying Holofernes (Artemisia Gentileschi, Florence)': 'about 1620', 'The Starry Night': '1889',
+  'The Cradle (painting)': '1872', 'The Scream': '1893', 'Hilma af Klint': '1907', 'Girl with a Pearl Earring': 'about 1665',
+  'Self-portrait by Judith Leyster': 'about 1633', 'Las Meninas': '1656', 'Käthe Kollwitz': '1893–1897', 'Lascaux': 'about 17,000 years ago',
+  'Aztec sun stone': 'about 1502–1521', 'Nazca Lines': '500 BCE to 500 CE', 'Twelve Prophets of Aleijadinho': '1800–1805', 'American Gothic': '1930',
+  "The Child's Bath": '1893', 'Harriet Powers': '1886', 'Emily Carr': '1929', 'Moai': '1250–1500',
+  'Great Pyramid of Giza': 'about 2560 BCE', 'Mortuary Temple of Hatshepsut': '1400s BCE', 'Great Mosque of Djenné': 'today\'s building 1907',
+  'Rock-Hewn Churches, Lalibela': 'late 1100s and early 1200s', 'Great Zimbabwe': '1000s–1400s', 'University of al-Qarawiyyin': 'founded 857–859',
+  'Royal Palaces of Abomey': '1600s–1800s', 'Great Mosque of Kairouan': 'founded 670, rebuilt in the 800s', 'Taj Mahal': 'begun 1631',
+  "Humayun's tomb": 'begun 1558', 'Rani ki vav': '1000s', 'Summer Palace': 'rebuilt 1888', 'Angkor Wat': '1113–1150', 'Great Wall of China': '600s BCE to 1600s CE',
+  'Borobudur': '800s', 'Burj Khalifa': '2004–2010', 'Guangzhou Opera House': 'opened 2010', 'Himeji Castle': 'main keep finished 1609', 'Hagia Sophia': '532–537',
+  'Bait Ur Rouf Mosque': '2012', 'Colosseum': '70–80 CE', 'Parthenon': '447–432 BCE', 'Sagrada Família': 'begun 1882, still being built',
+  'Eiffel Tower': '1887–1889', 'Stonehenge': 'about 3000–2000 BCE', 'Alhambra': 'mostly 1200s–1300s', 'Château de Chenonceau': '1514–1522, added to later',
+  'Schönbrunn Palace': 'rebuilt 1740s–1750s', 'Winter Palace': '1754–1762', 'London Aquatics Centre': '2011', 'E-1027': '1926–1929',
+  'Machu Picchu': '1400s', 'Chichen Itza': 'about 600–1200 CE', 'Christ the Redeemer (statue)': '1922–1931', 'São Paulo Museum of Art': '1968',
+  'Fallingwater': '1936–1939', 'Hearst Castle': '1919–1947', 'Aqua (Chicago)': '2009', 'Las Lajas Sanctuary': '1916–1949', 'Habitat 67': '1967',
+  'Santa Catalina Monastery': 'founded 1579', 'Sydney Opera House': 'finished 1973', "Ha'amonga 'a Maui": '1200s',
+};
+const BY = { // fuller credits, from the Wikipedia articles
+  'Burj Khalifa': [['Adrian Smith, of Skidmore, Owings & Merrill', 'm']],
+  'Christ the Redeemer (statue)': [['Paul Landowski (sculptor)', 'm'], ['Heitor da Silva Costa (engineer)', 'm']],
+  'E-1027': [['Eileen Gray', 'f'], ['Jean Badovici', 'm']],
+  "Humayun's tomb": [['Mirak Mirza Ghiyas', 'm'], ['Sayyid Muhammad', 'm']],
+};
+// Animals: the IUCN Red List status from each article's infobox (animal-status.mjs). Not shown for subspecies and
+// local populations, whose infobox can give the whole species' status instead.
+const STATUS = fs.existsSync(new URL('animal-status.json', import.meta.url)) ? JSON.parse(fs.readFileSync(new URL('animal-status.json', import.meta.url), 'utf8')) : {};
+const SUBSP = new Set(['Giant sable antelope', 'Asiatic lion', 'Asiatic cheetah', 'Gobi bear', 'Kri-kri', 'Cyprus mouflon', 'Marsican brown bear', 'Svalbard reindeer', 'Kiwi (bird)']);
+const IUCN = { LC: 'Least concern', NT: 'Near threatened', VU: 'Vulnerable', EN: 'Endangered', CR: 'Critically endangered', EW: 'Extinct in the wild' };
+const NOTE = {
+  'Asiatic lion': 'Lions once lived across south-west Asia. In Asia they now survive only in and around the Gir Forest in India.',
+  'Asiatic cheetah': 'It once lived from Arabia to India, but now survives only in Iran; fewer than 50 were thought to be left in 2017.',
+  'Red wolf': 'It once lived across the south-eastern United States. The only wild red wolves today are in eastern North Carolina.',
+  'Axolotl': 'Almost gone from the wild, but kept as a pet and in laboratories around the world.',
+  'Kiwi (bird)': 'There are five species of kiwi, and all of them live only in New Zealand.',
+  'Gobi bear': 'A rare kind of brown bear that lives in the desert.',
+  'Parthenon': 'Many of its sculptures were removed in the early 1800s and are in the British Museum, London; Greece has asked for them back.',
+  'Royal Palaces of Abomey': 'French troops took the palace treasures in 1892; France returned 26 of them to Benin in 2021.',
+};
+function clean(t) {
+  let s = t.replace(/\s+/g, ' ').replace(/^Wadi Rum \(Arabic:[^,]*,[^,]*, known also as /, 'Wadi Rum, known also as ');
+  for (let i = 0; i < 3; i++) s = s.replace(/\s*\(([^()]*)\)/g, (m, inner) => (/[:;]|^[\s,;–-]*$|^\s+[A-Zə\s-]+$|pronunciation|[^\u0000-\u024F\u1E00-\u1EFF\s.,'’ʻʿ–-]/.test(inner) ? '' : m));
+  const sents = s.split(/(?<=[.!?])\s+(?=[A-Z"'‘“(ʻʿ])/).map((x) => x + ' ');
+  let out = '';
+  for (const x of sents) { if (out && (out + x).length > 430) break; out += x; if (out.length > 220) break; }
+  return out.trim().replace(/\s+,/g, ',');
+}
+const SENT = { 'Kiwi (bird)': 'the kiwi', "Queen Alexandra's birdwing": "Queen Alexandra's birdwing",
+  // instruments and textiles: how each is named mid-sentence ("the kora comes from ...")
+  'Kora (instrument)': 'the kora', 'Mbira': 'the mbira', 'Krar': 'the krar', 'Valiha': 'the valiha', 'Sintir': 'the sintir', 'Mvet': 'the mvet',
+  'Sitar': 'the sitar', 'Erhu': 'the erhu', 'Koto (instrument)': 'the koto', 'Gamelan': 'gamelan', 'Morin khuur': 'the morin khuur', 'Duduk': 'the duduk',
+  'Balalaika': 'the balalaika', 'Bouzouki': 'the bouzouki', 'Hardanger fiddle': 'the Hardanger fiddle', 'Uilleann pipes': 'the uilleann pipes', 'Kantele': 'the kantele', 'Bandura': 'the bandura',
+  'Charango': 'the charango', 'Steelpan': 'the steelpan', 'Berimbau': 'the berimbau', 'Cuatro (Venezuela)': 'the Venezuelan cuatro', 'Tres (instrument)': 'the tres cubano', 'Cajón': 'the cajón',
+  'Didgeridoo': 'the didgeridoo', 'Kundu drum': 'the kundu', 'Lali (drum)': 'the lali', 'Taonga pūoro': 'taonga pūoro',
+  'Bògòlanfini': 'bògòlanfini', 'Adire (textile art)': 'adire', 'Kuba textiles': 'Kuba raffia cloth', 'Shweshwe': 'shweshwe',
+  'Batik': 'batik', 'Persian carpet': 'Persian carpets', 'Shibori': 'shibori', 'Banarasi sari': 'the Banarasi sari', 'Piña': 'piña cloth', 'Suzani (textile)': 'suzani embroidery',
+  'Harris Tweed': 'Harris Tweed', 'Brussels lace': 'Brussels lace', 'Aubusson tapestry': 'Aubusson tapestry', 'Vyshyvanka': 'the vyshyvanka',
+  'Mola (art form)': 'the mola', 'Navajo weaving': 'Navajo weaving', 'Huipil': 'the huipil', 'Ñandutí': 'ñandutí lace', 'Arpillera': 'the arpillera', 'Cowichan sweater': 'the Cowichan sweater',
+  'Tivaevae': 'tīvaevae quilting', 'ʻIe tōga': 'the ʻie tōga', 'Māori traditional textiles': 'the korowai' };
+const PLURAL = new Set(['Uilleann pipes', 'Taonga pūoro', 'Persian carpet']);
+function inSentence(w) {
+  if (SENT[w.wiki]) return SENT[w.wiki];
+  const m = w.extract.match(/^(The )?(.+?)(?= \(| is | are |,)/);
+  if (!m) return w.name || w.title;
+  return (m[1] ? 'the ' : '') + m[2].split(' or ')[0];
+}
+const slug = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const out = [], tmp = process.env.TMPDIR_ORBIS || path.join(os.tmpdir(), 'orbis-wimg-raw');
+if (withImages) fs.mkdirSync(tmp, { recursive: true });
+const UA = 'OrbisGeographyQuiz/1.0 (educational globe game)';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+for (const w of src) {
+  const id = w.cat + '-' + slug(w.work || w.name || w.wiki);
+  const f = w.file;
+  if (withImages && !fs.existsSync(`${tmp}/${id}.img`)) {
+    for (let t = 0; t < 8; t++) {
+      const r = await fetch(f.thumb, { headers: { 'User-Agent': UA } });
+      if (r.ok) { fs.writeFileSync(`${tmp}/${id}.img`, Buffer.from(await r.arrayBuffer())); break; }
+      const ra = +r.headers.get('retry-after') || 15 * (t + 1); process.stderr.write(` [${r.status} ${ra}s] `); await sleep(ra * 1000);
+    }
+    process.stderr.write('.'); await sleep(1200);
+  }
+  out.push({
+    id, cat: w.cat, name: w.work || w.name || NAME[w.wiki] || w.title, wiki: w.title, c: w.c, at: w.at, place: w.place,
+    by: BY[w.wiki] || w.by, pat: w.pat, kept: w.kept, note: w.note || NOTE[w.wiki], status: w.cat === 'animal' && !SUBSP.has(w.wiki) && STATUS[w.wiki] && STATUS[w.wiki].system === 'IUCN3.1' ? IUCN[STATUS[w.wiki].status] : undefined, date: DATE[w.wiki], about: clean(w.extract),
+    then: THEN[w.title], sent: ['animal', 'instrument', 'textile'].includes(w.cat) ? inSentence(w) : undefined, pl: PLURAL.has(w.wiki) || undefined, img: `data/wonders/${id}.jpg`,
+    credit: { artist: (f.artist || '').replace(/\s+/g, ' ').slice(0, 120) || 'unknown', license: f.license, licenseUrl: f.licenseUrl, page: f.page },
+  });
+}
+fs.writeFileSync(new URL('wonders.json', root), JSON.stringify(out));
+if (withImages) {
+  // System.Drawing reads by content, so the .img extension is fine
+  const res = execFileSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', new URL('resize.ps1', import.meta.url).pathname.replace(/^\//, ''), tmp, new URL('wonders/', root).pathname.replace(/^\//, ''), '760', '560', '72'], { encoding: 'utf8' });
+  console.log(res.split('\n').length - 1, 'images resized');
+}
+// balance report
+const tally = {};
+for (const w of out) {
+  const reg = w.c.map((id) => id);
+  const t = (tally[w.cat] ||= { n: 0, f: 0, m: 0, anon: 0 }); t.n++;
+  const ppl = [...(w.by || []), ...(w.pat ? [w.pat] : [])];
+  if (!ppl.length) t.anon++; else if (ppl.some((p) => p[1] === 'f')) t.f++; else t.m++;
+}
+console.log(JSON.stringify(tally));

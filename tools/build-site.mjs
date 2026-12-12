@@ -1,0 +1,72 @@
+// Builds the public website copy of Orbis into ./site, ready to upload to Cloudflare Pages.
+// Usage: node tools/build-site.mjs
+//
+// index.html stays the one source (it is also what the claude.ai artifact serves). For the website this script:
+//  - moves the inline game script into app.js, so the security policy can forbid every inline script;
+//  - makes the daily challenge share its own web address instead of the claude.ai link;
+//  - updates the hosting line in the About panel;
+//  - adds a favicon, share-preview tags, robots.txt and _headers (the security headers Cloudflare Pages sends);
+//  - copies data/ and vendor/.
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const out = path.join(root, 'site');
+let html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const swap = (a, b, what) => { if (html.split(a).length !== 2) throw new Error(`build-site: could not find ${what}; update tools/build-site.mjs`); html = html.replace(a, () => b); };
+
+// 1. the game script, moved out of the page
+const m = html.match(/<script type="module">\n?([\s\S]*?)<\/script>/);
+if (!m || (html.match(/<script/g) || []).length !== 1) throw new Error('build-site: expected exactly one inline module script');
+let js = m[1];
+const shareLine = "const SHARE_URL = 'https://claude.ai/artifact/NKPqpunjcKeodM54rEzpzp';";
+if (!js.includes(shareLine)) throw new Error('build-site: SHARE_URL line not found');
+js = js.replace(shareLine, "const SHARE_URL = location.origin + '/'; // the website shares its own address");
+const ver = crypto.createHash('sha256').update(js).digest('hex').slice(0, 10); // changes whenever the script does, so browsers never mix old and new
+html = html.replace(m[0], () => `<script type="module" src="app.js?v=${ver}"></script>`);
+
+// 2. About panel: who hosts it now
+swap('<li>The page is hosted on claude.ai, by Anthropic, whose own privacy policy covers the hosting.</li>',
+  "<li>The website is delivered by Cloudflare, which handles visitors' IP addresses to send the pages and to block attacks, under its own privacy policy. Orbis itself never sees or keeps them.</li>", 'the hosting line in the About panel');
+
+// 3. favicon and share previews (shown when someone pastes the link into a message)
+const desc = 'A free geography game on a 3D globe: name countries, flags, capitals, rivers and famous places, explore old maps, and play the daily challenge. No ads, no tracking.';
+swap('<title>Orbis: a globe geography quiz</title>', `<title>Orbis: a globe geography quiz</title>
+<meta name="description" content="${desc}">
+<meta property="og:title" content="Orbis: a globe geography quiz">
+<meta property="og:description" content="${desc}">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#06101f">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">`, 'the title');
+html = html.replace(/<meta name="claude:search"[^>]*>\n?/, '');
+
+// 4. write it all
+fs.rmSync(out, { recursive: true, force: true });
+fs.mkdirSync(out);
+fs.writeFileSync(path.join(out, 'index.html'), html);
+fs.writeFileSync(path.join(out, 'app.js'), js);
+for (const d of ['data', 'vendor']) fs.cpSync(path.join(root, d), path.join(out, d), { recursive: true });
+fs.writeFileSync(path.join(out, 'favicon.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#0d2a52" stroke="#8fd3ff" stroke-width="3"/><ellipse cx="32" cy="32" rx="13" ry="29" fill="none" stroke="#8fd3ff" stroke-width="2.5"/><path d="M4 32h56M9 18h46M9 46h46" stroke="#8fd3ff" stroke-width="2.5"/><circle cx="41" cy="24" r="5" fill="#ffc24d"/></svg>\n`);
+fs.writeFileSync(path.join(out, 'robots.txt'), 'User-agent: *\nAllow: /\n');
+
+// Security headers. Only this site's own files may run or load; inline styles are allowed (the page uses them),
+// inline scripts are not. Flags are drawn from blob: URLs made in the page. The site cannot be framed by others.
+const csp = ["default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self' blob: data:", "font-src 'self'",
+  "connect-src 'self'", "media-src 'none'", "object-src 'none'", "worker-src 'none'", "frame-src 'none'", "frame-ancestors 'none'",
+  "base-uri 'none'", "form-action 'none'", 'upgrade-insecure-requests'].join('; ');
+fs.writeFileSync(path.join(out, '_headers'), `/*
+  Content-Security-Policy: ${csp}
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+  Cross-Origin-Opener-Policy: same-origin
+`);
+
+const files = []; (function walk(d) { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); fs.statSync(p).isDirectory() ? walk(p) : files.push(p); } })(out);
+const big = files.map((f) => [f, fs.statSync(f).size]).sort((a, b) => b[1] - a[1]);
+const mb = (n) => (n / 1048576).toFixed(1) + ' MB';
+console.log(`site/ built: ${files.length} files, ${mb(big.reduce((s, x) => s + x[1], 0))}; largest ${path.relative(out, big[0][0])} (${mb(big[0][1])}). Cloudflare Pages allows 20,000 files of up to 25 MB each.`);

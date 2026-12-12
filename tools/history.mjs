@@ -1,0 +1,615 @@
+// Time periods for Orbis.
+// "cshapes" eras come from CShapes 2.0 (ETH Zurich), a research dataset of states and colonies 1886-2019.
+// "approx" eras come from the historical-basemaps project: rough borders, labelled as approximate in the game.
+// Reviewed December 2026.
+
+export const eras = [
+  { key: '1990', src: 'cshapes', date: 19900701, label: '1990', when: '1 July 1990', blurb: 'The Cold War is ending. Germany is still divided until 3 October, the Soviet Union and Yugoslavia still exist, and North and South Yemen united in May.' },
+  { key: '1975', src: 'cshapes', date: 19750701, label: '1975', when: '1 July 1975', blurb: 'The Vietnam War ended in April. Portugal\'s African colonies are becoming independent: Mozambique on 25 June, Cape Verde on 5 July, Angola in November.' },
+  { key: '1960', src: 'cshapes', date: 19600701, label: '1960', when: '1 July 1960', blurb: 'The "Year of Africa": 17 African countries became independent in 1960, most of them later in the year.' },
+  { key: '1946', src: 'cshapes', date: 19460701, label: '1946', when: '1 July 1946', blurb: 'One year after the Second World War. Germany and Korea are divided into occupation zones, and the new United Nations has just been founded.' },
+  { key: '1938', src: 'cshapes', date: 19380101, label: '1938', when: '1 January 1938', blurb: 'The eve of the Second World War. Germany will annex Austria in March and the Sudetenland in October; Italy has occupied Ethiopia since 1936.' },
+  { key: '1920', src: 'cshapes', date: 19200701, label: '1920', when: '1 July 1920', blurb: 'After the First World War. The German, Austro-Hungarian, Russian and Ottoman empires have broken up, and new states have appeared across Europe.' },
+  { key: '1914', src: 'cshapes', date: 19140701, label: '1914', when: '1 July 1914', blurb: 'The eve of the First World War, which began on 28 July. European empires rule most of Africa and much of Asia.' },
+  { key: '1900', src: 'cshapes', date: 19000701, label: '1900', when: '1 July 1900', blurb: 'The height of European empire. Britain is fighting the Boer War in southern Africa, and Australia\'s colonies will federate on 1 January 1901.' },
+  { key: '1880', src: 'approx', states: 'hb', file: 'hb_1880', label: '1880', when: 'about 1880', blurb: 'Just before the "Scramble for Africa": most of Africa is still under African rule.' },
+  { key: '1815', src: 'approx', states: 'hb', file: 'hb_1815', label: '1815', when: 'about 1815', blurb: 'Napoleon has been defeated at Waterloo, and the Congress of Vienna is redrawing the map of Europe.' },
+  { key: '1715', src: 'approx', file: 'hb_1715', label: '1715', when: 'about 1715', blurb: 'Louis XIV of France dies in 1715, soon after the War of the Spanish Succession ended.' },
+  { key: '1600', src: 'approx', file: 'hb_1600', label: '1600', when: 'about 1600', blurb: 'The Ottoman, Safavid, Mughal and Ming empires dominate Asia. The English East India Company is chartered on 31 December 1600.' },
+  { key: '1492', src: 'approx', file: 'hb_1492', label: '1492', when: 'about 1492', blurb: 'Columbus crosses the Atlantic. Earlier that year Granada, the last Muslim state in Spain, surrendered to Castile and Aragon.' },
+  { key: '1279', src: 'approx', file: 'hb_1279', label: '1279', when: 'about 1279', blurb: 'The Mongol Empire, the largest connected land empire in history, has completed its conquest of Song China.' },
+  { key: '1000', src: 'approx', file: 'hb_1000', label: '1000', when: 'about 1000 CE', blurb: 'The Song dynasty rules China and the Fatimid Caliphate rules Egypt. Norse sailors have recently reached North America.' },
+  { key: '500', src: 'approx', file: 'hb_500', label: '500', when: 'about 500 CE', blurb: 'The Western Roman Empire fell in 476; the Eastern Roman (Byzantine) Empire rules from Constantinople.' },
+  { key: 'bc1', src: 'approx', file: 'hb_bc1', label: '1 BCE', when: 'about 1 BCE', blurb: 'Augustus rules the Roman Empire and the Han dynasty rules China.' },
+  { key: 'bc323', src: 'approx', file: 'hb_bc323', label: '323 BCE', when: 'about 323 BCE', blurb: 'Alexander the Great dies in Babylon; his empire stretches from Greece and Egypt to the Indus.' },
+];
+
+// CShapes names -> name in that year and who ruled it.
+// Format: 'CShapes name | from-to | name shown | status'. Years are the era years above. Status empty = independent state.
+// For dependent territories the status says who ruled them. A status starting with '!' is a note on an independent state
+// (and makes the unit count as independent). When two lines match, the later one wins.
+export const names = `
+Alaska|1900-1900|District of Alaska|District of the United States
+Alaska|1914-1946|Territory of Alaska|Territory of the United States
+Hawaii|1900-1946|Territory of Hawaii|Territory of the United States
+Puerto Rico|1900-1946|Puerto Rico|Territory of the United States
+Puerto Rico|1960-1990|Puerto Rico|Commonwealth associated with the United States
+Newfoundland|1900-1900|Newfoundland|British colony
+Newfoundland|1914-1920|Dominion of Newfoundland|Dominion of the British Empire
+Newfoundland|1938-1946|Dominion of Newfoundland|British dominion, run by a commission from London since 1934
+Bahamas|1900-1960|Bahamas|British colony
+Cuba|1900-1900|Cuba|Under US military occupation (1898-1902)
+Jamaica|1900-1946|Jamaica|British colony
+Jamaica|1960-1960|Jamaica|British colony in the West Indies Federation
+Trinidad and Tobago|1900-1946|Trinidad and Tobago|British colony
+Trinidad and Tobago|1960-1960|Trinidad and Tobago|British colony in the West Indies Federation
+Barbados|1900-1946|Barbados|British colony
+Barbados|1960-1960|Barbados|British colony in the West Indies Federation
+Guadeloupe|1900-1938|Guadeloupe|French colony
+Guadeloupe|1946-1990|Guadeloupe|Overseas department of France
+Martinique|1900-1938|Martinique|French colony
+Martinique|1946-1990|Martinique|Overseas department of France
+Belize|1900-1960|British Honduras|British colony
+Belize|1975-1975|Belize|Self-governing British colony
+Guyana|1900-1960|British Guiana|British colony
+Surinam|1900-1946|Suriname (Dutch Guiana)|Dutch colony
+Surinam|1960-1975|Suriname|Self-governing part of the Kingdom of the Netherlands
+French Guyana|1900-1938|French Guiana|French colony
+French Guyana|1946-1990|French Guiana|Overseas department of France
+Inini|1938-1938|Inini|French territory in inland French Guiana
+Malta|1900-1960|Malta|British colony
+Iceland|1900-1914|Iceland|Part of the Kingdom of Denmark
+Iceland|1920-1938|Kingdom of Iceland|In union with Denmark, which handled its foreign affairs
+Cape Verde|1900-1960|Cape Verde|Portuguese colony
+Cape Verde|1975-1975|Cape Verde|Portuguese colony (independent on 5 July 1975)
+Guinea-Bissau|1900-1960|Portuguese Guinea|Portuguese colony
+Equatorial Guinea|1900-1960|Spanish Guinea|Spanish colony
+Gambia|1900-1960|The Gambia|British colony and protectorate
+French West Africa|1900-1900|French West Africa|Federation of French colonies
+Senegal|1900-1946|Senegal|French colony
+Benin|1900-1960|Dahomey|French colony
+Cote D'Ivoire|1900-1960|Ivory Coast|French colony
+Guinea|1900-1946|French Guinea|French colony
+Sierra Leone|1900-1960|Sierra Leone|British colony and protectorate
+Ghana|1900-1946|Gold Coast|British colony
+German Togoland|1900-1914|Togoland|German protectorate
+German Togoland|1920-1920|Togoland|Occupied by Britain and France (former German colony)
+Kamerun|1900-1914|Kamerun|German colony
+Gabon|1900-1960|Gabon|French colony
+Congo|1900-1960|French Congo (Middle Congo)|French colony
+Congo, Democratic Republic of (Zaire)|1900-1900|Congo Free State|Personal possession of King Leopold II of Belgium
+Congo, Democratic Republic of (Zaire)|1914-1946|Belgian Congo|Belgian colony
+Uganda|1900-1960|Uganda Protectorate|British protectorate
+Kenya|1900-1914|East Africa Protectorate|British protectorate
+Kenya|1920-1960|Kenya|British colony and protectorate
+Tanzania (Tanganyika)|1900-1914|German East Africa|German colony
+Tanzania (Tanganyika)|1920-1920|Tanganyika Territory|Occupied by Britain (former German colony)
+Tanzania (Tanganyika)|1938-1946|Tanganyika|League of Nations mandate run by Britain
+Tanzania (Tanganyika)|1960-1960|Tanganyika|UN trust territory run by Britain
+Zanzibar|1900-1960|Sultanate of Zanzibar|British protectorate
+British Somaliland (Somaliland Republic)|1900-1946|British Somaliland|British protectorate
+Djibouti|1900-1960|French Somaliland|French colony
+Djibouti|1975-1975|French Territory of the Afars and the Issas|French overseas territory
+Eritrea|1900-1938|Eritrea|Italian colony
+Eritrea|1946-1946|Eritrea|Under British military rule (former Italian colony)
+Angola|1900-1960|Angola|Portuguese colony
+Angola|1975-1975|Angola|Portuguese colony (independent in November 1975)
+Mozambique|1900-1960|Mozambique|Portuguese colony
+Zimbabwe (Rhodesia)|1900-1920|Southern Rhodesia|Run by the British South Africa Company
+Zimbabwe (Rhodesia)|1938-1946|Southern Rhodesia|Self-governing British colony
+Zimbabwe (Rhodesia)|1975-1975|Rhodesia|!Declared independence from Britain in 1965, but recognised by no country
+Malawi|1900-1900|British Central Africa Protectorate|British protectorate
+Malawi|1914-1946|Nyasaland|British protectorate
+Zambia|1914-1920|Northern Rhodesia|Run by the British South Africa Company
+Zambia|1938-1946|Northern Rhodesia|British protectorate
+Northeastern Rhodesia|1900-1900|North-Eastern Rhodesia|Run by the British South Africa Company
+Northwestern Rhodesia|1900-1900|North-Western Rhodesia|Run by the British South Africa Company
+Federation of Rhodesia and Nyasaland|1960-1960|Federation of Rhodesia and Nyasaland|British federation (1953-1963)
+Cape Colony|1900-1900|Cape Colony|British colony
+Natal|1900-1900|Natal|British colony
+Namibia|1900-1914|German South West Africa|German colony
+Namibia|1920-1920|South West Africa|Occupied by South Africa (former German colony)
+Namibia|1938-1946|South West Africa|League of Nations mandate run by South Africa
+Namibia|1960-1960|South West Africa|Run by South Africa (former League of Nations mandate)
+Namibia|1975-1975|South West Africa (Namibia)|Occupied by South Africa; the UN ended its mandate in 1966
+Lesotho|1900-1960|Basutoland|British-ruled territory
+Botswana|1900-1960|Bechuanaland Protectorate|British protectorate
+Swaziland (Eswatini)|1900-1900|Swaziland|Protected by the South African Republic until the Boer War; British protectorate from 1903
+Swaziland (Eswatini)|1914-1960|Swaziland|British protectorate
+Madagascar (Malagasy)|1900-1946|Madagascar|French colony
+Reunion|1900-1938|Réunion|French colony
+Reunion|1946-1990|Réunion|Overseas department of France
+Mauritius|1900-1960|Mauritius|British colony
+Spanish West Africa|1900-1946|Spanish West Africa (Río de Oro)|Spanish colony
+Spanish Sahara|1960-1975|Spanish Sahara|Spanish colony
+Algeria|1900-1960|Algeria|Ruled by France as part of France
+Tunisia|1900-1946|Tunisia|French protectorate
+Morocco|1914-1946|Morocco|French protectorate
+Spanish Morocco|1914-1946|Spanish Morocco|Spanish protectorate
+Sudan|1900-1946|Anglo-Egyptian Sudan|Ruled jointly by Britain and Egypt
+Egypt|1900-1914|Egypt (Khedivate)|Formally Ottoman; under British occupation since 1882
+Egypt|1920-1920|Sultanate of Egypt|British protectorate (declared 1914)
+United Arab Emirates|1900-1960|Trucial States|Sheikhdoms under British protection
+Afghanistan|1900-1914|Emirate of Afghanistan|Foreign affairs controlled by Britain
+Taiwan|1900-1938|Taiwan (Formosa)|Japanese colony
+India|1900-1946|British India|British Indian Empire, including the princely states
+Bhutan|1900-1900|Bhutan|Kingdom under British influence
+Bhutan|1914-1946|Bhutan|Kingdom whose foreign relations were guided by Britain (1910 treaty)
+Sri Lanka (Ceylon)|1900-1946|Ceylon|British colony
+Maldives|1900-1960|Maldive Islands|British protectorate
+Cambodia (Kampuchea)|1900-1946|Cambodia|French protectorate (French Indochina)
+Laos|1900-1946|Laos|French protectorate (French Indochina)
+Vietnam (Annam/Cochin China/Tonkin)|1900-1938|Annam, Tonkin and Cochinchina|French protectorates and colony (French Indochina)
+Vietnam (Annam/Cochin China/Tonkin)|1946-1946|Vietnam|French Indochina, contested: the Democratic Republic of Vietnam declared independence in September 1945
+Federated Malay States|1900-1938|Federated Malay States|British protectorate
+Unfederated Malay States|1900-1938|Unfederated Malay States|British protectorates
+Straits Settlements|1900-1938|Straits Settlements|British colony
+Malaysia|1946-1946|Malayan Union|British colony
+Sabah (North Borneo)|1900-1946|British North Borneo|Run by the British North Borneo Company under British protection
+Sabah (North Borneo)|1960-1960|North Borneo|British colony
+Sarawak|1900-1938|Raj of Sarawak|Ruled by the Brooke family under British protection
+Sarawak|1946-1960|Sarawak|British colony (from 1 July 1946)
+Singapore|1946-1946|Singapore|British colony
+Singapore|1960-1960|Singapore|Self-governing British colony
+Brunei|1900-1975|Brunei|British protectorate
+Philippines|1900-1900|Philippines|Under US rule, during the Philippine-American War
+Philippines|1914-1920|Philippine Islands|US territory
+Philippines|1938-1938|Commonwealth of the Philippines|US commonwealth
+Philippines|1946-1946|Commonwealth of the Philippines|US commonwealth (independent on 4 July 1946)
+Indonesia|1900-1938|Dutch East Indies|Dutch colony
+East Timor|1900-1975|Portuguese Timor|Portuguese colony
+New South Wales|1900-1900|New South Wales|British colony (part of Australia from 1 January 1901)
+Western Australia|1900-1900|Western Australia|British colony (part of Australia from 1 January 1901)
+South Australia|1900-1900|South Australia|British colony (part of Australia from 1 January 1901)
+Victoria|1900-1900|Victoria|British colony (part of Australia from 1 January 1901)
+Queensland|1900-1900|Queensland|British colony (part of Australia from 1 January 1901)
+Tasmania|1900-1900|Tasmania|British colony (part of Australia from 1 January 1901)
+Papua|1900-1900|British New Guinea|British colony
+Papua|1914-1946|Territory of Papua|Australian territory
+New Guinea (German New Guinea) (Kaiser Wilhelmsland)|1900-1914|German New Guinea|German colony
+New Guinea (German New Guinea) (Kaiser Wilhelmsland)|1920-1920|New Guinea|Occupied by Australia (former German colony)
+New Guinea (German New Guinea) (Kaiser Wilhelmsland)|1938-1946|Territory of New Guinea|League of Nations mandate run by Australia
+Papua New Guinea|1960-1975|Territory of Papua and New Guinea|Run by Australia
+New Caledonia and Dependencies|1900-1938|New Caledonia|French colony
+New Caledonia and Dependencies|1946-1990|New Caledonia|French overseas territory
+Solomon Islands|1900-1975|British Solomon Islands|British protectorate
+Fiji|1900-1960|Fiji|British colony
+New Zealand|1900-1900|New Zealand|British colony
+Bosnia|1900-1900|Bosnia|Run by Austria-Hungary; formally Ottoman
+Herzegovina|1900-1900|Herzegovina|Run by Austria-Hungary; formally Ottoman
+Lagos|1900-1900|Lagos Colony|British colony
+Southern Nigeria|1900-1900|Southern Nigeria Protectorate|British protectorate
+Northern Nigeria|1900-1900|Northern Nigeria Protectorate|British protectorate
+Nigeria|1914-1960|Nigeria|British colony and protectorate
+Italian Somaliland|1900-1938|Italian Somaliland|Italian colony
+Italian Somaliland|1946-1946|Italian Somaliland|Under British military rule (former Italian colony)
+Bokhara|1900-1914|Emirate of Bukhara|Russian protectorate
+Bokhara|1920-1920|Emirate of Bukhara|Former Russian protectorate (overthrown in September 1920)
+Khiva|1900-1914|Khanate of Khiva|Russian protectorate
+Mali|1914-1914|Upper Senegal and Niger|French colony
+Mali|1920-1946|French Sudan|French colony
+Mali|1960-1960|Mali Federation (French Sudan)|!Independent from 20 June 1960 as the Mali Federation with Senegal
+Mauritania|1914-1960|Mauritania|French colony
+Niger|1914-1914|Military Territory of Niger|French territory
+Niger|1920-1960|Niger|French colony
+Nigeria|1975-1990|Nigeria|
+Central African Republic|1914-1960|Ubangi-Shari|French colony
+Chad|1914-1960|Chad|French colony
+Burkina Faso (Upper Volta)|1920-1960|Upper Volta|French colony
+Libya|1914-1938|Libya|Italian colony
+Libya|1946-1946|Libya|Under British and French military rule (former Italian colony)
+Korea|1900-1900|Korean Empire|
+Korea|1914-1938|Korea (Chōsen)|Japanese colony
+Korea, People's Republic of|1946-1946|North Korea|Soviet occupation zone
+Korea, Republic of|1946-1946|South Korea|US occupation zone
+French Polynesia|1914-1938|French Oceania|French colony
+French Polynesia|1946-1946|French Oceania|French overseas territory
+French Polynesia|1960-1990|French Polynesia|French overseas territory
+Southern Sakhalin Island|1914-1938|Karafuto (South Sakhalin)|Japanese territory
+Haiti|1920-1920|Haiti|Under US occupation (1915-1934)
+Danzig|1920-1920|Danzig|Under Allied control (a Free City from November 1920)
+Danzig|1938-1938|Free City of Danzig|Under League of Nations protection
+Cyprus|1920-1960|Cyprus|British colony
+Cameroon|1920-1920|French Cameroons|Occupied by France (former German colony)
+Cameroon|1938-1946|French Cameroons|League of Nations mandate run by France
+British Cameroons|1920-1920|British Cameroons|Occupied by Britain (former German colony)
+British Cameroons|1938-1946|British Cameroons|League of Nations mandate run by Britain
+British Cameroons|1960-1960|British Cameroons|UN trust territory run by Britain
+Rwanda-Urundi|1920-1920|Ruanda-Urundi|Occupied by Belgium (former German colony)
+Rwanda-Urundi|1938-1946|Ruanda-Urundi|League of Nations mandate run by Belgium
+Rwanda-Urundi|1960-1960|Ruanda-Urundi|UN trust territory run by Belgium
+Togo|1938-1946|French Togoland|League of Nations mandate run by France
+British Togoland|1938-1946|British Togoland|League of Nations mandate run by Britain
+Iraq|1920-1920|Mesopotamia|Under British occupation (British mandate)
+Syria|1920-1920|Arab Kingdom of Syria|Proclaimed in March 1920; overrun by France later in July 1920
+Syria|1938-1938|Syria|League of Nations mandate run by France
+Lebanon|1920-1920|Lebanon|Under French occupation
+Lebanon|1938-1938|Lebanon|League of Nations mandate run by France
+Jordan|1920-1920|Transjordan|Under British control (British mandate area)
+Jordan|1938-1938|Emirate of Transjordan|League of Nations mandate run by Britain
+Palestine|1920-1946|Mandatory Palestine|Run by Britain (League of Nations mandate)
+Qatar|1920-1960|Qatar|British protectorate
+Aden|1938-1960|Aden Colony|British colony
+East Aden Protectorate|1938-1960|East Aden Protectorate|British protectorate
+Myanmar (Burma)|1938-1946|Burma|British colony
+German Federal Republic|1946-1946|Western Germany|Occupied by the United States, Britain and France
+German Democratic Republic|1946-1946|Eastern Germany|Soviet occupation zone
+West Irian (Dutch New Guinea)|1960-1960|Netherlands New Guinea|Dutch colony
+Gaza|1960-1960|Gaza Strip|Run by Egypt
+West Bank|1960-1960|West Bank|Annexed by Jordan in 1950 (not widely recognised)
+Comoros|1960-1975|Comoro Islands|French overseas territory
+Germany (Prussia)|1900-1914|German Empire|
+Germany (Prussia)|1920-1938|Germany|
+Italy/Sardinia|1900-1990|Italy|
+Rumania|1900-1990|Romania|
+Russia (Soviet Union)|1900-1914|Russian Empire|
+Russia (Soviet Union)|1920-1920|Soviet Russia|!Fighting a civil war; the Soviet Union was formed in December 1922
+Russia (Soviet Union)|1938-1990|Soviet Union|
+Turkey (Ottoman Empire)|1900-1914|Ottoman Empire|
+Turkey (Ottoman Empire)|1920-1920|Ottoman Empire|!Partly occupied by the Allies after the First World War
+Turkey (Ottoman Empire)|1938-1990|Turkey|
+Iran (Persia)|1900-1920|Persia|
+Iran (Persia)|1938-1990|Iran|
+Thailand|1900-1946|Siam|
+Thailand|1960-1990|Thailand|
+China|1900-1900|China (Qing Empire)|
+China|1914-1946|China (Republic of China)|
+China|1960-1990|China (People's Republic of China)|
+Tibet|1914-1946|Tibet|!Self-ruling and independent in practice; claimed by China
+Ethiopia|1938-1938|Ethiopia|!Occupied by Italy since 1936 (until 1941), though still counted as a state in this dataset
+Yemen (Arab Republic of Yemen)|1920-1960|Yemen (Mutawakkilite Kingdom)|
+Yemen (Arab Republic of Yemen)|1975-1975|North Yemen (Yemen Arab Republic)|
+Yemen (Arab Republic of Yemen)|1990-1990|Yemen|!North and South Yemen united on 22 May 1990
+Yemen, People's Republic of|1975-1975|South Yemen|
+Korea, People's Republic of|1960-1990|North Korea|
+Korea, Republic of|1960-1990|South Korea|
+Vietnam, Democratic Republic of|1960-1960|North Vietnam|
+Vietnam, Democratic Republic of|1975-1975|Vietnam|!North Vietnam took Saigon in April 1975; formal reunification followed in July 1976
+Vietnam, Democratic Republic of|1990-1990|Vietnam|
+Vietnam, Republic of|1960-1960|South Vietnam|
+German Federal Republic|1960-1990|West Germany|
+German Democratic Republic|1960-1990|East Germany|
+Cambodia (Kampuchea)|1960-1960|Cambodia|
+Cambodia (Kampuchea)|1975-1975|Cambodia (Democratic Kampuchea)|!The Khmer Rouge took power in April 1975
+Cambodia (Kampuchea)|1990-1990|Cambodia|
+Congo, Democratic Republic of (Zaire)|1960-1960|Congo (Léopoldville)|
+Congo, Democratic Republic of (Zaire)|1975-1990|Zaire|
+Congo|1975-1990|Republic of the Congo|
+Myanmar (Burma)|1960-1975|Burma|
+Myanmar (Burma)|1990-1990|Myanmar|
+Sri Lanka (Ceylon)|1960-1960|Ceylon|
+Sri Lanka (Ceylon)|1975-1990|Sri Lanka|
+Burkina Faso (Upper Volta)|1975-1975|Upper Volta|
+Burkina Faso (Upper Volta)|1990-1990|Burkina Faso|
+Benin|1975-1975|Dahomey|
+Benin|1990-1990|Benin|
+Madagascar (Malagasy)|1960-1975|Malagasy Republic|
+Madagascar (Malagasy)|1990-1990|Madagascar|
+Swaziland (Eswatini)|1975-1990|Swaziland|
+Cote D'Ivoire|1975-1990|Ivory Coast (Côte d'Ivoire)|
+Surinam|1990-1990|Suriname|
+Gambia|1975-1990|The Gambia|
+Transvaal|1900-1900|South African Republic (Transvaal)|!At war with Britain; British troops took Pretoria on 5 June 1900
+Orange Free State|1900-1900|Orange Free State|!Annexed by Britain in May 1900, though the Boer War went on until 1902
+Malaysia|1960-1960|Federation of Malaya|
+Taiwan|1960-1990|Taiwan (Republic of China)|
+Tanzania (Tanganyika)|1975-1990|Tanzania|
+Zimbabwe (Rhodesia)|1990-1990|Zimbabwe|
+Pakistan|1960-1960|Pakistan|!Included East Pakistan, which became Bangladesh in 1971
+Indonesia|1946-1946|Indonesia|!Declared independence in August 1945 and fought the Netherlands until 1949
+United States of America|1900-1990|United States|
+Newfoundland|1900-1900|Newfoundland|Self-governing British colony
+Iceland|1900-1914|Iceland|Dependency of Denmark (home rule from 1904)
+Kenya|1920-1920|East Africa Protectorate|British protectorate (it became the Colony of Kenya on 23 July 1920)
+Mali|1960-1960|Mali Federation (French Sudan)|!Joined with Senegal in the Mali Federation, independent from France since 20 June 1960
+Senegal|1960-1960|Senegal|!Joined with French Sudan in the Mali Federation, independent from France since 20 June 1960
+Zimbabwe (Rhodesia)|1975-1975|Rhodesia|Declared independence from Britain in 1965 but was recognised by no country; Britain still counted it as a colony
+Benin|1960-1960|Dahomey|Self-governing republic in the French Community (independent on 1 August 1960)
+Niger|1960-1960|Niger|Self-governing republic in the French Community (independent on 3 August 1960)
+Burkina Faso (Upper Volta)|1960-1960|Upper Volta|Self-governing republic in the French Community (independent on 5 August 1960)
+Cote D'Ivoire|1960-1960|Ivory Coast|Self-governing republic in the French Community (independent on 7 August 1960)
+Chad|1960-1960|Chad|Self-governing republic in the French Community (independent on 11 August 1960)
+Central African Republic|1960-1960|Central African Republic|Self-governing republic in the French Community (independent on 13 August 1960)
+Congo|1960-1960|Republic of the Congo|Self-governing republic in the French Community (independent on 15 August 1960)
+Gabon|1960-1960|Gabon|Self-governing republic in the French Community (independent on 17 August 1960)
+Mauritania|1960-1960|Mauritania|Self-governing republic in the French Community (independent on 28 November 1960)
+Nigeria|1960-1960|Nigeria|British colony and protectorate (independent on 1 October 1960)
+Cyprus|1960-1960|Cyprus|British colony (independent on 16 August 1960)
+Algeria|1960-1960|Algeria|Ruled by France as part of France, during the war of independence (1954-1962)
+Comoros|1975-1975|Comoro Islands|French overseas territory (declared independence on 6 July 1975)
+Surinam|1975-1975|Suriname|Self-governing part of the Kingdom of the Netherlands (independent on 25 November 1975)
+Papua New Guinea|1975-1975|Papua New Guinea|Self-governing territory run by Australia (independent on 16 September 1975)
+Austria|1946-1946|Austria|!Occupied by the United States, the Soviet Union, Britain and France (1945-1955)
+Japan|1946-1946|Japan|!Under Allied occupation, led by the United States (1945-1952)
+Canada|1900-1938|Canada|!A self-governing dominion of the British Empire
+Australia|1914-1938|Australia|!A self-governing dominion of the British Empire
+New Zealand|1914-1938|New Zealand|!A self-governing dominion of the British Empire
+South Africa|1914-1938|Union of South Africa|!A self-governing dominion of the British Empire
+South Africa|1946-1960|Union of South Africa|
+Sweden|1900-1900|Sweden-Norway|!Sweden and Norway shared a king until 1905
+Bulgaria|1900-1900|Principality of Bulgaria|!Self-governing, but formally under Ottoman rule until it declared full independence in 1908
+Oman|1900-1960|Muscat and Oman|
+Ireland|1938-1990|Ireland|
+Morocco|1990-1990|Morocco|!Includes Western Sahara, which Morocco has controlled since 1975-79; the UN counts Western Sahara as a territory still to be decolonised
+Zimbabwe (Rhodesia)|1975-1975|Rhodesia|?Declared independence from Britain in 1965 under a white-minority government, but no country recognised it; Britain still counted it as a colony
+Cyprus|1975-1990|Cyprus|!Divided since 1974: the north is run by Turkish Cypriots, recognised only by Turkey
+Tanzania (Tanganyika)|1946-1946|Tanganyika|Run by Britain under a former League of Nations mandate (a UN trust territory from December 1946)
+British Cameroons|1946-1946|British Cameroons|Run by Britain under a former League of Nations mandate (a UN trust territory from December 1946)
+Cameroon|1946-1946|French Cameroons|Run by France under a former League of Nations mandate (a UN trust territory from December 1946)
+Togo|1946-1946|French Togoland|Run by France under a former League of Nations mandate (a UN trust territory from December 1946)
+British Togoland|1946-1946|British Togoland|Run by Britain under a former League of Nations mandate (a UN trust territory from December 1946)
+Rwanda-Urundi|1946-1946|Ruanda-Urundi|Run by Belgium under a former League of Nations mandate (a UN trust territory from December 1946)
+New Guinea (German New Guinea) (Kaiser Wilhelmsland)|1946-1946|Territory of New Guinea|Run by Australia under a former League of Nations mandate (a UN trust territory from December 1946)
+Namibia|1946-1946|South West Africa|Run by South Africa under a former League of Nations mandate; South Africa refused to place it under UN trusteeship
+Indonesia|1990-1990|Indonesia|!Includes East Timor, occupied since December 1975; the UN never recognised the annexation, and East Timor became independent in 2002
+`;
+
+// Capitals that CShapes gives with the wrong date or spelling.
+export const capitalFix = {
+  'Nigeria|1975': 'Lagos', 'Nigeria|1990': 'Lagos',
+  'Tanzania (Tanganyika)|1975': 'Dar es Salaam (Dodoma designated in 1973)', 'Tanzania (Tanganyika)|1990': 'Dar es Salaam (Dodoma designated in 1973)',
+};
+export const capitalSpell = { Bukarest: 'Bucharest', Tirane: 'Tirana', Masqat: 'Muscat', 'Ulan Bator': 'Ulaanbaatar', 'San Jose': 'San José', Bogota: 'Bogotá', Asuncion: 'Asunción', Yaounde: 'Yaoundé', Lome: 'Lomé', Male: 'Malé', Durres: 'Durrës', Brasilia: 'Brasília' };
+
+// Extra accepted answers for historical names. Only other names for the same entity:
+// a colony's modern country name is not accepted, the game says "right place" and asks for the name then.
+export const histAliases = {
+  'Soviet Union': ['ussr', 'soviet russia', 'russia', 'cccp'],
+  'Soviet Russia': ['russia', 'rsfsr', 'soviet union', 'ussr'],
+  'Russian Empire': ['russia', 'imperial russia'],
+  'Ottoman Empire': ['ottomans', 'turkey', 'turkish empire'],
+  'German Empire': ['germany', 'imperial germany', 'second reich'],
+  'Austria-Hungary': ['austro hungarian empire', 'austria hungary', 'dual monarchy'],
+  Persia: ['iran'], Siam: ['thailand'],
+  'British India': ['india', 'raj', 'british raj', 'indian empire'],
+  'Dutch East Indies': ['netherlands indies', 'netherlands east indies'],
+  'West Germany': ['federal republic of germany', 'frg', 'brd'],
+  'East Germany': ['german democratic republic', 'gdr', 'ddr'],
+  'Western Germany': ['west germany', 'germany', 'allied occupied germany'], 'Eastern Germany': ['east germany', 'soviet zone', 'germany'],
+  Zaire: ['dr congo', 'drc', 'congo kinshasa', 'congo'],
+  'Congo (Léopoldville)': ['congo', 'congo leopoldville', 'dr congo', 'drc'],
+  'Republic of the Congo': ['congo brazzaville', 'congo'],
+  'French Congo (Middle Congo)': ['french congo', 'middle congo', 'congo'],
+  Burma: ['myanmar'], Myanmar: ['burma'], Ceylon: ['sri lanka'], 'Sri Lanka': ['ceylon'],
+  'Malagasy Republic': ['madagascar'],
+  Dahomey: ['benin'], 'Upper Volta': ['burkina faso'], 'Ubangi-Shari': ['oubangui chari'],
+  'Bechuanaland Protectorate': ['bechuanaland'], 'Spanish West Africa (Río de Oro)': ['rio de oro', 'spanish west africa'],
+  'Mandatory Palestine': ['palestine', 'british mandate of palestine', 'mandate palestine'],
+  'Ruanda-Urundi': ['rwanda urundi'],
+  'Korea (Chōsen)': ['korea', 'chosen', 'joseon'], 'Korean Empire': ['korea'],
+  'Taiwan (Formosa)': ['taiwan', 'formosa'],
+  'Federation of Malaya': ['malaya'], 'Malayan Union': ['malaya'],
+  'Transjordan': ['jordan', 'trans jordan'], 'Emirate of Transjordan': ['transjordan', 'jordan'],
+  'Arab Kingdom of Syria': ['syria', 'kingdom of syria'],
+  'Annam, Tonkin and Cochinchina': ['french indochina', 'indochina', 'annam', 'tonkin', 'cochinchina'],
+  'Netherlands New Guinea': ['dutch new guinea', 'west irian'],
+  'Mali Federation (French Sudan)': ['mali', 'french sudan', 'mali federation'],
+  'Ivory Coast': ['cote divoire'], 'Ivory Coast (Côte d\'Ivoire)': ['ivory coast', 'cote divoire'],
+  'French Guinea': ['guinea'],
+  'China (Qing Empire)': ['china', 'qing', 'qing china', 'qing dynasty', 'qing empire'],
+  'China (Republic of China)': ['china', 'republic of china', 'roc'],
+  'China (People\'s Republic of China)': ['china', 'prc', 'peoples republic of china'],
+  'Taiwan (Republic of China)': ['taiwan', 'republic of china', 'roc'],
+  'North Yemen (Yemen Arab Republic)': ['north yemen', 'yemen arab republic', 'yemen'],
+  'South Yemen': ['peoples democratic republic of yemen', 'yemen'],
+  'Yemen (Mutawakkilite Kingdom)': ['yemen'],
+  'South African Republic (Transvaal)': ['transvaal', 'south african republic'],
+  'Union of South Africa': ['south africa'],
+  'East Africa Protectorate': ['british east africa'],
+  'Uganda Protectorate': ['uganda'], 'Sultanate of Zanzibar': ['zanzibar'],
+  'Dominion of Newfoundland': ['newfoundland'],
+  'Emirate of Afghanistan': ['afghanistan'], 'Egypt (Khedivate)': ['egypt', 'khedivate of egypt'], 'Sultanate of Egypt': ['egypt'],
+  'Kingdom of Iceland': ['iceland'], 'Free City of Danzig': ['danzig', 'gdansk'], Danzig: ['gdansk'],
+  'Karafuto (South Sakhalin)': ['karafuto', 'south sakhalin', 'sakhalin'],
+  'Cambodia (Democratic Kampuchea)': ['cambodia', 'kampuchea', 'democratic kampuchea'],
+  'Suriname (Dutch Guiana)': ['suriname', 'surinam', 'dutch guiana'],
+  'South West Africa (Namibia)': ['south west africa', 'namibia'], 'German South West Africa': ['south west africa'],
+  'Territory of Papua and New Guinea': ['papua new guinea', 'papua and new guinea'],
+  'British Solomon Islands': ['solomon islands'],
+  'Philippine Islands': ['philippines'], 'Commonwealth of the Philippines': ['philippines'],
+  'Maldive Islands': ['maldives'], 'Comoro Islands': ['comoros'],
+  'Sweden-Norway': ['sweden', 'sweden and norway', 'united kingdoms of sweden and norway'],
+  'Principality of Bulgaria': ['bulgaria'], 'Muscat and Oman': ['oman', 'muscat'],
+  'Territory of Alaska': ['alaska'], 'District of Alaska': ['alaska'], 'Territory of Hawaii': ['hawaii'],
+  'Emirate of Bukhara': ['bukhara', 'bokhara'], 'Khanate of Khiva': ['khiva'],
+  'Raj of Sarawak': ['sarawak'], 'British North Borneo': ['north borneo'],
+  'Annam': [], 'Territory of Papua': ['papua'], 'Territory of New Guinea': ['new guinea'],
+  'United States': ['usa', 'us', 'united states of america', 'america'],
+  'Soviet Union ': [],
+};
+
+// Capitals at the time, where CShapes gives today's capital or none. 'CShapes name|from-to|capital' (later lines win; empty = no single capital).
+export const capitals = `
+Alaska|1900-1900|Sitka
+Alaska|1914-1946|Juneau
+Spanish Guinea|1900-1960|Santa Isabel (today Malabo)
+Equatorial Guinea|1900-1960|Santa Isabel (today Malabo)
+Gambia|1900-1960|Bathurst (today Banjul)
+Guinea-Bissau|1900-1938|Bolama
+Guinea-Bissau|1946-1960|Bissau
+French West Africa|1900-1900|Saint-Louis
+Senegal|1900-1946|Saint-Louis
+Mauritania|1914-1946|Saint-Louis (in Senegal)
+Kamerun|1900-1914|
+Cameroon|1920-1920|
+Congo, Democratic Republic of (Zaire)|1900-1920|Boma
+Congo, Democratic Republic of (Zaire)|1938-1946|Léopoldville (today Kinshasa)
+Uganda|1900-1960|Entebbe
+Kenya|1900-1900|Mombasa
+Kenya|1914-1960|Nairobi
+Tanzania (Tanganyika)|1900-1960|Dar es Salaam
+British Somaliland (Somaliland Republic)|1900-1938|Berbera
+British Somaliland (Somaliland Republic)|1946-1946|Hargeisa
+Mozambique|1900-1960|Lourenço Marques (today Maputo)
+Mozambique|1975-1975|Lourenço Marques (renamed Maputo in 1976)
+Zimbabwe (Rhodesia)|1900-1975|Salisbury (today Harare)
+Federation of Rhodesia and Nyasaland|1960-1960|Salisbury (today Harare)
+Malawi|1900-1946|Zomba
+Zambia|1914-1920|Livingstone
+Zambia|1938-1946|Lusaka
+Northeastern Rhodesia|1900-1900|Fort Jameson (today Chipata)
+Northwestern Rhodesia|1900-1900|Kalomo
+Cape Colony|1900-1900|Cape Town
+Natal|1900-1900|Pietermaritzburg
+Botswana|1900-1960|Mafeking (outside the territory, in South Africa)
+Swaziland (Eswatini)|1900-1900|
+Madagascar (Malagasy)|1900-1946|Antananarivo (Tananarive)
+Niger|1914-1920|Zinder
+Niger|1938-1960|Niamey
+Chad|1914-1960|Fort-Lamy (today N'Djamena)
+Chad|1975-1975|N'Djamena
+Nigeria|1914-1960|Lagos
+Southern Nigeria|1900-1900|Old Calabar
+Northern Nigeria|1900-1900|
+Lagos|1900-1900|Lagos
+United Arab Emirates|1900-1960|
+Unfederated Malay States|1900-1938|
+India|1900-1900|Calcutta (today Kolkata)
+India|1914-1920|Delhi
+India|1938-1946|New Delhi
+Bhutan|1900-1946|Punakha
+Vietnam (Annam/Cochin China/Tonkin)|1900-1900|Saigon (French Indochina); Huế (royal court)
+Vietnam (Annam/Cochin China/Tonkin)|1914-1938|Hanoi (French Indochina); Huế (royal court)
+Vietnam (Annam/Cochin China/Tonkin)|1946-1946|Hanoi
+Indonesia|1900-1938|Batavia (today Jakarta)
+Indonesia|1946-1946|Yogyakarta (the Republic's capital during the war of independence)
+Brunei|1900-1960|Brunei Town (today Bandar Seri Begawan)
+Sabah (North Borneo)|1960-1960|Jesselton (today Kota Kinabalu)
+New Guinea (German New Guinea) (Kaiser Wilhelmsland)|1900-1900|Herbertshöhe (today Kokopo)
+Bosnia|1900-1900|Sarajevo
+Herzegovina|1900-1900|Mostar
+Myanmar (Burma)|1938-1990|Rangoon (today Yangon)
+Rwanda-Urundi|1920-1960|Usumbura (today Bujumbura)
+British Togoland|1938-1946|
+Cameroon|1938-1946|Yaoundé
+Iraq|1920-1920|Baghdad
+Syria|1920-1938|Damascus
+Lebanon|1920-1938|Beirut
+East Aden Protectorate|1938-1960|Mukalla
+Inini|1938-1938|
+German Federal Republic|1946-1946|
+German Democratic Republic|1946-1946|
+West Irian (Dutch New Guinea)|1960-1960|Hollandia (today Jayapura)
+West Bank|1960-1960|
+Comoros|1960-1960|Dzaoudzi
+Comoros|1975-1975|Moroni
+Spanish Sahara|1960-1975|El Aaiún (Laayoune)
+Morocco|1900-1900|Fez
+Bolivia|1900-1990|Sucre (official) and La Paz (seat of government)
+China|1938-1938|Chongqing (wartime capital; Nanjing fell to Japan in December 1937)
+China|1946-1946|Nanjing
+Lithuania|1920-1920|Kaunas (temporary capital)
+Libya|1960-1960|Tripoli and Benghazi (joint capitals)
+Israel|1960-1990|Jerusalem (proclaimed capital; most countries kept their embassies in Tel Aviv)
+Korea|1914-1938|Seoul (Keijō)
+Taiwan|1900-1938|Taipei (Taihoku)
+Belize|1960-1960|Belize City
+Palestine|1920-1946|Jerusalem
+Myanmar (Burma)|1990-1990|Yangon (Rangoon)
+Sri Lanka (Ceylon)|1990-1990|Sri Jayawardenepura Kotte (official); Colombo
+`;
+
+// Older eras: the maps also show hundreds of peoples and nations, so the quiz uses these major states.
+export const quizLists = {
+  // 1815 and 1880 use historical-basemaps names; the older eras use Cliopatria names (plus a few hbStates)
+  1880: 'Russian Empire; Manchu Empire; Canada; United States of America; British Raj; Ottoman Empire; Egypt; Argentina; Mexico; Persia; Netherlands Indies; Colombia; Bolivia; Venezuela; Sokoto Caliphate; Peru; Rattanakosin Kingdom; Sweden–Norway; Afghanistan; Spain; Austria Hungary; Chile; Cape Colony; France; Germany; Ecuador; Algeria (FR); Morocco; Imperial Japan; Madagascar; Mozambique; United Kingdom of Great Britain and Ireland; Kanem-Bornu; Transvaal; Italy; Sultanate of Zanzibar; Ethiopia; Paraguay; Wadai Empire; Korea; French Indochina; Romania; Bulgaria; Uruguay; Nepal; Orange Free State; Greece; Oman; Guatemala; Portugal; Angola (Portugal); Natal; Serbia; Asante; Liberia; Wassoulou Empire; Switzerland; Denmark; Dahomey; Netherlands; Belgium; Zululand; Montenegro; Kingdom of Hawaii; Haiti; Ceylon; Basutoland; Buganda; Bunyoro; Benin',
+  1815: 'Russian Empire; Manchu Empire; Viceroyalty of Brazil; United States; Viceroyalty of New Spain; Viceroyalty of Peru; Viceroyalty of New Granada; Maratha Confederacy; Ottoman Empire; Persia; United Provinces of the Río de la Plata; British East India Company; Fulani Empire; Rattanakosin Kingdom; Sweden–Norway; Egypt; Afghanistan; Spain; Austrian Empire; France; Burma; Morocco; Algiers; Paraguay; Japan; Annam; United Kingdom of Great Britain and Ireland; Prussia; Korea; Ethiopia; Asante; Nepal; Dutch East Indies; Kanem-Bornu; Buganda; Tunis; Portugal; Kingdom of the Two Sicilies; Oman; Cape Colony; Bavaria; Kingdom of Sardinia; Oyo; Ceylon; Papal States; Switzerland; Hanover; Haiti; Tuscany; Saxony; Württemberg; Kingdom of Hawaii; Tripolitania; Bhutan',
+  1715: 'Tsardom of Russia; Qing Dynasty; Spanish Empire; Mughal Empire; Ottoman Empire; Kazakh Khanate; Dzungar Khanate; Safavid Dynasty; Tibet; Portuguese Empire; Swedish Empire; Polish-Lithuanian Commonwealth; Habsburg Monarchy; Toungoo Dynasty; Funj Sultanate; Ethiopian Empire; Denmark-Norway; Kingdom of France; Kingdom of Spain; Ayutthaya Kingdom; Sharifian Empire; Khanate of Bukhara; Kingdom of Great Britain; Bornu Empire; Tokugawa Shogunate; Joseon; Regency of Algiers; Kingdom of Prussia; Khanate of Khiva; Kingdom of Portugal; Dutch Republic; Republic of Venice; Papal States; Swiss Confederation; Oyo Empire; Ashanti Empire; Crimean Khanate; Sultanate of Darfur; Wadai Empire; New France; Kingdom of Mysore; Beylik of Tunis; Rupert\'s Land; Louisiana; Kingdom of Bhutan; Cambodia; Rozvi Empire; Mosquito Kingdom',
+  1600: 'Spanish Empire; Tsardom of Russia; Ottoman Empire; Ming Dynasty; Mughal Empire; Safavid Dynasty; Polish-Lithuanian Commonwealth; Kingdom of Sweden; Denmark-Norway; Saadi Sultanate; Ethiopian Empire; Kingdom of France; Ayutthaya Kingdom; Toungoo Dynasty; Lan Xang; Habsburg Monarchy; Bornu Empire; Khanate of Bukhara; Kazakh Khanate; Joseon; Kingdom of England; Kingdom of Kongo; Kingdom of Scotland; Sultanate of Aceh; Crimean Khanate; Republic of Venice; Papal States; Swiss Confederation; Dutch Republic; Funj Sultanate; Tibet; Sultanate of Johor; Khanate of Khiva; Golconda Sultanate; Bijapur Sultanate; Mataram Sultanate; Mutapa Empire; Kingdom of Benin; Oyo Empire; Hausa kingdoms; Iberian Union; Songhai Empire',
+  1492: 'Ming Dynasty; Grand Principality of Moscow; Timurid Empire; Aq Qoyunlu; Mamluk Sultanate; Ottoman Empire; Kalmar Union; Songhai Empire; Golden Horde; Inca Empire; Vijayanagara Empire; Ayutthaya Kingdom; Ethiopian Empire; Crown of Castile; Kingdom of France; Mali Empire; Kingdom of Hungary; Sultanate of Bengal; Joseon; Hafsid Dynasty; Lê Dynasty; Kingdom of England; Aztec Triple Alliance; Crown of Aragon; Crimean Khanate; Kingdom of Kongo; Kingdom of Portugal; Kingdom of Scotland; Majapahit; Republic of Venice; Papal States; Teutonic Order; Swiss Confederation; Khanate of Kazan; Lodi Dynasty; Bornu Empire; Sultanate of Malacca; Kazakh Khanate; Khanate of Sibir; Tibet; Cambodia; Lan Xang; Adal Sultanate; Kingdom of Naples; Mutapa Empire; Kingdom of Benin; Wattasid Dynasty; House of Jagiellon',
+  1279: 'Mongol Empire; Mamluk Sultanate; Delhi Sultanate (Mamluk dynasty); Mali Empire; Khmer Empire; Srivijaya; Pagan Kingdom; Old Kingdom of Norway; Marinid Sultanate; Crown of Castile; Kingdom of Hungary; Kamakura Shogunate; Sukhothai Kingdom; Byzantine Empire; Hafsid Dynasty; Kingdom of England; Ethiopian Empire; Kingdom of France; Kingdom of Sweden; Đại Việt; Chámpa; Teutonic Order; Kingdom of Denmark; Second Bulgarian Empire; Crown of Aragon; Kingdom of Portugal; Grand Duchy of Lithuania; Kingdom of Alba; Kingdom of Bohemia; Kingdom of Serbia; Emirate of Granada; Republic of Venice; Papal States; Empire of Trebizond; Kingdom of Navarre; Kingdom of Sicily; Pandya Empire; Empire of Kanem; Great Zimbabwe; Kingdom of Jerusalem; Kingdom of Cyprus; Rasulid Dynasty',
+  1000: 'Northern Song; Ghaznavid Empire; Fatimid Caliphate; Liao Dynasty; Kievan Rus\'; Buyid Dynasty; Kara-Khanids; Byzantine Empire; Western Chalukya Empire; Holy Roman Empire; Caliphate of Córdoba; Srivijaya; Khmer Empire; Kingdom of Dali; Old Kingdom of Norway; First Bulgarian Empire; Kingdom of Hungary; Pala Empire; Kingdom of Poland; Heian Japan; Chola Empire; Makuria; Ghana Empire; Goryeo; Đại Việt; Kingdom of León; Kingdom of England; Chámpa; Western Xia; Icelandic Commonwealth; Kingdom of Sweden; Kingdom of Croatia; Kingdom of Denmark; Kingdom of France; Kingdom of Alba; Pagan Kingdom; Volga Bulgaria; Kanem Empire; Tiwanaku; Republic of Venice; Papal States; Duchy of Bohemia; Zagwe Dynasty',
+  500: 'Rouran Khaganate; Hephthalites; Southern Qi; Sasanian Empire; Eastern Roman Empire; Northern Wei; Gupta Empire; Visigothic Kingdom; Ostrogothic Kingdom; Vandal Kingdom; Goguryeo; Baekje; Silla; Himyarite Kingdom; Kingdom of Axum; Funan; Vakataka Kingdom; Kingdom of the Franks; Burgundian Kingdom; Teotihuacan; Yamato; Kingdom of the Suebi; Lakhmid Kingdom; Tuyuhun; Chámpa; Anurādhapura',
+  bc1: 'Han Dynasty; Roman Empire; Parthian Empire; Xiongnu; Indo-Scythians; Satavahana Dynasty; Yuezhi; Kingdom of Kush; Himyarite Kingdom; Kingdom of Armenia; Mauretania; Goguryeo; Nabataeans; Judea; Kingdom of Pontus; Anurādhapura; Dacia; Teotihuacan; Thracian Kingdom; Wusun; Indo-Greeks',
+  bc323: 'Macedonian Empire; Nanda Empire; Chu; Qin; Qi; Zhao; Wei; Yan; Han; Carthage; Kingdom of Kush; Scythia; Kingdom of Armenia; Roman Republic; Etruscans; Sabaeans; Greek City-States; Yuezhi; Cimmerian Bosporus; Hadhramaut',
+};
+
+// Corrections for the older eras (all checked against standard references, December 2026).
+//   drop / rename / notes / aliases: Cliopatria polities
+//   hbStates: states Cliopatria lacks, taken from historical-basemaps  { hbName: { name, note, ruler } }
+//   hbDrop: historical-basemaps outlines left out (duplicates of Cliopatria states, wrong date, or too vague)
+//   hbRename / peopleNotes: historical-basemaps peoples
+const AINU = 'Ancestors of the Ainu';
+const AINU_NOTE = 'The ancestors of the Ainu people. Ainu culture as it is known today took shape around the 1200s.';
+const SWAHILI = { name: 'Swahili city-states', note: 'Trading towns along the East African coast, such as Kilwa and Mombasa, each with its own ruler.' };
+export const oldFix = {
+  1880: {
+    hbPeople: ['Shona', 'Mapuche', 'Mayas', 'Nguni', 'Polynesians', 'Māori', 'Papua New Guinea', 'Taiwan', 'Arabia', 'Ovimbundu'],
+    hbDrop: ['Philippines'],
+    hbRename: { Taiwan: 'Taiwanese Indigenous peoples', Arabia: 'Arab tribes', 'Papua New Guinea': 'Papuan peoples', Mayas: 'Maya peoples' },
+  },
+  1815: {
+    hbPeople: ['Papuans', 'Somalia', 'Maori', 'Mapuche', 'Xhosa', 'Sotho', 'Mayas', 'Polynesians', 'Turan'],
+    hbDrop: ['Philippines', 'Guanches', 'Kuril Islands'],
+    hbRename: { Maori: 'Māori', Papuans: 'Papuan peoples', Turan: 'Turkmen tribes', Mayas: 'Maya peoples' },
+  },
+  1715: {
+    rename: { 'English Colonial Empire': 'British colonies' },
+    aliases: { 'Qing Dynasty': ['Qing', 'Qing China', 'Manchu Empire'], 'Swedish Empire': ['Sweden'], 'Sharifian Empire': ['Morocco', 'Sultanate of Morocco'], 'Kingdom of Great Britain': ['Great Britain', 'Britain'], 'Toungoo Dynasty': ['Taungoo'], 'Tokugawa Shogunate': ['Tokugawa Japan', 'Edo Japan'], 'Tsardom of Russia': ['Muscovy', 'Tsardom of Muscovy'], 'Safavid Dynasty': ['Safavid Empire', 'Safavids', 'Persia'], 'Polish-Lithuanian Commonwealth': ['Poland-Lithuania', 'Polish–Lithuanian Commonwealth'], 'Ashanti Empire': ['Asante', 'Asante Empire'], 'Habsburg Monarchy': ['Habsburg Empire'], 'Dutch Republic': ['United Provinces'], 'Ethiopian Empire': ['Ethiopia', 'Abyssinia'], 'Regency of Algiers': ['Algiers'], 'Beylik of Tunis': ['Tunis'], 'Dzungar Khanate': ['Dzungars', 'Zunghar Khanate'] },
+    hbStates: { 'Hausa States': { name: 'Hausa kingdoms', note: 'A group of independent city-kingdoms such as Kano, Katsina and Zazzau.' }, 'Merina Kingdom': {}, 'Mossi States': { name: 'Mossi kingdoms' }, Luba: { name: 'Luba Kingdom' }, Rozwi: { name: 'Rozvi Empire' }, Arma: { name: 'Pashalik of Timbuktu', note: 'Ruled by the Arma, descendants of the Moroccan soldiers who conquered Songhai in 1591.' }, Air: { name: 'Sultanate of Aïr' }, 'Mosquito Coast': { name: 'Mosquito Kingdom', note: 'A Miskito kingdom on the Caribbean coast, allied with and protected by Britain.' }, 'South Carolina': { name: 'Province of South Carolina', ruler: 'Great Britain' }, "Rupert's Land": { name: "Rupert's Land", ruler: "the Hudson's Bay Company (Great Britain)" }, Louisiana: { name: 'Louisiana', ruler: 'France' }, 'Guyana (Netherlands)': { name: 'Dutch Guiana colonies', ruler: 'the Netherlands' }, Montserrat: { ruler: 'Great Britain' }, 'Saint Kitts and Nevis (UK)': { name: 'Saint Kitts and Nevis', ruler: 'Great Britain and France' }, 'Tuʻi Tonga Empire': {} },
+    hbDrop: ['Madagascar', 'Dutch East Indies', 'Cyrenaica', 'Cape Colony', 'Delagoa Bay', 'Senegal', 'Portuguese Guinea', 'Songhai', 'Lunda', 'Portuguese East Africa', 'Zanzibar', 'Oyo', 'Segu', 'Asante', 'Kali', 'Mali', 'Tekrur', 'Dominica', 'Saint Vincent and the Grenadines', 'Saint Barthelemy', 'Turks and Caicos Islands', 'Netherlands', 'Erie'],
+    hbRename: { 'Papua New Guinea': 'Papuan peoples', Winebago: 'Ho-Chunk (Winnebago)', Navaho: 'Navajo', Serano: 'Serrano', Kawahsu: 'Kawaiisu', Suspiaq: 'Sugpiaq', Maori: 'Māori', Menomini: 'Menominee', Chtimacha: 'Chitimacha', Papago: "Tohono O'odham (Papago)", Luiseno: 'Luiseño', 'Montagnais Innu': 'Innu (Montagnais)', 'Naskapi Innu': 'Innu (Naskapi)' },
+  },
+  1600: {
+    aliases: { 'Ming Dynasty': ['Ming', 'Ming China', 'Ming Empire'], 'Tsardom of Russia': ['Muscovy', 'Tsardom of Muscovy'], 'Safavid Dynasty': ['Safavid Empire', 'Safavids', 'Persia'], 'Polish-Lithuanian Commonwealth': ['Poland-Lithuania', 'Polish–Lithuanian Commonwealth'], 'Saadi Sultanate': ['Saadians', 'Saadian Morocco'], 'Toungoo Dynasty': ['Taungoo'], 'Habsburg Monarchy': ['Habsburg Empire'], 'Dutch Republic': ['United Provinces'], 'Ethiopian Empire': ['Ethiopia', 'Abyssinia'], 'Iberian Union': ['Spain and Portugal'], 'Tokugawa Shogunate': ['Tokugawa Japan'] },
+    notes: { 'Iberian Union': 'From 1580 to 1640 the kings of Spain were also kings of Portugal.', 'Warring States Japan': 'The Battle of Sekigahara in October 1600 made Tokugawa Ieyasu master of Japan; he became shogun in 1603.' },
+    hbStates: { 'Hausa States': { name: 'Hausa kingdoms', note: 'A group of independent city-kingdoms such as Kano, Katsina and Zazzau.' }, 'Merina Kingdom': {}, 'Mossi States': { name: 'Mossi kingdoms' }, Luba: { name: 'Luba Kingdom' }, Benin: { name: 'Kingdom of Benin', wiki: 'Kingdom_of_Benin' }, Oyo: { name: 'Oyo Empire' }, Mwenemutapa: { name: 'Mutapa Empire' }, Bagirmi: { name: 'Sultanate of Bagirmi' }, Mahra: { name: 'Mahra Sultanate' }, 'Islamic city-states': SWAHILI, 'Tuʻi Tonga Empire': {} },
+    hbDrop: ['Madagascar', 'Malaysian Islamic states', 'Wadai', 'Darfur', 'Lunda', 'Oman', 'Hadramaut', 'Gharra', 'Senegal', 'Songhai', 'Kanem-Bornu', 'Adal', 'Orissa'],
+    hbRename: { Maoris: 'Māori', Akan: 'Akan peoples' },
+  },
+  1492: {
+    rename: { 'Livonian Conference': 'Livonian Confederation' },
+    aliases: { 'Ming Dynasty': ['Ming', 'Ming China', 'Ming Empire'], 'Grand Principality of Moscow': ['Muscovy', 'Grand Duchy of Moscow', 'Moscow'], 'Timurid Empire': ['Timurids'], 'Aq Qoyunlu': ['White Sheep Turkomans', 'Ak Koyunlu'], 'Aztec Triple Alliance': ['Aztec Empire', 'Aztecs', 'Triple Alliance', 'Mexica'], 'Lê Dynasty': ['Đại Việt', 'Dai Viet'], 'Lodi Dynasty': ['Delhi Sultanate'], 'Crown of Castile': ['Castile', 'Castille'], 'Crown of Aragon': ['Aragon'], 'Sultanate of Malacca': ['Malacca', 'Melaka'], 'Golden Horde': ['Great Horde'], 'Inca Empire': ['Incas', 'Tawantinsuyu'], 'House of Jagiellon': ['Poland-Lithuania', 'Jagiellonian Poland-Lithuania'], 'Ethiopian Empire': ['Ethiopia', 'Abyssinia'], 'Mamluk Sultanate': ['Mamluks', 'Mameluke Sultanate'] },
+    notes: { 'Golden Horde': 'By 1492 the old Golden Horde had broken up; this remnant is often called the Great Horde.', 'House of Jagiellon': 'Poland and Lithuania, ruled by kings and grand dukes of the Jagiellonian family.' },
+    hbStates: { 'Mossi States': { name: 'Mossi kingdoms' }, 'Islamic city-states': SWAHILI, Mwenemutapa: { name: 'Mutapa Empire' }, Benin: { name: 'Kingdom of Benin', wiki: 'Kingdom_of_Benin' }, Oyo: { name: 'Oyo Empire' }, 'Hausa States': { name: 'Hausa kingdoms', note: 'A group of independent city-kingdoms such as Kano, Katsina and Zazzau.' }, Gujarat: { name: 'Gujarat Sultanate' }, Orissa: { name: 'Gajapati Kingdom', wiki: 'Eastern_Ganga_dynasty' }, Rajastan: { name: 'Rajput kingdoms', note: 'Mewar, Marwar and other kingdoms ruled by Rajput clans.' }, 'Tuʻi Tonga Empire': {} },
+    hbDrop: ['Philippines', 'Madagascar', 'Merina Kingdom', 'Aceh', 'Malaysian Islamic states', 'Funj', 'Ndongo', 'Hadramaut', 'Muscat', 'Arakan', 'Gondwana', 'Nepal', 'Punjab', 'Berar', 'Ungazigmit (Chaplino) Yupik', 'Nyvukagmit (Naukan)', 'Siginygmit (Sireniki) Yupik', 'Samish', 'Otoe-Missouria (Oklahoma)', 'Wyandot (Anderdon)', 'Peoria (Oklahoma)', 'Cuicuilco', 'Seminole Tribe of Florida (Tampa Reservation)', 'Seminole Tribe of Florida (Hollywood Reservation)', 'Seminole Tribe of Florida (Immokalee Reservation)'],
+    hbRename: { 'Papua New Guinea': 'Papuan peoples', Maori: 'Māori', Akan: 'Akan peoples', Arabs: 'Arab tribes', Ainus: 'Ainu', Taiwan: 'Taiwanese Indigenous peoples' },
+  },
+  1279: {
+    rename: { 'Mamluk Dynasty': 'Delhi Sultanate (Mamluk dynasty)' },
+    notes: { 'Mongol Empire': 'By 1279 the empire had split into four khanates: the Yuan dynasty in China, the Golden Horde, the Ilkhanate and the Chagatai Khanate. All still recognised Kublai Khan as Great Khan, at least in name.' },
+    aliases: { 'Mongol Empire': ['Mongols', 'Yuan dynasty', 'Great Khanate'], 'Kingdom of Alba': ['Scotland', 'Kingdom of Scotland'], 'Old Kingdom of Norway': ['Norway', 'Kingdom of Norway'], 'Crown of Castile': ['Castile', 'Castille'], 'Crown of Aragon': ['Aragon'], 'Kamakura Shogunate': ['Kamakura Japan'], 'Marinid Sultanate': ['Marinids', 'Merinids'], 'Ethiopian Empire': ['Ethiopia', 'Abyssinia'], 'Empire of Kanem': ['Kanem Empire'], 'Mamluk Sultanate': ['Mamluks', 'Mameluke Sultanate'], 'Byzantine Empire': ['Byzantium', 'Eastern Roman Empire'] },
+    hbStates: { Shoa: { name: 'Sultanate of Showa' }, Benin: { name: 'Kingdom of Benin', wiki: 'Kingdom_of_Benin' }, 'Aymara kingdoms': { note: 'Several kingdoms of Aymara-speaking peoples around Lake Titicaca, later conquered by the Inca.' }, 'Great Zimbabwe': { note: 'A kingdom centred on the great stone city of Great Zimbabwe, which traded gold to the coast.' }, 'Islamic city-states': SWAHILI, 'Tuʻi Tonga Empire': {} },
+    hbDrop: ['Madagascar', 'Merina Kingdom', 'Kanem-Bornu', 'Mixtec Empire', 'Zapotec Empire', 'Chimú Empire', 'Andean states and chiefdoms', 'Alwa', 'Hadramaut', 'Sicily', 'Aceh', 'Kediri'],
+    hbRename: { Maori: 'Māori', Ainus: 'Ainu', Touareg: 'Tuareg' },
+  },
+  1000: {
+    drop: ['Pyu City-States'],
+    rename: { 'Kingdom of Castile': 'County of Castile', 'Barghawata Conference': 'Barghawata Confederation', Tibetans: 'Tibetan kingdoms' },
+    notes: { 'Kingdom of France': 'The king ruled directly only this small area around Paris and Orléans. Great dukes and counts held the rest of France, as the king\'s vassals in name.', 'Tibetan kingdoms': 'After the Tibetan Empire collapsed in the 840s, Tibet was divided among many local rulers.', 'Holy Roman Empire': 'Otto III, crowned emperor in 996, ruled Germany and much of Italy.' },
+    aliases: { 'Northern Song': ['Song', 'Song dynasty', 'Song Empire', 'Song China'], 'Liao Dynasty': ['Liao', 'Khitan Empire'], "Kievan Rus'": ['Kievan Rus', 'Kyivan Rus', 'Rus'], 'Buyid Dynasty': ['Buyids', 'Buwayhids'], 'Kara-Khanids': ['Karakhanids', 'Qarakhanids', 'Kara-Khanid Khanate'], 'Byzantine Empire': ['Byzantium', 'Eastern Roman Empire'], 'Western Chalukya Empire': ['Chalukyas', 'Western Chalukyas'], 'Caliphate of Córdoba': ['Cordoba', 'Al-Andalus'], 'Old Kingdom of Norway': ['Norway', 'Kingdom of Norway'], 'Heian Japan': ['Heian'], 'Goryeo': ['Koryo'], 'Kingdom of Alba': ['Scotland', 'Alba'], 'Kanem Empire': ['Kanem'], 'Chola Empire': ['Cholas'], 'Pala Empire': ['Palas'], 'Ghaznavid Empire': ['Ghaznavids'], 'Western Xia': ['Xi Xia', 'Tangut Empire'] },
+    hbStates: { Kanem: { name: 'Kanem Empire' }, Takrur: { name: 'Takrur' }, 'Islamic city-states': SWAHILI, 'Tiahuanaco Empire': { name: 'Tiwanaku', note: 'The Tiwanaku state, centred near Lake Titicaca, was near the end of its power by about 1000.' }, 'Celtic kingdoms': { name: 'Irish kingdoms', note: 'Ireland was divided among many small kingdoms under rival high kings; Brian Boru became high king in 1002.', wiki: 'Gaelic_Ireland' }, 'Tuʻi Tonga Empire': {} },
+    hbDrop: ['Madagascar', 'Merina Kingdom', 'Great Zimbabwe', 'East Java', 'minor Hindu and Buddhist states', 'Hadramaut', 'Muscat', 'Georgia', 'Alwa', 'Mali', 'Chimú Empire', 'Huari Empire', 'Mesoamerican city-states and chiefdoms', 'Toltec Empire', 'Volga Bulgars', 'Khazars', 'Denmark-Norway', 'Kalinga', 'Orissa', 'Pratiharas'],
+    hbRename: { Boethuk: 'Beothuk', 'Suomi': 'Finns', Samis: 'Sámi', Pomerania: 'Pomeranians', Kurs: 'Curonians', Ainu: AINU },
+    peopleNotes: { Ainu: AINU_NOTE },
+  },
+  500: {
+    drop: ['Protectorate of the Western Regions'],
+    aliases: { 'Eastern Roman Empire': ['Byzantine Empire', 'Byzantium', 'Roman Empire'], 'Sasanian Empire': ['Sassanid Empire', 'Sasanians', 'Sassanids', 'Persia'], 'Northern Wei': ['Toba Wei', 'Tuoba Wei'], 'Southern Qi': ['Qi'], 'Visigothic Kingdom': ['Visigoths'], 'Ostrogothic Kingdom': ['Ostrogoths'], 'Vandal Kingdom': ['Vandals'], 'Rouran Khaganate': ['Rouran', 'Ruanruan', 'Avars'], Hephthalites: ['White Huns', 'Hephthalite Empire'], Baekje: ['Paekche'], Goguryeo: ['Koguryo'], 'Kingdom of the Franks': ['Franks', 'Frankish Kingdom'], 'Burgundian Kingdom': ['Burgundians', 'Burgundy'], 'Kingdom of the Suebi': ['Suebi', 'Sueves'], 'Kingdom of Axum': ['Aksum', 'Axum'], Yamato: ['Yamato Japan'], 'Himyarite Kingdom': ['Himyar'], 'Lakhmid Kingdom': ['Lakhmids'], Funan: ['Kingdom of Funan'] },
+    hbStates: { Yamato: { name: 'Yamato', note: 'The Yamato kings ruled much of Japan from the Nara basin.' }, Moche: { name: 'Moche', note: 'A state, or several, on the north coast of Peru, famous for its pottery and adobe pyramids.', wiki: 'Moche_culture' }, 'Empire of Ghana': { name: 'Ghana Empire', note: 'The Ghana Empire was taking shape around this time; its early history is known only from later accounts.' } },
+    hbDrop: ['Teotihuacan', 'Axum', 'Poverty point culture', 'Lavo', 'Tuʻi Tonga Empire'],
+    hbRename: { Ainu: AINU, Saami: 'Sámi' },
+    peopleNotes: { Ainu: AINU_NOTE },
+  },
+  bc1: {
+    aliases: { 'Han Dynasty': ['Han', 'Han China', 'Han Empire'], 'Roman Empire': ['Rome'], 'Parthian Empire': ['Parthia', 'Parthians', 'Arsacid Empire'], 'Satavahana Dynasty': ['Satavahanas', 'Satavahana Empire'], 'Himyarite Kingdom': ['Himyar'], Goguryeo: ['Koguryo'], Nabataeans: ['Nabataea', 'Nabatean Kingdom', 'Nabataean Kingdom'], Judea: ['Judaea', 'Kingdom of Judea'], 'Kingdom of Kush': ['Kush', 'Meroe', 'Meroë'], Xiongnu: ['Hsiung-nu'], 'Indo-Scythians': ['Saka', 'Sakas'] },
+    hbStates: { Dacia: { name: 'Dacia', note: 'The Dacian kingdom north of the Danube, in what is now Romania.' }, Kalinga: { name: 'Kalinga', note: 'An eastern Indian kingdom made famous by King Kharavela in the 1st century BCE.', wiki: 'Kalinga_(historical_region)' } },
+    hbDrop: ['Hadramaut', 'Hindu kingdoms', 'Moche', 'Teotihuacan', 'Mascat', 'Arakan'],
+    hbRename: { Dumonii: 'Dumnonii', Boihaenum: 'Boii and Marcomanni (Boiohaemum)', Ainu: AINU, Saami: 'Sámi' },
+    peopleNotes: { Ainu: AINU_NOTE },
+  },
+  bc323: {
+    notes: { 'Macedonian Empire': 'Alexander the Great died in Babylon in June 323 BCE. His generals soon divided the empire among themselves.' },
+    aliases: { 'Macedonian Empire': ['Empire of Alexander', 'Alexander\'s empire', 'Macedonia', 'Macedon'], 'Nanda Empire': ['Magadha', 'Nandas'], 'Kingdom of Kush': ['Kush', 'Meroe', 'Meroë'], Scythia: ['Scythians'], Sabaeans: ['Saba', 'Sheba', 'Kingdom of Saba'], Etruscans: ['Etruria'], 'Cimmerian Bosporus': ['Bosporan Kingdom', 'Bosporus'], 'Roman Republic': ['Rome'], Carthage: ['Carthaginian Empire', 'Carthaginians'], 'Greek City-States': ['Greek city states', 'Greece'], Hadhramaut: ['Hadramaut', 'Hadramawt'], Yuezhi: ['Yueh-chih'] },
+    hbStates: { Simhala: { name: 'Anurādhapura Kingdom', wiki: 'Anuradhapura_Kingdom' }, 'Maya chiefdoms and states': { name: 'Maya city-states', note: 'Early Maya cities such as El Mirador were already large by this time.', wiki: 'Maya_civilization' } },
+    hbDrop: ['Teotihuacan', 'Monte Albán', 'Qataban', 'Hadramaut', 'Hindu kingdoms', 'Carthaginian Empire', 'Hindu kingdoms and republics', 'Qin', 'Cappadocia', 'Zhangzhung Kingdom'],
+    hbRename: { Ainu: AINU, Saami: 'Sámi', Chavin: 'Chavín culture' },
+    peopleNotes: { Ainu: AINU_NOTE },
+  },
+};
+
+
+// Corrections shown on specific outlines in the approximate eras, where the source map is known to be wrong.
+const INCA = 'In 1492 this area was part of the Inca Empire (Tawantinsuyu), which ruled the Andes from today\'s Ecuador to central Chile. The source map shows local peoples here instead and does not draw the empire.';
+
+

@@ -1,0 +1,226 @@
+{
+ "Ring-tailed lemur": {
+  "status": "EN",
+  "system": "IUCN3.1"
+ },
+ "Aye-aye": {
+  "status": "EN",
+  "system": "IUCN3.1"
+ },
+ "Ethiopian wolf": {
+  "status": "EN",
+  "system": "IUCN3.1"
+ },
+ "Gelada": {
+  "status": "LC",
+  "system": "IUCN3.1"
+ },
+ "Okapi": {
+  "status": "EN",
+  "system": "IUCN3.1"
+ },
+ "Bonobo": {
+  "status": "EN",
+  "system": "IUCN3.1"
+ },
+ "Pink pigeon": {
+  "status": "VU",
+  "system": "IUCN3.1"
+ },
+ "Seychelles black parrot": {
+  "status": "VU",
+  "system": "IUCN3.1"
+ },
+ "Riverine rabbit": {
+  "status": "CR",
+  "system": "IUCN3.1"
+ },
+ "Kipunji": {
+  "status": "EN",
+  "system": "IUCN3.1"
+ },
+ "Giant sable antelope": {
+  "status": "CR",
+  "system": "IUCN3.1"
+ },
+ "Livingstone's fruit bat": {
+  "status": "EN",
+  "system": "IUCN3.1"
+ },
+ "Giant panda": {
+  "status": "VU",
+  "system": "IUCN3.1"
+ },
+ "Komodo dragon": {
+  "status": "EN",
+  "system": "IUCN3.1"
+ },
+ "Sumatran orangutan": {
+  "status": "CR",
+  "system": "IUCN3.1"
+ },
+ "Philippine eagle": {
+  "status": "CR",
+  "system": "IUCN3.1"
+ },
+ "Japanese macaque": {
+  "status": "LC",
+  "system": "IUCN3.1"
+ },
+ "Asiatic lion": {
+  "status": "EN",
+  "system": "IUCN3.1"
+ },
+ "Lion-tailed macaque": {
+  "status": "EN",
+  "system": "IUCN3.1"
+ },
+ "Purple-faced langur": {
+  "status": "EN",
+  "system": "IUCN3.1"
+ },
+ "Taiwan blue magpie": {
+  "status": "LC",
+  "system": "IUCN3.1"
+ },
+ "Tonkin snub-nosed monkey": {
+  "status": "CR",
+  "system": "IUCN3.1"
+ },
+ "Asiatic cheetah": {
+  "status": "CR",
+  "system": "IUCN3.1"
+ },
+ "Gobi bear": {
+  "status": "CR",
+  "system": "IUCN3.1"
+ },
+ "Baikal seal": {
+  "status": "LC",
+  "system": "IUCN3.1"
+ },
+ "Scottish crossbill": {
+  "status": "LC",
+  "system": "IUCN3.1"
+ },
+ "Corsican nuthatch": {
+  "status": "VU",
+  "system": "IUCN3.1"
+ },
+ "Kri-kri": {
+  "status": "DOM",
+  "system": null
+ },
+ "Tenerife blue chaffinch": {
+  "status": "NT",
+  "system": "IUCN3.1"
+ },
+ "Mallorcan midwife toad": {
+  "status": "EN",
+  "system": "IUCN3.1"
+ },
+ "Azores bullfinch": {
+  "status": "VU",
+  "system": "IUCN3.1"
+ },
+ "Cyprus mouflon": {
+  "status": null,
+  "system": null
+ },
+ "Marsican brown bear": {
+  "status": "CR",
+  "system": "IUCN3.1"
+ },
+ "Svalbard reindeer": {
+  "status": "VU",
+  "system": "IUCN3.1"
+ },
+ "Axolotl": {
+  "status": "CR",
+  "system": "IUCN3.1"
+ },
+ "Vaquita": {
+  "status": "CR",
+  "system": "IUCN3.1"
+ },
+ "Marine iguana": {
+  "status": "VU",
+  "system": "IUCN3.1"
+ },
+ "Bee hummingbird": {
+  "status": "NT",
+  "system": "IUCN3.1"
+ },
+ "Red-billed streamertail": {
+  "status": "LC",
+  "system": "IUCN3.1"
+ },
+ "Golden lion tamarin": {
+  "status": "EN",
+  "system": "IUCN3.1"
+ },
+ "Blue-throated macaw": {
+  "status": "CR",
+  "system": "IUCN3.1"
+ },
+ "Cotton-top tamarin": {
+  "status": "CR",
+  "system": "IUCN3.1"
+ },
+ "Darwin's fox": {
+  "status": "EN",
+  "system": "IUCN3.1"
+ },
+ "Yellow-tailed woolly monkey": {
+  "status": "CR",
+  "system": "IUCN3.1"
+ },
+ "Red wolf": {
+  "status": "CR",
+  "system": "IUCN3.1"
+ },
+ "Vancouver Island marmot": {
+  "status": "CR",
+  "system": "IUCN3.1"
+ },
+ "Platypus": {
+  "status": "NT",
+  "system": "IUCN3.1"
+ },
+ "Koala": {
+  "status": "VU",
+  "system": "IUCN3.1"
+ },
+ "Kiwi (bird)": {
+  "status": null,
+  "system": null
+ },
+ "Kākāpō": {
+  "status": "CR",
+  "system": "IUCN3.1"
+ },
+ "Tuatara": {
+  "status": "LC",
+  "system": "IUCN3.1"
+ },
+ "Queen Alexandra's birdwing": {
+  "status": "EN",
+  "system": "IUCN3.1"
+ },
+ "Kagu": {
+  "status": "EN",
+  "system": "IUCN3.1"
+ },
+ "Fiji crested iguana": {
+  "status": "CR",
+  "system": "IUCN3.1"
+ },
+ "Tooth-billed pigeon": {
+  "status": "CR",
+  "system": "IUCN3.1"
+ },
+ "Tongan megapode": {
+  "status": "VU",
+  "system": "IUCN3.1"
+ }
+}

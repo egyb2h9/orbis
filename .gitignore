@@ -1,0 +1,10 @@
+# built website copy: made by `node tools/build-site.mjs` (Cloudflare runs it on every push)
+site/
+# tool dependencies: `npm install` in tools/ restores them
+node_modules/
+# local clutter
+.DS_Store
+Thumbs.db
+*.log
+.wrangler/
+.env*
