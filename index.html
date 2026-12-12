@@ -178,6 +178,7 @@ form{display:flex;gap:8px;flex-wrap:wrap}
 #answer{flex:1 1 220px;min-height:48px;border-radius:12px;border:1px solid rgba(143,211,255,.35);background:rgba(0,0,0,.35);padding:0 14px;font-size:17px}
 .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 #sbtns button{flex:1 1 auto;font-size:14px;padding:8px 10px}
+#wdbox{margin-top:4px}.wdpick{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin:0 0 8px}.wdpick select{min-height:36px;border:0;background:rgba(143,211,255,.1);border-radius:10px;padding:0 8px;font:inherit;font-size:15px;color:var(--ink)}#wdLegend{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--mute)}#wdLegend span{display:inline-flex;align-items:center;gap:5px}#wdLegend i{width:14px;height:14px;border-radius:3px;display:inline-block}
 #dnbox{margin-top:4px}#dnbox .when{font:600 16px Sora;margin:0 0 6px}#dnbox .when small{display:block;font:400 13px Figtree;color:var(--mute)}
 #dnbox label{display:grid;grid-template-columns:5.5em 1fr;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin:0}
 #dnbox input[type=range]{width:100%;accent-color:#ffc24d;min-height:28px}
@@ -329,6 +330,7 @@ body.touring .score{display:none}
       <optgroup label="Find it on the globe"><option value="findc">Find countries</option><option value="findcap">Find capitals</option><option value="findw">Find famous places</option></optgroup>
       <optgroup label="Rivers, mountains and deserts"><option value="rivers">Rivers</option><option value="ranges">Mountain ranges</option><option value="deserts">Deserts</option><option value="phys">All three</option></optgroup>
       <optgroup label="Day and night"><option value="tz">Time zones</option></optgroup>
+      <optgroup label="World data"><option value="higher">Which is higher?</option></optgroup>
       <optgroup label="Puzzles"><option value="journey">Border journeys</option></optgroup>
       <optgroup label="Practice"><option value="review">Review what's due</option></optgroup>
     </select>
@@ -337,6 +339,7 @@ body.touring .score{display:none}
     <button data-mode="explore" aria-pressed="false">Explore</button>
     <button data-mode="size" aria-pressed="false">True size</button>
     <button data-mode="dn" aria-pressed="false">Day and night</button>
+    <button data-mode="wdata" aria-pressed="false" title="Colour the countries by population, life expectancy, forest cover and more">World data</button>
     <button data-mode="progress" aria-pressed="false">Progress</button>
   </div>
   <select id="region" aria-label="Region">
@@ -370,6 +373,10 @@ body.touring .score{display:none}
   <div class="row hidden" id="tbtns"><button id="tprev" type="button">◀ Back</button><button class="primary" id="tplay" type="button">Start the tour</button><button id="tnext" type="button">Next ▶</button></div>
   <div id="tbar" class="hidden"><i></i></div>
   <div class="row hidden" id="sbtns"></div>
+  <div id="wdbox" class="hidden">
+    <label class="wdpick">Colour the map by <select id="wdSel" aria-label="What the map shows"></select></label>
+    <div id="wdLegend" aria-label="Map key"></div>
+  </div>
   <div id="dnbox" class="hidden">
     <p class="when" id="dnWhen"></p>
     <label>Time (UTC) <input type="range" id="dnHour" min="0" max="1435" step="5" aria-label="Time of day, UTC"></label>
@@ -399,6 +406,7 @@ body.touring .score{display:none}
     <li><b>Rivers, mountains and deserts:</b> name 24 great rivers, 23 mountain ranges and 13 deserts from their shapes on the globe, with every inhabited continent included and no more from Europe than from Africa. The shapes come from Natural Earth's public-domain maps of physical features, which are simplified: the edges of a desert or a mountain range are not sharp lines in real life. Lengths, areas, highest peaks and countries come from Wikidata, and were checked by hand against Wikipedia, which settled any disagreement; figures are rounded, because sources measure rivers and deserts in different ways. The countries listed are the ones the drawn shape crosses.</li>
     <li><b>Day and night:</b> the sun's position is worked out for the exact moment with the formulas of the US National Oceanic and Atmospheric Administration's solar calculator (after Jean Meeus), accurate to within about a minute. Twilight bands are drawn where the sun is 0–6° (civil), 6–12° (nautical) and 12–18° (astronomical) below the horizon. Sunrise and sunset are when the top of the sun meets a flat horizon, allowing for the usual bending of light by the air, so real times can differ by a minute or two, more near the poles or among mountains. The night side shows the Earth's lights from space: NASA Earth Observatory's Black Marble 2016 (Joshua Stevens, using Suomi NPP VIIRS data from Miguel Román, NASA Goddard; public domain).</li>
     <li><b>Time zones:</b> local times come from the IANA time zone database, the one that phones and computers use, read through your own browser, so summer time is applied on the dates each country really changes its clocks. Each country is given the time zone of its capital (zone list from the database's zone.tab, checked by hand for the 29 countries and territories with more than one zone); where a country has several, the answer says so. Questions use today's date, because some time differences change during the year. Kosovo, which has no entry of its own, keeps Central European Time, the same as Belgrade.</li>
+    <li><b>World data and Which is higher?:</b> figures from the World Bank's World Development Indicators (CC BY 4.0), downloaded on <span id="wdWhen">12 December 2026</span>. Most are for 2024 or 2025, and the year is always shown beside a figure; anything older than 2015 is left out rather than shown as current. Countries are coloured in seven groups with roughly the same number of places in each, so the colours show rank more than size. Places the World Bank has no figure for, such as Taiwan, Vatican City and Western Sahara, are grey. In Which is higher?, the two places always differ clearly (for example by at least 3 years of life expectancy, or 15% for most figures), so small differences in how countries count don't decide the answer.</li>
     <li><b>Border journeys:</b> get from one country to another by crossing land borders, one neighbour at a time, using the same border lists as the Neighbours quiz. The puzzle says how many countries the shortest route crosses in between, worked out by searching every route. Moving around inside a country is free, even by sea, so borders that only an outlying part of a country has also count: France borders Brazil through French Guiana, Spain borders Morocco at Ceuta and Melilla, and Russia borders Poland and Lithuania through Kaliningrad. The answer explains these whenever a route uses one. Each country more than the shortest costs 2 points.</li>
     <li><b>Capitals:</b> the capitals in the facts panel (mledoze/countries, with corrections in the build). Where a country has more than one capital, any of them counts, and the answer lists them all with their roles: South Africa's three, Bolivia's Sucre and La Paz, the Netherlands' Amsterdam and The Hague. Old or other spellings count too, with a note (Kiev, Peking, Nur-Sultan), as do local names such as Wien or Praha. Typing a famous city that is not the capital, such as Sydney or Istanbul, counts as a miss but says why; former capitals say when they stopped being the capital. Jerusalem, Bern, Nauru and Yemen's capitals come with a note on their status.</li>
     <li><b>Neighbours:</b> land borders come from mledoze/countries, checked against the borders drawn on the globe. Two corrections: France borders Brazil and Suriname through French Guiana, which is part of France; and Sri Lanka has no land border (the source listed India). Borders too small to draw are still counted, such as Botswana and Zambia's few hundred metres at Kazungula. Canada and Greenland's border on Hans Island, agreed in 2022, is mentioned in the answer but not asked, because the map is older than the agreement. Territories count only when "Territories too" is on.</li>
@@ -831,6 +839,7 @@ function pick(e) {
   if (quizzing) return;
   if (game.mode === 'size') { if (id && byId[id]) addShape(byId[id]); return; }
   if (game.mode === 'dn') { if (id && byId[id]) { DN.sel = byId[id]; highlight(id); dnSay(byId[id]); } else { DN.sel = null; highlight(null); const el = sunElev(dnTime(), lon, lat); setFb(`Here (${latTxt(lat)}, ${lonTxt(lon)}) the sun is ${el > 0 ? `${Math.round(el)}° above` : `${Math.round(-el)}° below`} the horizon.`); } return; }
+  if (game.mode === 'wdata') { if (id && byId[id]) { highlight(id); wdSay(byId[id]); } else { highlight(null); wdIntro(false); } return; }
   if (game.mode === 'tour') pauseTour('Paused. Press Play to carry on with the tour.');
   if (id && byId[id]) { highlight(id, dk); showFacts(byId[id], dk); } else if (dk) { highlight(null, dk); showDisputeOnly(dk); }
   else if (ERA && ERA.approx && onLand(lon, lat) && game.mode !== 'progress') { highlight(null); closeFacts(); setFb(showPeople || !DATA.some((u) => u.kind === 'people') ? 'No reliable map of who lived here at this date.' : 'No state here on this map. Turn on "Peoples" to see the lands of peoples and nations.'); }
@@ -1041,11 +1050,11 @@ $('#factsBody').addEventListener('click', (e) => { const s = e.target.closest('.
 $('#close').onclick = () => closeFacts();
 
 // ---------- famous art, architecture and nature (today's map only) ----------
-const WTYPES = new Set(['art', 'arch', 'nature', 'animal', 'instrument', 'textile']), QUIZ = new Set(['globe', 'flags', 'mixed', 'script', 'nbrs', 'capq', 'journey', 'art', 'arch', 'nature', 'animal', 'instrument', 'textile', 'findc', 'findcap', 'findw', 'review', 'rivers', 'ranges', 'deserts', 'phys', 'tz', 'daily']);
+const WTYPES = new Set(['art', 'arch', 'nature', 'animal', 'instrument', 'textile']), QUIZ = new Set(['globe', 'flags', 'mixed', 'script', 'nbrs', 'capq', 'journey', 'art', 'arch', 'nature', 'animal', 'instrument', 'textile', 'findc', 'findcap', 'findw', 'review', 'rivers', 'ranges', 'deserts', 'phys', 'tz', 'higher', 'daily']);
 const PHM = { rivers: 'river', ranges: 'range', deserts: 'desert', phys: null }; // the quizzes of rivers, mountains and deserts, and the kind each asks
 const FIND = new Set(['findc', 'findcap', 'findw']); // the name is given; the player clicks the globe
 const ERA_OK = new Set(['globe', 'findc', 'review', 'art', 'arch', 'findw']); // quizzes that also work on the maps of the past
-const BROWSE = new Set(['explore', 'progress', 'size', 'dn']); // click anything to read about it; nothing is asked
+const BROWSE = new Set(['explore', 'progress', 'size', 'dn', 'wdata']); // click anything to read about it; nothing is asked
 // each country's own name in its own script (CLDR), with hand-written facts about the scripts: tools/scripts-build.mjs
 let SCR = null;
 async function loadScripts() { if (SCR) return SCR; const r = await fetch('data/scripts.json'); if (!r.ok) throw new Error('scripts ' + r.status); return (SCR = await r.json()); }
@@ -1170,7 +1179,7 @@ function eraItems() {
   return list;
 }
 const wItem = (k) => (ERA ? (eraItems(), WERA[ERA.key] && WERA[ERA.key].by[k]) : WBY[k]);
-const itemOf = (id) => { const k = id.includes('~') ? id.slice(id.indexOf('~') + 1) : id; return PBY[k] || wItem(k) || byId[k]; }; // review decks hold "question~id"
+const itemOf = (id) => { const k = id.includes('~') ? id.slice(id.indexOf('~') + 1) : id; return PBY[k] || wItem(k) || byId[k] || hiItem(k); }; // review decks hold "question~id"
 const wCountries = (w) => w.c.map((id) => (w.eraName ? byId : NOW.byId)[id]).filter(Boolean);
 const artPl = (w) => (/s$/.test(w.name) && !['Las Meninas', 'Cueva de las Manos', 'Three Girls', 'The Court of Gayumars', 'Judith Slaying Holofernes'].includes(w.name)) || w.name === 'Moai' || w.name.startsWith('Paintings of'); // art is named where it was made, not where it is kept
 const madeIn = (w) => (w.cat === 'art' ? 'made' : 'built');
@@ -1422,8 +1431,8 @@ function paintNbrs(done) {
 function clearNbrs() {
   if (nbLines) { scene.remove(nbLines); nbLines.geometry.dispose(); nbLines = null; }
   if (phLines) { scene.remove(phLines); phLines.geometry.dispose(); phLines = null; }
-  if (!game.nb && !game.jr && !game.ph) return; game.nb = null; game.jr = null; game.ph = null;
-  if (game.mode !== 'progress') { pctx.clearRect(0, 0, pCanvas.width, pCanvas.height); pTex.needsUpdate = true; uni.pv.value = 0; }
+  if (!game.nb && !game.jr && !game.ph && !game.hi) return; game.nb = null; game.jr = null; game.ph = null; game.hi = null;
+  if (game.mode !== 'progress' && game.mode !== 'wdata') { pctx.clearRect(0, 0, pCanvas.width, pCanvas.height); pTex.needsUpdate = true; uni.pv.value = 0; }
 }
 // a view that shows the country and all its neighbours
 function nbView(c, all) {
@@ -1863,6 +1872,7 @@ function poolFor() {
   if (game.mode === 'findcap') return DATA.filter((c) => (c.country || terr) && (reg === 'all' || c.region === reg) && c.shape && capOf(c) && (!easy() || EASY.has(c.id)));
   if (game.mode === 'journey') return jrDeck(reg, terr);
   if (game.mode === 'tz') return tzPool();
+  if (game.mode === 'higher') return hiDeck(reg, terr);
   if (game.mode in PHM) return (PHY || []).filter((x) => (!PHM[game.mode] || x.kind === PHM[game.mode]) && (reg === 'all' || x.region === reg) && (!easy() || x.easy));
   if (game.mode === 'capq') return DATA.filter((c) => (c.country || terr) && (reg === 'all' || c.region === reg) && c.shape && c.capitals.length && (!easy() || EASY.has(c.id)));
   if (game.mode === 'nbrs') return DATA.filter((c) => (c.country || terr) && (reg === 'all' || c.region === reg) && c.shape && nbrsOf(c).length && (!easy() || EASY.has(c.id)));
@@ -1874,7 +1884,7 @@ function poolFor() {
 // easy level: four names to pick from (the right one and three others)
 function showChoices(c) {
   const box = $('#choices'); box.innerHTML = '';
-  if (game.q === 'tz') return; // tzAsk shows the times to pick from
+  if (game.q === 'tz' || game.q === 'higher') return; // tzAsk and hiAsk show their own answers to pick from
   if (!easy() || FIND.has(game.q)) return box.classList.add('hidden');
   if (game.q === 'nbrs') { if (game.nb) showNbrChoices(c); else box.classList.add('hidden'); return; }
   if (game.q === 'journey') { if (game.jr) showJrChoices(); else box.classList.add('hidden'); return; }
@@ -1902,11 +1912,121 @@ function choiceButtons(names) {
   box.querySelectorAll('button').forEach((b) => (b.onclick = () => {
     if (game.revealed || b.disabled) return;
     $('#answer').value = b.textContent; $('#form').requestSubmit();
-    if (game.revealed) b.classList.add('yes'); else { b.disabled = true; b.classList.add('no'); }
+    const right = game.q === 'higher' ? game.hiWin : game.q === 'tz' && game.tz ? game.tz.right : null; // two-way questions end on a wrong pick too
+    if (game.revealed) b.classList.add(right && b.textContent !== right ? 'no' : 'yes'); else { b.disabled = true; b.classList.add('no'); }
   }));
   box.classList.remove('hidden');
 }
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+// ---- World data: World Bank figures, as a coloured map and as "Which is higher?" ----
+let WD = null;
+async function loadWD() { if (WD) return WD; const r = await fetch('data/worlddata.json'); if (!r.ok) throw new Error('world data ' + r.status); WD = await r.json(); WD.ind = Object.fromEntries(WD.indicators.map((i) => [i.k, i])); return WD; }
+const WD_COL = ['#3b1f6e', '#3e4a9a', '#2c74b0', '#239aa6', '#3bbd86', '#9ad65a', '#f4e04d']; // low to high: dark violet to yellow, readable with colour blindness
+const WD_NONE = '#4a5262';
+let wdKey = store.get('wdKey', 'life');
+const wdVal = (id, k) => { const v = WD && WD.values[id] && WD.values[id][k]; return v ? v : null; };
+function wdFmt(ind, v) {
+  if (ind.k === 'pop') return v >= 1e9 ? `${(v / 1e9).toFixed(2)} billion` : v >= 1e6 ? `${(v / 1e6).toFixed(1)} million` : Math.round(v).toLocaleString('en');
+  const n = v >= 100 ? Math.round(v).toLocaleString('en') : ind.dp ? v.toFixed(ind.dp) : v < 10 ? String(Math.round(v * 10) / 10) : String(Math.round(v));
+  return n + ind.unit;
+}
+const nice = (x) => { if (x <= 0) return 0; const p = Math.pow(10, Math.floor(Math.log10(x)) - 1); return Math.round(x / p) * p; };
+function wdBins(k) { // seven groups with about the same number of places in each
+  const vs = DATA.filter((u) => ringsByOwner[u.id] && wdVal(u.id, k)).map((u) => wdVal(u.id, k)[0]).sort((a, b) => a - b);
+  const cuts = []; for (let i = 1; i < 7; i++) { const c = nice(vs[Math.floor((vs.length * i) / 7)]); if (!cuts.length || c > cuts[cuts.length - 1]) cuts.push(c); }
+  return cuts;
+}
+const wdBin = (cuts, v) => { let i = 0; while (i < cuts.length && v >= cuts[i]) i++; return i; };
+function wdDraw() {
+  if (!WD) return;
+  const W = pCanvas.width, H = pCanvas.height, cuts = wdBins(wdKey), ind = WD.ind[wdKey];
+  const col = (i) => WD_COL[Math.round((i * (WD_COL.length - 1)) / Math.max(1, cuts.length))];
+  pctx.clearRect(0, 0, W, H);
+  for (const u of DATA) { const r = ringsByOwner[u.id]; if (!r) continue; const v = wdVal(u.id, wdKey); pctx.fillStyle = v ? col(wdBin(cuts, v[0])) : WD_NONE; eqPath(pctx, r, W, H); pctx.fill('evenodd'); }
+  pctx.globalAlpha = 1; pTex.needsUpdate = true; uni.pv.value = 1;
+  const f = (x) => wdFmt(ind, x).replace(/\.0(?!\d)/, ''); // whole-number cut points read better without .0
+  $('#wdLegend').innerHTML = cuts.map((c, i) => '').concat(['']).map((_, i) => `<span><i style="background:${col(i)}"></i>${i === 0 ? `under ${f(cuts[0])}` : i === cuts.length ? `${f(cuts[i - 1])} or more` : `${f(cuts[i - 1])} to ${f(cuts[i])}`}</span>`).join('') + `<span><i style="background:${WD_NONE}"></i>no figure</span>`;
+}
+function wdIntro(fly = true) {
+  if (!WD) return;
+  const sel = $('#wdSel');
+  if (!sel.options.length) { sel.innerHTML = WD.indicators.map((i) => `<option value="${i.k}">${esc(i.name)}</option>`).join(''); sel.onchange = () => { wdKey = sel.value; store.set('wdKey', wdKey); wdDraw(); wdIntro(false); }; }
+  if (!WD.ind[wdKey]) wdKey = 'life';
+  sel.value = wdKey; closeFacts(); $('#go').textContent = 'Go';
+  const ind = WD.ind[wdKey];
+  $('#ptext').textContent = 'World data'; $('#pnote').textContent = ind.name;
+  setFb(`${ind.about} Click a country, or type its name, to see its figure and where it ranks. Source: World Bank.`);
+  if (fly) { highlight(null); spin = true; }
+}
+function wdRank(id, k) {
+  const L = Object.keys(WD.values).filter((x) => byId[x] && wdVal(x, k)).sort((a, b) => wdVal(b, k)[0] - wdVal(a, k)[0]);
+  return [L.indexOf(id) + 1, L.length];
+}
+function wdSay(u) {
+  const ind = WD.ind[wdKey], v = wdVal(u.id, wdKey), nm = countryThe(u.name);
+  if (!v) { setFb(`${nm[0].toUpperCase() + nm.slice(1)}: the World Bank has no figure for this.`); return; }
+  const [r, n] = wdRank(u.id, wdKey), ord = (x) => x + (x % 100 >= 11 && x % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][x % 10] || 'th');
+  setFb(`${nm[0].toUpperCase() + nm.slice(1)}: ${ind.name.toLowerCase()} ${wdFmt(ind, v[0])} (${v[1]}). ${r === 1 ? 'The highest' : r === n ? 'The lowest' : `${ord(r)} highest`} of the ${n} places with a figure.`);
+}
+// "Which is higher?": two places and one figure. The pair always differs clearly, so rounding or the way a country
+// counts can't decide the answer.
+const hiCache = {};
+function hiItem(k) {
+  if (hiCache[k]) return hiCache[k];
+  const m = /^([a-z]+)\.([A-Z0-9]{3})\.([A-Z0-9]{3})$/.exec(k); if (!m || !WD || !WD.ind[m[1]]) return null;
+  const a = NOW.byId[m[2]], b = NOW.byId[m[3]]; if (!a || !b || !wdVal(a.id, m[1]) || !wdVal(b.id, m[1])) return null;
+  return (hiCache[k] = { id: k, hi: true, k: m[1], a, b, name: `${a.name} or ${b.name}` });
+}
+function hiGap(k, x, y, ez) {
+  if (x >= 99.5 && y >= 99.5) return false;
+  const d = Math.abs(x - y);
+  if (k === 'life') return d >= (ez ? 8 : 3);
+  if (k === 'kids') return d >= (ez ? 1.2 : 0.4);
+  return d / Math.max(x, y) >= (ez ? 0.4 : 0.15);
+}
+function hiDeck(reg, terr) {
+  const ez = easy(), ks = WD.indicators.map((i) => i.k);
+  const P = NOW.DATA.filter((c) => (c.country || terr) && (reg === 'all' || c.region === reg) && c.shape && c.area >= 700 && (!ez || EASY.has(c.id)) && WD.values[c.id]); // tiny islands are too small to see when highlighted
+  const out = [], seen = new Set(), uses = {};
+  for (let t = 0; t < 4000 && out.length < 30; t++) {
+    const k = ks[(Math.random() * ks.length) | 0], a = P[(Math.random() * P.length) | 0]; if (!a || (uses[a.id] || 0) >= 2 || !wdVal(a.id, k)) continue;
+    const near = reg === 'all' && Math.random() < 0.5 ? P.filter((c) => c.region === a.region) : P;
+    const b = near[(Math.random() * near.length) | 0]; if (!b || b === a || (uses[b.id] || 0) >= 2 || !wdVal(b.id, k)) continue;
+    if (!hiGap(k, wdVal(a.id, k)[0], wdVal(b.id, k)[0], ez) || seen.has([a.id, b.id].sort().join() + k)) continue;
+    seen.add([a.id, b.id].sort().join() + k); uses[a.id] = (uses[a.id] || 0) + 1; uses[b.id] = (uses[b.id] || 0) + 1;
+    out.push(`higher~${k}.${a.id}.${b.id}`);
+  }
+  return out;
+}
+const HI_COL = ['#6fe0ff', '#ff8ad8'];
+function hiAsk(c) {
+  const ind = WD.ind[c.k]; game.hi = c;
+  $('#flagq').style.display = 'none'; highlight(null); spin = false;
+  $('#ptext').textContent = `Which has ${ind.more}?`; $('#pnote').textContent += ' · World Bank figures';
+  const W = pCanvas.width, H = pCanvas.height; pctx.clearRect(0, 0, W, H);
+  [c.a, c.b].forEach((u, i) => { pctx.fillStyle = HI_COL[i]; eqPath(pctx, ringsByOwner[u.id] || [], W, H); pctx.fill('evenodd'); });
+  pTex.needsUpdate = true; uni.pv.value = 1;
+  const pts = [c.a.label, c.b.label].map((a) => toVec(a[0], a[1])), mid = pts[0].clone().add(pts[1]), ang = pts[0].angleTo(pts[1]) / RAD;
+  const ml = mid.length() > 0.2 ? [Math.atan2(-mid.z, mid.x) / RAD, Math.asin(mid.normalize().y) / RAD] : c.a.label;
+  flyTo(ml[0], ml[1], Math.min(MAX_D, fitD(Math.max(2.2, 1.7 + ang / 45))), { turns: 1, ms: 2000 });
+  choiceButtons([c.a.name, c.b.name]);
+  $('#choices').querySelectorAll('button').forEach((bt, i) => (bt.style.boxShadow = `inset 4px 0 0 ${HI_COL[i]}`));
+}
+function hiAnswer(text) {
+  const c = game.hi; if (!c) return;
+  const va = wdVal(c.a.id, c.k)[0], vb = wdVal(c.b.id, c.k)[0];
+  reveal(text === (va > vb ? c.a.name : c.b.name));
+}
+function hiReveal(gotIt, pts) {
+  const c = game.cur, ind = WD.ind[c.k], A = wdVal(c.a.id, c.k), B = wdVal(c.b.id, c.k), win = A[0] > B[0] ? c.a : c.b; game.hiWin = win.name;
+  const yr = A[1] === B[1] ? ` (${A[1]})` : '', one = (u, v) => `${u.name} ${wdFmt(ind, v[0])}${yr ? '' : ` (${v[1]})`}`;
+  $('#qbtns').classList.add('hidden'); $('#nbtns').classList.remove('hidden'); $('#clues').innerHTML = '';
+  $('#choices').querySelectorAll('button').forEach((bt) => { bt.disabled = true; if (bt.textContent === win.name) bt.classList.add('yes'); });
+  const msg = `${ind.name}${yr}: ${one(c.a, A)}, ${one(c.b, B)}. ${countryThe(win.name)[0].toUpperCase() + countryThe(win.name).slice(1)} has ${ind.more}.`;
+  setFb(gotIt ? `Yes! ${msg} +${pts}` : `${msg} It will come back later in this round.`, gotIt ? 'good' : 'bad');
+  $('#next').focus({ preventScroll: true }); game.i++;
+}
+
 // ---- Challenge links: a link holding a set of questions and a score to beat ----
 // The questions travel in the link itself (after #c=), compressed, so nothing is stored anywhere. A link that
 // arrives is untrusted: every part is checked before use, and anything unexpected makes it be ignored.
@@ -1983,7 +2103,7 @@ async function chOpen(code) {
   const o = chCheck(await chDecode(code));
   if (!o) { setFb("That challenge link didn't work. It may have been cut short when it was copied: ask for it again."); return; }
   chPending = o;
-  $('#chWhat').textContent = `${o.d.length} question${o.d.length > 1 ? 's' : ''}: ${chLabel(o)}. Score to beat: ${o.s} of ${o.x}.`;
+  $('#chWhat').textContent = `${o.d.length} question${o.d.length > 1 ? 's' : ''}: ${chLabel(o).replace(/([^?])$/, "$1.")} Score to beat: ${o.s} of ${o.x}.`;
   $('#chNote').textContent = 'You get the same questions in the same order, and missed ones don\'t come back, so scores are fair.' + (FAM.on ? ' This switches family turns off.' : '');
   $('#chIntro').classList.add('open'); $('#chGo').focus();
 }
@@ -1993,6 +2113,7 @@ async function chStart() {
   try {
     game.mode = o.m; $('#quiz').value = o.m;
     if (eraKey() !== o.e) { $('#era').value = o.e; await setEra(o.e); }
+    if (o.d.some((r) => r.startsWith('higher~'))) await loadWD();
     const deck = o.d.filter((r) => { const it = itemOf(r); return it && (!r.startsWith('journey~') || o.j[r.slice(8)]); });
     if (!deck.length) { setFb("Sorry, this challenge's questions aren't in Orbis any more."); return; }
     Object.assign(CH, { active: true, deck, jmap: o.j, score: o.s, max: o.x, easy: o.z, mode: o.m, era: o.e });
@@ -2041,8 +2162,8 @@ function nextQ() {
   game.cur = c; game.raw = raw; game.tries = 0; game.hints = 0; game.revealed = false; game.hit = null;
   game.q = fq || (c.ph ? 'phys' : c.cat ? (game.mode === 'findw' ? 'findw' : 'wonder') : game.mode === 'mixed' ? (Math.random() < 0.5 ? 'globe' : 'flags') : game.mode);
   if (game.q === 'flags' && (c.flagNote || !flagURL[c.id])) game.q = 'globe'; // no undisputed flag to ask about
-  $('#jback').classList.toggle('hidden', game.q !== 'journey'); $('#jback').disabled = true; $('#next').textContent = game.q === 'phys' || game.q === 'tz' ? 'Next ⏎' : 'Next country ⏎';
-  $('#qbtns').classList.remove('hidden'); $('#nbtns').classList.add('hidden'); $('#fnext').classList.add('hidden'); $('#form').classList.toggle('hidden', FIND.has(game.q) || game.q === 'tz');
+  $('#jback').classList.toggle('hidden', game.q !== 'journey'); $('#jback').disabled = true; $('#next').textContent = game.q === 'phys' || game.q === 'tz' || game.q === 'higher' ? 'Next ⏎' : 'Next country ⏎';
+  $('#qbtns').classList.remove('hidden'); $('#nbtns').classList.add('hidden'); $('#fnext').classList.add('hidden'); $('#form').classList.toggle('hidden', FIND.has(game.q) || game.q === 'tz' || game.q === 'higher');
   $('#answer').value = ''; setFb(''); setupHints(c); showChoices(c);
   $('#pnote').textContent = `${game.i + 1} of ${game.deck.length}`;
   $('#wq').style.display = 'none'; $('#sq').style.display = 'none';
@@ -2063,6 +2184,8 @@ function nextQ() {
     else if (game.q === 'findw' && c.eraName) { $('#ptext').textContent = `Find ${wCaption(c).name}`; $('#pnote').textContent += ` · click the state it was ${madeIn(c)} in, on the map of ${ERA.label}`; }
     else if (game.q === 'findw') { $('#ptext').textContent = `Find ${wCaption(c).name}`; $('#pnote').textContent += (c.cat === 'art' ? ' · click the country it was made in' : ' · click the country it is in') + (c.c.length > 1 ? ' (more than one is right)' : ''); }
     else { $('#ptext').textContent = `Find ${c.name}`; $('#pnote').textContent += ERA ? ` · on the map of ${ERA.label}` : ' · click it on the globe'; }
+  } else if (game.q === 'higher') {
+    hiAsk(c);
   } else if (game.q === 'tz') {
     tzAsk(c);
   } else if (game.q === 'phys') {
@@ -2123,6 +2246,7 @@ function reveal(gotIt, extra = '') {
   updateScore();
   if (game.turnOf) setTimeout(() => famAfterReveal(gotIt, pts), 0); // after the reveal below has set up the buttons
   if (game.q === 'tz') return tzReveal(gotIt, pts);
+  if (game.q === 'higher') return hiReveal(gotIt, pts);
   if (game.q === 'journey') {
     const g = game.jr, route = jrRoute(g.a, g.t), done = g.path[g.path.length - 1] === g.t, nm = (L) => L.map((id) => byId[id].name).join(' → ');
     const used = done ? g.path : route, between = g.path.length - 2, notes = jrNotes(used);
@@ -2198,6 +2322,7 @@ $('#form').addEventListener('submit', (e) => {
   const text = $('#answer').value;
   if (game.mode === 'size') { const r = judgeAny(text); if (r && byId[r.id]) { addShape(r); $('#answer').value = ''; } else setFb(ERA ? `Nothing by that name on the ${ERA.label} map.` : 'No country by that name.', 'bad'); return; }
   if (game.mode === 'dn') { const r = judgeAny(text); if (r && byId[r.id]) { DN.sel = r; highlight(r.id); flyTo(r.label[0], r.label[1], Math.max(2.4, distFor(r))); dnSay(r); $('#answer').value = ''; } else setFb(ERA ? `Nothing by that name on the ${ERA.label} map.` : 'No country by that name.', 'bad'); return; }
+  if (game.mode === 'wdata') { const r = judgeAny(text); if (r && byId[r.id]) { highlight(r.id); flyTo(r.label[0], r.label[1], distFor(r)); wdSay(r); $('#answer').value = ''; } else setFb(`Nothing called “${text}” on this map.`); return; }
   if (BROWSE.has(game.mode)) { const r = judgeAny(text); if (r) { highlight(r.id); flyTo(r.label[0], r.label[1], distFor(r)); showFacts(r); setFb(''); } else setFb(ERA ? `Nothing by that name on the ${ERA.label} map.` : 'No country by that name.', 'bad'); return; }
   if (game.revealed) return nextQ();
   if (game.q === 'nbrs') return nbrAnswer(text);
@@ -2205,6 +2330,7 @@ $('#form').addEventListener('submit', (e) => {
   if (game.q === 'journey') return jrAnswer(text);
   if (game.q === 'phys') return physAnswer(text);
   if (game.q === 'tz') return tzAnswer(text);
+  if (game.q === 'higher') return hiAnswer(text);
   const r = game.cur.cat ? judgeWonder(text, game.cur) : judge(text, game.cur.id); if (!r) return;
   if (r.kind === 'right') return reveal(true, [r.typo && 'watch the spelling', r.note].filter(Boolean).join(' · '));
   if (r.kind === 'ambig' || r.kind === 'near') return setFb(r.msg, '');
@@ -2303,7 +2429,7 @@ function buildHints(c, q) {
   if (q === 'capq') return capHints(c);
   if (q === 'journey') return jrHints(c);
   if (q === 'phys') return physHints(c);
-  if (q === 'tz') return [];
+  if (q === 'tz' || q === 'higher') return [];
   if (c.hist) return histHints(c);
   if (c.cat) return wonderHints(c);
   const H = [], f = c.facts || [];
@@ -2328,7 +2454,7 @@ function letterOrder(name) {
   return firsts.concat(rest).slice(0, Math.max(1, idx.length - 1)); // always leave one letter to work out
 }
 function setupHints(c) {
-  game.h = { list: buildHints(c, game.q), idx: 0, cost: 0, shown: new Set(), order: letterOrder(ansName(c)), tiles: false, flagAt: -1, noTiles: FIND.has(game.q) || game.q === 'nbrs' || game.q === 'journey' || game.q === 'tz' };
+  game.h = { list: buildHints(c, game.q), idx: 0, cost: 0, shown: new Set(), order: letterOrder(ansName(c)), tiles: false, flagAt: -1, noTiles: FIND.has(game.q) || game.q === 'nbrs' || game.q === 'journey' || game.q === 'tz' || game.q === 'higher' };
   $('#clues').innerHTML = ''; $('#tiles').innerHTML = ''; $('#flagq img').classList.remove('blur'); updateHintBtn();
 }
 function ptsLeft() { const n = Math.max(1, BASE - WRONG * game.tries - game.h.cost); return n + (n === 1 ? ' point' : ' points'); }
@@ -2371,19 +2497,20 @@ async function setMode(m) {
   DAILY.replay = false;
   if (FAM.on && m === 'review') m = 'globe'; // review is personal: it follows one player's progress
   clearNbrs(); clearShapes(); $('#sbtns').classList.toggle('hidden', m !== 'size');
-  $('#dnbox').classList.toggle('hidden', m !== 'dn'); dnTarget = m === 'dn' ? 1 : 0; DN.play = false; DN.live = true;
+  $('#dnbox').classList.toggle('hidden', m !== 'dn'); $('#wdbox').classList.toggle('hidden', m !== 'wdata'); dnTarget = m === 'dn' ? 1 : 0; DN.play = false; DN.live = true;
   if (ERA && QUIZ.has(m) && (!ERA_OK.has(m) || $('#quiz').querySelector(`[value="${m}"]`).disabled)) m = 'globe';
   if (WTYPES.has(m) || m === 'findw' || m === 'review' || m === 'progress' || m === 'daily') { try { await loadWonders(); } catch (e) { setFb('Could not load the famous places: ' + e.message, 'bad'); m = 'globe'; } }
   if (m === 'script' || m === 'daily' || ((m === 'review' || m === 'progress') && !ERA)) { try { await loadScripts(); } catch (e) { setFb('Could not load the writing systems: ' + e.message, 'bad'); if (m === 'script') m = 'globe'; } }
   else loadScripts().catch(() => {});
   if (m in PHM || m === 'daily' || ((m === 'review' || m === 'progress') && !ERA)) { try { await loadPhys(); } catch (e) { setFb('Could not load the rivers, mountains and deserts: ' + e.message, 'bad'); if (m in PHM) m = 'globe'; } }
   if (m === 'tz' || m === 'dn' || ((m === 'review' || m === 'progress') && !ERA)) { try { await loadTz(); } catch (e) { setFb('Could not load the time zones: ' + e.message, 'bad'); if (m === 'tz') m = 'globe'; } }
+  if (m === 'wdata' || m === 'higher' || ((m === 'review' || m === 'progress') && !ERA)) { try { await loadWD(); } catch (e) { setFb('Could not load the world data: ' + e.message, 'bad'); m = m === 'higher' ? 'globe' : 'explore'; } }
   if (m === 'findcap' || m === 'capq' || m === 'tz' || m === 'daily' || m === 'dn' || ((m === 'review' || m === 'progress') && !ERA)) { try { await loadCaps(); } catch (e) { setFb('Could not load the capitals: ' + e.message, 'bad'); m = 'globe'; } }
   game.mode = m; store.set('mode', m);
   if (QUIZ.has(m) && m !== 'daily') $('#quiz').value = m;
   document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === m || (b.dataset.mode === 'quiz' && QUIZ.has(m) && m !== 'daily')));
   $('#answer').placeholder = ERA ? (ERA.approx ? 'Type the name of a state' : 'Type the name used then') : WTYPES.has(m) ? 'Type the country' : m === 'review' ? 'Type your answer' : m === 'capq' ? 'Type the capital' : m === 'journey' ? 'Type the next country' : m in PHM ? 'Type its name' : 'Type a country name';
-  uni.pv.value = m === 'progress' ? 1 : 0; if (m === 'progress') drawProgress();
+  uni.pv.value = m === 'progress' || m === 'wdata' ? 1 : 0; if (m === 'progress') drawProgress(); if (m === 'wdata') wdDraw();
   $('#wq').style.display = 'none'; $('#sq').style.display = 'none';
   const ex = BROWSE.has(m), tr = m === 'tour';
   stopTour(); document.body.classList.toggle('touring', tr);
@@ -2394,6 +2521,7 @@ async function setMode(m) {
   $('#clues').innerHTML = ''; $('#tiles').innerHTML = ''; $('#choices').classList.add('hidden');
   if (m === 'size') sizeIntro();
   else if (m === 'dn') dnIntro();
+  else if (m === 'wdata') wdIntro();
   else if (m === 'progress') { highlight(null); $('#ptext').textContent = 'Your progress'; $('#pnote').textContent = ERA ? `on the map of ${ERA.label}` : ''; $('#go').textContent = 'Go'; $('#fb').className = ''; $('#fb').innerHTML = `<span class="lg"><i style="background:${PCOL.known}"></i>Known</span><span class="lg"><i style="background:${PCOL.learn}"></i>Learning</span><span class="lg"><i style="background:${PCOL.miss}"></i>Missed last time</span>`; spin = true; showProgress(); }
   else if (ex) { highlight(null); $('#ptext').textContent = ERA ? 'Click anywhere on the map, or type a name' : 'Click any country, or type a name to fly there'; $('#pnote').textContent = ''; $('#go').textContent = 'Go'; setFb(''); spin = true; closeFacts(); }
   else if (tr) startTour();
@@ -2419,8 +2547,8 @@ function record(q, id, ok, perfect) {
   store.set('prog', PROG);
 }
 const level = (box) => (box === 0 ? 'miss' : box >= 3 ? 'known' : 'learn');
-const itemFor = (q, id) => (q === 'wonder' || q === 'findw' ? wItem(id) : q === 'phys' ? PBY[id] : byId[id]);
-const inRegion = (it, reg) => reg === 'all' || (it.cat ? wCountries(it).some((x) => x.region === reg) : it.region === reg);
+const itemFor = (q, id) => (q === 'wonder' || q === 'findw' ? wItem(id) : q === 'phys' ? PBY[id] : q === 'higher' ? hiItem(id) : byId[id]);
+const inRegion = (it, reg) => reg === 'all' || (it.hi ? it.a.region === reg || it.b.region === reg : it.cat ? wCountries(it).some((x) => x.region === reg) : it.region === reg);
 function eraRecords() { const pre = eraKey() + '|', out = []; for (const [k, r] of Object.entries(PROG)) if (k.startsWith(pre)) { const [, q, id] = k.split('|'); const it = itemFor(q, id); if (it) out.push({ q, id, it, r }); } return out; }
 function dueList() {
   const reg = $('#region').value;
@@ -2441,7 +2569,7 @@ function showProgress() {
   const n = { known: 0, learn: 0, miss: 0, none: 0 }; const missed = [];
   for (const u of pool) { const s = statusOf(u.id); n[s || 'none']++; if (s === 'miss') missed.push(u); }
   const word = ERA ? 'states' : terr ? 'countries and territories' : 'countries';
-  const NAME = { globe: ERA ? 'Name the highlighted state' : 'Name the highlighted country', flags: 'Flags', script: 'Writing systems', nbrs: 'Neighbours', capq: 'Name the capital', tz: 'Time zones', journey: 'Border journeys', phys: 'Rivers, mountains and deserts', findc: ERA ? 'Find states' : 'Find countries', findcap: 'Find capitals', findw: 'Find famous places' };
+  const NAME = { globe: ERA ? 'Name the highlighted state' : 'Name the highlighted country', flags: 'Flags', script: 'Writing systems', nbrs: 'Neighbours', capq: 'Name the capital', tz: 'Time zones', higher: 'Which is higher?', journey: 'Border journeys', phys: 'Rivers, mountains and deserts', findc: ERA ? 'Find states' : 'Find countries', findcap: 'Find capitals', findw: 'Find famous places' };
   const rows = {};
   for (const { q, it, r } of eraRecords()) { if (!inRegion(it, reg)) continue; const name = q === 'wonder' ? WCAT[it.cat] : NAME[q]; const t = (rows[name] ||= { known: 0, learn: 0, miss: 0 }); t[level(r[0])]++; }
   const due = dueList().length, tot = pool.length || 1, seg = (k) => `<i style="width:${(n[k] / tot) * 100}%;background:${PCOL[k]}"></i>`;
@@ -2708,6 +2836,7 @@ async function setEra(key) {
   if (e) { try { await loadWonders(); } catch {} }
   const EI = eraItems(); // famous places asked on this map, if any
   $('#quiz').querySelectorAll('option').forEach((o) => { const v = o.value; o.disabled = !!e && (!ERA_OK.has(v) || (v === 'findw' && !EI.length) || (WTYPES.has(v) && !EI.some((w) => w.cat === v))); });
+  $('[data-mode=wdata]').disabled = !!e; $('[data-mode=wdata]').title = e ? 'World data is for today: pick Today to see it' : 'Colour the countries by population, life expectancy, forest cover and more';
   $('[data-mode=daily]').disabled = !!e; $('[data-mode=daily]').title = e ? 'The daily challenge uses today\'s map: pick Today to play it' : 'The same 10 questions for everyone today';
   $('#quiz').title = e ? 'In past periods: name or find the state, famous art and buildings made at the time, or review' : '';
   const fo = $('#quiz').querySelector('[value=findc]'); fo.textContent = e ? 'Find states' : 'Find countries';
