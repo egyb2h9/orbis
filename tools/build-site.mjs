@@ -27,6 +27,9 @@ js = js.replace(shareLine, "const SHARE_URL = location.origin + '/'; // the webs
 const fbLine = "const FEEDBACK_URL = null; // the website build sets this to '/api/feedback'; the claude.ai version has no feedback service";
 if (!js.includes(fbLine)) throw new Error('build-site: FEEDBACK_URL line not found');
 js = js.replace(fbLine, "const FEEDBACK_URL = '/api/feedback'; // served by worker/index.js");
+const chLine = "const CHALLENGES = false; // the website build turns this on (a page inside claude.ai can't read the link it was opened with)";
+if (!js.includes(chLine)) throw new Error('build-site: CHALLENGES line not found');
+js = js.replace(chLine, 'const CHALLENGES = true;');
 const ver = crypto.createHash('sha256').update(js).digest('hex').slice(0, 10); // changes whenever the script does, so browsers never mix old and new
 html = html.replace(m[0], () => `<script type="module" src="app.js?v=${ver}"></script>`);
 

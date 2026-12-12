@@ -250,7 +250,7 @@ dd small{color:var(--mute);font-size:13px}
 #loading p{color:var(--mute);margin:0 0 18px}
 #bar{height:4px;background:rgba(143,211,255,.15);border-radius:4px;overflow:hidden}
 #bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
-#fbk{position:fixed;inset:0;display:none;place-items:center;z-index:9;background:rgba(2,6,14,.6);padding:16px}#fbk.open{display:grid}#fbk>div{position:relative;width:min(520px,100%);max-height:85vh;overflow:auto;padding:24px}#fbk h3{font:600 22px/1.2 Sora;margin:0 0 8px;padding-right:40px}#fbk label{display:block;font-weight:600;margin:10px 0 6px}#fbk textarea{width:100%;box-sizing:border-box;min-height:120px;resize:vertical;padding:10px 12px;border-radius:12px;border:1px solid rgba(143,211,255,.35);background:rgba(4,12,26,.7);color:inherit;font:inherit}#fbk .ctx{font-size:14px;color:var(--mute);background:rgba(143,211,255,.07);border-radius:10px;padding:8px 10px;margin:0}#fbk .note{font-size:14px;color:var(--mute);margin:8px 0}#fbkStatus{min-height:22px;margin:8px 0 0}.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}#fbReport{display:block;margin-top:6px;font-size:14px}#factsReport{display:block;margin:14px 0 4px;font-size:14px}
+#fbk,#chIntro{position:fixed;inset:0;display:none;place-items:center;z-index:9;background:rgba(2,6,14,.6);padding:16px}#fbk.open,#chIntro.open{display:grid}#fbk>div,#chIntro>div{position:relative;width:min(520px,100%);max-height:85vh;overflow:auto;padding:24px}#fbk h3,#chIntro h3{font:600 22px/1.2 Sora;margin:0 0 8px;padding-right:40px}#fbk label{display:block;font-weight:600;margin:10px 0 6px}#fbk textarea{width:100%;box-sizing:border-box;min-height:120px;resize:vertical;padding:10px 12px;border-radius:12px;border:1px solid rgba(143,211,255,.35);background:rgba(4,12,26,.7);color:inherit;font:inherit}#fbk .ctx{font-size:14px;color:var(--mute);background:rgba(143,211,255,.07);border-radius:10px;padding:8px 10px;margin:0}#fbk .note{font-size:14px;color:var(--mute);margin:8px 0}#fbkStatus{min-height:22px;margin:8px 0 0}.chlink textarea{width:100%;box-sizing:border-box;min-height:84px;resize:none;padding:10px 12px;border-radius:12px;border:1px solid rgba(143,211,255,.35);background:rgba(4,12,26,.7);color:inherit;font:inherit;font-size:14px}.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}#fbReport{display:block;margin-top:6px;font-size:14px}#factsReport{display:block;margin:14px 0 4px;font-size:14px}
 #info{position:fixed;inset:0;display:none;place-items:center;z-index:8;background:rgba(2,6,14,.6);padding:16px}#info.open{display:grid}#info>div{position:relative;width:min(560px,100%);max-height:85vh;overflow:auto;padding:26px}#info h3{font:600 24px/1.2 Sora;margin:0 0 6px;padding-right:40px}#info h4{font:600 16px Sora;margin:16px 0 4px;color:var(--sky)}#info p{margin:0 0 8px}#info ul{margin:0 0 8px;padding-left:20px}#info li{margin-bottom:4px}#info a{color:var(--sky)}.linkish{background:none;border:0;padding:0;min-height:0;font:inherit;color:var(--sky);text-decoration:underline;cursor:pointer}
 #about,#summary,#players{position:fixed;inset:0;display:none;place-items:center;z-index:8;background:rgba(2,6,14,.6);padding:16px}
 #about.open,#summary.open,#players.open{display:grid}
@@ -405,6 +405,7 @@ body.touring .score{display:none}
     <li><b>True size:</b> a country you pick up is redrawn on a patch of the sphere and moved by turning that patch around the globe's centre, so its size and shape stay exactly as they are; north stays up. Only the main land and what lies near it is picked up: far-off islands and overseas regions (Hawaii, French Guiana) stay behind, and the text says so. Areas are the ones in the facts panel; for a part of a country, the area is in proportion to the land picked up, measured on the sphere.</li>
     <li><b>Easy level:</b> for younger players. Every question shows four names to pick from (typing still works), and the country quizzes (the globe, flags, find countries and find capitals) use only the better-known countries: in each region, the quarter of its countries that are largest by area and the quarter with the most people. That makes 66 countries, from every part of the world. Writing systems, famous places, animals, instruments, textiles and past periods keep all their items, since the picture and the four names already make them easier.</li>
     <li><b>Find it and capitals:</b> in Find it, the game names a place and you click it on the globe. Very small countries, capitals by the sea and places offshore (such as the Great Barrier Reef) also count from a click close by. Capital locations are the coordinates given in each capital's English Wikipedia article, December 2026, each checked to fall inside its own country. Where a country has more than one capital, the quiz asks about the first one listed.</li>
+    <li><b>Challenge links</b> (on orbisglobe.com): after any quiz, press "Challenge someone with these questions" to get a link. Everyone who opens it gets the same questions (up to 50), on the same map and the same Easy setting, with your score to beat. The link holds only the questions and the score: no names.</li>
     <li><b>Daily challenge:</b> ten questions a day, worked out from the date alone, so everyone who plays on the same date gets the same ones, in the same order. They mix the globe, flags, capitals, finding places, famous places, rivers, mountains and deserts, and writing systems; the first three use better-known countries, and the countries are spread across the regions. It always uses today's map and every country, whatever the settings; Easy adds answer buttons and is shown in your result. Only your first try each day is kept, in this browser. Sharing copies a short text with your score and a coloured square for each question; nothing is sent anywhere unless you paste it.</li>
     <li><b>Family turns:</b> press Players to take turns with 2 to 6 people on one device, in any quiz except Review. Each player gets the same number of questions, and anyone can be on Easy, which picks their questions from the easier list and gives them four answers to choose from. A missed question does not come back, so every player gets fresh ones. Family games are not saved to the progress on the device, and names are kept only in this browser.</li>
     <li><b>Your progress:</b> your results are saved only in this browser on this device, and never sent anywhere. Clearing your browser's site data, or "Clear my progress", removes them.</li>
@@ -450,6 +451,12 @@ body.touring .score{display:none}
   <div class="row"><button class="primary" id="fbkSend" type="button">Send</button><button id="fbkCancel" type="button">Cancel</button></div>
   <p id="fbkStatus" role="status" aria-live="polite"></p>
 </div></div>
+<div id="chIntro" role="dialog" aria-modal="true" aria-labelledby="chTitle"><div class="glass"><button id="chClose" class="mclose" type="button" aria-label="Close">✕</button>
+  <h3 id="chTitle">You've been challenged!</h3>
+  <p id="chWhat"></p>
+  <p class="note" id="chNote"></p>
+  <div class="row"><button class="primary" id="chGo" type="button">Start the challenge</button><button id="chNo" type="button">Not now</button></div>
+</div></div>
 <div id="players" role="dialog" aria-label="Family turns"><div class="glass">
   <h3>Family turns</h3>
   <p>Take turns on one device: each question goes to the next player. Anyone can play on Easy, with bigger, better-known places and four answers to pick from.</p>
@@ -459,11 +466,12 @@ body.touring .score{display:none}
   <p class="src">Family games are not saved to anyone's progress. Names are kept only on this device.</p>
   <div class="row"><button class="primary" id="famGo" type="button">Start</button><button id="famCancel" type="button">Cancel</button></div>
 </div></div>
-<div id="summary"><div class="glass"><button id="sumClose" class="mclose" type="button" aria-label="Close">✕</button><div id="sumBody"></div><div class="row"><button class="primary" id="again">Play again</button><button id="missedBtn">Practise the ones I missed</button><button id="famChange" class="hidden" type="button">Change players</button></div></div></div>
+<div id="summary"><div class="glass"><button id="sumClose" class="mclose" type="button" aria-label="Close">✕</button><div id="sumBody"></div><div class="row"><button class="primary" id="again">Play again</button><button id="missedBtn">Practise the ones I missed</button><button id="chBtn" class="hidden" type="button">Challenge someone with these questions</button><button id="famChange" class="hidden" type="button">Change players</button></div></div></div>
 
 <script type="module">
 import * as THREE from './vendor/three.module.js';
 const FEEDBACK_URL = null; // the website build sets this to '/api/feedback'; the claude.ai version has no feedback service
+const CHALLENGES = false; // the website build turns this on (a page inside claude.ai can't read the link it was opened with)
 {
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -510,7 +518,8 @@ const EASY = new Set();
     L.filter((c) => c.pop).sort((a, b) => b.pop.v - a.pop.v).slice(0, k).forEach((c) => EASY.add(c.id)); } }
 const FAM_COL = ['#ffc24d', '#6fe0ff', '#ff8ad8', '#7ee08a', '#ff9550', '#b39dff'];
 const FAM = (() => { const f = store.get('fam', {}); return { on: false, cur: null, form: null, n: f.n || 2, each: f.each || 5, players: [0, 1, 2, 3, 4, 5].map((k) => ({ name: (f.players && f.players[k] && f.players[k].name) || `Player ${k + 1}`, easy: !!(f.players && f.players[k] && f.players[k].easy), score: 0, streak: 0, right: 0, turns: 0 })) }; })();
-const easy = () => (FAM.on && FAM.cur ? FAM.cur.easy : $('#easy').checked); // in family turns, the player whose turn it is
+const CH = { active: false, starting: false, deck: [], jmap: null, score: 0, max: 0, easy: false, mode: 'globe', era: 'now' }; // the challenge being played, if any
+const easy = () => (CH.active ? CH.easy : FAM.on && FAM.cur ? FAM.cur.easy : $('#easy').checked); // in family turns, the player whose turn it is
 
 // ---------- geometry decode ----------
 const Q = SHAPES.q;
@@ -1898,6 +1907,103 @@ function choiceButtons(names) {
   box.classList.remove('hidden');
 }
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+// ---- Challenge links: a link holding a set of questions and a score to beat ----
+// The questions travel in the link itself (after #c=), compressed, so nothing is stored anywhere. A link that
+// arrives is untrusted: every part is checked before use, and anything unexpected makes it be ignored.
+const CH_MAX = 50, CH_ID = /^[a-z]{2,10}~[A-Za-z0-9._-]{1,80}$/, CH_CODE = /^[A-Z0-9_-]{2,12}$/;
+const b64u = (u8) => { let b = ''; for (let i = 0; i < u8.length; i += 0x8000) b += String.fromCharCode(...u8.subarray(i, i + 0x8000)); return btoa(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const unb64u = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+async function chEncode(o) {
+  const raw = new TextEncoder().encode(JSON.stringify(o));
+  if (!window.CompressionStream) return 'j' + b64u(raw);
+  return 'd' + b64u(new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()));
+}
+async function chDecode(code) {
+  try {
+    if (typeof code !== 'string' || code.length > 8000 || !/^[jd][A-Za-z0-9_-]+$/.test(code)) return null;
+    let bytes = unb64u(code.slice(1));
+    if (code[0] === 'd') {
+      if (!window.DecompressionStream) return null;
+      const rd = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(), parts = []; let n = 0;
+      for (;;) { const { done, value } = await rd.read(); if (done) break; n += value.length; if (n > 60000) { rd.cancel(); return null; } parts.push(value); } // never unpack something huge
+      bytes = new Uint8Array(n); let at = 0; for (const p of parts) { bytes.set(p, at); at += p.length; }
+    }
+    return JSON.parse(new TextDecoder().decode(bytes));
+  } catch { return null; }
+}
+const optOf = (sel, v) => [...$(sel).options].find((o) => o.value === v);
+function chCheck(o) { // the shape of a challenge, before its questions are looked up
+  if (!o || typeof o !== 'object' || o.v !== 1) return null;
+  const { m, e, d, s, x, z, j } = o;
+  if (typeof m !== 'string' || !optOf('#quiz', m) || m === 'review' || typeof e !== 'string' || !optOf('#era', e)) return null;
+  if (!Array.isArray(d) || !d.length || d.length > CH_MAX || !d.every((r) => typeof r === 'string' && CH_ID.test(r))) return null;
+  if (!Number.isInteger(x) || !Number.isInteger(s) || x < 1 || x > BASE * CH_MAX || s < 0 || s > x) return null;
+  const jm = {};
+  if (j !== undefined) { if (!j || typeof j !== 'object' || Array.isArray(j)) return null; for (const [k, v] of Object.entries(j)) { if (!CH_CODE.test(k) || typeof v !== 'string' || !CH_CODE.test(v)) return null; jm[k] = v; } }
+  return { m, e, d: [...new Set(d)], s, x, z: z === 1, j: jm };
+}
+function chFromRound() { // this round's questions (first try of each), as a challenge
+  const seen = new Set(), firsts = [];
+  for (const r of game.results) { if (!seen.has(r.id)) { seen.add(r.id); firsts.push(r); } }
+  const use = firsts.slice(0, CH_MAX), d = use.map((r) => (r.id.includes('~') ? r.id : `${r.q}~${r.id}`)), j = {};
+  for (const r of use) { const id = r.id.includes('~') ? r.id.slice(r.id.indexOf('~') + 1) : r.id; if (r.q === 'journey' && game.jmap && game.jmap[id]) j[id] = game.jmap[id]; }
+  const o = { v: 1, m: CH.active ? CH.mode : game.mode, e: eraKey(), z: easy() ? 1 : 0, d, s: use.reduce((t, r) => t + r.pts, 0), x: BASE * use.length };
+  if (Object.keys(j).length) o.j = j;
+  return { o, cut: firsts.length > CH_MAX };
+}
+const chLabel = (o) => { const q = optOf('#quiz', o.m), er = optOf('#era', o.e); return `${q ? q.textContent : 'Quiz'}${o.e !== 'now' && er ? `, on the ${er.textContent} map` : ''}${o.z ? ', on Easy' : ''}`; };
+async function shareOut(txt, area, msg) { // phone share sheet, else copy, else select the text for copying
+  try { if (navigator.share && matchMedia('(pointer:coarse)').matches) { await navigator.share({ text: txt }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(txt); msg.textContent = 'Copied. Paste it into a message to send it.'; }
+  catch { area.focus(); area.select(); msg.textContent = 'The link is selected above: copy it (Ctrl+C, or long-press on a phone) and paste it into a message.'; }
+}
+async function chShare(back) {
+  const { o, cut } = chFromRound(), url = SHARE_URL + '#c=' + (await chEncode(o)), n = o.d.length;
+  const txt = back ? `I scored ${o.s} of ${o.x} on your Orbis challenge. Your turn again!\n${url}` : `Can you beat my score? I got ${o.s} of ${o.x} on these ${n} Orbis questions (${chLabel(o)}).\n${url}`;
+  const box = document.createElement('div'); box.className = 'chlink';
+  box.innerHTML = `<p class="src">${cut ? `Challenges hold up to ${CH_MAX} questions, so this one has the first ${CH_MAX}. ` : ''}Anyone who opens the link gets these ${n} questions. It holds only the questions and your score: no names.</p><textarea readonly rows="3" aria-label="Your challenge, to send"></textarea><div class="row"><button class="primary" type="button">Send the challenge</button></div><p class="src" aria-live="polite"></p>`;
+  const area = box.querySelector('textarea'), msg = box.querySelectorAll('p')[1]; area.value = txt;
+  box.querySelector('button').onclick = () => shareOut(txt, area, msg);
+  const old = $('#sumBody .chlink'); if (old) old.remove();
+  $('#sumBody').append(box); $('#chBtn').classList.add('hidden'); $('#again').classList.remove('primary'); shareOut(txt, area, msg);
+}
+function chEnd() {
+  const marks = game.results.map((x) => (x.pts === BASE ? 'p' : x.ok ? 'h' : 'x')).join(''), me = game.score, max = BASE * game.results.length;
+  const verdict = me > CH.score ? 'You beat their score!' : me === CH.score ? "It's a tie!" : 'Not quite: try again?';
+  $('#sumBody').innerHTML = `<h3>Challenge complete</h3><p class="dmarks">${marks.split('').map((c) => MARK[c]).join('')}</p>
+    <p class="big">You scored <b>${me}</b> of ${max}. Your challenger scored ${CH.score}. ${verdict}</p>
+    <p class="src">🟩 right first time, no hints · 🟨 right with hints or a miss · 🟥 missed.</p>`;
+  $('#again').textContent = 'Try the challenge again'; $('#again').classList.remove('primary');
+  $('#chBtn').textContent = 'Send my score back'; $('#chBtn').onclick = () => chShare(true); $('#chBtn').classList.remove('hidden'); $('#chBtn').classList.add('primary');
+  $('#missedBtn').classList.add('hidden'); $('#famChange').classList.add('hidden'); $('#summary').classList.add('open');
+}
+let chPending = null;
+async function chOpen(code) {
+  history.replaceState(null, '', location.pathname + location.search); // the link has been read; a refresh shouldn't restart it
+  const o = chCheck(await chDecode(code));
+  if (!o) { setFb("That challenge link didn't work. It may have been cut short when it was copied: ask for it again."); return; }
+  chPending = o;
+  $('#chWhat').textContent = `${o.d.length} question${o.d.length > 1 ? 's' : ''}: ${chLabel(o)}. Score to beat: ${o.s} of ${o.x}.`;
+  $('#chNote').textContent = 'You get the same questions in the same order, and missed ones don\'t come back, so scores are fair.' + (FAM.on ? ' This switches family turns off.' : '');
+  $('#chIntro').classList.add('open'); $('#chGo').focus();
+}
+async function chStart() {
+  const o = chPending; chPending = null; $('#chIntro').classList.remove('open'); if (!o) return;
+  CH.starting = true;
+  try {
+    game.mode = o.m; $('#quiz').value = o.m;
+    if (eraKey() !== o.e) { $('#era').value = o.e; await setEra(o.e); }
+    const deck = o.d.filter((r) => { const it = itemOf(r); return it && (!r.startsWith('journey~') || o.j[r.slice(8)]); });
+    if (!deck.length) { setFb("Sorry, this challenge's questions aren't in Orbis any more."); return; }
+    Object.assign(CH, { active: true, deck, jmap: o.j, score: o.s, max: o.x, easy: o.z, mode: o.m, era: o.e });
+    if (FAM.on) FAM.on = false, $('#famBtn').setAttribute('aria-pressed', 'false');
+    await setMode(o.m);
+  } finally { CH.starting = false; }
+}
+$('#chGo').onclick = chStart;
+$('#chNo').onclick = $('#chClose').onclick = () => { chPending = null; $('#chIntro').classList.remove('open'); };
+$('#chIntro').addEventListener('click', (e) => { if (e.target.id === 'chIntro') $('#chNo').click(); });
+
 // The box beside the quiz menu: it shows how many questions the chosen quiz has, and a smaller number gives a shorter quiz.
 // Daily (always 10), family turns (questions for each player) and practice rounds don't use it.
 const QC = { custom: null, max: 0 };
@@ -1905,29 +2011,32 @@ function qcSet(max) {
   const box = $('#qcount'), off = !max;
   QC.max = max; box.disabled = off; box.max = max || '';
   box.value = off ? '' : QC.custom && QC.custom < max ? QC.custom : max;
-  box.title = off ? (game.mode === 'daily' ? 'The daily challenge always has 10 questions' : FAM.on ? 'In family turns, choose questions for each player under Players' : '') : `How many questions: up to ${max}. Type a smaller number for a shorter quiz.`;
+  box.title = off ? (CH.active ? 'A challenge keeps the questions it was sent with' : game.mode === 'daily' ? 'The daily challenge always has 10 questions' : FAM.on ? 'In family turns, choose questions for each player under Players' : '') : `How many questions: up to ${max}. Type a smaller number for a shorter quiz.`;
   return off ? 0 : +box.value;
 }
 function startRound(list) {
   if (game.mode === 'daily' && !list) DAILY.key = dayKey();
-  const fam = FAM.on && !list && game.mode !== 'review' && game.mode !== 'daily' ? famDeck() : null;
-  const src = fam ? fam.deck : list || poolFor(), ids = src.map((c) => (typeof c === 'string' ? c : c.id));
+  if (list) CH.active = false; // practising misses leaves the challenge
+  const ch = CH.active;
+  if (ch) game.jmap = { ...CH.jmap };
+  const fam = !ch && FAM.on && !list && game.mode !== 'review' && game.mode !== 'daily' ? famDeck() : null;
+  const src = ch ? CH.deck : fam ? fam.deck : list || poolFor(), ids = src.map((c) => (typeof c === 'string' ? c : c.id));
   game.turnOf = fam ? fam.turn : null; FAM.cur = null;
-  game.deck = fam ? ids : (game.mode === 'review' || game.mode === 'daily') && !list ? ids : shuffle(ids);
-  if (!fam && !list && game.mode !== 'daily') game.deck = game.deck.slice(0, qcSet(game.deck.length)); else qcSet(0);
+  game.deck = ch || fam ? ids : (game.mode === 'review' || game.mode === 'daily') && !list ? ids : shuffle(ids);
+  if (!ch && !fam && !list && game.mode !== 'daily') game.deck = game.deck.slice(0, qcSet(game.deck.length)); else qcSet(0);
   game.i = 0; game.done = 0; game.score = 0; game.streak = 0; game.results = [];
   $('#summary').classList.remove('open'); updateScore();
   if (!game.deck.length) { closeFacts(); highlight(null); game.cur = null; $('#choices').classList.add('hidden'); $('#ptext').textContent = 'Nothing to ask here'; $('#pnote').textContent = ''; $('#flagq').style.display = 'none'; $('#qbtns').classList.add('hidden'); setFb(game.mode === 'review' ? 'Nothing is due for review here yet. Play any quiz: what you miss comes back here straight away, and what you know comes back after a few days, then weeks, to check it has stuck.' : `This region has no places in the quiz for ${ERA ? ERA.label : 'today'}. Pick "Whole world" or another region.`); return; }
   nextQ();
 }
 function updateScore() { const p = game.turnOf && FAM.cur; $('#sScore').textContent = p ? p.score : game.score; $('#sStreak').textContent = p ? p.streak : game.streak; $('#sDone').textContent = `${game.done}/${game.deck.length}`; }
-function setFb(msg, cls = '') { if (game.turnOf || game.mode === 'daily') msg = msg.replace(' It will come back later in this round.', ''); const f = $('#fb'); f.textContent = msg; f.className = cls; $('#fbReport').classList.toggle('hidden', !FEEDBACK_URL || !msg || !game.revealed); }
+function setFb(msg, cls = '') { if (game.turnOf || game.mode === 'daily' || CH.active) msg = msg.replace(' It will come back later in this round.', ''); const f = $('#fb'); f.textContent = msg; f.className = cls; $('#fbReport').classList.toggle('hidden', !FEEDBACK_URL || !msg || !game.revealed); }
 function nextQ() {
   closeFacts(); clearNbrs(); dnTarget = 0; DN.live = true; DN.play = false;
   if (game.i >= game.deck.length) return endRound();
   const raw = game.deck[game.i], c = itemOf(raw);
   if (!c) { game.deck.splice(game.i, 1); if (game.turnOf) game.turnOf.splice(game.i, 1); return nextQ(); }
-  FAM.cur = game.turnOf ? FAM.players[game.turnOf[game.i]] : null; famBar(); $('#skip').classList.toggle('hidden', !!game.turnOf || game.mode === 'daily'); updateScore(); // not on this map any more
+  FAM.cur = game.turnOf ? FAM.players[game.turnOf[game.i]] : null; famBar(); $('#skip').classList.toggle('hidden', !!game.turnOf || game.mode === 'daily' || CH.active); updateScore(); // not on this map any more
   const fq = raw.includes('~') ? raw.slice(0, raw.indexOf('~')) : null;
   game.cur = c; game.raw = raw; game.tries = 0; game.hints = 0; game.revealed = false; game.hit = null;
   game.q = fq || (c.ph ? 'phys' : c.cat ? (game.mode === 'findw' ? 'findw' : 'wonder') : game.mode === 'mixed' ? (Math.random() < 0.5 ? 'globe' : 'flags') : game.mode);
@@ -2008,9 +2117,9 @@ function reveal(gotIt, extra = '') {
   const pts = gotIt ? Math.max(1, BASE - WRONG * game.tries - game.h.cost) : 0;
   game.score += pts; game.streak = gotIt ? game.streak + 1 : 0;
   if (!game.turnOf && game.streak > best.streak) { best.streak = game.streak; store.set('bestStreak', best.streak); }
-  game.done++; game.results.push({ id: game.raw, ok: gotIt, pts }); if (!game.turnOf) record(game.q, c.id, gotIt, pts === BASE);
+  game.done++; game.results.push({ id: game.raw, ok: gotIt, pts, q: game.q }); if (!game.turnOf) record(game.q, c.id, gotIt, pts === BASE);
   $('#choices').classList.add('hidden');
-  if (!gotIt && !game.turnOf && game.mode !== 'daily') { const at = Math.min(game.deck.length, game.i + 5); game.deck.splice(at, 0, game.raw); }
+  if (!gotIt && !game.turnOf && game.mode !== 'daily' && !CH.active) { const at = Math.min(game.deck.length, game.i + 5); game.deck.splice(at, 0, game.raw); }
   updateScore();
   if (game.turnOf) setTimeout(() => famAfterReveal(gotIt, pts), 0); // after the reveal below has set up the buttons
   if (game.q === 'tz') return tzReveal(gotIt, pts);
@@ -2063,11 +2172,14 @@ function reveal(gotIt, extra = '') {
 function endRound() {
   $('#again').textContent = 'Play again'; $('#again').classList.add('primary');
   $('#famChange').classList.toggle('hidden', !game.turnOf);
+  $('#chBtn').classList.add('hidden');
   if (game.turnOf) return famEnd();
   const missed = [...new Set(game.results.filter((r) => !r.ok).map((r) => r.id))];
   const first = game.results.filter((r) => r.pts === BASE).length;
   $('#sumBody').innerHTML = `<h3>Round complete</h3><p>${game.score} points. ${first} perfect (no hints, no misses), ${missed.length} to practise. Best streak ever: ${best.streak}.</p>${missed.length ? `<div class="miss">${missed.map((id) => `<span class="pill">${esc(game.mode === 'journey' && game.jmap && game.jmap[id] ? `${itemOf(id).name} → ${byId[game.jmap[id]].name}` : itemOf(id).name)}</span>`).join('')}</div>` : '<p>A perfect round.</p>'}`;
   $('#missedBtn').classList.toggle('hidden', !missed.length); $('#missedBtn').onclick = () => startRound(missed);
+  $('#chBtn').classList.toggle('hidden', !CHALLENGES || game.mode === 'daily' || !game.results.length); $('#chBtn').classList.remove('primary'); $('#chBtn').textContent = 'Challenge someone with these questions'; $('#chBtn').onclick = () => chShare(false);
+  if (CH.active) return chEnd();
   if (game.mode === 'daily') return dailyEnd();
   $('#summary').classList.add('open');
 }
@@ -2254,6 +2366,7 @@ document.addEventListener('keydown', (e) => {
   }
 });
 async function setMode(m) {
+  if (!CH.starting) CH.active = false;
   if (m === 'quiz') m = $('#quiz').value;
   DAILY.replay = false;
   if (FAM.on && m === 'review') m = 'globe'; // review is personal: it follows one player's progress
@@ -2465,9 +2578,9 @@ $('#peopleChk').onchange = () => {
   if (!showPeople && game.mode !== 'tour' && $('#facts').classList.contains('open') && byId[game.shown] && byId[game.shown].kind === 'people') { highlight(null); closeFacts(); }
   if (game.mode === 'tour') startTour();
 };
-$('#region').onchange = () => { store.set('region', $('#region').value); if (game.mode === 'tour') startTour(); else if (game.mode === 'progress') showProgress(); else if (!BROWSE.has(game.mode)) startRound(); };
-$('#terr').onchange = () => { store.set('terr', $('#terr').checked); if (game.mode === 'tour') startTour(); else if (game.mode === 'progress') showProgress(); else if (!BROWSE.has(game.mode)) startRound(); };
-$('#easy').onchange = () => { store.set('easy', $('#easy').checked); if (QUIZ.has(game.mode)) startRound(); };
+$('#region').onchange = () => { CH.active = false; store.set('region', $('#region').value); if (game.mode === 'tour') startTour(); else if (game.mode === 'progress') showProgress(); else if (!BROWSE.has(game.mode)) startRound(); };
+$('#terr').onchange = () => { CH.active = false; store.set('terr', $('#terr').checked); if (game.mode === 'tour') startTour(); else if (game.mode === 'progress') showProgress(); else if (!BROWSE.has(game.mode)) startRound(); };
+$('#easy').onchange = () => { CH.active = false; store.set('easy', $('#easy').checked); if (QUIZ.has(game.mode)) startRound(); };
 $('#aboutBtn').onclick = () => $('#about').classList.add('open');
 $('#about').addEventListener('click', (e) => { if (e.target.id === 'about') $('#about').classList.remove('open'); });
 $('#infoBtn').onclick = () => $('#info').classList.add('open');
@@ -2610,12 +2723,14 @@ async function setEra(key) {
   const qo = $('#quiz').querySelector(`[value="${game.mode}"]`);
   setMode(e && QUIZ.has(game.mode) && (!ERA_OK.has(game.mode) || (qo && qo.disabled)) ? 'globe' : game.mode);
 }
-$('#era').onchange = () => setEra($('#era').value);
+$('#era').onchange = () => { CH.active = false; setEra($('#era').value); };
 
 $('#region').value = store.get('region', 'all'); $('#terr').checked = store.get('terr', false); $('#easy').checked = store.get('easy', false);
 const L = $('#loading'); L.style.opacity = 0; setTimeout(() => L.remove(), 700);
 game.mode = store.get('mode', 'globe');
 if (store.get('era', 'now') !== 'now' && ERAS.some((e) => e.key === store.get('era'))) await setEra(store.get('era')); else setMode(game.mode);
+if (CHALLENGES && location.hash.startsWith('#c=')) chOpen(location.hash.slice(3));
+window.addEventListener('hashchange', () => { if (CHALLENGES && location.hash.startsWith('#c=')) chOpen(location.hash.slice(3)); });
 window.__orbis = { tour, stopOf, hints: (c) => buildHints(c, 'globe'), game, get byId() { return byId; }, judge, countryAt, view, setEra, showFacts: (id) => showFacts(byId[id]), showHist: (id) => showHistFacts(byId[id]), findClick, capOf, get PROG() { return PROG; }, get ERA() { return ERA; } };
 }
 </script>
