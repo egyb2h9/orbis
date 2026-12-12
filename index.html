@@ -178,6 +178,8 @@ form{display:flex;gap:8px;flex-wrap:wrap}
 #answer{flex:1 1 220px;min-height:48px;border-radius:12px;border:1px solid rgba(143,211,255,.35);background:rgba(0,0,0,.35);padding:0 14px;font-size:17px}
 .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 #sbtns button{flex:1 1 auto;font-size:14px;padding:8px 10px}
+body.pj header .score{display:none}
+#pjCv{position:fixed;inset:0;width:100%;height:100%;z-index:2;touch-action:none;cursor:pointer}#pjbox .row{margin-top:10px;flex-wrap:nowrap}#pjbox select{flex:1 1 auto;min-width:0}#pjbox .row button{flex:0 0 auto}#pjbox .row #pjZoomIn,#pjbox .row #pjZoomOut{flex:0 0 52px;font-size:20px}@media (max-width:480px){#pjbox .row #pjZoomIn,#pjbox .row #pjZoomOut{flex-basis:40px;padding:6px 0}#pjCircles{padding-left:10px;padding-right:10px}}
 #wdbox{margin-top:4px}.wdpick{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin:0 0 8px}.wdpick select{min-height:36px;border:0;background:rgba(143,211,255,.1);border-radius:10px;padding:0 8px;font:inherit;font-size:15px;color:var(--ink)}#wdLegend{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--mute);max-height:30vh;overflow:auto}#wdLegend.shut{display:none}#wdKeyBtn{margin-left:auto;min-height:36px;padding:0 12px;border:0;border-radius:10px;background:rgba(143,211,255,.1);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}#wdKeyBtn:hover{background:rgba(143,211,255,.2)}
 #hoverTip{position:fixed;z-index:30;pointer-events:none;padding:5px 9px;border-radius:8px;background:rgba(8,18,38,.92);color:var(--ink);font-size:13px;line-height:1.3;max-width:260px;box-shadow:0 4px 14px rgba(0,0,0,.4);transform:translate(14px,14px)}#hoverTip i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}#wdLegend span{display:inline-flex;align-items:center;gap:5px}#wdLegend i{width:14px;height:14px;border-radius:3px;display:inline-block}
 #dnbox{margin-top:4px}#dnbox .when{font:600 16px Sora;margin:0 0 6px}#dnbox .when small{display:block;font:400 13px Figtree;color:var(--mute)}
@@ -346,6 +348,7 @@ body.touring .score{display:none}
     <button data-mode="tour" aria-pressed="false">Tour</button>
     <button data-mode="explore" aria-pressed="false">Explore</button>
     <button data-mode="size" aria-pressed="false">True size</button>
+    <button data-mode="proj" aria-pressed="false" title="See how flat maps stretch the round Earth">Flat maps</button>
     <button data-mode="dn" aria-pressed="false">Day and night</button>
     <button data-mode="wdata" aria-pressed="false" title="Colour the countries by population, life expectancy, forest cover and more">World data</button>
     <button data-mode="progress" aria-pressed="false">Progress</button>
@@ -385,6 +388,9 @@ body.touring .score{display:none}
   <div id="wdbox" class="hidden">
     <div class="wdpick"><label for="wdSel">Colour the map by</label> <select id="wdSel" aria-label="What the map shows"></select><button type="button" id="wdKeyBtn" aria-expanded="true" aria-controls="wdLegend">Hide key</button></div>
     <div id="wdLegend" aria-label="Map key"></div>
+  </div>
+  <div id="pjbox" class="hidden">
+    <div class="row"><select id="pjSel" aria-label="Map projection"></select><button type="button" id="pjCircles" aria-pressed="false" title="Circles that are all the same size on the real Earth">Circles</button><button type="button" id="pjZoomOut" aria-label="Zoom out">−</button><button type="button" id="pjZoomIn" aria-label="Zoom in">+</button></div>
   </div>
   <div id="dnbox" class="hidden">
     <p class="when" id="dnWhen"></p>
@@ -489,6 +495,7 @@ body.touring .score{display:none}
 </div></div>
 <div id="summary"><div class="glass"><button id="sumClose" class="mclose" type="button" aria-label="Close">✕</button><div id="sumBody"></div><div class="row"><button class="primary" id="again">Play again</button><button id="missedBtn">Practise the ones I missed</button><button id="chBtn" class="hidden" type="button">Challenge someone with these questions</button><button id="famChange" class="hidden" type="button">Change players</button></div></div></div>
 
+<canvas id="pjCv" class="hidden" aria-label="Flat map of the world"></canvas>
 <div id="hoverTip" class="hidden" role="tooltip"></div>
 <div id="lbLabels" aria-hidden="true"></div>
 <script type="module">
@@ -1073,7 +1080,7 @@ const WTYPES = new Set(['art', 'arch', 'nature', 'animal', 'instrument', 'textil
 const PHM = { rivers: 'river', ranges: 'range', deserts: 'desert', phys: ['river', 'range', 'desert'], seas: 'sea', straits: 'strait', lakes: 'lake', islands: 'island', water: ['sea', 'strait', 'lake', 'island'], volcanoes: 'volcano', plates: 'plate' }; // the physical quizzes, and the kinds each asks
 const FIND = new Set(['findc', 'findcap', 'findw']); // the name is given; the player clicks the globe
 const ERA_OK = new Set(['globe', 'findc', 'review', 'art', 'arch', 'findw']); // quizzes that also work on the maps of the past
-const BROWSE = new Set(['explore', 'progress', 'size', 'dn', 'wdata']); // click anything to read about it; nothing is asked
+const BROWSE = new Set(['explore', 'progress', 'size', 'dn', 'wdata', 'proj']); // click anything to read about it; nothing is asked
 // each country's own name in its own script (CLDR), with hand-written facts about the scripts: tools/scripts-build.mjs
 let SCR = null;
 async function loadScripts() { if (SCR) return SCR; const r = await fetch('data/scripts.json'); if (!r.ok) throw new Error('scripts ' + r.status); return (SCR = await r.json()); }
@@ -2094,6 +2101,135 @@ function hiReveal(gotIt, pts) {
   $('#next').focus({ preventScroll: true }); game.i++;
 }
 
+// ---- Flat maps: the same countries drawn in different map projections ----
+// Formulas: Snyder, "Map Projections: A Working Manual" (USGS 1987); Equal Earth from Šavrič, Patterson and Jenny (2018).
+const R2D = 180 / Math.PI, D2R = Math.PI / 180, MERC_MAX = 85.0511 * D2R;
+const ROB = [[1, 0], [0.9986, 0.062], [0.9954, 0.124], [0.99, 0.186], [0.9822, 0.248], [0.973, 0.31], [0.96, 0.372], [0.9427, 0.434], [0.9216, 0.4958], [0.8962, 0.5571], [0.8679, 0.6176], [0.835, 0.6769], [0.7986, 0.7346], [0.7597, 0.7903], [0.7186, 0.8435], [0.6732, 0.8936], [0.6213, 0.9394], [0.5722, 0.9761], [0.5322, 1]]; // Robinson's table, every 5°
+const WK1 = Math.acos(2 / Math.PI);
+const PJ = {
+  merc: { name: 'Mercator', eq: false, f: (l, p) => [l, Math.log(Math.tan(Math.PI / 4 + Math.max(-MERC_MAX, Math.min(MERC_MAX, p)) / 2))], maxLat: 85.0511,
+    about: 'Gerardus Mercator made it in 1569 for sailors: a straight line on it is a constant compass bearing, and small shapes keep their true form. The price is size. Land grows bigger the further it is from the equator, and the poles can never be shown. Most online street maps use a version of it.' },
+  plate: { name: 'Equirectangular', eq: false, f: (l, p) => [l, p],
+    about: 'The simplest grid: lines of latitude and longitude are evenly spaced, so the map is twice as wide as it is tall. It is credited to Marinus of Tyre, around 100 CE. Distances north and south are true, but land is stretched sideways more and more towards the poles. Orbis wraps a map like this around the globe.' },
+  peters: { name: 'Gall–Peters', eq: true, f: (l, p) => [l * Math.SQRT1_2, Math.sin(p) * Math.SQRT2],
+    about: 'Every country keeps its true size compared with the others. James Gall described it in 1855, and Arno Peters promoted it from 1973 as a fairer map of the world. To keep the sizes right, shapes near the equator are stretched tall and shapes near the poles are squashed flat.' },
+  rob: { name: 'Robinson', eq: false, f: (l, p) => { const a = Math.min(17.999, Math.abs(p) * R2D / 5), i = Math.floor(a), t = a - i, X = ROB[i][0] + (ROB[i + 1][0] - ROB[i][0]) * t, Y = ROB[i][1] + (ROB[i + 1][1] - ROB[i][1]) * t; return [0.8487 * X * l, 1.3523 * Y * Math.sign(p)]; },
+    about: 'Arthur H. Robinson designed it in 1963 to simply look right, rather than to keep any one thing exact. It bends sizes and shapes a little everywhere instead of a lot in some places. National Geographic used it for its world maps from 1988 to 1998.' },
+  winkel: { name: 'Winkel tripel', eq: false, f: (l, p) => { const a = Math.acos(Math.cos(p) * Math.cos(l / 2)), s = a ? Math.sin(a) / a : 1; return [0.5 * (l * Math.cos(WK1) + (2 * Math.cos(p) * Math.sin(l / 2)) / s), 0.5 * (p + Math.sin(p) / s)]; },
+    about: 'Oswald Winkel published it in 1921. "Tripel" is German for triple: it tries to keep three kinds of distortion small at once, in area, direction and distance. National Geographic has used it for world maps since 1998.' },
+  moll: { name: 'Mollweide', eq: true, f: (l, p) => { let t = p; if (Math.abs(p) < Math.PI / 2 - 1e-9) for (let k = 0; k < 20; k++) { const d = (2 * t + Math.sin(2 * t) - Math.PI * Math.sin(p)) / (2 + 2 * Math.cos(2 * t)); t -= d; if (Math.abs(d) < 1e-10) break; } return [(2 * Math.SQRT2 / Math.PI) * l * Math.cos(t), Math.SQRT2 * Math.sin(t)]; },
+    about: 'Karl Mollweide described it in 1805. It is an ellipse in which every country keeps its true size compared with the others, while shapes near the edges are sheared. It is often used for maps of global data, and for maps of the whole sky.' },
+  eqearth: { name: 'Equal Earth', eq: true, f: (l, p) => { const t = Math.asin((Math.sqrt(3) / 2) * Math.sin(p)), t2 = t * t, t6 = t2 * t2 * t2; return [(2 * Math.sqrt(3) * l * Math.cos(t)) / (3 * (9 * 0.003796 * t6 * t2 + 7 * 0.000893 * t6 + 3 * -0.081106 * t2 + 1.340264)), t * (1.340264 + -0.081106 * t2 + t6 * (0.000893 + 0.003796 * t2))]; },
+    about: 'Bojan Šavrič, Tom Patterson and Bernhard Jenny designed it in 2018 as an equal-area map that still looks familiar. Every country keeps its true size compared with the others, and the shapes are less stretched than on Gall–Peters.' },
+  azeq: { name: 'Azimuthal equidistant', eq: false, polar: true, f: (l, p) => { const r = Math.PI / 2 - p; return [r * Math.sin(l), -r * Math.cos(l)]; },
+    about: 'Centred on the North Pole: every place is at its true distance and direction from the pole. The United Nations emblem uses this map. The further south you go, the more land is stretched sideways, until Antarctica becomes a ring around the edge.' },
+};
+const PJ_ORDER = ['merc', 'plate', 'peters', 'rob', 'winkel', 'moll', 'eqearth', 'azeq'];
+const PJS = { key: store.get('pj', 'merc'), circles: false, sel: null, hov: null, zoom: 1, panX: 0, panY: 0, cache: {}, drag: null };
+const pjCv = $('#pjCv'), pjx = pjCv.getContext('2d');
+function pjDense(ring, f, step) { // add points along long edges, so parallels curve as they should
+  const out = []; const n = ring.length;
+  for (let i = 0; i < n; i += 2) {
+    const x0 = ring[i], y0 = ring[i + 1], x1 = ring[(i + 2) % n], y1 = ring[(i + 3) % n], k = Math.max(1, Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) / step));
+    for (let j = 0; j < k; j++) out.push(f((x0 + ((x1 - x0) * j) / k) * D2R, (y0 + ((y1 - y0) * j) / k) * D2R));
+  }
+  return out;
+}
+const pjArea = (pts) => { let a = 0; for (let i = 0, n = pts.length; i < n; i++) { const p = pts[i], q = pts[(i + 1) % n]; a += p[0] * q[1] - q[0] * p[1]; } return Math.abs(a) / 2; };
+const pjPath = (rings) => { const p = new Path2D(); for (const r of rings) { r.forEach(([x, y], i) => (i ? p.lineTo(x, -y) : p.moveTo(x, -y))); p.closePath(); } return p; };
+function pjBuild(key) {
+  if (PJS.cache[key]) return PJS.cache[key];
+  const P = PJ[key], f = P.f, ml = P.maxLat || 90, c = { land: [], ctry: {}, area: {} };
+  const lineLL = (pts) => pjPath([pts.map(([lo, la]) => f(lo * D2R, la * D2R))]);
+  // the edge of the world and the grid
+  const edge = []; for (let la = -ml; la <= ml; la += 1) edge.push([-180, la]); for (let lo = -180; lo <= 180; lo += 1) edge.push([lo, ml]); for (let la = ml; la >= -ml; la -= 1) edge.push([180, la]); for (let lo = 180; lo >= -180; lo -= 1) edge.push([lo, -ml]);
+  c.edge = P.polar ? (() => { const p = new Path2D(); p.arc(0, 0, Math.PI, 0, 2 * Math.PI); return p; })() : lineLL(edge);
+  c.grid = new Path2D();
+  for (let lo = -180; lo <= 180; lo += 30) { const pts = []; for (let la = -ml; la <= ml; la += 1) pts.push(f(lo * D2R, la * D2R)); pts.forEach(([x, y], i) => (i ? c.grid.lineTo(x, -y) : c.grid.moveTo(x, -y))); }
+  for (let la = -60; la <= 60; la += 30) { const pts = []; for (let lo = -180; lo <= 180; lo += 1) pts.push(f(lo * D2R, la * D2R)); pts.forEach(([x, y], i) => (i ? c.grid.lineTo(x, -y) : c.grid.moveTo(x, -y))); }
+  const bb = [1e9, 1e9, -1e9, -1e9]; for (let lo = -180; lo <= 180; lo += 2) for (let la = -ml; la <= ml; la += 2) { const [x, y] = f(lo * D2R, la * D2R); bb[0] = Math.min(bb[0], x); bb[1] = Math.min(bb[1], -y); bb[2] = Math.max(bb[2], x); bb[3] = Math.max(bb[3], -y); }
+  c.bb = bb;
+  const ee = PJ.eqearth.f;
+  for (const ft of NOW.feats) {
+    const rings = ft.rings.map((r) => pjDense(r, f, 1)); const p = pjPath(rings); c.land.push(p);
+    if (!ft.k) continue; (c.ctry[ft.k] ||= []).push(...rings);
+    const a = c.area[ft.k] ||= [0, 0]; for (let i = 0; i < ft.rings.length; i++) { a[0] += pjArea(rings[i]); a[1] += pjArea(pjDense(ft.rings[i], ee, 1)); }
+  }
+  for (const k in c.ctry) c.ctry[k] = pjPath(c.ctry[k]);
+  // how much area grows at the reference point: the equator in the middle, or the pole on a polar map
+  const loc = (g, lo, la) => { const h = 1e-5 * D2R, a = g(lo - h, la - h), b = g(lo + h, la - h), d = g(lo - h, la + h); return Math.abs((b[0] - a[0]) * (d[1] - a[1]) - (b[1] - a[1]) * (d[0] - a[0])); };
+  c.ref = P.polar ? loc(f, 0, 89.9 * D2R) / loc(ee, 0, 89.9 * D2R) : loc(f, 0, 0) / loc(ee, 0, 0);
+  // Tissot circles: each the same size on the Earth, 800 km in radius
+  c.circ = new Path2D(); const rad = 800 / 6371;
+  for (let la = -60; la <= 60; la += 30) for (let lo = -150; lo <= 150; lo += 30) {
+    { const p1 = la * D2R, l1 = lo * D2R; for (let k = 0; k <= 48; k++) { const b = (k / 48) * 2 * Math.PI, p2 = Math.asin(Math.sin(p1) * Math.cos(rad) + Math.cos(p1) * Math.sin(rad) * Math.cos(b)), l2 = l1 + Math.atan2(Math.sin(b) * Math.sin(rad) * Math.cos(p1), Math.cos(rad) - Math.sin(p1) * Math.sin(p2)); const [x, y] = f(l2, p2); k ? c.circ.lineTo(x, -y) : c.circ.moveTo(x, -y); } c.circ.closePath(); }
+  }
+  return (PJS.cache[key] = c);
+}
+const pjFactor = (id) => { const c = pjBuild(PJS.key), a = c.area[id]; return a && a[1] ? a[0] / a[1] / c.ref : null; };
+function pjView() { // fit the map between the header and the dock
+  const c = pjBuild(PJS.key), W = innerWidth, top = $('header').getBoundingClientRect().bottom + 8, dk = $('#dock').getBoundingClientRect(), bot = dk.bottom - (dk.height - $('#fb').getBoundingClientRect().height) - 56, h = Math.max(120, bot - top);
+  const s = Math.min((W - 24) / (c.bb[2] - c.bb[0]), h / (c.bb[3] - c.bb[1])) * PJS.zoom;
+  return { s, tx: W / 2 - ((c.bb[0] + c.bb[2]) / 2) * s + PJS.panX, ty: top + h / 2 - ((c.bb[1] + c.bb[3]) / 2) * s + PJS.panY };
+}
+function pjDraw() {
+  if (game.mode !== 'proj') return;
+  const dpr = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight;
+  if (pjCv.width !== Math.round(W * dpr) || pjCv.height !== Math.round(H * dpr)) { pjCv.width = Math.round(W * dpr); pjCv.height = Math.round(H * dpr); }
+  const c = pjBuild(PJS.key), v = pjView(), lw = 1 / v.s;
+  pjx.setTransform(dpr, 0, 0, dpr, 0, 0); pjx.fillStyle = '#050b18'; pjx.fillRect(0, 0, W, H);
+  pjx.setTransform(dpr * v.s, 0, 0, dpr * v.s, dpr * v.tx, dpr * v.ty);
+  pjx.fillStyle = '#123a66'; pjx.fill(c.edge);
+  pjx.strokeStyle = 'rgba(160,200,255,.22)'; pjx.lineWidth = lw; pjx.stroke(c.grid);
+  pjx.fillStyle = '#d9c9a0'; for (const p of c.land) pjx.fill(p, 'evenodd');
+  pjx.strokeStyle = 'rgba(40,40,40,.55)'; pjx.lineWidth = 0.8 * lw; for (const k in c.ctry) pjx.stroke(c.ctry[k]);
+  if (PJS.hov && c.ctry[PJS.hov] && PJS.hov !== PJS.sel) { pjx.fillStyle = 'rgba(255,255,255,.35)'; pjx.fill(c.ctry[PJS.hov], 'evenodd'); }
+  if (PJS.sel && c.ctry[PJS.sel]) { pjx.fillStyle = '#ffb347'; pjx.fill(c.ctry[PJS.sel], 'evenodd'); pjx.strokeStyle = '#7a3d00'; pjx.lineWidth = 1.5 * lw; pjx.stroke(c.ctry[PJS.sel]); }
+  if (PJS.circles) { pjx.fillStyle = 'rgba(255,61,127,.45)'; pjx.fill(c.circ); pjx.strokeStyle = '#ff3d7f'; pjx.lineWidth = 1.2 * lw; pjx.stroke(c.circ); }
+  pjx.strokeStyle = 'rgba(160,200,255,.6)'; pjx.lineWidth = 1.2 * lw; pjx.stroke(c.edge);
+}
+function pjHit(x, y) {
+  const c = pjBuild(PJS.key), v = pjView(), dpr = Math.min(2, devicePixelRatio || 1);
+  pjx.setTransform(dpr * v.s, 0, 0, dpr * v.s, dpr * v.tx, dpr * v.ty); let best = null, ba = 1e18;
+  for (const k in c.ctry) if (pjx.isPointInPath(c.ctry[k], x * dpr, y * dpr, 'evenodd')) { const a = c.area[k][0]; if (a < ba) { ba = a; best = k; } } // the smallest wins, for enclaves
+  return best;
+}
+const pjTimes = (f) => (f >= 1.995 ? `${f >= 10 ? Math.round(f) : f.toFixed(1)} times` : f >= 1.05 ? `${Math.round((f - 1) * 100)}% bigger` : f <= 0.95 ? `${Math.round((1 - f) * 100)}% smaller` : null);
+function pjSay(id, pre = '') {
+  const u = byId[id]; if (!u) return;
+  const P = PJ[PJS.key], f = pjFactor(id), name = countryThe(u.name).replace(/^the/, 'The');
+  if (P.eq) return setFb(pre + `${name}: on ${P.name}, every country keeps its true size compared with the others, so only its shape is changed.`);
+  if (PJS.key === 'merc' && id === 'ATA') return setFb(pre + 'Mercator cannot show the poles: they would be infinitely far away. Antarctica is cut off at 85° south, and what is left is stretched enormously.');
+  const t = f && pjTimes(f), ref = P.polar ? 'land near the North Pole' : 'land on the equator in the middle of the map';
+  setFb(pre + (!t ? `${name} is drawn at about its true size here, compared with ${ref}.` : /times/.test(t) ? `${name} is drawn ${t} as big as it should be, compared with ${ref}.` : `${name} is drawn ${t} than it should be, compared with ${ref}.`));
+}
+function pjIntro() {
+  const sel = $('#pjSel'); if (!sel.options.length) { sel.innerHTML = PJ_ORDER.map((k) => `<option value="${k}">${esc(PJ[k].name)}${PJ[k].eq ? ' (equal area)' : ''}</option>`).join(''); sel.onchange = () => { PJS.key = sel.value; store.set('pj', PJS.key); PJS.zoom = 1; PJS.panX = PJS.panY = 0; pjIntro(); }; }
+  if (!PJ[PJS.key]) PJS.key = 'merc'; sel.value = PJS.key;
+  $('#ptext').textContent = 'Flat maps'; $('#pnote').textContent = PJ[PJS.key].name; $('#go').textContent = 'Go';
+  $('#pjCircles').setAttribute('aria-pressed', PJS.circles);
+  setFb(PJ[PJS.key].about + (PJS.first === false ? '' : erTouch(' Click a country to see how much this map enlarges it, or type a name. Try Greenland: Africa is about 14 times bigger in reality.'))); PJS.first = false; if (PJS.sel) pjSay(PJS.sel, PJ[PJS.key].about + ' ');
+  pjDraw();
+}
+pjCv.addEventListener('pointerdown', (e) => { PJS.drag = { x: e.clientX, y: e.clientY, px: PJS.panX, py: PJS.panY, moved: false }; pjCv.setPointerCapture(e.pointerId); });
+pjCv.addEventListener('pointermove', (e) => {
+  const d = PJS.drag;
+  if (d) { if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 5) d.moved = true; if (d.moved && PJS.zoom > 1) { PJS.panX = d.px + e.clientX - d.x; PJS.panY = d.py + e.clientY - d.y; pjDraw(); } return; }
+  if (e.pointerType !== 'mouse') return;
+  const id = pjHit(e.clientX, e.clientY), tip = $('#hoverTip');
+  if (id !== PJS.hov) { PJS.hov = id; pjDraw(); }
+  if (id && byId[id]) { const f = pjFactor(id), t = !PJ[PJS.key].eq && f && pjTimes(f); tip.innerHTML = `<b>${esc(byId[id].name)}</b>${t ? `<br><small>${esc(/times/.test(t) ? t + ' too big' : t)}</small>` : ''}`; tip.style.left = e.clientX + 14 + 'px'; tip.style.top = e.clientY + 14 + 'px'; tip.classList.remove('hidden'); } else tip.classList.add('hidden');
+});
+pjCv.addEventListener('pointerup', (e) => { const d = PJS.drag; PJS.drag = null; if (d && !d.moved) { const id = pjHit(e.clientX, e.clientY); PJS.sel = id && byId[id] ? id : null; pjDraw(); if (PJS.sel) pjSay(PJS.sel); else { PJS.first = true; pjIntro(); } } });
+pjCv.addEventListener('pointerleave', () => { PJS.hov = null; $('#hoverTip').classList.add('hidden'); pjDraw(); });
+function pjZoomAt(z, mx, my) { const v0 = pjView(), X = (mx - v0.tx) / v0.s, Y = (my - v0.ty) / v0.s; PJS.zoom = Math.max(1, Math.min(12, z)); if (PJS.zoom === 1) { PJS.panX = PJS.panY = 0; } else { const v1 = pjView(); PJS.panX += mx - (v1.tx + X * v1.s); PJS.panY += my - (v1.ty + Y * v1.s); } pjDraw(); }
+pjCv.addEventListener('wheel', (e) => { e.preventDefault(); pjZoomAt(PJS.zoom * Math.exp(-e.deltaY * 0.0015), e.clientX, e.clientY); }, { passive: false });
+$('#pjCircles').onclick = () => { PJS.circles = !PJS.circles; $('#pjCircles').setAttribute('aria-pressed', PJS.circles); if (PJS.circles) setFb('Each pink circle is the same size on the real Earth: 1,600 km across. Watch how this map stretches or squashes them.'); pjDraw(); };
+const pjMid = () => { const v = pjView(), c = pjBuild(PJS.key); return [v.tx + ((c.bb[0] + c.bb[2]) / 2) * v.s, v.ty + ((c.bb[1] + c.bb[3]) / 2) * v.s]; };
+$('#pjZoomIn').onclick = () => pjZoomAt(PJS.zoom * 1.6, ...pjMid());
+$('#pjZoomOut').onclick = () => pjZoomAt(PJS.zoom / 1.6, ...pjMid());
+addEventListener('resize', () => pjDraw());
+
 // ---- Label the map: drag each name onto its country (or tap a name, then tap the country) ----
 const LB = { set: [], placed: new Map(), miss: {}, sel: null, els: new Map(), drag: null };
 const lbLonLat = (x, y) => { const r = cv.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1), camera); const hit = ray.intersectObject(earth)[0]; if (!hit) return null; const p = hit.point; return [(Math.atan2(-p.z, p.x) * 180) / Math.PI, (Math.asin(p.y) * 180) / Math.PI]; };
@@ -2762,6 +2898,7 @@ $('#form').addEventListener('submit', (e) => {
   const text = $('#answer').value;
   if (game.mode === 'size') { const r = judgeAny(text); if (r && byId[r.id]) { addShape(r); $('#answer').value = ''; } else setFb(ERA ? `Nothing by that name on the ${ERA.label} map.` : 'No country by that name.', 'bad'); return; }
   if (game.mode === 'dn') { const r = judgeAny(text); if (r && byId[r.id]) { DN.sel = r; highlight(r.id); flyTo(r.label[0], r.label[1], Math.max(2.4, distFor(r))); dnSay(r); $('#answer').value = ''; } else setFb(ERA ? `Nothing by that name on the ${ERA.label} map.` : 'No country by that name.', 'bad'); return; }
+  if (game.mode === 'proj') { const r = judgeAny(text); if (r && byId[r.id] && pjBuild(PJS.key).ctry[r.id]) { PJS.sel = r.id; pjDraw(); pjSay(r.id); } else setFb(r ? `${countryThe(r.name)} is too small to show on this map.` : "Hmm, that isn't a country name I know.", 'bad'); $('#answer').select(); return; }
   if (game.mode === 'wdata') { const r = judgeAny(text); if (r && byId[r.id]) { highlight(r.id); flyTo(r.label[0], r.label[1], distFor(r)); if (wdKey === 'lang') { const n = lgIn(r.id); setFb(n ? `Glottolog places ${fmt(n)} language${n > 1 ? 's' : ''} inside ${countryThe(r.name)} (each dot marks where a language is centred).` : `Glottolog places no language's centre inside ${countryThe(r.name)}, though languages from nearby are spoken there.`); } else if (ER_KEYS.has(wdKey)) { const cp = capOf(r), p = cp && erPlate(cp.at[0], cp.at[1]); setFb(p ? `${countryThe(r.name)}: its capital, ${cp.name}, sits on the ${p.name} Plate${p.part ? `, which many maps count as part of the ${p.part} Plate` : ''}. Hover over the map, or click it, to read more.` : `Hover over the map, or click it, to read more.`); if (ER_KEYS.has(wdKey)) setFb(erTouch($('#fb').textContent)); } else if (wdKey.startsWith('clim')) { const cp = capOf(r); cp ? clSay(cp.at[0], cp.at[1], r, cp) : setFb(`No capital is listed for ${countryThe(r.name)}.`); } else wdSay(r); $('#answer').value = ''; } else setFb(`Nothing called “${text}” on this map.`); return; }
   if (BROWSE.has(game.mode)) { const r = judgeAny(text); if (r) { highlight(r.id); flyTo(r.label[0], r.label[1], distFor(r)); showFacts(r); setFb(''); } else setFb(ERA ? `Nothing by that name on the ${ERA.label} map.` : 'No country by that name.', 'bad'); return; }
   if (game.revealed) return nextQ();
@@ -2941,7 +3078,7 @@ async function setMode(m) {
   DAILY.replay = false;
   if (FAM.on && m === 'review') m = 'globe'; // review is personal: it follows one player's progress
   clearNbrs(); clearShapes(); lbClear(); $('#sbtns').classList.toggle('hidden', m !== 'size');
-  $('#dnbox').classList.toggle('hidden', m !== 'dn'); $('#wdbox').classList.toggle('hidden', m !== 'wdata'); $('#hoverTip').classList.add('hidden'); dnTarget = m === 'dn' ? 1 : 0; DN.play = false; DN.live = true;
+  $('#dnbox').classList.toggle('hidden', m !== 'dn'); $('#wdbox').classList.toggle('hidden', m !== 'wdata'); $('#pjbox').classList.toggle('hidden', m !== 'proj'); $('#pjCv').classList.toggle('hidden', m !== 'proj'); document.body.classList.toggle('pj', m === 'proj'); $('#hoverTip').classList.add('hidden'); dnTarget = m === 'dn' ? 1 : 0; DN.play = false; DN.live = true;
   if (ERA && QUIZ.has(m) && (!ERA_OK.has(m) || $('#quiz').querySelector(`[value="${m}"]`).disabled)) m = 'globe';
   if (WTYPES.has(m) || m === 'findw' || m === 'review' || m === 'progress' || m === 'daily') { try { await loadWonders(); } catch (e) { setFb('Could not load the famous places: ' + e.message, 'bad'); m = 'globe'; } }
   if (m === 'script' || m === 'daily' || ((m === 'review' || m === 'progress') && !ERA)) { try { await loadScripts(); } catch (e) { setFb('Could not load the writing systems: ' + e.message, 'bad'); if (m === 'script') m = 'globe'; } }
@@ -2969,6 +3106,7 @@ async function setMode(m) {
   if (m === 'size') sizeIntro();
   else if (m === 'dn') dnIntro();
   else if (m === 'wdata') wdIntro();
+  else if (m === 'proj') { closeFacts(); highlight(null); pjIntro(); }
   else if (m === 'progress') { highlight(null); $('#ptext').textContent = 'Your progress'; $('#pnote').textContent = ERA ? `on the map of ${ERA.label}` : ''; $('#go').textContent = 'Go'; $('#fb').className = ''; $('#fb').innerHTML = `<span class="lg"><i style="background:${PCOL.known}"></i>Known</span><span class="lg"><i style="background:${PCOL.learn}"></i>Learning</span><span class="lg"><i style="background:${PCOL.miss}"></i>Missed last time</span>`; spin = true; showProgress(); }
   else if (ex) { highlight(null); $('#ptext').textContent = ERA ? 'Click anywhere on the map, or type a name' : 'Click any country, or type a name to fly there'; $('#pnote').textContent = ''; $('#go').textContent = 'Go'; setFb(''); spin = true; closeFacts(); }
   else if (tr) startTour();
