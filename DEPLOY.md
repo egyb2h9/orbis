@@ -50,15 +50,15 @@ To try the website copy on your computer first, exactly as Cloudflare will serve
 
 ## 5. Connect your domain
 
-1. In the project: **Custom domains → Set up a custom domain**. Enter your domain, for example `orbisglobe.com`.
-2. Add **`www.`** too, so both addresses work.
-3. Cloudflare sets up the records and the HTTPS certificate. Allow a few minutes for the padlock to appear.
+1. Open the **orbis** Worker → **Settings → Domains & Routes → Add → Custom domain**. Add the domain and its `www.` address.
+2. Cloudflare sets up the records and the HTTPS certificate within a few minutes.
+3. List both addresses under `routes` in `wrangler.jsonc` (orbisglobe.com and www.orbisglobe.com already are) and set `"workers_dev": false`, so only your domain serves the site.
 
 ## 6. Security settings (one time)
 
 Under your domain in the Cloudflare dashboard:
 
-- **SSL/TLS → Edge Certificates:** turn on **Always Use HTTPS**, and set **Minimum TLS Version** to 1.2.
+- **SSL/TLS → Edge Certificates:** turn on **Always Use HTTPS**, and set **Minimum TLS Version** to 1.2. On the same page, Cloudflare's own **HSTS** setting replaces the one in `_headers`: enable it with **Max Age 12 months**, **No-Sniff on**, and leave **Preload off** (preload is very hard to undo).
 - **DNS → Settings:** make sure **DNSSEC** is on. It is on already if Cloudflare Registrar sold you the domain.
 - **DNS → Records:** add these, so nobody can send email pretending to be your domain (Orbis sends none):
   - Type `TXT`, name `@`, content `v=spf1 -all`
