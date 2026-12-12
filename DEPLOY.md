@@ -32,16 +32,17 @@ The Orbis folder is already a git repository with a first commit. Protect your G
 
 Create the repository on GitHub and push to it (Claude can do this with the `gh` command once you choose public or private). Then, in the repository's **Settings → Branches**, add a rule for `main` that blocks force pushes and deletion, so history can't be rewritten.
 
-## 4. Connect Cloudflare Pages to GitHub
+## 4. Connect Cloudflare to GitHub
 
-1. In Cloudflare: **Workers & Pages → Create → Pages → Connect to Git**.
+1. In Cloudflare: **Workers & Pages → Create → Import a repository** (Cloudflare now sets new sites up as "Workers"; the repository's `wrangler.jsonc` tells it to publish the `site` folder as plain files).
 2. Allow Cloudflare's GitHub app, and give it access to **only the Orbis repository**, not all repositories.
 3. Choose the repository and set:
-   - Production branch: `main`
-   - Framework preset: None
+   - Project name: `orbis` (must match `name` in `wrangler.jsonc`)
    - Build command: `node tools/build-site.mjs`
-   - Build output directory: `site`
-4. Press **Save and Deploy**. After a minute or two it is live at an address like `orbis-xyz.pages.dev`. Open it and play a round to check.
+   - Deploy command: `npx wrangler deploy`
+   - **Enable Preview builds: off.** Changes go straight to `main`, so previews of other branches aren't needed.
+   - **Protect with Cloudflare Access: off.** That puts a login in front of preview addresses, which are switched off.
+4. Press **Deploy**. After a minute or two it is live at an address like `orbis.<your-subdomain>.workers.dev`. Open it and play a round to check.
 
 From then on, every push to `main` rebuilds and publishes the site by itself.
 
@@ -84,7 +85,7 @@ Set up a free uptime monitor, such as UptimeRobot. Use a **keyword** check that 
 1. Change `index.html` (or ask Claude to), and test it locally.
 2. Commit and push to `main`. Cloudflare rebuilds and publishes it in a minute or two.
 
-Every deployment is kept. If something is wrong, go to the Pages project's **Deployments**, find the last good one and choose **Rollback**. It takes seconds. Fix the problem in git afterwards, because the next push publishes whatever is on `main`.
+Every deployment is kept. If something is wrong, open the Worker's **Deployments** tab, find the last good version and choose **Rollback**. It takes seconds. Fix the problem in git afterwards, because the next push publishes whatever is on `main`.
 
 ## 9. Things to remember
 

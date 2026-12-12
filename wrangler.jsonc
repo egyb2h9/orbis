@@ -1,0 +1,12 @@
+// Cloudflare settings: Orbis is published as plain files (no server code).
+// Cloudflare runs `node tools/build-site.mjs`, then `npx wrangler deploy` uploads the site/ folder.
+// site/_headers holds the security headers Cloudflare sends with every page.
+{
+  "name": "orbis",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./site"
+  },
+  "workers_dev": true,
+  "preview_urls": false
+}
