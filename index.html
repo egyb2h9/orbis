@@ -185,6 +185,9 @@ form{display:flex;gap:8px;flex-wrap:wrap}
 #dnbox input[type=range]{width:100%;accent-color:#ffc24d;min-height:28px}
 #dnbox .row{margin-top:6px}#dnbox .row>*{flex:1 1 auto;font-size:14px;padding:8px 10px;min-height:38px}#dnbox select{border-radius:10px}#dnbox button[aria-pressed=true]{background:rgba(255,194,77,.25);border-color:#ffc24d}
 #choices{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.lbchips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.lbchip{min-height:44px;padding:6px 14px;border-radius:22px;font:600 16px/1.2 Sora;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.lbchip.sel{outline:2px solid var(--gold,#ffd76a);outline-offset:2px}.lbchip.lifted{opacity:.35}.lbchip.shake{animation:shake .4s}
+.lbghost{position:fixed;z-index:40;pointer-events:none;transform:translate(-50%,-130%);padding:6px 14px;border-radius:22px;background:#ffd76a;color:#10203a;font:700 16px/1.2 Sora;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+#lbLabels .lblabel{position:fixed;z-index:5;pointer-events:none;transform:translate(-50%,-50%);font:700 13px/1.1 Sora;color:#fff;text-shadow:0 0 3px #000,0 0 6px #000;white-space:nowrap}#lbLabels .lblabel.shown{color:#ffe08a}
 #choices button{min-height:52px;font:600 17px/1.2 Sora;border-radius:12px;padding:6px 10px}
 #choices button.no{opacity:.4;text-decoration:line-through}
 #choices button.yes{background:rgba(120,220,150,.25);border-color:#7bdc96}
@@ -328,7 +331,7 @@ body.touring .score{display:none}
       <optgroup label="Famous places"><option value="art">Famous art</option><option value="arch">Famous architecture</option><option value="nature">Famous nature</option></optgroup>
       <optgroup label="Wildlife found in only one country"><option value="animal">Animals</option></optgroup>
       <optgroup label="Music and cloth"><option value="instrument">Musical instruments</option><option value="textile">Textiles</option></optgroup>
-      <optgroup label="Find it on the globe"><option value="findc">Find countries</option><option value="findcap">Find capitals</option><option value="findw">Find famous places</option></optgroup>
+      <optgroup label="Find it on the globe"><option value="findc">Find countries</option><option value="findcap">Find capitals</option><option value="findw">Find famous places</option><option value="labelm">Label the map</option></optgroup>
       <optgroup label="Rivers, mountains and deserts"><option value="rivers">Rivers</option><option value="ranges">Mountain ranges</option><option value="deserts">Deserts</option><option value="phys">All three</option></optgroup>
       <optgroup label="Seas, straits, lakes and islands"><option value="seas">Seas and gulfs</option><option value="straits">Straits</option><option value="lakes">Lakes</option><option value="islands">Islands</option><option value="water">All four</option></optgroup>
       <optgroup label="Restless Earth"><option value="volcanoes">Volcanoes</option><option value="plates">Tectonic plates</option></optgroup>
@@ -372,6 +375,7 @@ body.touring .score{display:none}
     <button class="primary" id="go">Check</button>
   </form>
   <div id="choices" class="hidden" aria-label="Pick an answer"></div>
+  <div id="lbox" class="hidden" aria-label="Names to place"></div>
   <div id="tiles" aria-label="Letters of the answer"></div>
   <ul id="clues" aria-label="Hints so far"></ul>
   <div class="row" id="qbtns"><button id="hint" type="button">Hint</button><button id="reveal" type="button">Reveal</button><button id="skip" type="button">Skip</button><button id="jback" type="button" class="hidden">◀ Back</button></div>
@@ -486,6 +490,7 @@ body.touring .score{display:none}
 <div id="summary"><div class="glass"><button id="sumClose" class="mclose" type="button" aria-label="Close">✕</button><div id="sumBody"></div><div class="row"><button class="primary" id="again">Play again</button><button id="missedBtn">Practise the ones I missed</button><button id="chBtn" class="hidden" type="button">Challenge someone with these questions</button><button id="famChange" class="hidden" type="button">Change players</button></div></div></div>
 
 <div id="hoverTip" class="hidden" role="tooltip"></div>
+<div id="lbLabels" aria-hidden="true"></div>
 <script type="module">
 import * as THREE from './vendor/three.module.js';
 const FEEDBACK_URL = null; // the website build sets this to '/api/feedback'; the claude.ai version has no feedback service
@@ -843,6 +848,7 @@ function pick(e) {
   const hit = ray.intersectObject(earth)[0]; if (!hit) return;
   const p = hit.point; const lat = (Math.asin(p.y) * 180) / Math.PI, lon = (Math.atan2(-p.z, p.x) * 180) / Math.PI;
   const id = countryAt(lon, lat), dk = disputeAt(lon, lat);
+  if (game.mode === 'labelm') { lbTap(lon, lat); return; }
   const quizzing = !BROWSE.has(game.mode);
   if (quizzing && FIND.has(game.q) && game.cur && !game.revealed) { findClick(lon, lat, id); return; }
   if (quizzing && (game.q === 'wonder' || game.q === 'script' || game.q === 'nbrs' || game.q === 'journey') && !game.revealed && id && byId[id]) { $('#answer').value = byId[id].name; $('#form').requestSubmit(); return; }
@@ -891,7 +897,7 @@ renderer.setAnimationLoop(() => {
   { const [tx, ty] = factsShift(); offX += (tx - offX) * Math.min(1, dt * 4); offY += (ty - offY) * Math.min(1, dt * 4); const w = stage.clientWidth, h = stage.clientHeight; if (Math.abs(offX) + Math.abs(offY) > 0.5) camera.setViewOffset(w, h, offX, offY, w, h); else camera.clearViewOffset(); }
   borderMat.opacity = 0.25 + 0.25 * Math.min(1, (4 - view.d) / 2.5); peopleMat.opacity = borderMat.opacity * 0.5;
   if (marker.visible) { const s = (view.d - 1) * 0.035 * (1 + 0.15 * Math.sin(now / 250)); marker.scale.setScalar(s); }
-  renderer.render(scene, camera);
+  lbTick(); renderer.render(scene, camera);
 });
 
 // ---------- answers ----------
@@ -1063,7 +1069,7 @@ $('#factsBody').addEventListener('click', (e) => { const s = e.target.closest('.
 $('#close').onclick = () => closeFacts();
 
 // ---------- famous art, architecture and nature (today's map only) ----------
-const WTYPES = new Set(['art', 'arch', 'nature', 'animal', 'instrument', 'textile']), QUIZ = new Set(['globe', 'flags', 'mixed', 'script', 'nbrs', 'capq', 'journey', 'art', 'arch', 'nature', 'animal', 'instrument', 'textile', 'findc', 'findcap', 'findw', 'review', 'rivers', 'ranges', 'deserts', 'phys', 'seas', 'straits', 'lakes', 'islands', 'water', 'volcanoes', 'plates', 'langq', 'climq', 'tz', 'higher', 'daily']);
+const WTYPES = new Set(['art', 'arch', 'nature', 'animal', 'instrument', 'textile']), QUIZ = new Set(['labelm', 'globe', 'flags', 'mixed', 'script', 'nbrs', 'capq', 'journey', 'art', 'arch', 'nature', 'animal', 'instrument', 'textile', 'findc', 'findcap', 'findw', 'review', 'rivers', 'ranges', 'deserts', 'phys', 'seas', 'straits', 'lakes', 'islands', 'water', 'volcanoes', 'plates', 'langq', 'climq', 'tz', 'higher', 'daily']);
 const PHM = { rivers: 'river', ranges: 'range', deserts: 'desert', phys: ['river', 'range', 'desert'], seas: 'sea', straits: 'strait', lakes: 'lake', islands: 'island', water: ['sea', 'strait', 'lake', 'island'], volcanoes: 'volcano', plates: 'plate' }; // the physical quizzes, and the kinds each asks
 const FIND = new Set(['findc', 'findcap', 'findw']); // the name is given; the player clicks the globe
 const ERA_OK = new Set(['globe', 'findc', 'review', 'art', 'arch', 'findw']); // quizzes that also work on the maps of the past
@@ -2088,6 +2094,92 @@ function hiReveal(gotIt, pts) {
   $('#next').focus({ preventScroll: true }); game.i++;
 }
 
+// ---- Label the map: drag each name onto its country (or tap a name, then tap the country) ----
+const LB = { set: [], placed: new Map(), miss: {}, sel: null, els: new Map(), drag: null };
+const lbLonLat = (x, y) => { const r = cv.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1), camera); const hit = ray.intersectObject(earth)[0]; if (!hit) return null; const p = hit.point; return [(Math.atan2(-p.z, p.x) * 180) / Math.PI, (Math.asin(p.y) * 180) / Math.PI]; };
+function lbClear() {
+  LB.set = []; LB.placed.clear(); LB.miss = {}; LB.sel = null;
+  for (const el of LB.els.values()) el.remove(); LB.els.clear();
+  $('#lbox').classList.add('hidden'); $('#lbox').innerHTML = '';
+}
+function lbStart() {
+  lbClear(); closeFacts(); highlight(null); qcSet(0);
+  $('#form').classList.add('hidden'); $('#qbtns').classList.add('hidden'); $('#nbtns').classList.add('hidden'); $('#choices').classList.add('hidden'); $('#clues').innerHTML = ''; $('#flagq').style.display = 'none';
+  const reg = $('#region').value, terr = $('#terr').checked, n = easy() ? 4 : 6;
+  const pool = NOW.DATA.filter((c) => (c.country || terr) && c.shape && (reg === 'all' || c.region === reg) && (easy() ? EASY.has(c.id) : c.area >= 300));
+  if (pool.length < n) { $('#ptext').textContent = 'Not enough places here'; return; }
+  const seed = pool[Math.floor(Math.random() * pool.length)];
+  LB.set = pool.map((c) => [gc(seed.label, c.label), c]).sort((a, b) => a[0] - b[0]).slice(0, n).map((x) => x[1]); // a seed and its nearest neighbours, so they fit on screen together
+  const v = new THREE.Vector3(); for (const c of LB.set) v.add(toVec(c.label[0], c.label[1])); v.normalize();
+  const ctr = [(Math.atan2(-v.z, v.x) * 180) / Math.PI, (Math.asin(v.y) * 180) / Math.PI]; let a = 0; for (const c of LB.set) a = Math.max(a, gc(ctr, c.label));
+  spin = false; flyTo(ctr[0], ctr[1], Math.max(2.4, Math.min(5, 2.2 + a * 7)), { ms: 1400 });
+  LB.order = shuffle([...LB.set]); game.deck = LB.set.map((c) => c.id); game.done = 0; game.score = 0; game.streak = 0; game.revealed = false; updateScore();
+  $('#ptext').textContent = 'Label the map'; $('#pnote').textContent = `${n} names to place`;
+  pctx.clearRect(0, 0, pCanvas.width, pCanvas.height); pTex.needsUpdate = true; uni.pv.value = 1;
+  lbRender(); setFb(matchMedia('(pointer:coarse)').matches ? 'Drag each name onto its country, or tap a name and then the country.' : 'Drag each name onto its country, or click a name and then the country.');
+}
+function lbRender() {
+  const box = $('#lbox'); box.classList.remove('hidden');
+  const left = LB.order.filter((c) => !LB.placed.has(c.id));
+  box.innerHTML = `<div class="lbchips">${left.map((c) => `<button type="button" class="lbchip${LB.sel === c.id ? ' sel' : ''}" data-id="${esc(c.id)}" aria-pressed="${LB.sel === c.id}">${esc(c.name)}</button>`).join('')}</div>
+    <div class="row">${left.length ? '<button type="button" id="lbShow">Show me</button>' : ''}<button type="button" id="lbNew"${left.length ? '' : ' class="primary"'}>New set</button></div>`;
+  box.querySelectorAll('.lbchip').forEach((b) => b.addEventListener('pointerdown', lbDown));
+  $('#lbNew').onclick = lbStart; if ($('#lbShow')) $('#lbShow').onclick = lbShowAll;
+}
+function lbDown(e) {
+  const b = e.currentTarget; e.preventDefault(); b.setPointerCapture(e.pointerId);
+  LB.drag = { id: b.dataset.id, x: e.clientX, y: e.clientY, moved: false, b, ghost: null };
+  b.onpointermove = (ev) => {
+    const d = LB.drag; if (!d) return;
+    if (!d.moved && Math.hypot(ev.clientX - d.x, ev.clientY - d.y) > 6) { d.moved = true; d.ghost = document.createElement('div'); d.ghost.className = 'lbghost'; d.ghost.textContent = b.textContent; document.body.appendChild(d.ghost); b.classList.add('lifted'); }
+    if (d.ghost) { d.ghost.style.left = ev.clientX + 'px'; d.ghost.style.top = ev.clientY + 'px'; }
+  };
+  b.onpointerup = (ev) => {
+    const d = LB.drag; LB.drag = null; b.onpointermove = b.onpointerup = b.onpointercancel = null; b.classList.remove('lifted');
+    if (!d) return; if (d.ghost) d.ghost.remove();
+    if (!d.moved) { LB.sel = LB.sel === d.id ? null : d.id; lbRender(); if (LB.sel) setFb(`Now ${matchMedia('(pointer:coarse)').matches ? 'tap' : 'click'} where ${countryThe(byId[LB.sel].name)} is.`); return; }
+    const over = document.elementFromPoint(ev.clientX, ev.clientY); if (over !== cv) return; // dropped back on the panel
+    const ll = lbLonLat(ev.clientX, ev.clientY); if (ll) lbDrop(d.id, ll[0], ll[1]); else setFb('That missed the globe.', 'bad');
+  };
+  b.onpointercancel = () => { if (LB.drag && LB.drag.ghost) LB.drag.ghost.remove(); LB.drag = null; b.classList.remove('lifted'); };
+}
+function lbTap(lon, lat) { if (!LB.sel) { const id = countryAt(lon, lat); setFb(id && byId[id] ? `That's ${countryThe(byId[id].name)}. Pick a name first, then ${matchMedia('(pointer:coarse)').matches ? 'tap' : 'click'} its country.` : 'Pick a name first.'); return; } lbDrop(LB.sel, lon, lat); }
+function lbDrop(id, lon, lat) {
+  const c = byId[id]; if (!c || LB.placed.has(id)) return;
+  const at = countryAt(lon, lat), inSet = at && LB.set.some((x) => x.id === at);
+  const ok = at === id || (!inSet && c.area < 30000 && gc([lon, lat], c.label) < Math.max(0.012, (view.d - 1) * 0.04)); // small places get a little leeway
+  if (!ok) {
+    LB.miss[id] = (LB.miss[id] || 0) + 1;
+    const chip = $(`#lbox .lbchip[data-id="${CSS.escape(id)}"]`); if (chip) { chip.classList.remove('shake'); void chip.offsetWidth; chip.classList.add('shake'); }
+    setFb(at && byId[at] ? `That's ${countryThe(byId[at].name)}, not ${countryThe(c.name)}.` : `That's not ${countryThe(c.name)}.`, 'bad'); return;
+  }
+  const m = LB.miss[id] || 0, pts = Math.max(1, BASE - WRONG * m);
+  lbPlace(c, pts); setFb(`Yes, ${countryThe(c.name)}! +${pts}`, 'good');
+  record('findc', id, true, m === 0);
+}
+function lbPlace(c, pts) {
+  LB.placed.set(c.id, pts); if (LB.sel === c.id) LB.sel = null;
+  const el = document.createElement('div'); el.className = 'lblabel' + (pts ? '' : ' shown'); el.textContent = c.name; $('#lbLabels').appendChild(el); LB.els.set(c.id, el);
+  const W = pCanvas.width, H = pCanvas.height; pctx.globalAlpha = 0.55; pctx.fillStyle = pts ? '#4fd18b' : '#ffc24d';
+  eqPath(pctx, (ringsByOwner[c.id] || []).concat(disp.filter((d) => d.o === c.id).flatMap((d) => d.rings)), W, H); pctx.fill('evenodd'); pctx.globalAlpha = 1; pTex.needsUpdate = true;
+  game.done = LB.placed.size; game.score += pts; updateScore(); lbRender();
+  if (LB.placed.size === LB.set.length) {
+    const max = BASE * LB.set.length, perfect = LB.set.filter((x) => !LB.miss[x.id] && LB.placed.get(x.id)).length;
+    const set = LB.set; setTimeout(() => LB.set === set && setFb(`All labelled! ${game.score} of ${max} points; ${perfect} of ${LB.set.length} right first time.`, 'good'), 900);
+    $('#lbNew').focus({ preventScroll: true });
+  }
+}
+function lbShowAll() { for (const c of LB.set) if (!LB.placed.has(c.id)) { lbPlace(c, 0); record('findc', c.id, false, false); } setFb('Here they all are. The yellow ones are worth practising.'); }
+function lbTick() { // keep the labels on their countries as the globe turns
+  if (!LB.els.size) return;
+  const r = cv.getBoundingClientRect(), cam = camera.position.clone().normalize();
+  for (const [id, el] of LB.els) {
+    const c = byId[id], p = toVec(c.label[0], c.label[1], 1.01), facing = p.clone().normalize().dot(cam);
+    if (facing < 0.2) { el.style.display = 'none'; continue; }
+    p.project(camera); el.style.display = ''; el.style.left = r.left + ((p.x + 1) / 2) * r.width + 'px'; el.style.top = r.top + ((1 - p.y) / 2) * r.height + 'px';
+  }
+}
+
 // ---- Languages: Glottolog 5.4 (CC BY 4.0) for families, locations and countries: tools/lang-build.mjs ----
 let LANG = null, LBY = {};
 async function loadLang() {
@@ -2477,6 +2569,7 @@ function qcSet(max) {
   return off ? 0 : +box.value;
 }
 function startRound(list) {
+  if (game.mode === 'labelm' && !list) return lbStart();
   if (game.mode === 'daily' && !list) DAILY.key = dayKey();
   if (list) CH.active = false; // practising misses leaves the challenge
   const ch = CH.active;
@@ -2847,7 +2940,7 @@ async function setMode(m) {
   if (m === 'quiz') m = $('#quiz').value;
   DAILY.replay = false;
   if (FAM.on && m === 'review') m = 'globe'; // review is personal: it follows one player's progress
-  clearNbrs(); clearShapes(); $('#sbtns').classList.toggle('hidden', m !== 'size');
+  clearNbrs(); clearShapes(); lbClear(); $('#sbtns').classList.toggle('hidden', m !== 'size');
   $('#dnbox').classList.toggle('hidden', m !== 'dn'); $('#wdbox').classList.toggle('hidden', m !== 'wdata'); $('#hoverTip').classList.add('hidden'); dnTarget = m === 'dn' ? 1 : 0; DN.play = false; DN.live = true;
   if (ERA && QUIZ.has(m) && (!ERA_OK.has(m) || $('#quiz').querySelector(`[value="${m}"]`).disabled)) m = 'globe';
   if (WTYPES.has(m) || m === 'findw' || m === 'review' || m === 'progress' || m === 'daily') { try { await loadWonders(); } catch (e) { setFb('Could not load the famous places: ' + e.message, 'bad'); m = 'globe'; } }
