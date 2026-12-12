@@ -2,6 +2,8 @@
 // the English pronunciation templates ({{IPAc-en}} and {{respell}}). Writes raw candidates for review.
 // usage: node pron-fetch.mjs <out.json>
 import fs from 'node:fs';
+// remove every match, again and again until none is left (one pass can leave a new match behind)
+const stripAll = (s, re) => { let p; do { p = s; s = s.replace(re, ''); } while (s !== p); return s; };
 const countries = JSON.parse(fs.readFileSync(new URL('../data/countries.json', import.meta.url), 'utf8'));
 const UA = 'OrbisGeographyQuiz/1.0 (educational globe game)';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -38,7 +40,7 @@ function opening(text) {
     }
     out += s[i];
   }
-  out = out.replace(/<ref[^>]*\/>|<ref[\s\S]*?<\/ref>|<!--[\s\S]*?-->/g, '');
+  out = stripAll(out, /<ref[^>]*\/>|<ref[\s\S]*?<\/ref>|<!--[\s\S]*?-->/g);
   const para = out.split(/\n\s*\n/).map((p) => p.trim()).find((p) => /'''/.test(p) && !/^\[\[(File|Image):/i.test(p));
   return (para || '').slice(0, 1500);
 }

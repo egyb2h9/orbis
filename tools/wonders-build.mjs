@@ -3,7 +3,6 @@
 // Dates and display names are set by hand here, each checked against the Wikipedia article.
 import fs from 'node:fs';
 import path from 'node:path';
-import os from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { THEN } from './wonders-eras.mjs';
 const src = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
@@ -95,7 +94,7 @@ function inSentence(w) {
   return (m[1] ? 'the ' : '') + m[2].split(' or ')[0];
 }
 const slug = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const out = [], tmp = process.env.TMPDIR_ORBIS || path.join(os.tmpdir(), 'orbis-wimg-raw');
+const out = [], tmp = process.env.TMPDIR_ORBIS || path.join(import.meta.dirname, '.cache', 'wimg-raw'); // a private folder beside the tools, not the shared temp folder
 if (withImages) fs.mkdirSync(tmp, { recursive: true });
 const UA = 'OrbisGeographyQuiz/1.0 (educational globe game)';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

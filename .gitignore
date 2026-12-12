@@ -8,3 +8,5 @@ Thumbs.db
 *.log
 .wrangler/
 .env*
+# downloads cached by the data tools
+.cache/

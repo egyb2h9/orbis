@@ -3,6 +3,8 @@
 // usage: node wonders-fetch.mjs <out.json>    (resumable via <out.json>.cache)
 import fs from 'node:fs';
 import { WONDERS } from './wonders-list.mjs';
+// remove every match, again and again until none is left (one pass can leave a new match behind)
+const stripAll = (s, re) => { let p; do { p = s; s = s.replace(re, ''); } while (s !== p); return s; };
 const UA = 'OrbisGeographyQuiz/1.0 (educational globe game)';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const out = process.argv[2], CACHE = out + '.cache';
@@ -42,7 +44,7 @@ for (let i = 0; i < files.length; i += 25) {
     const ii = p && p.imageinfo && p.imageinfo[0];
     if (!ii || p.missing) { cache.file[f] = { missing: true }; continue; }
     const m = ii.extmetadata || {}, v = (x) => (m[x] ? String(m[x].value) : '');
-    cache.file[f.replace(/_/g, ' ')] = cache.file[f] = { thumb: ii.thumburl, w: ii.width, h: ii.height, page: ii.descriptionurl, license: v('LicenseShortName'), licenseUrl: v('LicenseUrl'), artist: v('Artist').replace(/<[^>]+>/g, '').trim(), credit: v('Credit').replace(/<[^>]+>/g, '').trim(), nonfree: v('NonFree'), restrictions: v('Restrictions') };
+    cache.file[f.replace(/_/g, ' ')] = cache.file[f] = { thumb: ii.thumburl, w: ii.width, h: ii.height, page: ii.descriptionurl, license: v('LicenseShortName'), licenseUrl: v('LicenseUrl'), artist: stripAll(v('Artist'), /<[^>]+>/g).trim(), credit: stripAll(v('Credit'), /<[^>]+>/g).trim(), nonfree: v('NonFree'), restrictions: v('Restrictions') };
   }
   save(); process.stderr.write('f'); await sleep(2500);
 }

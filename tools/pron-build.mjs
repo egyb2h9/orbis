@@ -5,6 +5,8 @@
 // obvious (London) or cover only part of a name.
 // usage: node pron-build.mjs <raw.json> [--report]
 import fs from 'node:fs';
+// remove every match, again and again until none is left (one pass can leave a new match behind)
+const stripAll = (s, re) => { let p; do { p = s; s = s.replace(re, ''); } while (s !== p); return s; };
 const raw = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
 const report = process.argv.includes('--report');
 
@@ -68,7 +70,7 @@ const rows = [];
 for (const r of raw) {
   const key = r.kind === 'country' ? r.id : `${r.id}|${r.name}`;
   const fk = `${r.kind}:${key}`;
-  const lead = r.title && byTitle[r.title] ? byTitle[r.title].text.replace(/<!--[\s\S]*?-->/g, '') : '';
+  const lead = r.title && byTitle[r.title] ? stripAll(byTitle[r.title].text, /<!--[\s\S]*?-->/g) : '';
   const m = lead.match(/\{\{\s*respell\s*\|[^}]*\}\}/i);
   let p = r.respell.length ? respell(r.respell[0]) : m ? respell(m[0]) : '';
   if (fk in PRON_FIX) p = PRON_FIX[fk] || '';

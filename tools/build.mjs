@@ -5,6 +5,8 @@ import path from 'path';
 import * as O from './overrides.mjs';
 import { disputes as DISPUTES, settled as SETTLED } from './disputes.mjs';
 import { facts as FACTS } from './funfacts.mjs';
+// remove every match, again and again until none is left (one pass can leave a new match behind)
+const stripAll = (s, re) => { let p; do { p = s; s = s.replace(re, ''); } while (s !== p); return s; };
 
 const [NE, WB, IMG] = process.argv.slice(2);
 const OUT = path.resolve('../data');
@@ -141,7 +143,7 @@ for (const c of wc) {
 const flags = {};
 for (const c of countries) {
   const f = `node_modules/svg-country-flags/svg/${c.iso2.toLowerCase()}.svg`;
-  if (fs.existsSync(f)) flags[c.id] = fs.readFileSync(f, 'utf8').replace(/<\?xml[^>]*>\s*/, '').replace(/<!--[\s\S]*?-->/g, '').trim();
+  if (fs.existsSync(f)) flags[c.id] = stripAll(fs.readFileSync(f, 'utf8').replace(/<\?xml[^>]*>\s*/, ''), /<!--[\s\S]*?-->/g).trim();
 }
 
 fs.writeFileSync(path.join(OUT, 'countries.json'), JSON.stringify(countries));

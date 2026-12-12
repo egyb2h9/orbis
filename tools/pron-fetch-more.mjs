@@ -2,6 +2,8 @@
 // Finds the first {{respell}} and first {{IPAc-en}} in each article's lead section.
 // usage: node pron-fetch-more.mjs <out.json>   (a cache file <out.json>.cache lets an interrupted run resume)
 import fs from 'node:fs';
+// remove every match, again and again until none is left (one pass can leave a new match behind)
+const stripAll = (s, re) => { let p; do { p = s; s = s.replace(re, ''); } while (s !== p); return s; };
 const root = new URL('../data/', import.meta.url);
 const UA = 'OrbisGeographyQuiz/1.0 (educational globe game)';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -33,7 +35,7 @@ async function lead(titles) {
       for (const n of j.query.normalized || []) norm[n.from] = n.to;
       for (const n of j.query.redirects || []) norm[n.from] = n.to;
       for (const p of j.query.pages) pages[p.title] = { title: p.title, missing: !!p.missing, disamb: !!(p.pageprops && 'disambiguation' in p.pageprops), text: p.revisions ? p.revisions[0].slots.main.content : '' };
-      for (const t0 of titles) { let k = t0; for (let i = 0; i < 3 && norm[k]; i++) k = norm[k]; const p = pages[k] || { missing: true }; res[t0] = { title: p.title, missing: p.missing, disamb: p.disamb, text: (p.text || '').replace(/<!--[\s\S]*?-->/g, '').slice(0, 9000) }; }
+      for (const t0 of titles) { let k = t0; for (let i = 0; i < 3 && norm[k]; i++) k = norm[k]; const p = pages[k] || { missing: true }; res[t0] = { title: p.title, missing: p.missing, disamb: p.disamb, text: stripAll(p.text || '', /<!--[\s\S]*?-->/g).slice(0, 9000) }; }
       return res;
     }
     const ra = +r.headers.get('retry-after') || 20 * (t + 1); process.stderr.write(` [${r.status} wait ${ra}s] `); await sleep(1000 * ra);
