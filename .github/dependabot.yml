@@ -1,0 +1,11 @@
+# Keeps the data-building tools' dependencies and any GitHub Actions up to date.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /tools
+    schedule:
+      interval: monthly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
