@@ -1,11 +1,7 @@
-# Keeps the data-building tools' dependencies and any GitHub Actions up to date.
+# Keeps the data-building tools' dependencies up to date. (Add a github-actions entry if workflows are ever added.)
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /tools
-    schedule:
-      interval: monthly
-  - package-ecosystem: github-actions
-    directory: /
     schedule:
       interval: monthly

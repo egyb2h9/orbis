@@ -2305,7 +2305,7 @@ function showProgress() {
   for (const { q, it, r } of eraRecords()) { if (!inRegion(it, reg)) continue; const name = q === 'wonder' ? WCAT[it.cat] : NAME[q]; const t = (rows[name] ||= { known: 0, learn: 0, miss: 0 }); t[level(r[0])]++; }
   const due = dueList().length, tot = pool.length || 1, seg = (k) => `<i style="width:${(n[k] / tot) * 100}%;background:${PCOL[k]}"></i>`;
   $('#factsBody').innerHTML = `<div class="ov"><p class="kicker">${esc(ERA ? ERA.when : 'Today')}</p><h2>Your progress</h2>
-    <p class="big">${n.known} of ${pool.length} ${word}${where} known, ${n.learn} still being learned, ${n.miss} missed last time. ${n.none ? `${n.none} not tried yet.` : 'You have tried them all.'}</p>
+    <p class="big">${n.known} of ${pool.length} ${word}${esc(where)} known, ${n.learn} still being learned, ${n.miss} missed last time. ${n.none ? `${n.none} not tried yet.` : 'You have tried them all.'}</p>
     <div class="pbar">${seg('known')}${seg('learn')}${seg('miss')}</div>
     <p class="pacts"><button class="main" data-act="review" ${due ? '' : 'disabled'}>${due ? `Review ${due} due now` : 'Nothing due for review'}</button></p>
     ${Object.keys(rows).length ? `<table class="ptab"><tr><th>Quiz</th><th>Known</th><th>Learning</th><th>Missed</th></tr>${Object.entries(rows).map(([k, t]) => `<tr><td>${esc(k)}</td><td>${t.known}</td><td>${t.learn}</td><td>${t.miss}</td></tr>`).join('')}</table>` : '<p>Play any quiz and your results will show here, and on the globe.</p>'}
