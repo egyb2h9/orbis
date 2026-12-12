@@ -332,6 +332,7 @@ body.touring .score{display:none}
       <optgroup label="Rivers, mountains and deserts"><option value="rivers">Rivers</option><option value="ranges">Mountain ranges</option><option value="deserts">Deserts</option><option value="phys">All three</option></optgroup>
       <optgroup label="Seas, straits, lakes and islands"><option value="seas">Seas and gulfs</option><option value="straits">Straits</option><option value="lakes">Lakes</option><option value="islands">Islands</option><option value="water">All four</option></optgroup>
       <optgroup label="Restless Earth"><option value="volcanoes">Volcanoes</option><option value="plates">Tectonic plates</option></optgroup>
+      <optgroup label="Languages"><option value="langq">Languages</option></optgroup>
       <optgroup label="Climate"><option value="climq">Climate zones</option></optgroup>
       <optgroup label="Day and night"><option value="tz">Time zones</option></optgroup>
       <optgroup label="World data"><option value="higher">Which is higher?</option></optgroup>
@@ -411,6 +412,7 @@ body.touring .score{display:none}
     <li><b>Seas, straits, lakes and islands:</b> name 27 seas, gulfs and bays, 16 straits and channels, 23 lakes and 30 islands from their shapes, with every inhabited continent included and no more from Europe than from Africa. The outlines are Natural Earth's public-domain marine areas, lakes and islands; a sea includes the smaller seas and gulfs that are part of it (the Mediterranean includes the Adriatic and Aegean, for example). Natural Earth has no outline for the Strait of Hormuz or the Bering Strait, so a ring marks where they are, and small places get a ring too, so they can be found. Areas, depths, highest points and countries come from Wikidata and were checked against Wikipedia by hand, which corrected several. Where names are disputed, both are accepted and the facts say so: the Persian Gulf (Arabian Gulf), the Sea of Japan (East Sea), the South China Sea, and the Gulf of Mexico, which the United States government has called the Gulf of America since 2025. Lake Chad's outline is only approximate, because its size changes so much.</li>
     <li><b>Day and night:</b> the sun's position is worked out for the exact moment with the formulas of the US National Oceanic and Atmospheric Administration's solar calculator (after Jean Meeus), accurate to within about a minute. Twilight bands are drawn where the sun is 0–6° (civil), 6–12° (nautical) and 12–18° (astronomical) below the horizon. Sunrise and sunset are when the top of the sun meets a flat horizon, allowing for the usual bending of light by the air, so real times can differ by a minute or two, more near the poles or among mountains. The night side shows the Earth's lights from space: NASA Earth Observatory's Black Marble 2016 (Joshua Stevens, using Suomi NPP VIIRS data from Miguel Román, NASA Goddard; public domain).</li>
     <li><b>Time zones:</b> local times come from the IANA time zone database, the one that phones and computers use, read through your own browser, so summer time is applied on the dates each country really changes its clocks. Each country is given the time zone of its capital (zone list from the database's zone.tab, checked by hand for the 29 countries and territories with more than one zone); where a country has several, the answer says so. Questions use today's date, because some time differences change during the year. Kosovo, which has no entry of its own, keeps Central European Time, the same as Belgrade.</li>
+    <li><b>Languages:</b> Glottolog 5.4 by Harald Hammarström, Robert Forkel, Martin Haspelmath and Sebastian Bank (CC BY 4.0) gives each language's family, the point where it is centred and the countries where it is spoken; a country also counts as right where Unicode CLDR lists the language as official. Glottolog counts languages living and extinct; the map leaves out unclassified and unattested ones. The quiz asks about 71 languages, at least as many from Africa as from Europe, and leaves out languages spread across many countries, such as English, Spanish, French and Portuguese. Where Glottolog divides a language into several (Quechua, Nahuatl, Oromo, Inuktitut), the quiz names the group and the note says which one the dot is for.</li>
     <li><b>Volcanoes, tectonic plates and earthquakes:</b> volcanoes from the Smithsonian Institution's Global Volcanism Program, <i>Volcanoes of the World</i> (December 2026): the 1,209 volcanoes active in the last 12,000 years, with their heights, types and latest eruptions; the quiz's descriptions are the opening of each volcano's Smithsonian summary. Mount Kilimanjaro is not on that list, so it is not in the quiz. Plates and their edges from Peter Bird (2003), "An updated digital model of plate boundaries", <i>Geochemistry, Geophysics, Geosystems</i> 4(3), converted by Hugo Ahlenius (Open Data Commons Attribution License). Bird divides the Earth into 52 plates; the quiz asks for 17 of them, and some, such as the Somali and Sunda plates, are joined to their neighbours on simpler maps. Earthquakes of magnitude 7 or more since 1900 from the US Geological Survey (public domain).</li>
     <li><b>Climate zones:</b> the Köppen-Geiger climate map of Beck and others (2023), "High-resolution (1 km) Köppen-Geiger maps for 1901–2099 based on constrained CMIP6 projections", <i>Scientific Data</i> 10, 724, for the years 1991–2020 (CC BY 4.0). The map on the globe is the 0.1° version; each capital's climate is read from the 1 km version. The quiz asks only about the 205 capitals whose surroundings, for about 5 km around, share one climate, and leaves out the 38 that lie near a boundary (such as Beijing, Nairobi and Lisbon), where sources often disagree. Other sources, using other years or methods, may class a few places differently. The quiz asks for the five main groups: tropical, dry, temperate, continental and polar; the answer also gives the detailed type.</li>
     <li><b>World data and Which is higher?:</b> figures from the World Bank's World Development Indicators (CC BY 4.0), downloaded on <span id="wdWhen">12 December 2026</span>. Most are for 2024 or 2025, and the year is always shown beside a figure; anything older than 2015 is left out rather than shown as current. Countries are coloured in seven groups with roughly the same number of places in each, so the colours show rank more than size. Places the World Bank has no figure for, such as Taiwan, Vatican City and Western Sahara, are grey. In Which is higher?, the two places always differ clearly (for example by at least 3 years of life expectancy, or 15% for most figures), so small differences in how countries count don't decide the answer.</li>
@@ -847,6 +849,7 @@ function pick(e) {
   if (quizzing) return;
   if (game.mode === 'size') { if (id && byId[id]) addShape(byId[id]); return; }
   if (game.mode === 'dn') { if (id && byId[id]) { DN.sel = byId[id]; highlight(id); dnSay(byId[id]); } else { DN.sel = null; highlight(null); const el = sunElev(dnTime(), lon, lat); setFb(`Here (${latTxt(lat)}, ${lonTxt(lon)}) the sun is ${el > 0 ? `${Math.round(el)}° above` : `${Math.round(-el)}° below`} the horizon.`); } return; }
+  if (game.mode === 'wdata' && wdKey === 'lang') { highlight(id && byId[id] ? id : null); const h = lgAt(lon, lat); setFb(h ? h.say : 'No language dot here. Try clicking closer to one.'); return; }
   if (game.mode === 'wdata' && ER_KEYS.has(wdKey)) { highlight(id && byId[id] ? id : null); const h = erAt(lon, lat); setFb(h ? h.say : 'Nothing here on this map.'); return; }
   if (game.mode === 'wdata' && wdKey.startsWith('clim')) { highlight(id && byId[id] ? id : null); clSay(lon, lat, id && byId[id]); return; }
   if (game.mode === 'wdata') { if (id && byId[id]) { highlight(id); wdSay(byId[id]); } else { highlight(null); wdIntro(false); } return; }
@@ -1060,7 +1063,7 @@ $('#factsBody').addEventListener('click', (e) => { const s = e.target.closest('.
 $('#close').onclick = () => closeFacts();
 
 // ---------- famous art, architecture and nature (today's map only) ----------
-const WTYPES = new Set(['art', 'arch', 'nature', 'animal', 'instrument', 'textile']), QUIZ = new Set(['globe', 'flags', 'mixed', 'script', 'nbrs', 'capq', 'journey', 'art', 'arch', 'nature', 'animal', 'instrument', 'textile', 'findc', 'findcap', 'findw', 'review', 'rivers', 'ranges', 'deserts', 'phys', 'seas', 'straits', 'lakes', 'islands', 'water', 'volcanoes', 'plates', 'climq', 'tz', 'higher', 'daily']);
+const WTYPES = new Set(['art', 'arch', 'nature', 'animal', 'instrument', 'textile']), QUIZ = new Set(['globe', 'flags', 'mixed', 'script', 'nbrs', 'capq', 'journey', 'art', 'arch', 'nature', 'animal', 'instrument', 'textile', 'findc', 'findcap', 'findw', 'review', 'rivers', 'ranges', 'deserts', 'phys', 'seas', 'straits', 'lakes', 'islands', 'water', 'volcanoes', 'plates', 'langq', 'climq', 'tz', 'higher', 'daily']);
 const PHM = { rivers: 'river', ranges: 'range', deserts: 'desert', phys: ['river', 'range', 'desert'], seas: 'sea', straits: 'strait', lakes: 'lake', islands: 'island', water: ['sea', 'strait', 'lake', 'island'], volcanoes: 'volcano', plates: 'plate' }; // the physical quizzes, and the kinds each asks
 const FIND = new Set(['findc', 'findcap', 'findw']); // the name is given; the player clicks the globe
 const ERA_OK = new Set(['globe', 'findc', 'review', 'art', 'arch', 'findw']); // quizzes that also work on the maps of the past
@@ -1226,7 +1229,7 @@ function eraItems() {
   return list;
 }
 const wItem = (k) => (ERA ? (eraItems(), WERA[ERA.key] && WERA[ERA.key].by[k]) : WBY[k]);
-const itemOf = (id) => { const k = id.includes('~') ? id.slice(id.indexOf('~') + 1) : id; return PBY[k] || wItem(k) || byId[k] || hiItem(k); }; // review decks hold "question~id"
+const itemOf = (id) => { const k = id.includes('~') ? id.slice(id.indexOf('~') + 1) : id; return PBY[k] || LBY[k] || wItem(k) || byId[k] || hiItem(k); }; // review decks hold "question~id"
 const wCountries = (w) => w.c.map((id) => (w.eraName ? byId : NOW.byId)[id]).filter(Boolean);
 const artPl = (w) => (/s$/.test(w.name) && !['Las Meninas', 'Cueva de las Manos', 'Three Girls', 'The Court of Gayumars', 'Judith Slaying Holofernes'].includes(w.name)) || w.name === 'Moai' || w.name.startsWith('Paintings of'); // art is named where it was made, not where it is kept
 const madeIn = (w) => (w.cat === 'art' ? 'made' : 'built');
@@ -1922,6 +1925,7 @@ function poolFor() {
   if (game.mode === 'tz') return tzPool();
   if (game.mode === 'higher') return hiDeck(reg, terr);
   if (game.mode === 'climq') return clDeck(reg, terr);
+  if (game.mode === 'langq') return lgDeck(reg, terr);
   if (game.mode in PHM) return (PHY || []).filter((x) => [].concat(PHM[game.mode]).includes(x.kind) && (reg === 'all' || (x.regions || [x.region]).includes(reg)) && (!easy() || x.easy));
   if (game.mode === 'capq') return DATA.filter((c) => (c.country || terr) && (reg === 'all' || c.region === reg) && c.shape && c.capitals.length && (!easy() || EASY.has(c.id)));
   if (game.mode === 'nbrs') return DATA.filter((c) => (c.country || terr) && (reg === 'all' || c.region === reg) && c.shape && nbrsOf(c).length && (!easy() || EASY.has(c.id)));
@@ -1934,6 +1938,7 @@ function poolFor() {
 function showChoices(c) {
   const box = $('#choices'); box.innerHTML = '';
   if (game.q === 'tz' || game.q === 'higher' || game.q === 'climq') return; // these show their own answers to pick from
+  if (game.q === 'langq') { if (easy()) lgChoices(c); else box.classList.add('hidden'); return; }
   if (!easy() || FIND.has(game.q)) return box.classList.add('hidden');
   if (game.q === 'nbrs') { if (game.nb) showNbrChoices(c); else box.classList.add('hidden'); return; }
   if (game.q === 'journey') { if (game.jr) showJrChoices(); else box.classList.add('hidden'); return; }
@@ -1988,6 +1993,7 @@ function wdBins(k) { // seven groups with about the same number of places in eac
 const wdBin = (cuts, v) => { let i = 0; while (i < cuts.length && v >= cuts[i]) i++; return i; };
 function wdDraw() {
   wdKeySync();
+  if (wdKey === 'lang') return lgDraw();
   if (ER_KEYS.has(wdKey)) return erDraw(wdKey);
   if (wdKey.startsWith('clim')) return clDraw(wdKey === 'climd');
   if (!WD) return;
@@ -2002,9 +2008,10 @@ function wdDraw() {
 function wdIntro(fly = true) {
   if (!WD) return;
   const sel = $('#wdSel');
-  if (!sel.options.length) { sel.innerHTML = (CLIM ? '<optgroup label="Climate"><option value="clim">Climate zones</option><option value="climd">Climate zones, in detail</option></optgroup>' : '') + (EARTH ? '<optgroup label="Restless Earth"><option value="plates">Tectonic plates</option><option value="volc">Volcanoes</option><option value="quake">Large earthquakes</option></optgroup>' : '') + '<optgroup label="World Bank figures">' + WD.indicators.map((i) => `<option value="${i.k}">${esc(i.name)}</option>`).join('') + '</optgroup>'; sel.onchange = () => { wdKey = sel.value; store.set('wdKey', wdKey); wdDraw(); wdIntro(false); }; }
-  if (!WD.ind[wdKey] && !(CLIM && wdKey.startsWith('clim')) && !(EARTH && ER_KEYS.has(wdKey))) wdKey = 'life';
+  if (!sel.options.length) { sel.innerHTML = (CLIM ? '<optgroup label="Climate"><option value="clim">Climate zones</option><option value="climd">Climate zones, in detail</option></optgroup>' : '') + (LANG ? '<optgroup label="Languages"><option value="lang">Language families</option></optgroup>' : '') + (EARTH ? '<optgroup label="Restless Earth"><option value="plates">Tectonic plates</option><option value="volc">Volcanoes</option><option value="quake">Large earthquakes</option></optgroup>' : '') + '<optgroup label="World Bank figures">' + WD.indicators.map((i) => `<option value="${i.k}">${esc(i.name)}</option>`).join('') + '</optgroup>'; sel.onchange = () => { wdKey = sel.value; store.set('wdKey', wdKey); wdDraw(); wdIntro(false); }; }
+  if (!WD.ind[wdKey] && !(CLIM && wdKey.startsWith('clim')) && !(EARTH && ER_KEYS.has(wdKey)) && !(LANG && wdKey === 'lang')) wdKey = 'life';
   sel.value = wdKey; closeFacts(); $('#go').textContent = 'Go';
+  if (wdKey === 'lang') { $('#ptext').textContent = 'World data'; $('#pnote').textContent = 'Language families'; setFb(erTouch(`Glottolog places ${fmt(LANG.pts.length)} languages on the map, one dot each, coloured by family. Hover over or click a dot to see the language, or type a country to see how many languages it has. Source: Glottolog 5.4.`)); if (fly) { highlight(null); spin = true; } return; }
   if (ER_KEYS.has(wdKey)) { $('#ptext').textContent = 'World data'; $('#pnote').textContent = ER_INTRO[wdKey][0]; setFb(erTouch(ER_INTRO[wdKey][1])); if (fly) { highlight(null); spin = true; } return; }
   if (wdKey.startsWith('clim')) { $('#ptext').textContent = 'World data'; $('#pnote').textContent = 'Climate zones'; setFb('Climates sorted by the Köppen-Geiger system, for 1991–2020. Click anywhere on land to see its climate, or type a country to see the climate of its capital. Source: Beck et al. (2023).'); if (fly) { highlight(null); spin = true; } return; }
   const ind = WD.ind[wdKey];
@@ -2079,6 +2086,106 @@ function hiReveal(gotIt, pts) {
   const msg = `${ind.name}${yr}: ${one(c.a, A)}, ${one(c.b, B)}. ${countryThe(win.name)[0].toUpperCase() + countryThe(win.name).slice(1)} has ${ind.more}.`;
   setFb(gotIt ? `Yes! ${msg} +${pts}` : `${msg} It will come back later in this round.`, gotIt ? 'good' : 'bad');
   $('#next').focus({ preventScroll: true }); game.i++;
+}
+
+// ---- Languages: Glottolog 5.4 (CC BY 4.0) for families, locations and countries: tools/lang-build.mjs ----
+let LANG = null, LBY = {};
+async function loadLang() {
+  if (LANG) return LANG;
+  const r = await fetch('data/languages.json'); if (!r.ok) throw new Error('languages ' + r.status);
+  const j = await r.json();
+  j.items = j.items.map((x) => ({ ...x, key: x.id, id: 'lg-' + x.id, lg: true }));
+  LBY = Object.fromEntries(j.items.map((x) => [x.id, x])); return (LANG = j);
+}
+const LG_COL = ['#f5a623', '#4fc3f7', '#ef5350', '#ab47bc', '#66bb6a', '#ffee58', '#ff8a65', '#26a69a', '#9575cd', '#d4e157', '#ec407a', '#29b6f6', '#8d6e63', '#ffca28', '#7cb342', '#5c6bc0', '#bcaaa4', '#90a4ae', '#ffffff']; // one per family in LANG.fams; the last two are sign languages and isolates
+const LG_EASY = new Set(['swh', 'amh', 'hau', 'yor', 'zul', 'som', 'plt', 'eus', 'cym', 'gle', 'hun', 'fin', 'isl', 'ell', 'pol', 'cmn', 'hin', 'ben', 'jpn', 'kor', 'vie', 'tha', 'tgl', 'pes', 'tur', 'heb', 'arb', 'quz', 'gug', 'nhn', 'hat', 'mri', 'smo', 'fij', 'tpi', 'haw']); // well-known languages for Easy
+const lgCol = (fi) => (fi < 0 ? '#5d6878' : LG_COL[fi]);
+const lgPlaces = (x) => x.c.map((id) => NOW.byId[id]).filter(Boolean);
+const lgFam = (x) => (x.fam === 'Isolate' ? 'a language isolate: it is not known to be related to any other language' : `the ${x.fam} family, which Glottolog says has ${fmt(x.famN)} languages, living and extinct`);
+function lgDeck(reg, terr) {
+  return shuffle(LANG.items.filter((x) => { const m = NOW.byId[x.main]; return m && (m.country || terr) && (!easy() || LG_EASY.has(x.key)) && inRegion(x, reg); })).map((x) => 'langq~' + x.id);
+}
+function lgAsk(x) {
+  game.lg = x; $('#flagq').style.display = 'none';
+  $('#ptext').textContent = `Where is ${x.name} spoken?`; $('#pnote').textContent += x.c.length > 1 ? ' · type a country; any where it is spoken counts' : ' · type a country';
+  pctx.clearRect(0, 0, pCanvas.width, pCanvas.height); pTex.needsUpdate = true; uni.pv.value = 0;
+  highlight(null); spin = true; fly = null; if (view.d < 2.6) flyTo(view.lon + 30, 15, 3.2, { ms: 1400 });
+}
+function lgChoices(x) {
+  const mine = new Set(x.c), main = NOW.byId[x.main], pool = NOW.DATA.filter((c) => c.country && EASY.has(c.id) && !mine.has(c.id));
+  const same = shuffle(pool.filter((c) => c.region === main.region)).slice(0, 1), rest = shuffle(pool.filter((c) => !same.includes(c)));
+  choiceButtons(shuffle([main.name, ...[...same, ...rest].slice(0, 3).map((c) => c.name)]));
+}
+function lgHints(x) {
+  const main = NOW.byId[x.main]; if (!main) return [];
+  return [
+    { cost: 1, label: 'Continent', text: `It is spoken mostly in ${main.region === 'Americas' ? 'the Americas' : main.region}.` },
+    { cost: 2, label: 'Family', text: `It belongs to ${lgFam(x)}.${x.note && /creole/.test(x.note) ? ' ' + x.note.split('.')[0] + '.' : ''}` },
+    { cost: 3, label: 'First letter', text: `The country where most of its speakers live starts with ${countryThe(main.name).replace(/^the /, '').charAt(0).toUpperCase()}.` },
+  ];
+}
+function lgAnswer(text) {
+  const x = game.lg; if (!x) return;
+  let first = null;
+  for (const id of x.c) { const r = judge(text, id); if (!r) return; if (r.kind === 'right') { game.hit = id; return reveal(true, r.typo ? 'watch the spelling' : ''); } if (!first || r.kind === 'near' || r.kind === 'ambig') first = r; }
+  if (first && (first.kind === 'near' || first.kind === 'ambig')) return setFb(first.msg, '');
+  game.tries++; $('#dock').classList.remove('shake'); void $('#dock').offsetWidth; $('#dock').classList.add('shake');
+  const o = judgeAny(text);
+  setFb((o ? `Not ${countryThe(o.name)}.` : "Hmm, that isn't a country name I know.") + ` Worth up to ${ptsLeft()} now.`, 'bad'); $('#answer').select();
+}
+function lgPaint(x) {
+  const W = pCanvas.width, H = pCanvas.height; pctx.clearRect(0, 0, W, H);
+  for (const id of x.c) { const rings = (ringsByOwner[id] || []).concat(disp.filter((d) => d.o === id).flatMap((d) => d.rings)); if (!rings.length) continue; pctx.globalAlpha = id === x.main ? 0.8 : 0.5; pctx.fillStyle = id === x.main ? '#ffb347' : '#ffd98a'; eqPath(pctx, rings, W, H); pctx.fill('evenodd'); }
+  pctx.globalAlpha = 1; const px = ((x.at[0] + 180) / 360) * W, py = ((90 - x.at[1]) / 180) * H;
+  pctx.beginPath(); pctx.arc(px, py, 5, 0, 2 * Math.PI); pctx.fillStyle = '#ff3d7f'; pctx.fill(); pctx.lineWidth = 2; pctx.strokeStyle = '#0a2c55'; pctx.stroke();
+  pTex.needsUpdate = true; uni.pv.value = 1;
+}
+function lgReveal(gotIt, pts) {
+  const x = game.cur, main = NOW.byId[x.main], others = lgPlaces(x).filter((c) => c.id !== x.main);
+  lgPaint(x); highlight(x.main); flyTo(x.at[0], x.at[1], Math.max(2.2, Math.min(MAX_D, distFor(main))), { ms: 1600 });
+  $('#qbtns').classList.add('hidden'); $('#nbtns').classList.remove('hidden'); $('#clues').innerHTML = '';
+  $('#choices').querySelectorAll('button').forEach((bt) => { bt.disabled = true; if (x.c.some((id) => NOW.byId[id] && NOW.byId[id].name === bt.textContent)) bt.classList.add('yes'); });
+  const hit = game.hit && game.hit !== x.main && NOW.byId[game.hit];
+  const where = `${x.name} is spoken mainly in ${countryThe(main.name)}${others.length ? `, and also in ${others.length > 4 ? `${others.length} other countries and territories` : listAnd(others.map((c) => countryThe(c.name)))}` : ''}.`;
+  setFb(gotIt ? `Yes${hit ? `, it is spoken in ${countryThe(hit.name)}` : ''}! ${where} +${pts}` : `${where} It will come back later in this round.`, gotIt ? 'good' : 'bad');
+  showLang(x); $('#next').focus({ preventScroll: true }); game.i++;
+}
+function showLang(x) {
+  game.shown = x.id;
+  const cs = lgPlaces(x), alsoCalled = x.alt.filter((a) => norm(a) !== norm(x.name)).slice(0, 3);
+  const rows = [
+    ['Family', x.fam === 'Isolate' ? 'None: it is a language isolate' : `${esc(x.fam)} <small>${fmt(x.famN)} languages in Glottolog, living and extinct</small>`],
+    ['Spoken in', `<div class="chips">${cs.map((c) => `<button data-go="${esc(c.id)}">${esc(c.name)}</button>`).join('')}</div><small>Mainly ${esc(countryThe(NOW.byId[x.main].name))}. The pink dot is where Glottolog places it.</small>`],
+    x.note && ['Note', esc(x.note)],
+    x.gname !== x.name && ['In Glottolog', esc(x.gname)],
+  ].filter(Boolean);
+  $('#factsBody').innerHTML = `<div class="fhead"><div><p class="kicker">Language</p><h2>${esc(x.name)}${sayBtn(x.name)}</h2>${alsoCalled.length ? `<p class="off">Also called ${esc(listAnd(alsoCalled).replace(/ and ([^,]*)$/, ' or $1'))}</p>` : ''}</div></div>
+    <dl>${rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>
+    <p class="src">Family, location and countries: Glottolog 5.4 (CC BY 4.0). Orbis counts a country as right when Glottolog lists the language there, or where it has official status in Unicode CLDR. <a href="https://glottolog.org/resource/languoid/id/${esc(x.glotto)}">Read more at Glottolog</a></p>`;
+  $('#facts').classList.add('open'); document.body.classList.add('fo'); $('#facts').scrollTop = 0;
+}
+// the World data map of languages
+function lgDraw() {
+  if (!LANG) return;
+  const W = pCanvas.width, H = pCanvas.height; pctx.clearRect(0, 0, W, H);
+  const order = [-1, ...LANG.fams.map((_, i) => i)];
+  for (const fi of order) { pctx.fillStyle = lgCol(fi); for (const p of LANG.pts) if (p[2] === fi) { pctx.beginPath(); pctx.arc(((p[0] + 180) / 360) * W, ((90 - p[1]) / 180) * H, 2.1, 0, 2 * Math.PI); pctx.fill(); } }
+  pTex.needsUpdate = true; uni.pv.value = 1;
+  if (game.mode !== 'wdata') return;
+  $('#wdLegend').innerHTML = LANG.fams.map((f, i) => `<span><i style="background:${lgCol(i)};border-radius:50%"></i>${esc(f === 'Isolate' ? 'Isolates' : f === 'Sign Language' ? 'Sign languages' : f)}</span>`).join('') + `<span><i style="background:${lgCol(-1)};border-radius:50%"></i>Other families</span>`;
+}
+function lgAt(lon, lat) {
+  if (!LANG) return null;
+  const thr = Math.max(0.25, (view.d - 1) * 0.8), c = Math.cos(lat * DEG); let best = null, bd = thr * thr;
+  for (const p of LANG.pts) { let dx = Math.abs(p[0] - lon); if (dx > 180) dx = 360 - dx; dx *= c; const dy = p[1] - lat, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = p; } }
+  if (!best) return null;
+  const fam = best[2] < 0 ? best[4] : LANG.fams[best[2]], famTxt = fam === 'Isolate' ? 'a language isolate' : fam === 'Sign Language' ? 'a sign language' : fam === 'Pidgin' ? 'a pidgin' : fam === 'Mixed Language' ? 'a mixed language' : `${fam} family`;
+  return { tip: `<i style="background:${lgCol(best[2])};border-radius:50%"></i><b>${esc(best[3])}</b><br><small>${esc(famTxt)}</small>`, say: `${best[3]}: ${famTxt}.` };
+}
+let lgCount = null;
+function lgIn(id) { // how many languages Glottolog places inside a country
+  if (!lgCount) { lgCount = {}; for (const p of LANG.pts) { const k = countryAt(p[0], p[1]); if (k) lgCount[k] = (lgCount[k] || 0) + 1; } }
+  return lgCount[id] || 0;
 }
 
 // ---- Restless Earth: plates (Bird, 2003), volcanoes (Smithsonian GVP) and large earthquakes (USGS): tools/earth-build.mjs ----
@@ -2205,7 +2312,8 @@ function tipShow() {
   const hit = ray.intersectObject(earth)[0]; if (!hit) { tip.classList.add('hidden'); return; }
   const p = hit.point, lat = (Math.asin(p.y) * 180) / Math.PI, lon = (Math.atan2(-p.z, p.x) * 180) / Math.PI;
   let html = '';
-  if (ER_KEYS.has(wdKey)) { const h = erAt(lon, lat); if (h) html = h.tip; }
+  if (wdKey === 'lang') { const h = lgAt(lon, lat); if (h) html = h.tip; }
+  else if (ER_KEYS.has(wdKey)) { const h = erAt(lon, lat); if (h) html = h.tip; }
   else if (wdKey.startsWith('clim')) { const v = clAt(lon, lat); if (v) { const c = clCls(v), g = clGroup(v); html = `<i style="background:${wdKey === 'climd' ? CL_COL[v - 1] : g[1]}"></i><b>${esc(c[1])}</b> (${esc(c[0])})<br><small>${esc(g[0])}: ${esc(c[2])}</small>`; } }
   else if (WD) { const id = countryAt(lon, lat), u = id && byId[id]; if (u) { const ind = WD.ind[wdKey], v = wdVal(u.id, wdKey); html = `<b>${esc(u.name)}</b><br><small>${v ? `${esc(wdFmt(ind, v[0]))} (${v[1]})` : 'no figure'}</small>`; } }
   if (!html) { tip.classList.add('hidden'); return; }
@@ -2346,7 +2454,7 @@ async function chStart() {
     if (eraKey() !== o.e) { $('#era').value = o.e; await setEra(o.e); }
     // load what the questions need before checking them (a friend's page may not have it yet)
     const has = (re) => o.d.some((r) => re.test(r));
-    await Promise.all([has(/^climq~/) && loadClim().then(loadCaps), has(/^higher~/) && loadWD(), has(/^phys~/) && loadPhys(), has(/^(wonder|findw)~/) && loadWonders()].filter(Boolean)).catch(() => {});
+    await Promise.all([has(/^langq~/) && loadLang(), has(/^climq~/) && loadClim().then(loadCaps), has(/^higher~/) && loadWD(), has(/^phys~/) && loadPhys(), has(/^(wonder|findw)~/) && loadWonders()].filter(Boolean)).catch(() => {});
     const deck = o.d.filter((r) => { const it = itemOf(r); return it && (!r.startsWith('journey~') || o.j[r.slice(8)]); });
     if (!deck.length) { setFb("Sorry, this challenge's questions aren't in Orbis any more."); return; }
     Object.assign(CH, { active: true, deck, jmap: o.j, score: o.s, max: o.x, easy: o.z, mode: o.m, era: o.e });
@@ -2395,7 +2503,7 @@ function nextQ() {
   game.cur = c; game.raw = raw; game.tries = 0; game.hints = 0; game.revealed = false; game.hit = null;
   game.q = fq || (c.ph ? 'phys' : c.cat ? (game.mode === 'findw' ? 'findw' : 'wonder') : game.mode === 'mixed' ? (Math.random() < 0.5 ? 'globe' : 'flags') : game.mode);
   if (game.q === 'flags' && (c.flagNote || !flagURL[c.id])) game.q = 'globe'; // no undisputed flag to ask about
-  $('#jback').classList.toggle('hidden', game.q !== 'journey'); $('#jback').disabled = true; { const lab = game.q === 'phys' || game.q === 'tz' || game.q === 'higher' || game.q === 'climq' ? 'Next' : 'Next country'; $('#next').textContent = lab + ' ⏎'; $('#next2').textContent = lab; }
+  $('#jback').classList.toggle('hidden', game.q !== 'journey'); $('#jback').disabled = true; { const lab = game.q === 'phys' || game.q === 'tz' || game.q === 'higher' || game.q === 'climq' || game.q === 'langq' ? 'Next' : 'Next country'; $('#next').textContent = lab + ' ⏎'; $('#next2').textContent = lab; }
   $('#qbtns').classList.remove('hidden'); $('#nbtns').classList.add('hidden'); $('#fnext').classList.add('hidden'); $('#form').classList.toggle('hidden', FIND.has(game.q) || game.q === 'tz' || game.q === 'higher' || game.q === 'climq');
   $('#answer').value = ''; setFb(''); setupHints(c); showChoices(c);
   $('#pnote').textContent = `${game.i + 1} of ${game.deck.length}`;
@@ -2421,6 +2529,8 @@ function nextQ() {
     hiAsk(c);
   } else if (game.q === 'climq') {
     clAsk(c);
+  } else if (game.q === 'langq') {
+    lgAsk(c);
   } else if (game.q === 'tz') {
     tzAsk(c);
   } else if (game.q === 'phys') {
@@ -2483,6 +2593,7 @@ function reveal(gotIt, extra = '') {
   if (game.q === 'tz') return tzReveal(gotIt, pts);
   if (game.q === 'higher') return hiReveal(gotIt, pts);
   if (game.q === 'climq') return clReveal(gotIt, pts);
+  if (game.q === 'langq') return lgReveal(gotIt, pts);
   if (game.q === 'journey') {
     const g = game.jr, route = jrRoute(g.a, g.t), done = g.path[g.path.length - 1] === g.t, nm = (L) => L.map((id) => byId[id].name).join(' → ');
     const used = done ? g.path : route, between = g.path.length - 2, notes = jrNotes(used);
@@ -2558,7 +2669,7 @@ $('#form').addEventListener('submit', (e) => {
   const text = $('#answer').value;
   if (game.mode === 'size') { const r = judgeAny(text); if (r && byId[r.id]) { addShape(r); $('#answer').value = ''; } else setFb(ERA ? `Nothing by that name on the ${ERA.label} map.` : 'No country by that name.', 'bad'); return; }
   if (game.mode === 'dn') { const r = judgeAny(text); if (r && byId[r.id]) { DN.sel = r; highlight(r.id); flyTo(r.label[0], r.label[1], Math.max(2.4, distFor(r))); dnSay(r); $('#answer').value = ''; } else setFb(ERA ? `Nothing by that name on the ${ERA.label} map.` : 'No country by that name.', 'bad'); return; }
-  if (game.mode === 'wdata') { const r = judgeAny(text); if (r && byId[r.id]) { highlight(r.id); flyTo(r.label[0], r.label[1], distFor(r)); if (ER_KEYS.has(wdKey)) { const cp = capOf(r), p = cp && erPlate(cp.at[0], cp.at[1]); setFb(p ? `${countryThe(r.name)}: its capital, ${cp.name}, sits on the ${p.name} Plate${p.part ? `, which many maps count as part of the ${p.part} Plate` : ''}. Hover over the map, or click it, to read more.` : `Hover over the map, or click it, to read more.`); if (ER_KEYS.has(wdKey)) setFb(erTouch($('#fb').textContent)); } else if (wdKey.startsWith('clim')) { const cp = capOf(r); cp ? clSay(cp.at[0], cp.at[1], r, cp) : setFb(`No capital is listed for ${countryThe(r.name)}.`); } else wdSay(r); $('#answer').value = ''; } else setFb(`Nothing called “${text}” on this map.`); return; }
+  if (game.mode === 'wdata') { const r = judgeAny(text); if (r && byId[r.id]) { highlight(r.id); flyTo(r.label[0], r.label[1], distFor(r)); if (wdKey === 'lang') { const n = lgIn(r.id); setFb(n ? `Glottolog places ${fmt(n)} language${n > 1 ? 's' : ''} inside ${countryThe(r.name)} (each dot marks where a language is centred).` : `Glottolog places no language's centre inside ${countryThe(r.name)}, though languages from nearby are spoken there.`); } else if (ER_KEYS.has(wdKey)) { const cp = capOf(r), p = cp && erPlate(cp.at[0], cp.at[1]); setFb(p ? `${countryThe(r.name)}: its capital, ${cp.name}, sits on the ${p.name} Plate${p.part ? `, which many maps count as part of the ${p.part} Plate` : ''}. Hover over the map, or click it, to read more.` : `Hover over the map, or click it, to read more.`); if (ER_KEYS.has(wdKey)) setFb(erTouch($('#fb').textContent)); } else if (wdKey.startsWith('clim')) { const cp = capOf(r); cp ? clSay(cp.at[0], cp.at[1], r, cp) : setFb(`No capital is listed for ${countryThe(r.name)}.`); } else wdSay(r); $('#answer').value = ''; } else setFb(`Nothing called “${text}” on this map.`); return; }
   if (BROWSE.has(game.mode)) { const r = judgeAny(text); if (r) { highlight(r.id); flyTo(r.label[0], r.label[1], distFor(r)); showFacts(r); setFb(''); } else setFb(ERA ? `Nothing by that name on the ${ERA.label} map.` : 'No country by that name.', 'bad'); return; }
   if (game.revealed) return nextQ();
   if (game.q === 'nbrs') return nbrAnswer(text);
@@ -2568,6 +2679,7 @@ $('#form').addEventListener('submit', (e) => {
   if (game.q === 'tz') return tzAnswer(text);
   if (game.q === 'higher') return hiAnswer(text);
   if (game.q === 'climq') return clAnswer(text);
+  if (game.q === 'langq') return lgAnswer(text);
   const r = game.cur.cat ? judgeWonder(text, game.cur) : judge(text, game.cur.id); if (!r) return;
   if (r.kind === 'right') return reveal(true, [r.typo && 'watch the spelling', r.note].filter(Boolean).join(' · '));
   if (r.kind === 'ambig' || r.kind === 'near') return setFb(r.msg, '');
@@ -2668,6 +2780,7 @@ function buildHints(c, q) {
   if (q === 'phys') return physHints(c);
   if (q === 'tz' || q === 'higher') return [];
   if (q === 'climq') return clHints(c);
+  if (q === 'langq') return lgHints(c);
   if (c.hist) return histHints(c);
   if (c.cat) return wonderHints(c);
   const H = [], f = c.facts || [];
@@ -2692,7 +2805,7 @@ function letterOrder(name) {
   return firsts.concat(rest).slice(0, Math.max(1, idx.length - 1)); // always leave one letter to work out
 }
 function setupHints(c) {
-  game.h = { list: buildHints(c, game.q), idx: 0, cost: 0, shown: new Set(), order: letterOrder(ansName(c)), tiles: false, flagAt: -1, noTiles: FIND.has(game.q) || game.q === 'nbrs' || game.q === 'journey' || game.q === 'tz' || game.q === 'higher' || game.q === 'climq' };
+  game.h = { list: buildHints(c, game.q), idx: 0, cost: 0, shown: new Set(), order: letterOrder(ansName(c)), tiles: false, flagAt: -1, noTiles: FIND.has(game.q) || game.q === 'nbrs' || game.q === 'journey' || game.q === 'tz' || game.q === 'higher' || game.q === 'climq' || game.q === 'langq' };
   $('#clues').innerHTML = ''; $('#tiles').innerHTML = ''; $('#flagq img').classList.remove('blur'); updateHintBtn();
 }
 function ptsLeft() { const n = Math.max(1, BASE - WRONG * game.tries - game.h.cost); return n + (n === 1 ? ' point' : ' points'); }
@@ -2742,6 +2855,7 @@ async function setMode(m) {
   else loadScripts().catch(() => {});
   if (m in PHM || m === 'daily' || ((m === 'review' || m === 'progress') && !ERA)) { try { await loadPhys(); } catch (e) { setFb('Could not load the physical geography: ' + e.message, 'bad'); if (m in PHM) m = 'globe'; } }
   if (m === 'tz' || m === 'dn' || ((m === 'review' || m === 'progress') && !ERA)) { try { await loadTz(); } catch (e) { setFb('Could not load the time zones: ' + e.message, 'bad'); if (m === 'tz') m = 'globe'; } }
+  if (m === 'wdata' || m === 'langq' || ((m === 'review' || m === 'progress') && !ERA)) { try { await loadLang(); } catch (e) { setFb('Could not load the languages: ' + e.message, 'bad'); if (m === 'langq') m = 'globe'; } }
   if (m === 'wdata') { try { await loadEarth(); } catch (e) { setFb('Could not load the plates, volcanoes and earthquakes: ' + e.message, 'bad'); } }
   if (m === 'wdata' || m === 'climq' || ((m === 'review' || m === 'progress') && !ERA)) { try { await loadClim(); } catch (e) { setFb('Could not load the climate map: ' + e.message, 'bad'); if (m === 'climq') m = 'globe'; } }
   if (m === 'wdata' || m === 'higher' || ((m === 'review' || m === 'progress') && !ERA)) { try { await loadWD(); } catch (e) { setFb('Could not load the world data: ' + e.message, 'bad'); m = m === 'higher' ? 'globe' : 'explore'; } }
@@ -2787,8 +2901,8 @@ function record(q, id, ok, perfect) {
   store.set('prog', PROG);
 }
 const level = (box) => (box === 0 ? 'miss' : box >= 3 ? 'known' : 'learn');
-const itemFor = (q, id) => (q === 'wonder' || q === 'findw' ? wItem(id) : q === 'phys' ? PBY[id] : q === 'higher' ? hiItem(id) : byId[id]);
-const inRegion = (it, reg) => reg === 'all' || (it.regions ? it.regions.includes(reg) : it.hi ? it.a.region === reg || it.b.region === reg : it.cat ? wCountries(it).some((x) => x.region === reg) : it.region === reg);
+const itemFor = (q, id) => (q === 'wonder' || q === 'findw' ? wItem(id) : q === 'phys' ? PBY[id] : q === 'langq' ? LBY[id] : q === 'higher' ? hiItem(id) : byId[id]);
+const inRegion = (it, reg) => reg === 'all' || (it.regions ? it.regions.includes(reg) : it.lg ? (NOW.byId[it.main] || {}).region === reg : it.hi ? it.a.region === reg || it.b.region === reg : it.cat ? wCountries(it).some((x) => x.region === reg) : it.region === reg);
 function eraRecords() { const pre = eraKey() + '|', out = []; for (const [k, r] of Object.entries(PROG)) if (k.startsWith(pre)) { const [, q, id] = k.split('|'); const it = itemFor(q, id); if (it) out.push({ q, id, it, r }); } return out; }
 function dueList() {
   const reg = $('#region').value;
@@ -2809,7 +2923,7 @@ function showProgress() {
   const n = { known: 0, learn: 0, miss: 0, none: 0 }; const missed = [];
   for (const u of pool) { const s = statusOf(u.id); n[s || 'none']++; if (s === 'miss') missed.push(u); }
   const word = ERA ? 'states' : terr ? 'countries and territories' : 'countries';
-  const NAME = { globe: ERA ? 'Name the highlighted state' : 'Name the highlighted country', flags: 'Flags', script: 'Writing systems', nbrs: 'Neighbours', capq: 'Name the capital', tz: 'Time zones', higher: 'Which is higher?', climq: 'Climate zones', volcanoes: 'Volcanoes', plates: 'Tectonic plates', journey: 'Border journeys', phys: 'Physical geography', findc: ERA ? 'Find states' : 'Find countries', findcap: 'Find capitals', findw: 'Find famous places' };
+  const NAME = { globe: ERA ? 'Name the highlighted state' : 'Name the highlighted country', flags: 'Flags', script: 'Writing systems', nbrs: 'Neighbours', capq: 'Name the capital', tz: 'Time zones', higher: 'Which is higher?', climq: 'Climate zones', langq: 'Languages', volcanoes: 'Volcanoes', plates: 'Tectonic plates', journey: 'Border journeys', phys: 'Physical geography', findc: ERA ? 'Find states' : 'Find countries', findcap: 'Find capitals', findw: 'Find famous places' };
   const rows = {};
   for (const { q, it, r } of eraRecords()) { if (!inRegion(it, reg)) continue; const name = q === 'wonder' ? WCAT[it.cat] : NAME[q]; const t = (rows[name] ||= { known: 0, learn: 0, miss: 0 }); t[level(r[0])]++; }
   const due = dueList().length, tot = pool.length || 1, seg = (k) => `<i style="width:${(n[k] / tot) * 100}%;background:${PCOL[k]}"></i>`;
