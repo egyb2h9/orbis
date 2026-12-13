@@ -521,22 +521,23 @@ const store = { get(k, d) { try { const v = localStorage.getItem('orbis.' + k); 
 
 // ---------- loading with real progress ----------
 const files = { countries: 'data/countries.json', shapes: 'data/shapes.json', flags: 'data/flags.json', disputes: 'data/disputes.json', eras: 'data/eras.json', pron: 'data/pron.json' };
-const approx = { countries: 160e3, shapes: 2.7e6, flags: 3.4e6, disputes: 20e3, eras: 5e3, pron: 20e3 };
+const approx = { countries: 160e3, shapes: 2.7e6, disputes: 20e3, eras: 5e3, pron: 20e3 }; // the flags load after the globe is up, so they are not in the bar
 const got = {};
 const showProg = () => { const t = Object.values(approx).reduce((a, b) => a + b, 0); const g = Object.values(got).reduce((a, b) => a + b, 0); $('#bar i').style.width = Math.min(100, (g / t) * 100) + '%'; $('#loadmsg').textContent = `Charting the world… ${(g / 1e6).toFixed(1)} MB`; };
-async function load(key) {
+async function load(key, quiet = false) {
   const r = await fetch(files[key]);
   if (!r.ok) throw new Error(files[key] + ' ' + r.status);
   const len = +r.headers.get('Content-Length'); if (len) approx[key] = len;
-  const rd = r.body.getReader(); const parts = []; got[key] = 0;
-  for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got[key] += value.length; showProg(); }
+  const rd = r.body.getReader(); const parts = []; if (!quiet) got[key] = 0;
+  for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); if (!quiet) { got[key] += value.length; showProg(); } }
   return JSON.parse(await new Blob(parts).text());
 }
 const loadImg = (src) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
 
 let DATA, SHAPES, FLAGS, DISP, ERAS, PRON;
+const flagsP = load('flags', true); // 1.2 MB: it downloads alongside the rest, but the globe does not wait for it
 try {
-  [DATA, SHAPES, FLAGS, DISP, ERAS, PRON] = await Promise.all([load('countries'), load('shapes'), load('flags'), load('disputes'), load('eras'), load('pron')]);
+  [DATA, SHAPES, DISP, ERAS, PRON] = await Promise.all([load('countries'), load('shapes'), load('disputes'), load('eras'), load('pron')]);
 } catch (e) { $('#loadmsg').textContent = 'Could not load the map data: ' + e.message; throw e; }
 let byId = Object.fromEntries(DATA.map((c) => [c.id, c]));
 // ---------- other interface languages: country names from Unicode CLDR, menus and questions translated (see tools/i18n-ui.mjs) ----------
@@ -598,7 +599,8 @@ const NOW = { DATA, byId }; // today's world: kept while a past period is shown
 let ERA = null; // the period being shown, or null for today
 let showPeople = store.get('people', true); // older eras: show the lands of peoples and nations
 const tour = { route: [], i: -1, playing: false, timer: 0, hl: 0, withW: store.get('tourw', true) };
-const flagURL = {}; for (const [k, svg] of Object.entries(FLAGS)) flagURL[k] = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+const flagURL = {};
+const flagsReady = flagsP.then((F) => { FLAGS = F; for (const [k, svg] of Object.entries(F)) flagURL[k] = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })); }, (e) => { FLAGS = {}; console.warn('Flags could not load:', e.message); }); // without them, flag questions are simply left out
 
 // ranks among the 197 countries
 const ranked = DATA.filter((c) => c.country);
@@ -946,6 +948,7 @@ new ResizeObserver(resize).observe(stage); resize();
 const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.05), now = performance.now();
+  if (game.mode === 'proj') return; // the flat map covers the globe completely: don't draw it underneath
   if (fly) {
     const t = Math.min(1, (now - fly.t0) / fly.ms), k = ease(t);
     view.lon = fly.from.lon + fly.dl * k; view.lat = fly.from.lat + (fly.lat - fly.from.lat) * k;
@@ -1227,7 +1230,7 @@ function physPaint(x) {
 }
 const phCountries = (x) => x.c.map((id) => NOW.byId[id]).filter(Boolean);
 function physHints(x) {
-  const cs = phCountries(x), H = [], inName = (c) => [x.name, ...x.alt].some((t) => norm(t).includes(norm(c.name))); // never give the answer away (Ireland, the Gulf of Mexico)
+  const cs = phCountries(x), H = [], inName = (c) => [x.name, ...x.alt].some((t) => norm(t).includes(norm(c.name)) || (norm(t).length >= 4 && norm(c.name).includes(norm(t)))); // never give the answer away (Ireland, the Gulf of Mexico)
   const shown = cs.find((c) => !inName(c)), first = shown && countryThe(shown.name);
   const one = { river: `It flows only through ${first}.`, sea: `Its only coast is ${first}.`, island: `It belongs to ${first}.`, volcano: `It is in ${first}.` }[x.kind] || `It lies entirely in ${first}.`;
   const many = { river: 'It flows through', range: 'It stretches across', desert: 'It covers parts of', sea: 'Its coasts touch', strait: 'It lies between', lake: 'It is shared by', island: 'It is shared by', volcano: 'It stands on the border between' }[x.kind];
@@ -1358,17 +1361,27 @@ function eraWonderHints(w, find) {
   if (u.capital) H.push({ cost: 3, label: 'Capital', text: T(`The state's capital was ${u.capital}.`) });
   return H;
 }
+// hints must never spell out the answer: "Money: Solomon Islands dollar" becomes "Money: ___ dollar"
+const ansWords = (c) => [c.name, c.en, ...(c.names || []), ...(c.aliases || []).filter((a) => !a.endsWith('*')).map((a) => a.split('>')[0])].filter((n) => n && n.length >= 4).sort((a, b) => b.length - a.length);
+const escRx = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, (m) => '\\' + m);
+const maskAns = (text, cs) => { let t = String(text); for (const c of cs) for (const n of ansWords(c)) t = t.replace(new RegExp(`(?<!\\p{L})${escRx(n)}(?!\\p{L})`, 'giu'), '___'); return t; };
+// "Australia and New Zealand" or "Micronesia" would name the answer: say the continent instead
+const hintRegs = (cs) => [...new Set(cs.map((x) => { const r = x.subregion || x.region; return [x.name, x.en].some((n) => n && r.includes(n)) ? x.region : r; }))];
+const capHint = (c, pre = 'Its capital is') => {
+  const cap = c.capitals.map((x) => x[0]).join(' / '), m = maskAns(cap, [c]);
+  const part = c.capitals.length === 1 && cap.length >= 4 && [c.name, c.en].some((n) => n && norm(n) !== norm(cap) && new RegExp(`(?<!\\p{L})${escRx(cap)}(?!\\p{L})`, 'iu').test(n)); // São Tomé, Bissau
+  return part ? `${pre} a city whose name is part of the country's name.` : m === cap ? `${pre} ${cap}${cap.endsWith('.') ? '' : '.'}` : /^[_\s/]+$/.test(m) ? `${pre} a city with the same name as the country.` : `${pre} ${m}, where ___ is the country's name.`;
+};
 function wonderHints(w) {
   if (w.eraName) return eraWonderHints(w);
   const cs = wCountries(w), c = cs[0], H = [];
-  const regs = [...new Set(cs.map((x) => x.subregion || x.region))];
-  H.push({ cost: 1, label: 'Part of the world', text: `It is in ${andList(regs)}.` });
+  H.push({ cost: 1, label: 'Part of the world', text: `It is in ${andList(hintRegs(cs))}.` });
   H.push({ cost: 2, label: 'Where on the globe', text: 'The globe has turned towards it.', act: () => { const j = () => (Math.random() - 0.5) * 14; flyTo(w.at[0] + j(), w.at[1] + j() * 0.5, 3.0, { ms: 1600 }); } });
   if (c) {
     const nb = c.borders.filter((b) => NOW.byId[b] && !w.c.includes(b));
     H.push({ cost: 2, label: 'Neighbour', text: nb.length ? `${cs.length > 1 ? 'One of the countries' : 'The country'} borders ${NOW.byId[nb[(Math.random() * nb.length) | 0]].name}.` : `${cs.length > 1 ? 'One of the countries' : 'The country'} has no land border with any other country.` });
-    const L = c.languages.slice(0, 2); if (L.length) H.push({ cost: 2, label: 'Language', text: `People there speak ${andList(L)}${c.languages.length > 2 ? ', among others' : ''}.` });
-    if (c.capitals[0]) H.push({ cost: 3, label: 'Capital', text: `${cs.length > 1 ? 'One of the countries has the capital' : 'Its capital is'} ${c.capitals[0][0]}.` });
+    const L = c.languages.slice(0, 2); if (L.length) H.push({ cost: 2, label: 'Language', text: maskAns(`People there speak ${andList(L)}${c.languages.length > 2 ? ', among others' : ''}.`, cs) });
+    if (c.capitals[0]) H.push({ cost: 3, label: 'Capital', text: capHint({ ...c, capitals: [c.capitals[0]] }, cs.length > 1 ? 'One of the countries has the capital' : 'Its capital is') });
   }
   return H;
 }
@@ -1455,10 +1468,34 @@ function capSaid(c) {
   if (c.id === 'ISR') return CAP_NOTE.ISR.replace(/\.$/, ''); // said with care: not stated as plain fact
   return CAP_NOTE[c.id] ? `${t}. ${CAP_NOTE[c.id].replace(/\.$/, '')}` : t;
 }
+// where the capital sits in its country, worked out from the map: "in the north-west", "on the coast".
+// The middle is the centre of the country's land, leaving out far-off parts (French Guiana, Alaska, Hawaii).
+function capPlace(c, p) {
+  const [lon, lat] = p.at, R = Math.PI / 180;
+  const parts = NOW.feats.filter((f) => f.k === c.id).flatMap((f) => f.rings).map((r) => {
+    let a = 0, sx = 0, sy = 0; const k = Math.cos(r[1] * R);
+    for (let i = 0, n = r.length; i < n; i += 2) { const j = (i + 2) % n, x0 = r[i] * k, y0 = r[i + 1], x1 = r[j] * k, y1 = r[j + 1], cr = x0 * y1 - x1 * y0; a += cr; sx += (x0 + x1) * cr; sy += (y0 + y1) * cr; }
+    return a ? { a: Math.abs(a / 2), x: sx / (3 * a) / k, y: sy / (3 * a), r } : null;
+  }).filter(Boolean);
+  if (!parts.length) return { dir: null, coast: false };
+  const big = parts.reduce((m, q) => (q.a > m.a ? q : m)), near = parts.filter((q) => gc([q.x, q.y], [big.x, big.y]) < 0.5); // within about 3,000 km
+  const A = near.reduce((s, q) => s + q.a, 0), cx = near.reduce((s, q) => s + q.x * q.a, 0) / A, cy = near.reduce((s, q) => s + q.y * q.a, 0) / A;
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const q of near) for (let i = 0; i < q.r.length; i += 2) { x0 = Math.min(x0, q.r[i]); x1 = Math.max(x1, q.r[i]); y0 = Math.min(y0, q.r[i + 1]); y1 = Math.max(y1, q.r[i + 1]); }
+  const fx = ((((lon - cx) + 540) % 360) - 180) / Math.max(0.5, (x1 - x0) / 2), fy = (lat - cy) / Math.max(0.5, (y1 - y0) / 2); // -1..1 across the country
+  const ns = fy > 0.3 ? 'north' : fy < -0.3 ? 'south' : '', ew = fx > 0.3 ? 'east' : fx < -0.3 ? 'west' : '';
+  const dir = ns && ew ? `${ns}-${ew}` : ns || ew || null;
+  let coast = false; // sea on a good part of a circle within about 15 km (a river estuary, like the Potomac at Washington, crosses it only once or twice)
+  for (const r of [0.04, 0.08, 0.14]) { let sea = 0; for (let a = 0; a < 24; a++) { const t = (a / 24) * 2 * Math.PI; if (!onLand(lon + (r * Math.cos(t)) / Math.max(0.2, Math.cos(lat * R)), lat + r * Math.sin(t))) sea++; } if (sea >= 2) { coast = true; break; } }
+  return { dir, coast };
+}
 function capHints(c) {
-  const H = [], p = capOf(c);
-  if (p) H.push({ cost: 1, label: 'Where it is', text: 'The capital is now marked on the globe.', act: () => { game.capPin = p.at; pin(p.at); flyTo(p.at[0], p.at[1], Math.min(distFor(c), 2.4), { ms: 1200 }); } });
-  if (c.capitals.length === 1 && byId[c.id] && c.borders) { const coast = !c.landlocked; H.push({ cost: 1, label: 'The country', text: coast ? `${capFirst(countryThe(c.name))} has a coastline, though its capital may be inland.` : `${capFirst(countryThe(c.name))} is landlocked, so its capital is inland too.` }); }
+  const H = [], p = capOf(c), the = capFirst(countryThe(c.name));
+  if (p && c.capitals.length === 1 && byId[c.id]) {
+    const { dir, coast } = capPlace(c, p);
+    H.push({ cost: 1, label: 'Part of the country', text: dir ? `The capital is in the ${dir} of ${countryThe(c.name)}.` : `The capital is near the middle of ${countryThe(c.name)}.` });
+    H.push({ cost: 1, label: 'Coast', text: c.landlocked ? `${the} is landlocked, so its capital is inland too.` : coast ? 'The capital is on or near the coast.' : `${the} has a coast, but its capital is inland.` });
+  }
+  if (p) H.push({ cost: 2, label: 'Where it is', text: 'The capital is now marked on the globe.', act: () => { game.capPin = p.at; pin(p.at); flyTo(p.at[0], p.at[1], Math.min(distFor(c), 2.4), { ms: 1200 }); } });
   return H;
 }
 
@@ -2812,7 +2849,8 @@ function stShow(i) {
 }
 function stGo() { const d = STUDY.deck.slice(); stEnd(); closeFacts(); startRound(d); setFb(`Now the quiz: the same ${d.length} you just studied, in a new order.`); }
 function updateScore() { const p = game.turnOf && FAM.cur; $('#sScore').textContent = p ? p.score : game.score; $('#sStreak').textContent = p ? p.streak : game.streak; $('#sDone').textContent = `${game.done}/${game.deck.length}`; }
-function setFb(msg, cls = '') { if (game.turnOf || game.mode === 'daily' || CH.active || STUDY.on) msg = msg.replace(' It will come back later in this round.', ''); const f = $('#fb'); f.textContent = msg; f.className = cls; $('#fbReport').classList.toggle('hidden', !FEEDBACK_URL || !msg || !game.revealed); }
+function setFb(msg, cls = '') { msg = String(msg).replace(/(?<!\.)\.\.(?!\.)/g, '.'); // "Washington, D.C.." at the end of a sentence
+  if (game.turnOf || game.mode === 'daily' || CH.active || STUDY.on) msg = msg.replace(' It will come back later in this round.', ''); const f = $('#fb'); f.textContent = msg; f.className = cls; $('#fbReport').classList.toggle('hidden', !FEEDBACK_URL || !msg || !game.revealed); }
 function nextQ() {
   closeFacts(); clearNbrs(); dnTarget = 0; DN.live = true; DN.play = false;
   if (game.i >= game.deck.length) return endRound();
@@ -3051,7 +3089,7 @@ function findHints(c, q) {
   if (q === 'findw' && c.eraName) return eraWonderHints(c, true);
   if (q === 'findw') {
     const cs = wCountries(c);
-    H.push({ cost: 1, label: 'Part of the world', text: `It is in ${andList([...new Set(cs.map((x) => x.subregion || x.region))])}.` });
+    H.push({ cost: 1, label: 'Part of the world', text: `It is in ${andList(hintRegs(cs))}.` });
     H.push({ cost: 2, label: 'Where on the globe', text: 'The globe has turned towards it.', act: () => { const j = () => (Math.random() - 0.5) * 14; flyTo(c.at[0] + j(), c.at[1] + j() * 0.5, 3.0, { ms: 1600 }); } });
     H.push({ cost: 3, label: 'Country', text: `It is in ${andList(cs.map((x) => x.name))}.` });
     return H;
@@ -3083,12 +3121,12 @@ function findClick(lon, lat, id) {
 function scriptHints(c) {
   const sc = scrOf(c), S = SCR.scripts[sc.sc], H = [];
   H.push({ cost: 1, label: 'How it is written', text: `This writing is ${S.kindText}. It is read ${S.rtl ? 'from right to left' : 'from left to right'}.` });
-  H.push({ cost: 2, label: 'Where in the world', text: `The globe has turned towards its part of the world: ${c.subregion || c.region}.`, act: () => { const j = () => (Math.random() - 0.5) * 18; flyTo(c.label[0] + j(), c.label[1] + j() * 0.5, 3.0, { ms: 1600 }); } });
+  H.push({ cost: 2, label: 'Where in the world', text: `The globe has turned towards its part of the world: ${hintRegs([c])[0]}.`, act: () => { const j = () => (Math.random() - 0.5) * 18; flyTo(c.label[0] + j(), c.label[1] + j() * 0.5, 3.0, { ms: 1600 }); } });
   const nb = c.borders.filter((b) => byId[b]);
   H.push({ cost: 2, label: 'Neighbour', text: nb.length ? `It borders ${byId[nb[(Math.random() * nb.length) | 0]].name}${nb.length > 1 ? ` and ${nb.length - 1} other countr${nb.length > 2 ? 'ies' : 'y'}` : ''}.` : 'It has no land border with any other country.' });
   const others = Object.entries(SCR.countries).filter(([id, x]) => x.sc === sc.sc && id !== c.id).length;
-  H.push({ cost: 2, label: 'Script', text: `It is written in the ${S.name}${others ? `, used by ${others} other place${others === 1 ? '' : 's'} in this quiz` : ', used by no other place in this quiz'}.` });
-  if (c.capitals[0]) H.push({ cost: 3, label: 'Capital', text: `Its capital is ${c.capitals.map((x) => x[0]).join(' / ')}.` });
+  H.push({ cost: 2, label: 'Script', text: `It is written in the ${maskAns(S.name, [c])}${others ? `, used by ${others} other place${others === 1 ? '' : 's'} in this quiz` : ', used by no other place in this quiz'}.` });
+  if (c.capitals[0]) H.push({ cost: 3, label: 'Capital', text: capHint(c) });
   H.push({ cost: 3, label: 'How it sounds', text: `In ${sc.lang}, it is said roughly like this: ${sc.rom}.` });
   return H;
 }
@@ -3106,17 +3144,18 @@ function buildHints(c, q) {
   if (c.cat) return wonderHints(c);
   const H = [], f = c.facts || [];
   if (f[0]) H.push({ cost: 1, label: 'Clue', text: f[0] });
-  if (q === 'flags') H.push({ cost: 2, label: 'Where in the world', text: `The globe has turned towards its part of the world: ${c.subregion || c.region}.`, act: () => { const j = () => (Math.random() - 0.5) * 18; flyTo(c.label[0] + j(), c.label[1] + j() * 0.5, 3.0, { ms: 1600 }); } });
+  if (q === 'flags') H.push({ cost: 2, label: 'Where in the world', text: `The globe has turned towards its part of the world: ${hintRegs([c])[0]}.`, act: () => { const j = () => (Math.random() - 0.5) * 18; flyTo(c.label[0] + j(), c.label[1] + j() * 0.5, 3.0, { ms: 1600 }); } });
   const L = c.languages, langs = L.slice(0, 3).join(', ') + (L.length > 3 ? ` and ${L.length - 3} more` : '');
   const money = c.currencies.map((x) => x.name).join(' and ');
   const popTxt = c.pop ? `About ${people(c.pop.v)} people${popRank[c.id] ? ` (${ordinal(popRank[c.id])} most populous)` : ''}.` : '';
-  H.push({ cost: 2, label: 'People and money', text: [popTxt, langs && `Language${L.length > 1 ? 's' : ''}: ${langs}.`, money && `Money: ${money}.`].filter(Boolean).join(' ') });
+  const pm = maskAns([popTxt, langs && `Language${L.length > 1 ? 's' : ''}: ${langs}.`, money && `Money: ${money}.`].filter(Boolean).join(' '), [c]);
+  if (pm) H.push({ cost: 2, label: 'People and money', text: pm }); // Antarctica has none of these
   if (q === 'globe' && flagURL[c.id] && !c.flagNote) H.push({ cost: 2, label: 'Flag', text: 'Here is its flag, blurred. Every hint after this sharpens it.', act: () => { const im = $('#flagq img'); im.src = flagURL[c.id]; im.alt = 'Blurred flag hint'; im.classList.add('blur'); $('#flagq').style.display = 'flex'; game.h.flagAt = game.h.idx; blurFlag(); } });
   if (f[1]) H.push({ cost: 1, label: 'Another clue', text: f[1] });
   const nb = c.borders.filter((b) => byId[b]);
   H.push({ cost: 2, label: 'Neighbour', text: nb.length ? `It borders ${byId[nb[(Math.random() * nb.length) | 0]].name}${nb.length > 1 ? ` and ${nb.length - 1} other countr${nb.length > 2 ? 'ies' : 'y'}` : ''}.` : 'It has no land border with any other country.' });
   if (q === 'flags') H.push({ cost: 3, label: 'Outline', text: 'Its outline is now lit up on the globe.', act: () => { highlight(c.id); flyTo(c.label[0], c.label[1], distFor(c) + 0.5, { ms: 1400 }); } });
-  if (c.capitals[0]) H.push({ cost: 3, label: 'Capital', text: `Its capital is ${c.capitals.map((x) => x[0]).join(' / ')}.` });
+  if (c.capitals[0]) H.push({ cost: 3, label: 'Capital', text: capHint(c) });
   return H;
 }
 function letterOrder(name) {
@@ -3302,7 +3341,6 @@ async function startTour() {
   tour.route = tourRoute(tourPool(), tourWonders()); tour.i = -1;
   $('#go').textContent = 'Go'; showOverview();
 }
-function placeWord(n) { return ERA ? (ERA.approx ? (n === 1 ? 'state' : 'states') : (n === 1 ? 'place' : 'places')) : (n === 1 ? 'place' : 'places'); }
 function showOverview() {
   highlight(null); spin = true; if (view.d < 2.8) flyTo(view.lon, 20, 3.4, { ms: 1600 });
   const reg = $('#region').value, where = reg === 'all' ? 'the world' : reg, n = tour.route.length, nw = tour.route.filter(isW).length;
@@ -3557,11 +3595,13 @@ $('#era').onchange = () => { CH.active = false; setEra($('#era').value); };
 
 $('#region').value = store.get('region', 'all'); $('#terr').checked = store.get('terr', false); $('#easy').checked = store.get('easy', false);
 const L = $('#loading'); L.style.opacity = 0; setTimeout(() => L.remove(), 700);
+// the globe is up; the buttons wait for the flags, so every quiz (and the daily challenge) is built from the same full set
+if (!FLAGS) { $('header').inert = true; $('#dock').style.visibility = 'hidden'; await flagsReady; $('header').inert = false; $('#dock').style.visibility = ''; }
 game.mode = store.get('mode', 'globe');
 if (store.get('era', 'now') !== 'now' && ERAS.some((e) => e.key === store.get('era'))) await setEra(store.get('era')); else setMode(game.mode);
 if (CHALLENGES && location.hash.startsWith('#c=')) chOpen(location.hash.slice(3));
 window.addEventListener('hashchange', () => { if (CHALLENGES && location.hash.startsWith('#c=')) chOpen(location.hash.slice(3)); });
-window.__orbis = { tour, stopOf, hints: (c) => buildHints(c, 'globe'), game, get byId() { return byId; }, judge, countryAt, view, setEra, showFacts: (id) => showFacts(byId[id]), showHist: (id) => showHistFacts(byId[id]), findClick, capOf, get PROG() { return PROG; }, get ERA() { return ERA; } };
+window.__orbis = { tour, stopOf, hints: (c, q = 'globe') => buildHints(c, q), norm, itemOf, game, get byId() { return byId; }, judge, countryAt, view, setEra, showFacts: (id) => showFacts(byId[id]), showHist: (id) => showHistFacts(byId[id]), findClick, capOf, get PROG() { return PROG; }, get ERA() { return ERA; } };
 }
 </script>
 </body>
