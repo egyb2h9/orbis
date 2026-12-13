@@ -613,3 +613,82 @@ export const oldFix = {
 const INCA = 'In 1492 this area was part of the Inca Empire (Tawantinsuyu), which ruled the Andes from today\'s Ecuador to central Chile. The source map shows local peoples here instead and does not draw the empire.';
 
 
+
+// Checked December 2026 against each state's capital and standard histories. tools/era-fix.mjs applies these.
+// The 1815 and 1880 maps come wholly from historical-basemaps, whose outlines are sometimes misplaced or show the wrong date.
+// Misplaced outlines are dropped (the game then says there is no reliable map there); outlines of the wrong size keep a note
+// that the player sees in the facts panel; wrong names and rulers are corrected.
+const UK = 'the United Kingdom';
+const TONGA = 'Tuʻi Tonga Empire'; // drawn over Fiji (83%) rather than Tonga (3%)
+export const eraFix = {
+  1880: {
+    drop: ['Saint Barthelemy'], // drawn on Sint Maarten
+    merge: { Barotse: 'Lozi', 'American Samoa': 'Samoa' }, // the same kingdom; Tutuila became American only in 1900
+    set: {
+      Lozi: { name: 'Lozi Kingdom (Barotseland)', aliases: ['Lozi', 'Barotse', 'Barotseland', 'Lozi Kingdom'] },
+      Madagascar: { name: 'Peoples outside Merina rule', kind: 'people', note: 'Sakalava, Bara and other peoples of western and southern Madagascar, outside the Merina kingdom. The source map wrongly labels this area "Madagascar".' },
+      Imerina: { name: 'Merina Kingdom', quiz: true, aliases: ['Kingdom of Madagascar', 'Madagascar', 'Imerina', 'Merina'], note: 'Its rulers, at Antananarivo, called it the Kingdom of Madagascar. It controlled about two thirds of the island.' },
+      'Kingdom of Brazil': { name: 'Empire of Brazil', ruler: '', quiz: true, aliases: ['Brazil', 'Kingdom of Brazil'], note: 'Brazil was an empire from its independence in 1822 until it became a republic in 1889.' },
+      Transvaal: { ruler: UK, note: 'Britain annexed the South African Republic (Transvaal) in 1877. The Boers rose against British rule in December 1880 and regained self-government in 1881.' },
+      'Harer (Egypt)': { name: 'Harar', ruler: 'Egypt', aliases: ['Harer'], note: 'Egypt occupied Harar and the Somali coast towns of Zeila and Berbera from 1875 to 1885. The outline is larger than the land it held.' },
+      Congo: { name: 'Kingdom of Kongo', ruler: '', aliases: ['Kongo'], note: 'Its kings had accepted Portugal as overlord in 1857. The source map wrongly marks it as French.' },
+      'Ato trading confederacy': { name: 'Aro Confederacy', aliases: ['Aro'] },
+      'Portuguese Guinea': { ruler: 'Portugal', note: 'Portugal then held Ziguinchor in Casamance, now in Senegal, which it handed to France in 1888. The outline misses much of today\'s Guinea-Bissau.' },
+      Zululand: { note: 'Britain defeated the Zulu kingdom in 1879 and split it into 13 chiefdoms under British oversight.' },
+      Liberia: { note: 'Liberia then claimed the coast as far as the Gallinas, now in Sierra Leone. It gave up that claim to Britain in 1885.' },
+      Natal: { ruler: UK }, 'Griqualand West': { ruler: UK }, 'Sierra Leone': { ruler: UK }, Basutoland: { ruler: UK }, Gambia: { ruler: UK }, Lagos: { ruler: UK }, Ceylon: { ruler: UK }, Fiji: { ruler: UK }, 'British Guiana': { ruler: UK },
+      Belize: { name: 'British Honduras', ruler: UK, aliases: ['Belize'] },
+      Gabon: { ruler: 'France' }, 'Ivory Coast': { ruler: 'France' }, 'French Guiana': { ruler: 'France' },
+      'Dutch Guiana': { ruler: 'the Netherlands' },
+      'Bosnia-Herzegovina': { status: 'Occupied by Austria-Hungary since 1878; formally still Ottoman' },
+      Bulgaria: { note: 'This outline shows the large Bulgaria of the Treaty of San Stefano (March 1878), which never took effect. The Treaty of Berlin (July 1878) made a much smaller Principality of Bulgaria, with Eastern Rumelia a separate Ottoman province; Macedonia stayed Ottoman.' },
+      Greece: { note: 'This outline is too large: Greece gained Thessaly only in 1881, and Epirus, Macedonia and Albania were still Ottoman.' },
+      Romania: { note: 'This outline wrongly includes southern Bessarabia (now in Moldova and Ukraine), which Romania had to give back to Russia in 1878.' },
+      Persia: { note: 'This outline wrongly includes land in the South Caucasus that Persia had lost to Russia by 1828.' },
+      'British Raj': { note: 'This outline wrongly includes Upper Burma, which stayed an independent kingdom, ruled from Mandalay, until Britain took it in 1885.' },
+      'Bokhara Khanate': { name: 'Turkmen tribes', kind: 'people', note: 'Turkmen lands such as Akhal and Merv, conquered by Russia from 1881 to 1884. The source map wrongly labels this area as Bukhara.' },
+      'central Asian khanates': { note: 'By 1880 Russia had annexed Kokand (1876) and made the Emirate of Bukhara (1868) and the Khanate of Khiva (1873) its protectorates.' },
+      Malaya: { name: 'Malay states', aliases: ['Malaya'], note: 'Malay sultanates, several with British "residents" since 1874, and on Borneo, Sarawak (ruled by a British family of rajas) and North Borneo. Britain held the Straits Settlements.' },
+      'French Indochina': { name: 'French Cochinchina and Cambodia', aliases: ['French Indochina', 'Cochinchina', 'Cambodia'], note: 'France ruled Cochinchina as a colony and Cambodia as a protectorate. French Indochina was formed from them and other lands in 1887.' },
+      Canada: { note: 'A self-governing dominion of the British Empire since 1867.' },
+      'United States Virgin Islands': { name: 'Danish West Indies', ruler: 'Denmark', note: 'Sold to the United States in 1917.' },
+      'Antigua and Barbuda': { ruler: UK }, Dominica: { ruler: UK }, Montserrat: { ruler: UK }, Anguilla: { ruler: UK }, 'Saint Kitts and Nevis': { ruler: UK }, Malta: { ruler: UK },
+      Guadeloupe: { ruler: 'France' }, 'Saint Martin': { ruler: 'France' }, 'Netherlands Antilles': { ruler: 'the Netherlands' },
+    },
+  },
+  1815: {
+    // the Great Lakes kingdoms are each drawn one place along (Nkore where Rwanda was, and so on); Oyo is drawn over Ghana and Togo
+    drop: ['Rwanda', 'Burundi', 'Nkore', 'Bunyoro', 'Kazembe', 'Oyo', 'Spanish Guinea', 'Dutch East Indies@ZAF', 'Saint Barthelemy', 'Hong Kong', TONGA],
+    merge: { 'Cochin China': 'Annam', Arakan: 'Burma', Cuxhaven: 'Hamburg' }, // both part of those states by 1815 (Arakan since 1784)
+    set: {
+      'United Provinces of the Río de la Plata': { ruler: '', note: 'Self-governing since the May Revolution of 1810. It declared independence from Spain in July 1816.' },
+      Canada: { name: 'British North America', ruler: UK, aliases: ['Canada'], note: 'Britain\'s colonies of Upper and Lower Canada, Nova Scotia, New Brunswick and Newfoundland, with the vast lands of the Hudson\'s Bay Company. In the far north Britain\'s claim was still vague.' },
+      'United Kingdom': { name: 'British Caribbean colonies', ruler: UK, note: 'Including the settlement in Belize, the Bahamas and Jamaica.' },
+      Trinidad: { ruler: UK }, Dominica: { ruler: UK }, 'Saint Lucia': { ruler: UK }, 'Antigua and Barbuda': { ruler: UK }, Barbados: { ruler: UK }, Grenada: { ruler: UK }, 'Saint Vincent and the Grenadines': { ruler: UK }, 'Saint Kitts and Nevis': { ruler: UK }, Montserrat: { ruler: UK }, Anguilla: { ruler: UK },
+      Guadeloupe: { ruler: 'France', note: 'Occupied by Britain from 1810; handed back to France in 1816.' }, Martinique: { ruler: 'France' }, 'Saint Martin': { ruler: 'France' },
+      'Netherlands Antilles': { ruler: 'the Netherlands' },
+      Angola: { ruler: 'Portugal' }, 'Portuguese Guinea': { ruler: 'Portugal' }, Goa: { ruler: 'Portugal' }, 'Delagoa Bay': { ruler: 'Portugal' },
+      'Portuguese East Africa': { ruler: 'Portugal', note: 'Portugal held only towns and estates along the coast and the Zambezi; the outline is far larger than its real control.' },
+      'Sierra Leone': { ruler: UK, note: 'Then only the small colony around Freetown.' },
+      Senegal: { status: 'French trading posts at Saint-Louis and Gorée, held by Britain from 1809 to 1817' },
+      Ceylon: { ruler: UK, note: 'British since 1796. Britain took the inland Kingdom of Kandy in 1815.' },
+      'Dutch East Indies': { note: 'Britain occupied Java from 1811 and handed it back to the Netherlands in 1816. This outline shows only the area around Batavia (Jakarta).' },
+      'Maratha Confederacy': { quiz: false, note: 'This outline is far too large for 1815. Punjab was the Sikh Empire, Sindh was ruled by the Talpur Mirs, and much of the rest was already under British rule or protection. Britain defeated the last Maratha states in 1818.' },
+      Persia: { note: 'Baluchistan, in the south-east of this outline, was ruled by the Khanate of Kalat rather than Persia.' },
+      Malaya: { name: 'Malay sultanates', aliases: ['Malaya'], note: 'Several Malay sultanates, such as Johor, Perak and Kedah, and on Borneo the coast then claimed by Brunei. Britain held Penang, and Malacca from 1795 to 1818.' },
+      Zanzibar: { ruler: 'Oman', note: 'Zanzibar and other coastal towns under the Sultan of Oman (Mombasa held out until 1837). Zanzibar became a separate sultanate in 1856. The outline reaches far inland, where Oman had no control.' },
+      Zulu: { note: 'The Zulu kingdom was built from 1816 onwards; around 1815 the Mthethwa confederacy led this area.' },
+      Congo: { name: 'Kingdom of Kongo', aliases: ['Kongo', 'Congo'] },
+      Modena: { ruler: '' }, Parma: { ruler: '' }, Wetzlar: { status: 'Part of Prussia from 1815' }, Pontremoli: { status: 'Part of the Grand Duchy of Tuscany' }, Fivizzano: { status: 'Part of the Grand Duchy of Tuscany' },
+      Schleswig: { status: 'Duchy ruled by the King of Denmark' }, Holstein: { status: 'Duchy ruled by the King of Denmark, in the German Confederation' },
+      Luxembourg: { status: 'Grand duchy ruled by the King of the Netherlands' },
+      'New South Wales': { note: 'Britain then claimed only eastern Australia, and the west from 1829. Aboriginal nations held almost all of the land.' },
+      'Viceroyalty of Brazil': { note: 'Raised to a kingdom in December 1815, in union with Portugal.' },
+    },
+  },
+  1715: { drop: [TONGA] },
+  1600: { drop: ['Songhai Empire', TONGA] }, // Songhai fell in 1591; the source keeps a speck of 173 km² in Mali
+  1492: { drop: [TONGA] },
+  1279: { drop: ['Kingdom of Sicily', TONGA] }, // a 540 km² speck in Greece; the source has no outline for Sicily and southern Italy this year
+  1000: { drop: [TONGA] },
+};

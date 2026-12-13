@@ -12,6 +12,7 @@ import fs from 'fs';
 import path from 'path';
 import { eras, names as NAMES, capitalFix, capitalSpell, histAliases, capitals as CAPS, quizLists, oldFix } from './history.mjs';
 import { readShapefile, albersInverse } from './shp.mjs';
+import { applyEraFix } from './era-fix.mjs';
 
 const [DL] = process.argv.slice(2);
 const REPORT = process.argv.includes('--report');
@@ -315,7 +316,7 @@ for (const era of eras) {
       unit.quiz = true;
       units.push(unit); feats.push({ k: id, r: enc });
     }
-  } else buildOld(era, units, feats);
+  } else { buildOld(era, units, feats); applyEraFix(era.key, units, feats, problems); }
   // accepted answers
   if (era.src === 'cshapes') for (const u of units) {
     const al = new Set(histAliases[u.name] || []);
