@@ -285,7 +285,7 @@ body.touring .score{display:none}
 #tbar{height:3px;margin-top:10px;background:rgba(143,211,255,.12);border-radius:3px;overflow:hidden}
 #tbar i{display:block;height:100%;width:0;background:var(--gold);opacity:.7}
 .ov p{margin:10px 0}.ov .big{font:600 18px/1.4 Sora;color:var(--ink)}
-#era{font-weight:600}
+#era{font-weight:600}#langSel{max-width:8.5em}#langNote{border-left:3px solid var(--sky);padding-left:10px}
 .tabs button:disabled{opacity:.35;cursor:not-allowed}
 #eraNote{margin:-4px 0 10px;font-size:14px;line-height:1.4;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #eraNote b{color:#ffd9a0;font-family:Sora}
@@ -326,6 +326,7 @@ body.touring .score{display:none}
 <header>
   <div class="brand glass">Orbis <small>name the country</small></div>
   <select id="era" aria-label="Time period"><option value="now">Today</option></select>
+  <select id="langSel" class="glass" aria-label="Language" title="Language"><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="pt">Português</option><option value="sw">Kiswahili</option><option value="ha">Hausa</option><option value="hi">हिन्दी</option><option value="zh">中文</option><option value="ja">日本語</option><option value="ar">العربية</option></select>
   <div class="tabs glass" role="group" aria-label="Game mode">
     <button data-mode="daily" aria-pressed="false" title="The same 10 questions for everyone today">Daily</button>
     <button data-mode="quiz" aria-pressed="true" id="quizBtn">Quiz on:</button>
@@ -424,6 +425,7 @@ body.touring .score{display:none}
     <li><b>Day and night:</b> the sun's position is worked out for the exact moment with the formulas of the US National Oceanic and Atmospheric Administration's solar calculator (after Jean Meeus), accurate to within about a minute. Twilight bands are drawn where the sun is 0–6° (civil), 6–12° (nautical) and 12–18° (astronomical) below the horizon. Sunrise and sunset are when the top of the sun meets a flat horizon, allowing for the usual bending of light by the air, so real times can differ by a minute or two, more near the poles or among mountains. The night side shows the Earth's lights from space: NASA Earth Observatory's Black Marble 2016 (Joshua Stevens, using Suomi NPP VIIRS data from Miguel Román, NASA Goddard; public domain).</li>
     <li><b>Time zones:</b> local times come from the IANA time zone database, the one that phones and computers use, read through your own browser, so summer time is applied on the dates each country really changes its clocks. Each country is given the time zone of its capital (zone list from the database's zone.tab, checked by hand for the 29 countries and territories with more than one zone); where a country has several, the answer says so. Questions use today's date, because some time differences change during the year. Kosovo, which has no entry of its own, keeps Central European Time, the same as Belgrade.</li>
     <li><b>Languages:</b> Glottolog 5.4 by Harald Hammarström, Robert Forkel, Martin Haspelmath and Sebastian Bank (CC BY 4.0) gives each language's family, the point where it is centred and the countries where it is spoken; a country also counts as right where Unicode CLDR lists the language as official. Glottolog counts languages living and extinct; the map leaves out unclassified and unattested ones. The quiz asks about 71 languages, at least as many from Africa as from Europe, and leaves out languages spread across many countries, such as English, Spanish, French and Portuguese. Where Glottolog divides a language into several (Quechua, Nahuatl, Oromo, Inuktitut), the quiz names the group and the note says which one the dot is for.</li>
+    <li><b>Other interface languages:</b> country and language names in Spanish, French, Portuguese, Swahili, Hausa, Hindi, Chinese, Japanese and Arabic come from the Unicode Common Locale Data Repository (CLDR 48, Unicode License), with a few hand corrections listed in tools/i18n-build.mjs so they follow the same rules as the English names. Menus, buttons and questions were translated by Claude, an AI, and have not yet been checked by native speakers: corrections are very welcome. Facts and longer explanations are in English only.</li>
     <li><b>Volcanoes, tectonic plates and earthquakes:</b> volcanoes from the Smithsonian Institution's Global Volcanism Program, <i>Volcanoes of the World</i> (December 2026): the 1,209 volcanoes active in the last 12,000 years, with their heights, types and latest eruptions; the quiz's descriptions are the opening of each volcano's Smithsonian summary. Mount Kilimanjaro is not on that list, so it is not in the quiz. Plates and their edges from Peter Bird (2003), "An updated digital model of plate boundaries", <i>Geochemistry, Geophysics, Geosystems</i> 4(3), converted by Hugo Ahlenius (Open Data Commons Attribution License). Bird divides the Earth into 52 plates; the quiz asks for 17 of them, and some, such as the Somali and Sunda plates, are joined to their neighbours on simpler maps. Earthquakes of magnitude 7 or more since 1900 from the US Geological Survey (public domain).</li>
     <li><b>Climate zones:</b> the Köppen-Geiger climate map of Beck and others (2023), "High-resolution (1 km) Köppen-Geiger maps for 1901–2099 based on constrained CMIP6 projections", <i>Scientific Data</i> 10, 724, for the years 1991–2020 (CC BY 4.0). The map on the globe is the 0.1° version; each capital's climate is read from the 1 km version. The quiz asks only about the 205 capitals whose surroundings, for about 5 km around, share one climate, and leaves out the 38 that lie near a boundary (such as Beijing, Nairobi and Lisbon), where sources often disagree. Other sources, using other years or methods, may class a few places differently. The quiz asks for the five main groups: tropical, dry, temperate, continental and polar; the answer also gives the detailed type.</li>
     <li><b>World data and Which is higher?:</b> figures from the World Bank's World Development Indicators (CC BY 4.0), downloaded on <span id="wdWhen">12 December 2026</span>. Most are for 2024 or 2025, and the year is always shown beside a figure; anything older than 2015 is left out rather than shown as current. Countries are coloured in seven groups with roughly the same number of places in each, so the colours show rank more than size. Places the World Bank has no figure for, such as Taiwan, Vatican City and Western Sahara, are grey. In Which is higher?, the two places always differ clearly (for example by at least 3 years of life expectancy, or 15% for most figures), so small differences in how countries count don't decide the answer.</li>
@@ -450,6 +452,7 @@ body.touring .score{display:none}
 
 <div id="info" role="dialog" aria-label="About Orbis"><div class="glass"><button id="infoClose" class="mclose" type="button" aria-label="Close">✕</button>
   <h3>About Orbis</h3>
+  <p id="langNote" class="hidden"></p>
   <p>A free geography game for all ages: spin the globe, name countries, flags, capitals, rivers and famous places, and travel back in time to old maps.</p>
   <h4>A learning project</h4>
   <p>Orbis is a hobby project, "vibe coded" with the help of an AI assistant (Claude). Every fact comes from a public source and was checked, but mistakes can still slip through. Corrections and ideas for new features are very welcome: please <a href="https://github.com/egyb2h9/orbis/issues" target="_blank" rel="noopener noreferrer">open an issue on GitHub</a> (a free GitHub account is needed). Security problems can be reported privately from the same page's Security tab.</p>
@@ -536,6 +539,61 @@ try {
   [DATA, SHAPES, FLAGS, DISP, ERAS, PRON] = await Promise.all([load('countries'), load('shapes'), load('flags'), load('disputes'), load('eras'), load('pron')]);
 } catch (e) { $('#loadmsg').textContent = 'Could not load the map data: ' + e.message; throw e; }
 let byId = Object.fromEntries(DATA.map((c) => [c.id, c]));
+// ---------- other interface languages: country names from Unicode CLDR, menus and questions translated (see tools/i18n-ui.mjs) ----------
+const LX = await (async () => { const l = store.get('lang', 'en'); if (!/^(es|fr|pt|sw|ha|hi|zh|ja|ar)$/.test(l)) return null; try { const r = await fetch(`data/i18n/${l}.json`); return r.ok ? await r.json() : null; } catch { return null; } })();
+if (LX) for (const c of DATA) { c.en = c.name; if (LX.names[c.id]) c.name = LX.names[c.id]; }
+const TR = (() => {
+  if (!LX) return null;
+  document.documentElement.lang = LX.lang; document.documentElement.dir = LX.dir;
+  for (const sel of ['#factsBody', '#about', '#info', '#hoverTip']) { const e = $(sel); if (e) e.dir = 'ltr'; } // the long texts stay in English
+  const exact = new Map(), pats = [];
+  const escRe = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  for (const [k, v] of Object.entries(LX.ui)) {
+    if (!/\{\d\}/.test(k)) { exact.set(k, v); continue; }
+    let re = '', last = 0; const order = [];
+    k.replace(/\{(\d)\}/g, (m, d, i) => {
+      const before = k.slice(0, i), after = k.slice(i + m.length);
+      const num = /(#|−|\+|up to |all |same |Studying |Stop |ever: |\} of )$/.test(before) || /^( of \{| names| points?\b| perfect| to practise| \(approx| BCE)/.test(after);
+      re += escRe(k.slice(last, i)) + (num ? '(\\d+)' : '((?:(?![.!?] ).)+?)'); last = i + m.length; order.push(+d); return m;
+    });
+    pats.push({ re: new RegExp('^' + re + escRe(k.slice(last)) + '$'), order, v, len: k.length - order.length * 3 });
+  }
+  pats.sort((a, b) => b.len - a.len);
+  const one = (t) => { if (exact.has(t)) return exact.get(t); for (const p of pats) { const m = p.re.exec(t); if (m) return p.v.replace(/\{(\d)\}/g, (_, d) => m[p.order.indexOf(+d) + 1]); } return null; };
+  const joiner = /^(zh|ja)$/.test(LX.lang) ? '' : ' ';
+  const sentences = (t) => { const w = one(t); if (w != null) return w; const bits = t.split(/(?<=[.!?])\s+/); if (bits.length < 2) return null; let any = false; const out = bits.map((b) => { const x = one(b); if (x != null) { any = true; return x; } return b; }); return any ? out.join(joiner) : null; };
+  const tr = (t, split) => {
+    const w = one(t); if (w != null) return w;
+    if (!split) return null;
+    const segs = t.split(' · '); // "1 of 10 · click it on the globe"
+    let any = false; const out = segs.map((g) => { const x = sentences(g); if (x != null) { any = true; return x; } return g; });
+    return any ? out.join(' · ') : null;
+  };
+  const SPLIT = '#fb, #ptext, #pnote, #sumBody';
+  const done = new WeakMap();
+  const doText = (n) => {
+    const p = n.parentElement; if (!p || p.closest('script, style, svg, [lang="en"], #factsBody, #about')) return;
+    const t = n.nodeValue, k = t.trim(); if (!k || done.get(n) === t || !/[A-Za-z]/.test(k)) return;
+    const r = tr(k, !!p.closest(SPLIT)); if (r != null && r !== k) { const nv = t.replace(k, r); done.set(n, nv); n.nodeValue = nv; }
+  };
+  const ATTRS = ['placeholder', 'title', 'aria-label', 'label'];
+  const doAttr = (e, a) => { const v = e.getAttribute(a); if (!v || e.closest('[lang="en"], #factsBody, #about')) return; const r = one(v.trim()); if (r != null && r !== v) e.setAttribute(a, r); };
+  const walk = (root) => {
+    if (root.nodeType === 3) return doText(root);
+    if (root.nodeType !== 1) return;
+    root.querySelectorAll('option:not([value])').forEach((o) => o.setAttribute('value', o.textContent)); // the game reads these values, so they stay English
+    if (root.tagName === 'OPTION' && !root.hasAttribute('value')) root.setAttribute('value', root.textContent);
+    const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = tw.nextNode())) doText(n);
+    for (const e of [root, ...root.querySelectorAll('[placeholder],[title],[aria-label],optgroup')]) for (const a of ATTRS) if (e.hasAttribute && e.hasAttribute(a)) doAttr(e, a);
+  };
+  walk(document.body);
+  new MutationObserver((ms) => { for (const m of ms) { if (m.type === 'characterData') doText(m.target); else if (m.type === 'attributes') doAttr(m.target, m.attributeName); else m.addedNodes.forEach(walk); } })
+    .observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+  const note = $('#langNote'); if (note && LX.ui.LANG_NOTE) { note.textContent = LX.ui.LANG_NOTE; note.classList.remove('hidden'); note.lang = LX.lang; note.dir = LX.dir; }
+  return tr;
+})();
+$('#langSel').value = LX ? LX.lang : 'en';
+$('#langSel').onchange = () => { store.set('lang', $('#langSel').value); location.reload(); };
 const NOW = { DATA, byId }; // today's world: kept while a past period is shown
 let ERA = null; // the period being shown, or null for today
 let showPeople = store.get('people', true); // older eras: show the lands of peoples and nations
@@ -916,7 +974,7 @@ renderer.setAnimationLoop(() => {
 });
 
 // ---------- answers ----------
-const norm = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/\bst\b\.?/g, 'saint').replace(/[^a-z0-9 ]+/g, ' ').replace(/^\s*the\s+/, '').replace(/\band\b/g, ' ').replace(/\s+/g, '');
+const norm = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[\u064B-\u0655\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/&/g, ' and ').replace(/\bst\b\.?/g, 'saint').replace(/[^\p{L}\p{M}\p{N} ]+/gu, ' ').replace(/^\s*the\s+/, '').replace(/\band\b/g, ' ').replace(/\s+/g, '');
 const AMBIG = { congo: 'There are two Congos. DR Congo or the Republic of the Congo?', korea: 'There are two Koreas. North or South?' };
 let names = new Map(); // key -> [{id, note, near, msg}]
 const addName = (s, id, extra = {}) => { const k = norm(s); if (k.length < 2) return; const l = names.get(k) || []; const ex = l.find((x) => x.id === id); if (!ex) l.push({ id, ...extra }); else if (extra.note) ex.note = extra.note; names.set(k, l); };
@@ -925,6 +983,7 @@ function buildNames() {
   if (!ERA) {
     for (const c of DATA) {
       addName(c.name, c.id); for (const n of c.names) addName(n, c.id);
+      if (c.en) addName(c.en, c.id); if (LX) for (const n of LX.alt[c.id] || []) addName(n, c.id); // English and the other usual forms are right too
       for (const a of c.aliases) { const [s, note] = a.split('>'); if (s.endsWith('*')) addName(s.slice(0, -1), c.id, { near: true }); else addName(s, c.id, { note }); }
     }
     names.delete('congo'); names.delete('korea');
@@ -964,12 +1023,14 @@ const canSay = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance ==
 let voice = null;
 const pickVoice = () => { const v = speechSynthesis.getVoices().filter((x) => /^en/i.test(x.lang)); voice = v.find((x) => x.default) || v.find((x) => /^en-(GB|US)/i.test(x.lang) && x.localService) || v.find((x) => /^en-(GB|US)/i.test(x.lang)) || v[0] || null; };
 if (canSay) { pickVoice(); speechSynthesis.addEventListener('voiceschanged', pickVoice); }
+const LXNAMES = new Set(LX ? Object.values(LX.names) : []);
 const SPEAKER = '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 7.5h3l4-3.5v12l-4-3.5H3z" fill="currentColor"/><path d="M13 7a4 4 0 0 1 0 6M15.2 4.8a7 7 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
 const spoken = (t) => String(t).replace(/\s*\(.*?\)/g, '').trim();
 function say(text, btn) {
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
-  if (voice) u.voice = voice; u.lang = voice ? voice.lang : 'en-GB'; u.rate = 0.85;
+  const lv = LX && LXNAMES.has(text) ? speechSynthesis.getVoices().find((x) => x.lang.toLowerCase().startsWith(LX.lang)) : null;
+  if (lv) { u.voice = lv; u.lang = lv.lang; } else { if (voice) u.voice = voice; u.lang = voice ? voice.lang : 'en-GB'; } u.rate = 0.85;
   document.querySelectorAll('.say.on').forEach((b) => b.classList.remove('on'));
   if (btn) { btn.classList.add('on'); u.onend = u.onerror = () => btn.classList.remove('on'); }
   speechSynthesis.speak(u);
@@ -1072,7 +1133,7 @@ function showFacts(c, focus) {
   const sw = game.mode === 'script' && scrOf(c), SW = sw && SCR.scripts[sw.sc];
   const side = (sw ? `<section class="dyk"><h3>Its writing: ${esc(SW.name)}</h3><p>${esc(SW.about)}</p>${sw.note ? `<p>${esc(sw.note)}</p>` : ''}</section>` : '') + (c.facts && c.facts.length ? `<section class="dyk"><h3>Did you know?</h3><ul>${c.facts.map((f) => `<li>${esc(f)}</li>`).join('')}</ul></section>` : '');
   $('#factsBody').innerHTML = `<div class="fhead${flagURL[c.id] ? ' hasflag' : ''}">${flagURL[c.id] ? `<div class="fimg"><img class="flag" src="${flagURL[c.id]}" alt="Flag of ${esc(c.name)}"></div>` : ''}
-    <div><h2>${esc(c.name)}${sayBtn(c.name)}</h2>${pronHtml(pronOf('country', c.id))}<p class="off">${esc(c.official)}</p><span class="pill">${esc(c.status)}</span>${SUBJECT[c.id] || c.disputes.length ? `<span class="pill dpill">${FLAGICON} Disputed</span>` : ''}</div>${flagURL[c.id] && c.flagNote ? `<small class="fnote">${esc(c.flagNote)}</small>` : ''}</div>
+    <div><h2>${esc(c.name)}${sayBtn(c.name)}</h2>${c.en && c.en !== c.name ? `<p class="off" lang="en">${esc(c.en)}</p>` : ''}${pronHtml(pronOf('country', c.id))}<p class="off">${esc(c.official)}</p><span class="pill">${esc(c.status)}</span>${SUBJECT[c.id] || c.disputes.length ? `<span class="pill dpill">${FLAGICON} Disputed</span>` : ''}</div>${flagURL[c.id] && c.flagNote ? `<small class="fnote">${esc(c.flagNote)}</small>` : ''}</div>
     ${disputeBlock(c.disputes.concat(focus && !c.disputes.includes(focus) ? [focus] : []), focus, SUBJECT[c.id])}
     ${colsHtml(`<dl>${rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`, side)}
     <p class="src">Population: ${c.pop ? esc(c.pop.s) + ', ' + c.pop.y : 'n/a'}. Other facts: mledoze/countries, reviewed December 2026. <a href="https://en.wikipedia.org/wiki/${encodeURIComponent(c.name.replace(/ /g, '_'))}">Read more on Wikipedia</a></p>`;
@@ -1254,7 +1315,7 @@ const itemOf = (id) => { const k = id.includes('~') ? id.slice(id.indexOf('~') +
 const wCountries = (w) => w.c.map((id) => (w.eraName ? byId : NOW.byId)[id]).filter(Boolean);
 const artPl = (w) => (/s$/.test(w.name) && !['Las Meninas', 'Cueva de las Manos', 'Three Girls', 'The Court of Gayumars', 'Judith Slaying Holofernes'].includes(w.name)) || w.name === 'Moai' || w.name.startsWith('Paintings of'); // art is named where it was made, not where it is kept
 const madeIn = (w) => (w.cat === 'art' ? 'made' : 'built');
-const countryThe = (n) => (/^(United |Philippines|Netherlands|Bahamas|Gambia|Maldives|Comoros|Marshall Islands|Solomon Islands|Cook Islands|Falkland Islands|Cayman Islands|Faroe Islands|Czech Republic|Dominican Republic|Central African Republic|DR Congo|Republic of the Congo)/.test(n) ? 'the ' + n : n); // mid-sentence
+const countryThe = (n) => (!LX && /^(United |Philippines|Netherlands|Bahamas|Gambia|Maldives|Comoros|Marshall Islands|Solomon Islands|Cook Islands|Falkland Islands|Cayman Islands|Faroe Islands|Czech Republic|Dominican Republic|Central African Republic|DR Congo|Republic of the Congo)/.test(n) ? 'the ' + n : n); // mid-sentence
 const theName = (n) => (/^(the |France|Spain|Japan|Brazil|Canada|Colombia|Australia|Sweden|Joseon|Qin|Great Zimbabwe|British India|Qing China|Athens|French West Africa)/.test(n) ? n : 'the ' + n);
 const andList = (a) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
 const makerText = (w) => (w.by ? andList(w.by.map((x) => x[0])) : '');
@@ -2330,7 +2391,7 @@ async function loadLang() {
   if (LANG) return LANG;
   const r = await fetch('data/languages.json'); if (!r.ok) throw new Error('languages ' + r.status);
   const j = await r.json();
-  j.items = j.items.map((x) => ({ ...x, key: x.id, id: 'lg-' + x.id, lg: true }));
+  j.items = j.items.map((x) => ({ ...x, key: x.id, id: 'lg-' + x.id, lg: true, ...(LX && LX.langs && LX.langs[x.id] ? { en: x.name, name: LX.langs[x.id] } : {}) }));
   LBY = Object.fromEntries(j.items.map((x) => [x.id, x])); return (LANG = j);
 }
 const LG_COL = ['#f5a623', '#4fc3f7', '#ef5350', '#ab47bc', '#66bb6a', '#ffee58', '#ff8a65', '#26a69a', '#9575cd', '#d4e157', '#ec407a', '#29b6f6', '#8d6e63', '#ffca28', '#7cb342', '#5c6bc0', '#bcaaa4', '#90a4ae', '#ffffff']; // one per family in LANG.fams; the last two are sign languages and isolates
@@ -2388,7 +2449,7 @@ function lgReveal(gotIt, pts) {
 }
 function showLang(x) {
   game.shown = x.id;
-  const cs = lgPlaces(x), alsoCalled = x.alt.filter((a) => norm(a) !== norm(x.name)).slice(0, 3);
+  const cs = lgPlaces(x), alsoCalled = (x.en ? [x.en, ...x.alt] : x.alt).filter((a) => norm(a) !== norm(x.name)).slice(0, 3);
   const rows = [
     ['Family', x.fam === 'Isolate' ? 'None: it is a language isolate' : `${esc(x.fam)} <small>${fmt(x.famN)} languages in Glottolog, living and extinct</small>`],
     ['Spoken in', `<div class="chips">${cs.map((c) => `<button data-go="${esc(c.id)}">${esc(c.name)}</button>`).join('')}</div><small>Mainly ${esc(countryThe(NOW.byId[x.main].name))}. The pink dot is where Glottolog places it.</small>`],
@@ -2646,7 +2707,7 @@ function chFromRound() { // this round's questions (first try of each), as a cha
   if (Object.keys(j).length) o.j = j;
   return { o, cut: firsts.length > CH_MAX };
 }
-const chLabel = (o) => { const q = optOf('#quiz', o.m), er = optOf('#era', o.e); return `${q ? (/^All /.test(q.textContent) ? q.parentElement.label : q.textContent) : 'Quiz'}${o.e !== 'now' && er ? `, on the ${er.textContent} map` : ''}${o.z ? ', on Easy' : ''}`; };
+const chLabel = (o) => { const q = optOf('#quiz', o.m), er = optOf('#era', o.e); return `${q ? (q.value === 'phys' || q.value === 'water' ? q.parentElement.label : q.textContent) : 'Quiz'}${o.e !== 'now' && er ? `, on the ${er.textContent} map` : ''}${o.z ? ', on Easy' : ''}`; };
 async function shareOut(txt, area, msg) { // phone share sheet, else copy, else select the text for copying
   try { if (navigator.share && matchMedia('(pointer:coarse)').matches) { await navigator.share({ text: txt }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(txt); msg.textContent = 'Copied. Paste it into a message to send it.'; }
