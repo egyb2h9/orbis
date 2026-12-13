@@ -982,7 +982,9 @@ fixMore('1880', { add: {
 // Walvis Bay, Ifni, Ifni War):
 // - Kiautschou: leased to Germany 6 March 1898; taken by Japan 7 November 1914; returned to China 10 December 1922. 552 km².
 // - Weihaiwei: leased to the United Kingdom 1898 to 1 October 1930; capital Port Edward. 750 km².
-// - Kwangchowan: leased to France 1898 to 1945 (Japanese from February 1943); capital Fort-Bayard. 1,300 km² of land.
+// - Kwangchowan: leased to France 1898 to 1945 (Japanese from February 1943); capital Fort-Bayard. Land area 1,300 km² in the
+//   English and French Wikipedia, 518 km² (of 2,130 km² with the sea) in the Chinese; the outline (tools/kwangchowan.json) has
+//   2,065 km² in all and about 910 km² of today's land.
 // - Walvis Bay: annexed by the Cape Colony in 1884, part of the Union of South Africa from 1910; run as part of
 //   South West Africa from 1922 to 1977, then part of South Africa again until 1 March 1994. 1,124 km².
 // - Ifni: ceded to Spain in 1860 but not occupied until 1934; a Spanish province from 1958; returned to Morocco 30 June 1969.
@@ -991,7 +993,7 @@ const KIAU = { parts: [{ unit: 'Kiautschou' }], capital: 'Tsingtao (Qingdao)', l
 const WEIHAI = lease({ parts: [{ unit: 'Weihaiwei' }], status: 'Leased to the United Kingdom', capital: 'Port Edward', label: [122.1, 37.45], wiki: 'British_Weihaiwei', aliases: ['Wei-hai-wei', 'Weihai'],
   note: 'A naval base leased by China to Britain in 1898, returned in 1930.' });
 const KWANG = lease({ parts: [{ unit: 'Kwangchowan' }], status: 'Leased to France', capital: 'Fort-Bayard', label: [110.36, 21.22], wiki: 'Guangzhouwan', aliases: ['Guangzhouwan', 'Kouang-Tchéou-Wan', 'Fort-Bayard'],
-  note: 'Leased by China to France in 1898 and governed from French Indochina; returned to China in 1945. Its land area was about 1,300 km²; the outline here, from OpenHistoricalMap cut to today\'s coastline, covers only about 980 km², so its inland border may be drawn too tight.' });
+  note: 'Leased by China to France in 1898 and governed from French Indochina; returned to China in 1945. Published figures for its land area disagree (1,300 km² in some sources, 518 km² in others); the border here is traced from French maps of 1908 and 1933.' });
 const IFNI = (status, note) => ({ from: 'enclaves', parts: [{ unit: 'Ifni' }], kind: 'dep', status, capital: 'Sidi Ifni', label: [-10.05, 29.35], region: 'Africa', quiz: true, today: [['MAR', 1]], wiki: 'Ifni', aliases: ['Sidi Ifni'], note });
 const WALVIS = (into) => ({ from: 'enclaves', parts: [{ unit: 'Walvis Bay' }], into, today: [['NAM', 1]] });
 // Basutoland (Lesotho) is drawn under South Africa on the CShapes maps from 1914, so a click inside it found South Africa:
@@ -1007,7 +1009,6 @@ const leased = {
   1990: { add: { 'Walvis Bay': WALVIS('South Africa') } },
 };
 for (const [y, v] of Object.entries(leased)) {
-  const set = {}; if (v.add.Kwangchowan) set.Kwangchowan = { area: 1300 };
-  fixMore(y, { add: v.add, set, front: [...(BASUTO[y] ? [BASUTO[y]] : []), ...Object.entries(v.add).map(([n, a]) => a.into || n)] });
+  fixMore(y, { add: v.add, front: [...(BASUTO[y] ? [BASUTO[y]] : []), ...Object.entries(v.add).map(([n, a]) => a.into || n)] });
 }
 fixMore('1975', { front: [BASUTO['1975']] });
