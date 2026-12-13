@@ -179,6 +179,7 @@ form{display:flex;gap:8px;flex-wrap:wrap}
 .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 #sbtns button{flex:1 1 auto;font-size:14px;padding:8px 10px}
 body.pj header .score{display:none}
+#wq.nopic img{display:none}#wq.nopic figcaption::before{content:"(The photo isn't saved on this device yet.) ";display:block;font-size:13px;opacity:.75;margin-bottom:4px}
 #pjCv{position:fixed;inset:0;width:100%;height:100%;z-index:2;touch-action:none;cursor:pointer}#pjbox .row{margin-top:10px;flex-wrap:nowrap}#pjbox select{flex:1 1 auto;min-width:0}#pjbox .row button{flex:0 0 auto}#pjbox .row #pjZoomIn,#pjbox .row #pjZoomOut{flex:0 0 52px;font-size:20px}@media (max-width:480px){#pjbox .row #pjZoomIn,#pjbox .row #pjZoomOut{flex-basis:40px;padding:6px 0}#pjCircles{padding-left:10px;padding-right:10px}}
 #wdbox{margin-top:4px}.wdpick{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin:0 0 8px}.wdpick select{min-height:36px;border:0;background:rgba(143,211,255,.1);border-radius:10px;padding:0 8px;font:inherit;font-size:15px;color:var(--ink)}#wdLegend{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--mute);max-height:30vh;overflow:auto}#wdLegend.shut{display:none}#wdKeyBtn{margin-left:auto;min-height:36px;padding:0 12px;border:0;border-radius:10px;background:rgba(143,211,255,.1);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}#wdKeyBtn:hover{background:rgba(143,211,255,.2)}
 #hoverTip{position:fixed;z-index:30;pointer-events:none;padding:5px 9px;border-radius:8px;background:rgba(8,18,38,.92);color:var(--ink);font-size:13px;line-height:1.3;max-width:260px;box-shadow:0 4px 14px rgba(0,0,0,.4);transform:translate(14px,14px)}#hoverTip i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}#wdLegend span{display:inline-flex;align-items:center;gap:5px}#wdLegend i{width:14px;height:14px;border-radius:3px;display:inline-block}
@@ -455,6 +456,12 @@ body.touring .score{display:none}
   <p id="infoFb" class="hidden">Or send a message straight from here, with no account: <button type="button" class="linkish" id="infoFbBtn">Send feedback</button>. There is also a "Report a problem" link after every answer and under every set of facts.</p>
   <h4>Where the facts come from</h4>
   <p>Every map, photo and fact has its source listed under <button type="button" class="linkish" id="infoData">Data</button>, including the hand corrections. Disputed borders follow United Nations positions, and every disputed area is marked so you can read about both sides.</p>
+  <div id="offBox" class="hidden">
+  <h4>Use it offline</h4>
+  <p id="offState">Saving the game on this device so it works without internet…</p>
+  <div class="row"><button type="button" id="offInstall" class="hidden">Install Orbis</button><button type="button" id="offSave" class="hidden">Save all old maps and photos too</button></div>
+  <p id="offIos" class="hidden">To add Orbis to your home screen on an iPhone or iPad, open it in Safari, tap Share, then Add to Home Screen.</p>
+  </div>
   <h4>Free, always</h4>
   <p>No ads, nothing to buy, and it will never be monetized or sold.</p>
   <h4>Your privacy</h4>
@@ -502,6 +509,7 @@ body.touring .score{display:none}
 import * as THREE from './vendor/three.module.js';
 const FEEDBACK_URL = null; // the website build sets this to '/api/feedback'; the claude.ai version has no feedback service
 const CHALLENGES = false; // the website build turns this on (a page inside claude.ai can't read the link it was opened with)
+const OFFLINE = false; // the website build turns this on: sw.js saves the game in the browser so it works without internet
 {
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -2766,7 +2774,7 @@ function nextQ() {
     $('#ptext').textContent = c.eraName ? `Which state was this ${madeIn(c)} in?` : c.cat === 'art' ? 'Which country was this made in?' : c.cat === 'animal' ? 'This animal lives wild in only one country. Which?' : c.cat === 'instrument' ? 'Which country is this instrument from?' : c.cat === 'textile' ? 'Which country is this textile from?' : 'Which country is this in?';
     if (c.eraName) $('#pnote').textContent += ` · on the map of ${ERA.label}`;
     else if (c.c.length > 1) $('#pnote').textContent += ' · more than one country is right';
-    $('#wq img').src = c.img; $('#wq img').alt = 'Picture of ' + cap.name;
+    $('#wq img').src = c.img; $('#wq img').alt = 'Picture of ' + cap.name; $('#wq').classList.remove('nopic');
     $('#wq figcaption').innerHTML = esc(cap.name) + (cap.sub ? `<small>${esc(cap.sub)}</small>` : '');
     $('#wq').style.display = 'block';
   } else if (FIND.has(game.q)) {
@@ -3083,6 +3091,7 @@ $('#hint').onclick = () => {
   $('#answer').focus({ preventScroll: true });
 };
 $('#reveal').onclick = () => reveal(false);
+$('#wq img').addEventListener('error', () => $('#wq').classList.add('nopic')); // offline, with this photo not saved yet
 $('#studyBtn').onclick = stStart; $('#stBack').onclick = () => stShow(STUDY.i - 1); $('#stGo').onclick = stGo;
 $('#skip').onclick = () => { game.deck.push(game.deck.splice(game.i, 1)[0]); nextQ(); };
 $('#next').onclick = goNext; $('#next2').onclick = () => (game.mode === 'tour' ? tourStep(1) : goNext());
@@ -3319,7 +3328,30 @@ $('#terr').onchange = () => { CH.active = false; store.set('terr', $('#terr').ch
 $('#easy').onchange = () => { CH.active = false; store.set('easy', $('#easy').checked); if (QUIZ.has(game.mode)) startRound(); };
 $('#aboutBtn').onclick = () => $('#about').classList.add('open');
 $('#about').addEventListener('click', (e) => { if (e.target.id === 'about') $('#about').classList.remove('open'); });
-$('#infoBtn').onclick = () => $('#info').classList.add('open');
+$('#infoBtn').onclick = () => { $('#info').classList.add('open'); offAsk(); };
+// ---- Offline (website only): sw.js keeps the game's own files in this browser ----
+let offInstallEv = null;
+function offAsk() { if (OFFLINE && 'serviceWorker' in navigator) navigator.serviceWorker.ready.then((r) => r.active && r.active.postMessage({ t: 'status' })).catch(() => {}); }
+if (OFFLINE && 'serviceWorker' in navigator) {
+  $('#offBox').classList.remove('hidden');
+  const say = (t) => { $('#offState').textContent = t; };
+  navigator.serviceWorker.register('sw.js').then(offAsk).catch((e) => say('This browser could not save Orbis for offline use (' + e.message + ').'));
+  navigator.serviceWorker.addEventListener('message', (e) => {
+    const d = e.data || {};
+    if (d.t === 'status') {
+      const all = d.extra >= d.extraAll;
+      say(!d.core ? 'Saving the game on this device so it works without internet…' : all ? 'Everything is saved on this device, so Orbis works without internet, old maps and photos included.' : `The game is saved on this device, so it works without internet. Old maps and famous-place photos are saved as you look at them (${d.extra} of ${d.extraAll} so far).`);
+      const b = $('#offSave'); b.disabled = false; b.classList.toggle('hidden', !d.core || all); b.textContent = `Save all old maps and photos too (${Math.max(1, Math.round(d.extraMB))} MB)`;
+    } else if (d.t === 'progress') say(`Saving old maps and photos: ${d.done} of ${d.all}…`);
+    else if (d.t === 'fail') { say('Saving stopped (' + d.msg + '). Try again with a better connection.'); $('#offSave').disabled = false; }
+  });
+  $('#offSave').onclick = () => navigator.serviceWorker.ready.then((r) => { $('#offSave').disabled = true; r.active.postMessage({ t: 'saveAll' }); });
+  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); offInstallEv = e; $('#offInstall').classList.remove('hidden'); });
+  addEventListener('appinstalled', () => $('#offInstall').classList.add('hidden'));
+  $('#offInstall').onclick = async () => { if (!offInstallEv) return; offInstallEv.prompt(); await offInstallEv.userChoice; offInstallEv = null; $('#offInstall').classList.add('hidden'); };
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (ios && !matchMedia('(display-mode: standalone)').matches && !navigator.standalone) $('#offIos').classList.remove('hidden');
+}
 const closeInfo = () => $('#info').classList.remove('open');
 $('#infoClose').onclick = closeInfo; $('#infoOk').onclick = closeInfo;
 $('#info').addEventListener('click', (e) => { if (e.target.id === 'info') closeInfo(); });
@@ -3426,7 +3458,7 @@ async function setEra(key) {
   let w = NOW;
   if (e) {
     setFb(`Loading the map of ${e.when}…`);
-    try { w = await fetchEra(e); } catch (err) { setFb('Could not load that map: ' + err.message, 'bad'); $('#era').value = ERA ? ERA.key : 'now'; eraBusy = false; return; }
+    try { w = await fetchEra(e); } catch (err) { setFb(OFFLINE && err instanceof TypeError ? "That old map isn't saved on this device yet. Connect to the internet to see it, or save all the old maps from About." : 'Could not load that map: ' + err.message, 'bad'); $('#era').value = ERA ? ERA.key : 'now'; eraBusy = false; return; }
   }
   ERA = e; store.set('era', e ? e.key : 'now'); $('#era').value = e ? e.key : 'now';
   DATA = w.DATA; byId = w.byId; feats = w.feats; disp = e ? [] : NOW.disp; ringsByOwner = e ? ownerIndex(feats) : NOW.ringsByOwner;
