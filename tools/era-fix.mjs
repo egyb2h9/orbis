@@ -11,7 +11,7 @@
 //   move:  { name: [[lon, lat, newLon, newLat], ...] } – moves single outline points, to fix a coast drawn too coarsely
 //   insert:{ name: [[aLon, aLat, bLon, bLat, lon, lat], ...] } – adds a point between neighbouring outline points A and B,
 //          a small notch that puts a coastal capital on land (the 0.01° outline can leave it just offshore)
-//   add and fill also take from: 'now' (today's map, data/shapes.json; unit is then a country code, as 'FRA'), and add takes
+//   add and fill also take from: 'enclaves' (small colonies from Natural Earth admin-1, enclaves.json) or 'now' (today's map, data/shapes.json; unit is then a country code, as 'FRA'), and add takes
 //   into, like fill
 //   split: { name: { unit, box, from?, parts?, ...fields } } – the rings of unit centred inside box become a unit of their own;
 //          with from and parts (as in add) they are replaced by those outlines; with into they join that existing unit.
@@ -38,6 +38,7 @@ const ringKm2 = (p) => { // shoelace on the sinusoidal (equal-area) projection
 const ERAS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../data/eras');
 // a built map as { u, f }; 'now' is today's map, whose outlines are named by country code
 const loadMap = (from) => {
+  if (from === 'enclaves') return JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'enclaves.json'), 'utf8')); // enclaves-build.mjs
   if (from !== 'now') return JSON.parse(fs.readFileSync(path.join(ERAS, from + '.json'), 'utf8'));
   const s = JSON.parse(fs.readFileSync(path.join(ERAS, '../shapes.json'), 'utf8')), ids = [...new Set(s.f.map((f) => f.k))];
   return { f: s.f, u: ids.map((id) => ({ id, name: id, today: [[id, 1]], src: 'ne', label: null, region: '' })) };
