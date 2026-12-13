@@ -3,6 +3,7 @@
 import fs from 'fs';
 import path from 'path';
 import * as O from './overrides.mjs';
+import { applyShapeFix } from './shape-fix.mjs';
 import { disputes as DISPUTES, settled as SETTLED } from './disputes.mjs';
 import { facts as FACTS } from './funfacts.mjs';
 // remove every match, again and again until none is left (one pass can leave a new match behind)
@@ -147,7 +148,9 @@ for (const c of countries) {
 }
 
 fs.writeFileSync(path.join(OUT, 'countries.json'), JSON.stringify(countries));
-fs.writeFileSync(path.join(OUT, 'shapes.json'), JSON.stringify({ q: Q, f: features, d: disputed }));
+const shapesOut = { q: Q, f: features, d: disputed };
+for (const p of applyShapeFix(shapesOut)) console.warn('shape fix:', p); // hand corrections, overrides.mjs shapeFix
+fs.writeFileSync(path.join(OUT, 'shapes.json'), JSON.stringify(shapesOut));
 fs.writeFileSync(path.join(OUT, 'flags.json'), JSON.stringify(flags));
 fs.writeFileSync(path.join(OUT, 'disputes.json'), JSON.stringify(Object.fromEntries(Object.entries(dinfo).filter(([k]) => usedKeys.has(k)))));
 console.log('curated disputes without a polygon:', DISPUTES.filter((d) => !usedKeys.has(d.key)).map((d) => d.key).join(' ') || 'none');

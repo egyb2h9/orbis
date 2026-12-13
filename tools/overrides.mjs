@@ -201,3 +201,29 @@ export const borders = {
   // Sri Lanka has no land border: the source listed India, though India's own list does not include it.
   LKA: [],
 };
+
+// Today's outlines, applied by shape-fix.mjs: small notches that put a coastal capital on land, where the 0.01° outline
+// leaves it just offshore (each checked with the game's own country-at-a-point test), and Gibraltar's land border with Spain,
+// which the outline drew through the town (it runs at about 36.15°N)
+const GIB_BORDER = [[-5.36, 36.14, -5.36, 36.15], [-5.34, 36.14, -5.34, 36.15]];
+export const shapeFix = {
+  ABW: { insert: [[-70.03, 12.52, -70.05, 12.53, -70.03, 12.51]] }, // Oranjestad
+  DNK: { insert: [[12.58, 55.69, 12.54, 55.65, 12.57, 55.67]] }, // Copenhagen
+  GIN: { insert: [[-13.71, 9.51, -13.72, 9.51, -13.71, 9.5]] }, // Conakry
+  GMB: { insert: [[-16.59, 13.46, -16.59, 13.44, -16.56, 13.46]] }, // Banjul
+  GRD: { insert: [[-61.75, 12.05, -61.75, 12.06, -61.76, 12.05]] }, // St. George's
+  GRL: { move: [[-51.77, 64.19, -51.75, 64.16]] }, // Nuuk
+  IMN: { move: [[-4.48, 54.15, -4.49, 54.13]] }, // Douglas
+  JEY: { insert: [[-2.1, 49.18, -2.12, 49.2, -2.11, 49.18]] }, // Saint Helier
+  KIR: { insert: [[173.01, 1.34, 173.06, 1.36, 173.05, 1.36]] }, // South Tarawa
+  LKA: { insert: [[79.85, 6.89, 79.85, 6.96, 79.84, 6.93]] }, // Colombo
+  MAR: { insert: [[-6.93, 33.94, -6.82, 34.04, -6.87, 34]] }, // Rabat
+  MCO: { move: [[7.42, 43.73, 7.43, 43.73]] }, // Monaco
+  MHL: { insert: [[171.39, 7.11, 171.37, 7.09, 171.39, 7.07]] }, // Majuro
+  SGS: { insert: [[-36.5, -54.28, -36.5, -54.29, -36.48, -54.28]] }, // King Edward Point
+  SXM: { move: [[-63.03, 18.02, -63.04, 18.02]] }, // Philipsburg
+  TON: { insert: [[-175.22, -21.13, -175.22, -21.14, -175.18, -21.13]] }, // Nuku'alofa
+  WSM: { insert: [[-171.79, -13.82, -171.65, -13.87, -171.75, -13.83]] }, // Apia
+  'd:falklands': { insert: [[-36.5, -54.28, -36.5, -54.29, -36.48, -54.28]] }, // the same notch on the disputed-area outline over South Georgia
+  GIB: { move: GIB_BORDER }, ESP: { move: GIB_BORDER }, 'd:gibraltar': { move: GIB_BORDER },
+};

@@ -797,3 +797,58 @@ export const eraFix = {
     set: { 'Kingdom of Pagan': { name: 'Mon and Bamar peoples', kind: 'people', wiki: 'Mon_people', aliases: [], note: 'Lands of the Bamar (Burmese) and Mon peoples outside the small Pagan kingdom of 1000. The Mon city of Thaton ruled the south until Pagan conquered it in 1057. The source map labels this whole area the Kingdom of Pagan.' } },
   },
 };
+
+// Coastal capitals that the 0.01° CShapes outline leaves just offshore: a small notch (one added point) or one outline point
+// moved, found by a search for the smallest change that puts the capital on land without touching any other land
+const COAST = {
+  "Basse-Terre": { insert: [[-61.74, 16.02, -61.69, 15.95, -61.73, 15.99]] },
+  "Stockholm": { move: [[18.09, 59.33, 18.07, 59.32]] },
+  "Copenhagen": { insert: [[12.56, 55.67, 12.6, 55.7, 12.58, 55.68]] },
+  "Praia": { insert: [[-23.53, 14.9, -23.45, 14.98, -23.51, 14.91]] },
+  "Banjul": { move: [[-16.59, 13.44, -16.55, 13.46]] },
+  "Conakry": { insert: [[-13.68, 9.54, -13.54, 9.5, -13.73, 9.5]] },
+  "Lagos": { move: [[3.39, 6.45, 3.39, 6.46]] },
+  "Djibouti": { insert: [[43.16, 11.57, 43.14, 11.57, 43.15, 11.61]] },
+  "Rabat": { move: [[-6.84, 34.02, -6.88, 33.99]] },
+  "Malé": { move: [[73.49, 4.17, 73.53, 4.17]] },
+  "Honiara": { insert: [[160, -9.44, 159.93, -9.43, 159.96, -9.43]] },
+  "Jesselton": { insert: [[116.09, 5.98, 116.05, 5.9, 116.07, 5.98]] },
+  "Mukalla": { insert: [[49.12, 14.53, 49.21, 14.57, 49.14, 14.53]] },
+  "Juneau": { insert: [[-134.49, 58.35, -134.38, 58.29, -134.41, 58.29]] },
+  "Sandakan": { move: [[118.09, 5.81, 118.12, 5.83]] },
+  "Tulaghi": { insert: [[160.14, -9.09, 160.15, -9.09, 160.15, -9.12]] },
+  "Durrës": { insert: [[19.45, 41.36, 19.45, 41.31, 19.44, 41.31]] },
+};
+const COAST_BY_YEAR = {
+  1900: [["Guadeloupe","Basse-Terre"],["Sweden-Norway","Stockholm"],["Denmark","Copenhagen"],["Cape Verde","Praia"],["The Gambia","Banjul"],["French Guinea","Conakry"],["French Somaliland","Djibouti"],["Maldive Islands","Malé"],["British North Borneo","Sandakan"],["British Solomon Islands","Tulaghi"],["Lagos Colony","Lagos"]],
+  1914: [["Territory of Alaska","Juneau"],["Guadeloupe","Basse-Terre"],["Albania","Durrës"],["Sweden","Stockholm"],["Denmark","Copenhagen"],["Cape Verde","Praia"],["The Gambia","Banjul"],["French Guinea","Conakry"],["Nigeria","Lagos"],["French Somaliland","Djibouti"],["Morocco","Rabat"],["Maldive Islands","Malé"],["British North Borneo","Sandakan"],["British Solomon Islands","Tulaghi"]],
+  1920: [["Territory of Alaska","Juneau"],["Guadeloupe","Basse-Terre"],["Sweden","Stockholm"],["Denmark","Copenhagen"],["Cape Verde","Praia"],["The Gambia","Banjul"],["French Guinea","Conakry"],["Nigeria","Lagos"],["French Somaliland","Djibouti"],["Morocco","Rabat"],["Maldive Islands","Malé"],["British North Borneo","Sandakan"],["British Solomon Islands","Tulaghi"]],
+  1938: [["Territory of Alaska","Juneau"],["Guadeloupe","Basse-Terre"],["Sweden","Stockholm"],["Denmark","Copenhagen"],["Cape Verde","Praia"],["The Gambia","Banjul"],["French Guinea","Conakry"],["Nigeria","Lagos"],["French Somaliland","Djibouti"],["Morocco","Rabat"],["Maldive Islands","Malé"],["British North Borneo","Sandakan"],["British Solomon Islands","Tulaghi"],["East Aden Protectorate","Mukalla"]],
+  1946: [["Territory of Alaska","Juneau"],["Guadeloupe","Basse-Terre"],["Sweden","Stockholm"],["Denmark","Copenhagen"],["Cape Verde","Praia"],["The Gambia","Banjul"],["French Guinea","Conakry"],["Nigeria","Lagos"],["French Somaliland","Djibouti"],["Morocco","Rabat"],["Maldive Islands","Malé"],["British North Borneo","Sandakan"],["British Solomon Islands","Tulaghi"],["East Aden Protectorate","Mukalla"]],
+  1960: [["Guadeloupe","Basse-Terre"],["Sweden","Stockholm"],["Denmark","Copenhagen"],["Cape Verde","Praia"],["The Gambia","Banjul"],["Guinea","Conakry"],["Nigeria","Lagos"],["French Somaliland","Djibouti"],["Morocco","Rabat"],["Maldive Islands","Malé"],["North Borneo","Jesselton"],["British Solomon Islands","Honiara"],["East Aden Protectorate","Mukalla"]],
+  1975: [["Guadeloupe","Basse-Terre"],["Sweden","Stockholm"],["Denmark","Copenhagen"],["Cape Verde","Praia"],["The Gambia","Banjul"],["Guinea","Conakry"],["Nigeria","Lagos"],["French Territory of the Afars and the Issas","Djibouti"],["Morocco","Rabat"],["Maldives","Malé"],["British Solomon Islands","Honiara"]],
+  1990: [["Guadeloupe","Basse-Terre"],["Sweden","Stockholm"],["Denmark","Copenhagen"],["Cape Verde","Praia"],["The Gambia","Banjul"],["Guinea","Conakry"],["Nigeria","Lagos"],["Djibouti","Djibouti"],["Morocco","Rabat"],["Maldives","Malé"],["Solomon Islands","Honiara"]],
+};
+for (const [year, list] of Object.entries(COAST_BY_YEAR)) {
+  const fx = (eraFix[year] ||= {});
+  for (const [unit, cap] of list) for (const op of ['move', 'insert']) if (COAST[cap][op]) { fx[op] ||= {}; fx[op][unit] = [...(fx[op][unit] || []), ...COAST[cap][op]]; }
+}
+
+// Mayotte is missing from every CShapes map (its outline is taken from today's map). It belonged to the colony of
+// Madagascar and dependencies from 1912, to the Comoros territory from 1946, and stayed French when the Comoros became
+// independent in 1975; its capital moved from Dzaoudzi to Mamoudzou in 1977.
+const MAYOTTE = { from: 'now', parts: [{ unit: 'FRA', box: [44.9, -13.1, 45.4, -12.5] }] };
+for (const y of ['1914', '1920', '1938', '1946']) ((eraFix[y] ||= {}).add ||= {}).Mayotte = { ...MAYOTTE, into: 'Madagascar' };
+for (const y of ['1960', '1975']) ((eraFix[y] ||= {}).add ||= {}).Mayotte = { ...MAYOTTE, into: 'Comoro Islands' };
+((eraFix['1990'] ||= {}).add ||= {}).Mayotte = {
+  ...MAYOTTE, kind: 'dep', status: 'Administered by France; claimed by the Comoros', capital: 'Mamoudzou', label: [45.14, -12.82],
+  today: [['FRA', 1]], region: 'Europe', quiz: true, wiki: 'Mayotte', from: 'now',
+  note: 'Mayotte voted to stay French when the other Comoro islands became independent in 1975. UN General Assembly resolutions from 1976 to 1994 backed the Comoros\' claim to it.',
+};
+// 1920: CShapes draws only the British zone of occupied Togoland; the French zone (with Lomé) comes from the 1938 map
+((eraFix['1920'] ||= {}).fill ||= {})['French-occupied Togoland'] = { from: '1938', unit: 'French Togoland', into: 'Togoland' };
+((eraFix['1920'].set ||= {}).Togoland) = { note: 'The former German colony, split between British occupation in the west and French occupation in the east. The French zone\'s outline is taken from the 1938 map.' };
+// 1900: CShapes runs the Cape–Transvaal border just west of Mafeking, which was in the Cape Colony (the British town the
+// Boers besieged in 1899–1900); one shared border point moved so the town is on the Cape side
+const MAFEKING = [[25.64, -25.89, 25.67, -25.85]];
+for (const u of ['Cape Colony', 'South African Republic (Transvaal)']) ((eraFix['1900'].move ||= {})[u]) = [...(eraFix['1900'].move[u] || []), ...MAFEKING];

@@ -9,6 +9,10 @@
 //   fill:  { name: { from, unit, box?, into?, label, today, ...fields } } – like add, but keeps only the part of that outline
 //          that is blank on this map (traced on a 0.05° grid), so it cannot overlap a neighbour; into: add it to an existing unit
 //   move:  { name: [[lon, lat, newLon, newLat], ...] } – moves single outline points, to fix a coast drawn too coarsely
+//   insert:{ name: [[aLon, aLat, bLon, bLat, lon, lat], ...] } – adds a point between neighbouring outline points A and B,
+//          a small notch that puts a coastal capital on land (the 0.01° outline can leave it just offshore)
+//   add and fill also take from: 'now' (today's map, data/shapes.json; unit is then a country code, as 'FRA'), and add takes
+//   into, like fill
 //   set:   { name: { name, ruler, status, note, kind, quiz, aliases } } – a ruler gives "Ruled by <ruler>"; ruler '' makes it independent
 // A unit is chosen by its name, or by "name@ISO" (the present-day country holding most of its land) when two share a name.
 import fs from 'fs';
@@ -28,6 +32,12 @@ const ringKm2 = (p) => { // shoelace on the sinusoidal (equal-area) projection
   return (Math.abs(a) / 2) * 111.32 * 111.32;
 };
 const ERAS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../data/eras');
+// a built map as { u, f }; 'now' is today's map, whose outlines are named by country code
+const loadMap = (from) => {
+  if (from !== 'now') return JSON.parse(fs.readFileSync(path.join(ERAS, from + '.json'), 'utf8'));
+  const s = JSON.parse(fs.readFileSync(path.join(ERAS, '../shapes.json'), 'utf8')), ids = [...new Set(s.f.map((f) => f.k))];
+  return { f: s.f, u: ids.map((id) => ({ id, name: id, today: [[id, 1]], src: 'ne', label: null, region: '' })) };
+};
 
 const inRing = (p, x, y) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const [xi, yi] = p[i], [xj, yj] = p[j]; if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c; } return c; };
 const boxed = (rings) => rings.map((p) => { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const [x, y] of p) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } return { p, x0, x1, y0, y1 }; });
@@ -42,6 +52,40 @@ function dp(pts, tol) { // Douglas-Peucker on an open line
   if (pts.length < 3) return pts; const [a, b] = [pts[0], pts[pts.length - 1]]; let m = 0, mi = 0;
   for (let i = 1; i < pts.length - 1; i++) { const [x, y] = pts[i], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1e-9, dd = Math.abs(dy * x - dx * y + b[0] * a[1] - b[1] * a[0]) / L; if (dd > m) { m = dd; mi = i; } }
   return m > tol ? [...dp(pts.slice(0, mi + 1), tol).slice(0, -1), ...dp(pts.slice(mi), tol)] : [a, b];
+}
+const near = (p, x, y) => Math.abs(p[0] - x) < 0.006 && Math.abs(p[1] - y) < 0.006;
+// moves and inserts on a list of encoded rings; returns the new list and which edits found their place
+export function editRings(rings, moves = [], inserts = []) {
+  const done = { move: moves.map(() => false), insert: inserts.map(() => false) };
+  const out = rings.map((r) => {
+    const p = dec(r); let changed = false;
+    moves.forEach(([x0, y0, x1, y1], n) => {
+      if (p.some((q) => near(q, x1, y1)) && !p.some((q) => near(q, x0, y0))) { done.move[n] = true; return; } // already moved
+      const i = p.findIndex((q) => near(q, x0, y0)); if (i < 0) return;
+      p[i] = [x1, y1]; done.move[n] = changed = true;
+    });
+    inserts.forEach(([ax, ay, bx, by, x, y], n) => {
+      for (let i = 0; i < p.length; i++) {
+        const j = (i + 1) % p.length, k = (i + 2) % p.length;
+        if (near(p[i], ax, ay) && near(p[j], x, y) && near(p[k], bx, by) || near(p[i], bx, by) && near(p[j], x, y) && near(p[k], ax, ay)) { done.insert[n] = true; return; } // already there
+        if (near(p[i], ax, ay) && near(p[j], bx, by) || near(p[i], bx, by) && near(p[j], ax, ay)) { p.splice(i + 1, 0, [x, y]); done.insert[n] = changed = true; return; }
+      }
+    });
+    return changed ? encode(p) || r : r;
+  });
+  return { rings: out, done };
+}
+// which present-day countries hold a set of rings: points on a grid laid over them, looked up on today's map
+let NOWB = null;
+function todayOf(rings, km2, fallback) {
+  if (!NOWB) { const s = JSON.parse(fs.readFileSync(path.join(ERAS, '../shapes.json'), 'utf8')); NOWB = s.f.flatMap((f) => boxed(f.r.map(dec)).map((b) => ({ ...b, k: f.k }))); }
+  const B = boxed(rings), res = Math.max(0.01, Math.min(0.1, Math.sqrt(km2) / 111 / 25)), w = {};
+  const x0 = Math.min(...B.map((b) => b.x0)), x1 = Math.max(...B.map((b) => b.x1)), y0 = Math.min(...B.map((b) => b.y0)), y1 = Math.max(...B.map((b) => b.y1));
+  for (let y = y0 + res / 2; y < y1; y += res) for (let x = x0 + res / 2; x < x1; x += res) if (hit(B, x, y)) {
+    const n = NOWB.find((b) => x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1 && inRing(b.p, x, y)); if (n) w[n.k] = (w[n.k] || 0) + Math.cos(y * rad);
+  }
+  const tot = Object.values(w).reduce((s, v) => s + v, 0);
+  return tot ? Object.entries(w).map(([k, v]) => [k, v / tot]) : fallback;
 }
 // cells of a grid that are inside the source outline and blank on this map, traced into outer rings
 function blankPart(srcRings, box, feats, overPeople, res = 0.05) {
@@ -76,16 +120,27 @@ export function applyEraFix(key, units, feats, problems = []) {
     if (l.length > 1) problems.push(`${key} eraFix: "${sel}" matches ${l.length} outlines`);
     return l.length === 1 ? l[0] : null;
   };
+  // a piece of another outline joins unit u: area, and the share of each present-day country, weighted by area
+  const absorb = (u, km2, today) => {
+    const tot = u.area + km2, share = {};
+    for (const [id, s] of u.today) share[id] = (share[id] || 0) + (s * u.area) / tot;
+    for (const [id, s] of today || []) share[id] = (share[id] || 0) + (s * km2) / tot;
+    u.today = Object.entries(share).map(([id, s]) => [id, +s.toFixed(3)]).filter(([, s]) => s >= 0.001).sort((p, q) => q[1] - p[1]);
+    u.area = Math.round(tot);
+  };
   const remove = (u) => { units.splice(units.indexOf(u), 1); for (let i = feats.length - 1; i >= 0; i--) if (feats[i].k === u.id) feats.splice(i, 1); };
   for (const sel of fx.drop || []) { const u = pick(sel); if (u) remove(u); }
   for (const [name, v] of Object.entries(fx.add || {})) {
-    if (units.some((u) => u.name === name && u.borrowed)) continue;
-    const src = JSON.parse(fs.readFileSync(path.join(ERAS, v.from + '.json'), 'utf8')), rings = []; let from0 = '', first = null;
+    const into = v.into ? units.find((u) => u.name === v.into || u.name === (fx.set || {})[v.into]?.name) : null;
+    if (v.into && !into) { problems.push(`${key} eraFix add: no ${v.into}`); continue; }
+    if (into ? (into.filled || []).includes(name) : units.some((u) => u.name === name && u.borrowed)) continue;
+    const src = loadMap(v.from), rings = []; let from0 = '', first = null;
     for (const p of v.parts) {
       const su = src.u.find((u) => u.name === p.unit); from0 = from0 || (su && su.src); first = first || su; if (!su) { problems.push(`${key} eraFix add ${name}: no ${p.unit} in ${v.from}`); continue; }
       for (const f of src.f) if (f.k === su.id) for (const r of f.r) { const c = mean(dec(r)); if (!p.box || (c[0] > p.box[0] && c[1] > p.box[1] && c[0] < p.box[2] && c[1] < p.box[3])) rings.push(r); }
     }
-    if (!rings.length) continue;
+    if (!rings.length) { problems.push(`${key} eraFix add ${name}: no outline found`); continue; }
+    if (into) { feats.push({ k: into.id, r: rings }); const km2 = rings.map(dec).reduce((s, p) => s + ringKm2(p), 0); absorb(into, km2, v.today || todayOf(rings.map(dec), km2, first.today)); (into.filled ||= []).push(name); continue; }
     const id = key + '.add' + units.length, pts = rings.map(dec), { from, parts, ...rest } = v, label = v.label || first.label;
     const span = Math.max(...pts.flat().map((q) => gcDist(label, q)));
     feats.push({ k: id, r: rings });
@@ -94,11 +149,11 @@ export function applyEraFix(key, units, feats, problems = []) {
   for (const [name, v] of Object.entries(fx.fill || {})) {
     const tgt = v.into ? units.find((u) => u.name === v.into || u.name === (fx.set || {})[v.into]?.name) : null; // set may already have renamed it
     if (v.into ? !tgt || (tgt.filled || []).includes(name) : units.some((u) => u.name === name && u.borrowed)) { if (v.into && !tgt) problems.push(`${key} eraFix fill: no ${v.into}`); continue; }
-    const src = JSON.parse(fs.readFileSync(path.join(ERAS, v.from + '.json'), 'utf8')), su = src.u.find((u) => u.name === v.unit);
+    const src = loadMap(v.from), su = src.u.find((u) => u.name === v.unit);
     if (!su) { problems.push(`${key} eraFix fill ${name}: no ${v.unit} in ${v.from}`); continue; }
     const { rings, km2 } = blankPart(src.f.filter((f) => f.k === su.id).flatMap((f) => f.r.map(dec)), v.box, feats, v.people);
     const enc = rings.map(encode).filter(Boolean); if (!enc.length) { problems.push(`${key} eraFix fill ${name}: nothing blank`); continue; }
-    if (tgt) { feats.push({ k: tgt.id, r: enc }); tgt.area = Math.round(tgt.area + km2); (tgt.filled ||= []).push(name); continue; }
+    if (tgt) { feats.push({ k: tgt.id, r: enc }); absorb(tgt, km2, v.today || todayOf(rings, km2, su.today)); (tgt.filled ||= []).push(name); continue; }
     const id = key + '.fill' + units.length, { from, unit, box, into, people, ...rest } = v, label = v.label || su.label;
     feats.push({ k: id, r: enc });
     units.push({ id, kind: 'state', status: '', ruler: '', group: '', note: '', wiki: name.replace(/ /g, '_'), aliases: [], quiz: false, today: su.today, region: su.region, ...rest, label, name, src: su.src || 'cshapes', borrowed: v.from, area: Math.round(km2), span: +Math.max(...rings.flat().map((q) => gcDist(label, q))).toFixed(2) });
@@ -112,17 +167,12 @@ export function applyEraFix(key, units, feats, problems = []) {
     b.span = +Math.max(b.span, gcDist(b.label, a.label) + a.span).toFixed(2); b.area = tot;
     units.splice(units.indexOf(a), 1);
   }
-  for (const [sel, moves] of Object.entries(fx.move || {})) {
-    const u = pick(sel); if (!u) { problems.push(`${key} eraFix move: not found: ${sel}`); continue; }
-    for (const [x0, y0, x1, y1] of moves) {
-      const near = (p, x, y) => Math.abs(p[0] - x) < 0.006 && Math.abs(p[1] - y) < 0.006; let done = false;
-      for (const f of feats) if (f.k === u.id) f.r = f.r.map((r) => {
-        const p = dec(r); if (p.some((q) => near(q, x1, y1))) { done = true; return r; } // already moved
-        const i = p.findIndex((q) => near(q, x0, y0)); if (i < 0) return r;
-        p[i] = [x1, y1]; done = true; return encode(p) || r;
-      });
-      if (!done) problems.push(`${key} eraFix move: no point at ${x0},${y0} in ${sel}`);
-    }
+  for (const sel of new Set([...Object.keys(fx.move || {}), ...Object.keys(fx.insert || {})])) {
+    const u = pick(sel); if (!u) { problems.push(`${key} eraFix move/insert: not found: ${sel}`); continue; }
+    const moves = (fx.move || {})[sel] || [], inserts = (fx.insert || {})[sel] || [], ok = { move: moves.map(() => false), insert: inserts.map(() => false) };
+    for (const f of feats) if (f.k === u.id) { const r = editRings(f.r, moves, inserts); f.r = r.rings; for (const t of ['move', 'insert']) r.done[t].forEach((d, n) => { if (d) ok[t][n] = true; }); }
+    ok.move.forEach((d, n) => { if (!d) problems.push(`${key} eraFix move: no point at ${moves[n].slice(0, 2)} in ${sel}`); });
+    ok.insert.forEach((d, n) => { if (!d) problems.push(`${key} eraFix insert: no edge ${inserts[n].slice(0, 4)} in ${sel}`); });
   }
   for (const [sel, v] of Object.entries(fx.set || {})) {
     const u = pick(sel) || (v.name ? pick(v.name) : null); // already renamed on an earlier run
