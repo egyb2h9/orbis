@@ -880,7 +880,7 @@ eraFix['1900'].add['Comoro protectorates'] = { from: 'now', parts: [{ unit: 'COM
 // Chandernagore is redrawn as a small square around the town (about 10 km²; the enclave was 7.8 km² in 1816).
 // (Wikipedia: Réunion, Pondicherry, Chandannagar)
 ((eraFix['1715'].split ||= {}))['Île Bourbon (Réunion)'] = { unit: 'French India', box: [54.5, -22, 56.5, -20.5], from: 'now', parts: [{ unit: 'FRA', box: [55, -21.5, 56, -20.8] }],
-  kind: 'dep', status: 'Ruled by France (the French East India Company)', src: 'islands', wiki: 'Réunion', label: [55.53, -21.13], life: 'French from 1642, settled from 1665',
+  kind: 'dep', status: 'Ruled by France (the French East India Company)', src: 'islands', wiki: 'Réunion', label: [55.53, -21.13], life: '1642 to 1793 (as Île Bourbon)',
   note: 'Called Île Bourbon until 1793. The French East India Company ran it and sent the first settlers in 1665.' };
 ((eraFix['1715'].move ||= {}))['French India'] = [
   [79.81, 11.92, 79.81, 11.95], [79.81, 11.92, 79.81, 11.95], // Pondicherry: the ring's first point is repeated at its end
@@ -888,3 +888,45 @@ eraFix['1900'].add['Comoro protectorates'] = { from: 'now', parts: [{ unit: 'COM
 ];
 ((eraFix['1715'].set ||= {}))['French India'] = { label: [79.82, 11.9], region: 'Asia', recount: true,
   note: 'The French East India Company\'s trading posts: Pondicherry, its headquarters from 1674 (held by the Dutch from 1693 to 1699), and Chandernagore in Bengal, from 1688. Both are drawn larger than they were.' };
+
+// Small territories on the old maps, checked by a scan for outlines hidden under others, rings far from their unit's
+// land, and outlines far from their place's Wikipedia coordinates (December 2026)
+const fixMore = (year, part) => { const fx = (eraFix[year] ||= {}); for (const [op, v] of Object.entries(part)) fx[op] = Array.isArray(v) ? [...(fx[op] || []), ...v] : { ...(fx[op] || {}), ...v }; };
+// 1815: San Marino sat under the Papal States, and most of Thuringia under Prussia, so clicks never found them
+fixMore('1815', { front: ['San Marino', 'Thuringia'] });
+// 1715: Cliopatria's "Đại Việt" outline is around Phan Rang, the Cham principality of Panduranga (Thuận Thành), a vassal
+// of the Nguyễn lords from the 1690s; Đại Việt itself is the Trịnh lords' north and the Nguyễn lords' south on this map.
+// Its "Brandenburg-Prussia" is the Brandenburger Gold Coast (Groß Friedrichsburg), a Prussian colony from 1701, sold in 1721.
+fixMore('1715', { set: {
+  'Đại Việt': { name: 'Panduranga (Champa)', ruler: 'the Nguyễn lords', wiki: 'Panduranga_(Champa)', aliases: ['Panduranga', 'Champa', 'Thuận Thành'], life: 'the 1690s to 1832, as a vassal',
+    note: 'The last Cham principality, around Phan Rang. The Nguyễn lords made it a vassal, the Principality of Thuận Thành, in the 1690s.' },
+  'Brandenburg-Prussia': { name: 'Brandenburger Gold Coast', ruler: 'Prussia', wiki: 'Brandenburger_Gold_Coast', life: '1682 to 1721', aliases: ['Groß Friedrichsburg', 'Gross Friedrichsburg'],
+    note: 'Forts around Cape Three Points, with Groß Friedrichsburg as the capital. Brandenburg founded the colony in 1682; Prussia sold it to the Dutch West India Company in 1721.' },
+} });
+// 1600 and 1715: "Gorkha Kingdom" covers all of Nepal, but Gorkha was one small hill kingdom until its conquests began in 1744
+const NEPAL_HILLS = { name: 'Hill kingdoms of Nepal', wiki: 'Unification_of_Nepal', aliases: ['Baise Rajya', 'Chaubisi Rajya', 'Gorkha'], life: '',
+  note: 'Dozens of small kingdoms: the Chaubisi (24) of the Gandaki basin, among them Gorkha, the Baise (22) of the Karnali region, and chiefdoms in the east. The three Malla kingdoms held the Kathmandu Valley.' };
+fixMore('1600', { set: { 'Gorkha Kingdom': NEPAL_HILLS } });
+fixMore('1715', { set: { 'Gorkha Kingdom': NEPAL_HILLS } });
+// 1600: the Principality of Orange, in Provence, belonged to the princes of Orange of the House of Nassau, not the Dutch Republic
+fixMore('1600', { split: { 'Principality of Orange': { unit: 'Dutch Republic', box: [4, 43.5, 5.5, 44.6], ruler: 'the House of Orange-Nassau', wiki: 'Principality_of_Orange', life: '1544 to 1713 under the House of Orange-Nassau',
+  note: 'A small principality inside France. William the Silent inherited it in 1544, and his family, who led the Dutch Republic, held it until France took it in 1713.' } }, front: ['Principality of Orange'] });
+// 1492: the Sultanate of Sulu was centred on Jolo, which the outline left out (only Basilan); Jolo and Tawi-Tawi from the 1600 map.
+// Its "Duchy of Styria" lies around Gorizia: the County of Gorizia, whose counts ruled until 1500 (Styria itself, around
+// Graz, was Habsburg land)
+fixMore('1492', { add: { 'Jolo and Tawi-Tawi': { from: '1600', parts: [{ unit: 'Sultanate of Sulu', box: [119.5, 4.9, 121.5, 6.2] }], into: 'Sultanate of Sulu' } },
+  set: { 'Duchy of Styria': { name: 'County of Gorizia', wiki: 'County_of_Gorizia', aliases: ['Gorizia', 'Görz'], life: '',
+    note: 'The counts of Gorizia held lands between Friuli and Carinthia. The last count, Leonhard, died in 1500 and the Habsburgs took his lands.' } } });
+// 1279: "Duchy of Styria" is a copy of one ring of the Patriarchate of Aquileia (Styria, around Graz, is in the Habsburg lands).
+// "County of Touraine" lies over the Limousin and La Marche; Touraine, around Tours, was royal land from 1204.
+// "Viking settlements" in 1279: the Isle of Man had passed to Scotland in 1266, Limerick was in the English lordship of
+// Ireland, and the Lofoten islands were Norwegian.
+fixMore('1279', { drop: ['Duchy of Styria'], set: {
+  'County of Touraine': { name: 'Limousin and La Marche', wiki: 'Limousin_(province)', aliases: ['Limousin', 'La Marche'], life: '',
+    note: 'The viscounty of Limoges and the county of La Marche, held by their own lords under the French king. The source called this Touraine, but Touraine, around Tours, belonged to the king from 1204.' } },
+  split: { 'Isle of Man': { unit: 'Viking settlements', box: [-5, 53.9, -4.2, 54.5], into: 'Kingdom of Alba' },
+    'Limerick': { unit: 'Viking settlements', box: [-8.6, 52.5, -8.2, 52.8], into: 'Kingdom of England' },
+    'Lofoten': { unit: 'Viking settlements', box: [17, 68, 19, 69], into: 'Old Kingdom of Norway' } } });
+// 1492: Gorizia's outline sat under the Habsburg lands drawn around it
+fixMore('1492', { front: ['Duchy of Styria'] });
+fixMore('1715', { set: { 'Île Bourbon (Réunion)': { life: '1642 to 1793 (as Île Bourbon)' } } });
