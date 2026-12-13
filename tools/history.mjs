@@ -633,6 +633,8 @@ export const eraFix = {
       'Tasmania': { from: '1900', parts: [{ unit: 'Tasmania' }], kind: 'dep', ruler: UK, status: 'Ruled by the United Kingdom', quiz: false, wiki: 'Tasmania' },
       Philippines: { from: '1900', parts: [{ unit: 'Philippines' }], kind: 'dep', ruler: 'Spain', status: 'Ruled by Spain', quiz: false, aliases: ['Spanish East Indies'], note: 'Spain ruled the islands from Manila. The Muslim sultanates of Mindanao and Sulu stayed largely outside its control; Sulu accepted Spanish protection in 1878.' },
     },
+    // the CShapes coast puts Darwin's centre (130.84°E, 12.46°S) just offshore; its peninsula really reaches about 12.47°S
+    move: { 'South Australia': [[130.85, -12.46, 130.84, -12.47]] },
     fill: { 'Balinese kingdoms': { from: '1600', unit: 'Balinese Kingdom', aliases: ['Bali'], wiki: 'Bali', note: 'Bali was divided among several Hindu kingdoms, such as Klungkung, Badung and Tabanan. The Dutch conquered the last of them between 1906 and 1908.' } },
     merge: { Barotse: 'Lozi', 'American Samoa': 'Samoa' }, // the same kingdom; Tutuila became American only in 1900
     set: {

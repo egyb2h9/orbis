@@ -8,6 +8,7 @@
 //          the built map of another year (from); box [w, s, e, n] keeps only the rings centred inside it
 //   fill:  { name: { from, unit, box?, into?, label, today, ...fields } } – like add, but keeps only the part of that outline
 //          that is blank on this map (traced on a 0.05° grid), so it cannot overlap a neighbour; into: add it to an existing unit
+//   move:  { name: [[lon, lat, newLon, newLat], ...] } – moves single outline points, to fix a coast drawn too coarsely
 //   set:   { name: { name, ruler, status, note, kind, quiz, aliases } } – a ruler gives "Ruled by <ruler>"; ruler '' makes it independent
 // A unit is chosen by its name, or by "name@ISO" (the present-day country holding most of its land) when two share a name.
 import fs from 'fs';
@@ -110,6 +111,18 @@ export function applyEraFix(key, units, feats, problems = []) {
     b.today = Object.entries(share).map(([id, s]) => [id, +s.toFixed(3)]).filter(([, s]) => s >= 0.001).sort((p, q) => q[1] - p[1]);
     b.span = +Math.max(b.span, gcDist(b.label, a.label) + a.span).toFixed(2); b.area = tot;
     units.splice(units.indexOf(a), 1);
+  }
+  for (const [sel, moves] of Object.entries(fx.move || {})) {
+    const u = pick(sel); if (!u) { problems.push(`${key} eraFix move: not found: ${sel}`); continue; }
+    for (const [x0, y0, x1, y1] of moves) {
+      const near = (p, x, y) => Math.abs(p[0] - x) < 0.006 && Math.abs(p[1] - y) < 0.006; let done = false;
+      for (const f of feats) if (f.k === u.id) f.r = f.r.map((r) => {
+        const p = dec(r); if (p.some((q) => near(q, x1, y1))) { done = true; return r; } // already moved
+        const i = p.findIndex((q) => near(q, x0, y0)); if (i < 0) return r;
+        p[i] = [x1, y1]; done = true; return encode(p) || r;
+      });
+      if (!done) problems.push(`${key} eraFix move: no point at ${x0},${y0} in ${sel}`);
+    }
   }
   for (const [sel, v] of Object.entries(fx.set || {})) {
     const u = pick(sel) || (v.name ? pick(v.name) : null); // already renamed on an earlier run
