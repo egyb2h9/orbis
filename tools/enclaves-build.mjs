@@ -31,11 +31,13 @@ for (const [name, [a3, adm, box]] of Object.entries(PICK)) {
   if (!rings.length) throw new Error('nothing for ' + name);
   u.push({ id: name, name, src: 'ne1' }); f.push({ k: name, r: rings });
 }
-// Natural Earth draws Mahé about 45 km too far north (around 75.3°E, 12.05°N; the town is at 75.54°E, 11.70°N, Wikipedia),
-// so like Chandernagore it is a small square around the town (Mahé is about 9 km²)
-u.push({ id: 'Mahé', name: 'Mahé', src: 'hand' }); f.push({ k: 'Mahé', r: [encode([[75.53, 11.72], [75.56, 11.72], [75.56, 11.69], [75.53, 11.69], [75.53, 11.72]])] });
-// Chandernagore is no longer its own district: a small square around the town (the enclave was 7.8 km² from 1816)
-u.push({ id: 'Chandernagore', name: 'Chandernagore', src: 'hand' }); f.push({ k: 'Chandernagore', r: [encode([[88.36, 22.88], [88.39, 22.88], [88.39, 22.85], [88.36, 22.85], [88.36, 22.88]])] });
+// Natural Earth draws Mahé about 45 km too far north (around 75.3°E, 12.05°N; the town is at 75.54°E, 11.70°N, Wikipedia).
+// The 1955 US Army sheet NC 43-3 Calicut draws no border there but labels the town at the river mouth and "PONDICHERY" on
+// the villages round Pallur north of the river, so Mahé is two small squares on those places (it was about 9 km²).
+u.push({ id: 'Mahé', name: 'Mahé', src: 'hand' }); f.push({ k: 'Mahé', r: [encode([[75.528, 11.707], [75.542, 11.707], [75.542, 11.693], [75.528, 11.693], [75.528, 11.707]]), encode([[75.527, 11.748], [75.552, 11.748], [75.552, 11.722], [75.527, 11.722], [75.527, 11.748]])] });
+// Chandernagore is no longer its own district. NF 45-7 Calcutta (1955) draws no border, so this is the town's built-up
+// area on the west bank of the Hooghly (the east bank, Jagatdal, was British); the enclave was 7.8 km² from 1816.
+u.push({ id: 'Chandernagore', name: 'Chandernagore', src: 'hand' }); f.push({ k: 'Chandernagore', r: [encode([[88.364, 22.8808], [88.3899, 22.8808], [88.3898, 22.8732], [88.3823, 22.8663], [88.3761, 22.8593], [88.3733, 22.8511], [88.3739, 22.8435], [88.364, 22.8435], [88.364, 22.8808]])] });
 // Leased territories and exclaves from OpenHistoricalMap (public domain), ohm-enclaves.json. Their outlines take in
 // bays and sea, so they are cut to today's coastline (data/shapes.json) on a 0.01° grid, the precision of the maps.
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -72,6 +74,13 @@ const kmArea = (r) => { let a = 0; for (let i = 0, k = r.length - 1; i < r.lengt
 const KW = JSON.parse(fs.readFileSync(path.join(HERE, 'kwangchowan.json'), 'utf8'));
 // Ifni on OpenHistoricalMap comes from a small overview map; ifni.json is traced from a 1954 US Army 1:250,000 sheet.
 const IF = JSON.parse(fs.readFileSync(path.join(HERE, 'ifni.json'), 'utf8'));
+// Portuguese India is traced from 1955 US Army 1:250,000 sheets (india-enclaves.json): Natural Earth has only the east end of
+// Diu Island, draws Goa about 280 km² too small and shifts Dadra and Nagar Haveli's eastern border by up to 5 km.
+const IN = JSON.parse(fs.readFileSync(path.join(HERE, 'india-enclaves.json'), 'utf8'));
+for (const [k, t] of Object.entries(IN.units)) { const i = u.findIndex((x) => x.id === k); if (i < 0) throw new Error('no unit ' + k);
+  const rs = t.clip ? clipToLand([...t.r, ...(t.holes || [])]) : [...t.r, ...(t.holes || [])];
+  u[i].src = 'ams'; f[i].r = rs.map(encode).filter(Boolean);
+  console.log(k, 'traced', Math.round(rs.reduce((s, r) => s + kmArea(r), 0) - 2 * (t.clip ? 0 : (t.holes || []).reduce((s, r) => s + kmArea(r), 0))), 'km² in', rs.length, 'rings'); }
 const TRACED = { Kwangchowan: [KW, 'kwmaps'], Ifni: [IF, 'ams'] };
 for (const x of ohm.f) { if (TRACED[x.k]) { x.r = TRACED[x.k][0].r; x.relation = 'traced'; } const rs = clipToLand(x.r); u.push({ id: x.k, name: x.k, src: TRACED[x.k] ? TRACED[x.k][1] : 'ohm', relation: x.relation });
   f.push({ k: x.k, r: rs.map(encode).filter(Boolean) });
