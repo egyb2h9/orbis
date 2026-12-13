@@ -686,7 +686,16 @@ export const eraFix = {
       'Viceroyalty of Brazil': { note: 'Raised to a kingdom in December 1815, in union with Portugal.' },
     },
   },
-  1715: { drop: [TONGA] },
+  1715: {
+    drop: [TONGA],
+    set: {
+      // Cliopatria's 'Kingdom of Lunda' (from 1709) sits exactly on Kongo's 1600 outline: 1709 is when Pedro IV restored Kongo
+      'Kingdom of Lunda': { name: 'Kingdom of Kongo', wiki: 'Kingdom_of_Kongo', aliases: ['Kongo', 'Kingdom of Lunda'], note: 'King Pedro IV reunited the kingdom in 1709, after decades of civil war. The source map wrongly labels it the Kingdom of Lunda, which lay far inland, in the south of today\'s DR Congo.' },
+      'Portuguese Empire': { note: 'Brazil, with Portugal\'s towns and forts in Africa, such as Luanda and Benguela in Angola and Sofala and Mozambique Island on the east coast. Its African holdings were mostly small; in Angola they reached inland along the Kwanza river.' },
+    },
+    // Portuguese Angola appears only as coastal specks; its blank hinterland is filled from the 1815 outline of Angola
+    fill: { 'Angola hinterland': { from: '1815', unit: 'Angola', into: 'Portuguese Empire' } },
+  },
   1600: {
     drop: ['Songhai Empire', TONGA], // Songhai fell in 1591; the source keeps a speck of 173 km² in Mali
     set: { 'Spanish Empire': { note: 'Spain\'s lands overseas. On this map the outline also takes in Portuguese Brazil and Goa: from 1580 to 1640 the King of Spain was also King of Portugal, but Portugal\'s empire kept its own laws and government.' } },
@@ -732,5 +741,10 @@ export const eraFix = {
       },
     },
   },
-  1000: { drop: [TONGA] },
+  1000: {
+    drop: [TONGA],
+    // historical-basemaps' 'Kingdom of Pagan' shows Pagan's extent after it took the Mon south in 1057; in 1000 Pagan was the small
+    // kingdom Cliopatria draws, so the wider outline becomes the peoples around it
+    set: { 'Kingdom of Pagan': { name: 'Mon and Bamar peoples', kind: 'people', wiki: 'Mon_people', aliases: [], note: 'Lands of the Bamar (Burmese) and Mon peoples outside the small Pagan kingdom of 1000. The Mon city of Thaton ruled the south until Pagan conquered it in 1057. The source map labels this whole area the Kingdom of Pagan.' } },
+  },
 };
