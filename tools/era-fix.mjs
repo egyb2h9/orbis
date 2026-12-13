@@ -4,6 +4,8 @@
 // Every step can be applied twice with the same result.
 //   drop:  outlines to take off the map
 //   merge: { from: into } – the first outline becomes part of the second
+//   add:   { name: { from, parts: [{ unit, box? }], label, today, ...fields } } – a unit the source lacks, built from outlines on
+//          the built map of another year (from); box [w, s, e, n] keeps only the rings centred inside it
 //   set:   { name: { name, ruler, status, note, kind, quiz, aliases } } – a ruler gives "Ruled by <ruler>"; ruler '' makes it independent
 // A unit is chosen by its name, or by "name@ISO" (the present-day country holding most of its land) when two share a name.
 import fs from 'fs';
@@ -13,6 +15,16 @@ import { eraFix } from './history.mjs';
 
 const rad = Math.PI / 180;
 const gcDist = (a, b) => { const s = Math.sin((b[1] - a[1]) * rad / 2) ** 2 + Math.cos(a[1] * rad) * Math.cos(b[1] * rad) * Math.sin((b[0] - a[0]) * rad / 2) ** 2; return 2 * Math.asin(Math.min(1, Math.sqrt(s))) / rad; };
+
+const Q = 100;
+const dec = (r) => { const a = []; let x = 0, y = 0; for (let i = 0; i < r.length; i += 2) { x += r[i]; y += r[i + 1]; a.push([x / Q, y / Q]); } return a; };
+const mean = (p) => [p.reduce((s, q) => s + q[0], 0) / p.length, p.reduce((s, q) => s + q[1], 0) / p.length];
+const ringKm2 = (p) => { // shoelace on the sinusoidal (equal-area) projection
+  const q = p.map(([x, y]) => [x * Math.cos(y * rad), y]); let a = 0;
+  for (let i = 0, j = q.length - 1; i < q.length; j = i++) a += q[j][0] * q[i][1] - q[i][0] * q[j][1];
+  return (Math.abs(a) / 2) * 111.32 * 111.32;
+};
+const ERAS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../data/eras');
 
 export function applyEraFix(key, units, feats, problems = []) {
   const fx = eraFix[key]; if (!fx) return;
@@ -24,6 +36,19 @@ export function applyEraFix(key, units, feats, problems = []) {
   };
   const remove = (u) => { units.splice(units.indexOf(u), 1); for (let i = feats.length - 1; i >= 0; i--) if (feats[i].k === u.id) feats.splice(i, 1); };
   for (const sel of fx.drop || []) { const u = pick(sel); if (u) remove(u); }
+  for (const [name, v] of Object.entries(fx.add || {})) {
+    if (units.some((u) => u.name === name && u.borrowed)) continue;
+    const src = JSON.parse(fs.readFileSync(path.join(ERAS, v.from + '.json'), 'utf8')), rings = []; let from0 = '';
+    for (const p of v.parts) {
+      const su = src.u.find((u) => u.name === p.unit); from0 = from0 || (su && su.src); if (!su) { problems.push(`${key} eraFix add ${name}: no ${p.unit} in ${v.from}`); continue; }
+      for (const f of src.f) if (f.k === su.id) for (const r of f.r) { const c = mean(dec(r)); if (!p.box || (c[0] > p.box[0] && c[1] > p.box[1] && c[0] < p.box[2] && c[1] < p.box[3])) rings.push(r); }
+    }
+    if (!rings.length) continue;
+    const id = key + '.add' + units.length, pts = rings.map(dec), { from, parts, ...rest } = v;
+    const span = Math.max(...pts.flat().map((q) => gcDist(v.label, q)));
+    feats.push({ k: id, r: rings });
+    units.push({ id, kind: 'state', status: '', ruler: '', group: '', note: '', wiki: name.replace(/ /g, '_'), aliases: [], quiz: true, ...rest, name, src: from0, borrowed: v.from, area: Math.round(pts.reduce((s, p) => s + ringKm2(p), 0)), span: +span.toFixed(2) });
+  }
   for (const [from, into] of Object.entries(fx.merge || {})) {
     const a = pick(from), b = pick(into); if (!a) continue; if (!b) { problems.push(`${key} eraFix: merge target not found: ${into}`); continue; }
     for (const f of feats) if (f.k === a.id) f.k = b.id;

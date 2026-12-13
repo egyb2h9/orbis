@@ -689,6 +689,19 @@ export const eraFix = {
   1715: { drop: [TONGA] },
   1600: { drop: ['Songhai Empire', TONGA] }, // Songhai fell in 1591; the source keeps a speck of 173 km² in Mali
   1492: { drop: [TONGA] },
-  1279: { drop: ['Kingdom of Sicily', TONGA] }, // a 540 km² speck in Greece; the source has no outline for Sicily and southern Italy this year
+  1279: {
+    drop: ['Kingdom of Sicily@GRC', TONGA],
+    set: { 'House of Anjou-Sicily': { name: 'Angevin Kingdom of Albania', aliases: ['Kingdom of Albania', 'House of Anjou-Sicily'], wiki: 'Kingdom_of_Albania_(medieval)', note: 'Lands across the Adriatic held by Charles of Anjou, King of Sicily: the Kingdom of Albania, which he founded in 1272 around Durrës, and the island of Corfu. The outline reaches further inland than his rule did.' } }, // a 540 km² speck in Greece; the source has no outline for Sicily and southern Italy this year
+    // so it is borrowed from 1492: the kingdom's land border with the Papal States hardly moved from the 1140s to 1860
+    add: {
+      'Kingdom of Sicily': {
+        from: '1492', parts: [{ unit: 'Kingdom of Naples' }, { unit: 'Crown of Aragon', box: [12, 36.5, 15.8, 38.4] }],
+        label: [15.9, 40.5], today: [['ITA', 1]], region: 'Europe', life: 'about 1130 to 1816', wiki: 'Kingdom_of_Sicily',
+        status: 'A kingdom held as a fief of the Pope',
+        note: 'Charles of Anjou, brother of the King of France, ruled the island of Sicily and southern Italy from Naples. In 1282 the island rose against him in the Sicilian Vespers and passed to the Crown of Aragon. Both halves kept the name Kingdom of Sicily; the mainland one became known as the Kingdom of Naples. The outline is taken from the 1492 map, as the source has none for 1279.',
+        aliases: ['Sicily', 'Kingdom of Naples', 'Regno'],
+      },
+    },
+  },
   1000: { drop: [TONGA] },
 };
