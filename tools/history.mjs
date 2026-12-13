@@ -687,8 +687,37 @@ export const eraFix = {
     },
   },
   1715: { drop: [TONGA] },
-  1600: { drop: ['Songhai Empire', TONGA] }, // Songhai fell in 1591; the source keeps a speck of 173 km² in Mali
-  1492: { drop: [TONGA] },
+  1600: {
+    drop: ['Songhai Empire', TONGA], // Songhai fell in 1591; the source keeps a speck of 173 km² in Mali
+    set: { 'Spanish Empire': { note: 'Spain\'s lands overseas. On this map the outline also takes in Portuguese Brazil and Goa: from 1580 to 1640 the King of Spain was also King of Portugal, but Portugal\'s empire kept its own laws and government.' } },
+    // states the source leaves out: each is cut from another year's outline, keeping only land that is blank in 1600
+    fill: {
+      'Vijayanagara Empire': {
+        from: '1492', unit: 'Vijayanagara Empire', box: [76.8, 12.0, 81.5, 16.6], label: [79.2, 14.2], today: [['IND', 1]], region: 'Asia',
+        life: 'about 1336 to 1646', wiki: 'Vijayanagara_Empire', aliases: ['Vijayanagara', 'Aravidu dynasty'],
+        note: 'After its defeat at Talikota in 1565 the empire lost its capital, Vijayanagara (Hampi). Its Aravidu kings ruled on from Penukonda and then Chandragiri, with the Nayaks of Madurai and Thanjavur and the Wodeyars of Mysore as their vassals in name. The source map leaves it out, so this outline is the part of its 1492 outline that is otherwise blank in 1600.',
+      },
+      // The Ahom kingdom of Assam (1228 to 1826) is also missing, but the only outline to hand (Assam, 1815) cut back to its
+      // 1600 extent came out as a box, so it is left blank rather than drawn wrongly.
+      'Pashalik of Timbuktu': {
+        from: '1715', unit: 'Pashalik of Timbuktu', label: [-1.43, 16.975], today: [['MLI', 1]], region: 'Africa',
+        kind: 'dep', ruler: 'Morocco', status: 'Ruled by Morocco (the Saadi sultans)', wiki: 'Pashalik_of_Timbuktu', aliases: ['Timbuktu', 'Moroccan Sudan'],
+        note: 'Morocco conquered the Songhai Empire in 1591 and ruled the towns of the Niger bend, from Djenné to Gao, through a pasha at Timbuktu. This outline, from the 1715 map, shows the smaller area the pashas held later. Songhai princes fought on from Dendi, downriver.',
+      },
+    },
+  },
+  1492: {
+    drop: [TONGA],
+    fill: {
+      'Malwa Sultanate': {
+        from: '1000', unit: 'Paramara Dynasty', label: [77.0, 23.2], today: [['IND', 1]], region: 'Asia',
+        life: 'about 1392 to 1562', wiki: 'Malwa_Sultanate', aliases: ['Malwa'],
+        note: 'A sultanate ruled from Mandu, on the Malwa plateau of central India. The source map leaves it out, so this outline is borrowed from the Paramara kingdom on the 1000 map, which ruled the same plateau, keeping only land that is otherwise blank in 1492. Its real borders differed.',
+      },
+      Jaunpur: { from: '1279', unit: 'Delhi Sultanate (Mamluk dynasty)', box: [81.0, 24.6, 84.4, 27.3], into: 'Lodi Dynasty' },
+    },
+    set: { 'Lodi Dynasty': { name: 'Delhi Sultanate (Lodi dynasty)', aliases: ['Lodi Dynasty', 'Delhi Sultanate', 'Lodi Sultanate'], note: 'Bahlul Lodi conquered the Jaunpur Sultanate, in the east, in the 1480s. The source map leaves Jaunpur blank, so it is filled in from the 1279 map.' } },
+  },
   1279: {
     drop: ['Kingdom of Sicily@GRC', TONGA],
     set: { 'House of Anjou-Sicily': { name: 'Angevin Kingdom of Albania', aliases: ['Kingdom of Albania', 'House of Anjou-Sicily'], wiki: 'Kingdom_of_Albania_(medieval)', note: 'Lands across the Adriatic held by Charles of Anjou, King of Sicily: the Kingdom of Albania, which he founded in 1272 around Durrës, and the island of Corfu. The outline reaches further inland than his rule did.' } }, // a 540 km² speck in Greece; the source has no outline for Sicily and southern Italy this year
