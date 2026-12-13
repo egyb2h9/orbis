@@ -70,7 +70,10 @@ const kmArea = (r) => { let a = 0; for (let i = 0, k = r.length - 1; i < r.lengt
 // Kwangchowan's land border on OpenHistoricalMap cuts across its north-east corner; kwangchowan.json has one traced from
 // French maps of 1908 and 1933 (see its source note), with OpenHistoricalMap's sea border.
 const KW = JSON.parse(fs.readFileSync(path.join(HERE, 'kwangchowan.json'), 'utf8'));
-for (const x of ohm.f) { if (x.k === 'Kwangchowan') { x.r = KW.r; x.relation = 'traced'; } const rs = clipToLand(x.r); u.push({ id: x.k, name: x.k, src: x.k === 'Kwangchowan' ? 'kwmaps' : 'ohm', relation: x.relation });
+// Ifni on OpenHistoricalMap comes from a small overview map; ifni.json is traced from a 1954 US Army 1:250,000 sheet.
+const IF = JSON.parse(fs.readFileSync(path.join(HERE, 'ifni.json'), 'utf8'));
+const TRACED = { Kwangchowan: [KW, 'kwmaps'], Ifni: [IF, 'ams'] };
+for (const x of ohm.f) { if (TRACED[x.k]) { x.r = TRACED[x.k][0].r; x.relation = 'traced'; } const rs = clipToLand(x.r); u.push({ id: x.k, name: x.k, src: TRACED[x.k] ? TRACED[x.k][1] : 'ohm', relation: x.relation });
   f.push({ k: x.k, r: rs.map(encode).filter(Boolean) });
   console.log(x.k, 'OHM', Math.round(x.r.reduce((s, r) => s + kmArea(r), 0)), 'km², on land', Math.round(rs.reduce((s, r) => s + kmArea(r), 0)), 'km² in', rs.length, 'pieces'); }
 fs.writeFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'enclaves.json'), JSON.stringify({ q: Q, u, f }));

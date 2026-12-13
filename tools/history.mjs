@@ -1003,9 +1003,9 @@ const leased = {
   1900: { add: { Kiautschou: lease({ ...KIAU, status: 'Leased to Germany', note: 'A naval base and port leased by China to Germany in 1898. Japan took it in 1914.' }), Weihaiwei: WEIHAI, Kwangchowan: KWANG, 'Walvis Bay': WALVIS('Cape Colony') } },
   1914: { add: { Kiautschou: lease({ ...KIAU, status: 'Leased to Germany', note: 'A naval base and port leased by China to Germany in 1898. Japan took it in November 1914.' }), Weihaiwei: WEIHAI, Kwangchowan: KWANG, 'Walvis Bay': WALVIS('Union of South Africa') } },
   1920: { add: { Kiautschou: lease({ ...KIAU, status: 'Occupied by Japan', note: 'The German leased territory, taken by Japan in 1914 and kept at the 1919 peace conference; Japan returned it to China in December 1922.' }), Weihaiwei: WEIHAI, Kwangchowan: KWANG, 'Walvis Bay': WALVIS('Union of South Africa') } },
-  1938: { add: { Kwangchowan: KWANG, Ifni: IFNI('Spanish territory', 'A coastal enclave ceded to Spain in 1860 but only occupied in 1934. It was returned to Morocco in 1969.') } },
-  1946: { add: { Ifni: IFNI('Spanish territory', 'A coastal enclave ceded to Spain in 1860 but only occupied in 1934. It was returned to Morocco in 1969.') } },
-  1960: { add: { Ifni: IFNI('Spanish province', 'A coastal enclave ceded to Spain in 1860 and occupied in 1934. After the Ifni War of 1957 and 1958 Spain held only Sidi Ifni and its surroundings, although the whole territory, shown here, stayed a Spanish province until it was returned to Morocco in 1969.') } },
+  1938: { add: { Kwangchowan: KWANG, Ifni: IFNI('Spanish territory', 'A coastal enclave ceded to Spain in 1860 but only occupied in 1934. Its border was set by a Franco-Spanish treaty of 1912. It was returned to Morocco in 1969.') } },
+  1946: { add: { Ifni: IFNI('Spanish territory', 'A coastal enclave ceded to Spain in 1860 but only occupied in 1934. Its border was set by a Franco-Spanish treaty of 1912. It was returned to Morocco in 1969.') } },
+  1960: { add: { Ifni: IFNI('Spanish province', 'A coastal enclave ceded to Spain in 1860 and occupied in 1934; its border was set by a Franco-Spanish treaty of 1912. After the Ifni War of 1957 and 1958 Spain held only Sidi Ifni and its surroundings, although the whole territory, shown here, stayed a Spanish province until it was returned to Morocco in 1969.') } },
   1990: { add: { 'Walvis Bay': WALVIS('South Africa') } },
 };
 for (const [y, v] of Object.entries(leased)) {
