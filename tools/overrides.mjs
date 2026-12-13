@@ -225,5 +225,7 @@ export const shapeFix = {
   TON: { insert: [[-175.22, -21.13, -175.22, -21.14, -175.18, -21.13]] }, // Nuku'alofa
   WSM: { insert: [[-171.79, -13.82, -171.65, -13.87, -171.75, -13.83]] }, // Apia
   'd:falklands': { insert: [[-36.5, -54.28, -36.5, -54.29, -36.48, -54.28]] }, // the same notch on the disputed-area outline over South Georgia
+  FRA: { insert: [[45.22, -12.78, 45.2, -12.81, 45.24, -12.77]] }, // Mamoudzou, Mayotte
+  'd:mayotte': { insert: [[45.22, -12.78, 45.2, -12.81, 45.24, -12.77]] }, // the same notch on the disputed-area outline
   GIB: { move: GIB_BORDER }, ESP: { move: GIB_BORDER }, 'd:gibraltar': { move: GIB_BORDER },
 };

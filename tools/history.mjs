@@ -852,3 +852,24 @@ for (const y of ['1960', '1975']) ((eraFix[y] ||= {}).add ||= {}).Mayotte = { ..
 // Boers besieged in 1899–1900); one shared border point moved so the town is on the Cape side
 const MAFEKING = [[25.64, -25.89, 25.67, -25.85]];
 for (const u of ['Cape Colony', 'South African Republic (Transvaal)']) ((eraFix['1900'].move ||= {})[u]) = [...(eraFix['1900'].move[u] || []), ...MAFEKING];
+
+// The Comoros. Sultanates ruled the four islands (Ndzuwani/Anjouan under one sultan, Ngazidja/Grande Comore split among
+// up to 12, plus Mwali/Mohéli and Maore/Mayotte). France bought Mayotte in 1841 and made the other three protectorates
+// in 1886; all four joined the colony of Madagascar in 1908-1912 (Wikipedia, History of the Comoros and Mayotte).
+// The old maps' outlines of the islands are rough (Mohéli mostly missing), so all four are drawn from today's coastline.
+const COMORO_BOX = [43, -13.2, 45.5, -11.2], MAYOTTE_BOX = [44.9, -13.1, 45.4, -12.5], THREE = [43, -12.6, 44.8, -11.2];
+const NOW_COMOROS = { from: 'now', parts: [{ unit: 'COM' }, { unit: 'FRA', box: MAYOTTE_BOX }] };
+const COMORO_NOTE = 'Several sultanates ruled the four islands: Anjouan usually under one sultan, Grande Comore split among as many as twelve small kingdoms, and Mohéli and Mayotte with sultans of their own.';
+// 1715: Cliopatria put the islands in French India, but France held nothing there until 1841
+((eraFix['1715'] ||= {}).split ||= {})['Comoro sultanates'] = { unit: 'French India', box: COMORO_BOX, ...NOW_COMOROS, src: 'islands', note: COMORO_NOTE, label: [43.9, -12.1] };
+// 1815: the islands are shown only as the Comorian people's lands
+((eraFix['1815'] ||= {}).split ||= {})['Comoro sultanates'] = { unit: 'Comorians', box: COMORO_BOX, ...NOW_COMOROS, src: 'islands', wiki: 'History_of_the_Comoros', note: COMORO_NOTE, label: [43.9, -12.1] };
+// 1880: Mayotte was French; the other three islands were still sultanates
+((eraFix['1880'] ||= {}).split ||= {}).Mayotte = { unit: 'Comorians', box: MAYOTTE_BOX, from: 'now', parts: [{ unit: 'FRA', box: MAYOTTE_BOX }], label: [45.14, -12.82], kind: 'dep', status: 'Colony of France (bought from its ruler in 1841)', src: 'islands', wiki: 'Mayotte' };
+eraFix['1880'].split['Comoro sultanates'] = { unit: 'Comorians', box: THREE, from: 'now', parts: [{ unit: 'COM' }], label: [43.6, -11.9], src: 'islands', wiki: 'History_of_the_Comoros', note: COMORO_NOTE.replace(' and Mohéli and Mayotte with sultans of their own.', ' and Mohéli with a sultan of its own. France already held Mayotte.') };
+// 1900: CShapes leaves all four islands out; outlines from today's map
+((eraFix['1900'] ||= {}).add ||= {}).Mayotte = { ...MAYOTTE, kind: 'dep', status: 'Colony of France', capital: 'Dzaoudzi', label: [45.14, -12.82], today: [['FRA', 1]], region: 'Africa', quiz: true, wiki: 'Mayotte',
+  note: 'France bought Mayotte in 1841. From 1886 the colony also oversaw French protectorates over the other Comoro islands.' };
+eraFix['1900'].add['Comoro protectorates'] = { from: 'now', parts: [{ unit: 'COM' }], kind: 'dep', status: 'Protectorates of France (each island kept its sultan)', label: [43.6, -11.9], today: [['COM', 1]], region: 'Africa', quiz: true,
+  wiki: 'History_of_the_Comoros', aliases: ['comoros', 'comoro islands', 'grande comore', 'anjouan', 'moheli', 'mohéli'],
+  note: 'Grande Comore, Anjouan and Mohéli became French protectorates in 1886. France annexed them in 1908-1912, joining them to the colony of Madagascar.' };

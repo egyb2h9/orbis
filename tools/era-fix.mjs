@@ -13,6 +13,8 @@
 //          a small notch that puts a coastal capital on land (the 0.01° outline can leave it just offshore)
 //   add and fill also take from: 'now' (today's map, data/shapes.json; unit is then a country code, as 'FRA'), and add takes
 //   into, like fill
+//   split: { name: { unit, box, from?, parts?, ...fields } } – the rings of unit centred inside box become a unit of their own;
+//          with from and parts (as in add) they are replaced by those outlines. A unit left with no rings is removed.
 //   set:   { name: { name, ruler, status, note, kind, quiz, aliases } } – a ruler gives "Ruled by <ruler>"; ruler '' makes it independent
 // A unit is chosen by its name, or by "name@ISO" (the present-day country holding most of its land) when two share a name.
 import fs from 'fs';
@@ -167,6 +169,24 @@ export function applyEraFix(key, units, feats, problems = []) {
     b.span = +Math.max(b.span, gcDist(b.label, a.label) + a.span).toFixed(2); b.area = tot;
     units.splice(units.indexOf(a), 1);
   }
+  for (const [name, v] of Object.entries(fx.split || {})) {
+    if (units.some((u) => u.name === name)) continue; // done on an earlier run
+    const su = pick(v.unit); if (!su) { problems.push(`${key} eraFix split ${name}: no ${v.unit}`); continue; }
+    const { unit, box, from, parts, ...rest } = v, inBox = (r) => { const c = mean(dec(r)); return c[0] > box[0] && c[1] > box[1] && c[0] < box[2] && c[1] < box[3]; };
+    let rings = feats.filter((f) => f.k === su.id).flatMap((f) => f.r.filter(inBox)); if (!rings.length) { problems.push(`${key} eraFix split ${name}: nothing in the box`); continue; }
+    for (const f of feats) if (f.k === su.id) f.r = f.r.filter((r) => !inBox(r));
+    for (let i = feats.length - 1; i >= 0; i--) if (feats[i].k === su.id && !feats[i].r.length) feats.splice(i, 1);
+    if (parts) { const src = loadMap(from); rings = [];
+      for (const p of parts) { const pu = src.u.find((u) => u.name === p.unit); if (!pu) { problems.push(`${key} eraFix split ${name}: no ${p.unit} in ${from}`); continue; }
+        for (const f of src.f) if (f.k === pu.id) for (const r of f.r) { const c = mean(dec(r)); if (!p.box || (c[0] > p.box[0] && c[1] > p.box[1] && c[0] < p.box[2] && c[1] < p.box[3])) rings.push(r); } } }
+    const pts = rings.map(dec), km2 = pts.reduce((s, p) => s + ringKm2(p), 0), label = v.label || mean(pts.flat()), id = key + '.split' + units.length;
+    const rest0 = feats.filter((f) => f.k === su.id).flatMap((f) => f.r.map(dec)); su.area = Math.round(rest0.reduce((s, p) => s + ringKm2(p), 0));
+    su.today = todayOf(rest0, su.area, su.today).map(([k, s]) => [k, +s.toFixed(3)]).filter(([, s]) => s >= 0.001).sort((p, q) => q[1] - p[1]);
+    feats.push({ k: id, r: rings });
+    if (!feats.some((f) => f.k === su.id)) units.splice(units.indexOf(su), 1);
+    units.push({ ...su, id, kind: 'state', status: '', ruler: '', note: '', aliases: [], quiz: false, life: undefined, filled: undefined, borrowed: undefined, wiki: name.replace(/ /g, '_'), ...rest, name, label,
+      area: Math.round(km2), span: +Math.max(...pts.flat().map((q) => gcDist(label, q))).toFixed(2), today: todayOf(pts, km2, su.today).map(([k, s]) => [k, +s.toFixed(3)]).filter(([, s]) => s >= 0.001) });
+  }
   for (const sel of new Set([...Object.keys(fx.move || {}), ...Object.keys(fx.insert || {})])) {
     const u = pick(sel); if (!u) { problems.push(`${key} eraFix move/insert: not found: ${sel}`); continue; }
     const moves = (fx.move || {})[sel] || [], inserts = (fx.insert || {})[sel] || [], ok = { move: moves.map(() => false), insert: inserts.map(() => false) };
@@ -180,7 +200,9 @@ export function applyEraFix(key, units, feats, problems = []) {
     if (v.name) u.name = v.name;
     if (v.ruler !== undefined) { u.ruler = v.ruler; u.kind = v.ruler ? 'dep' : 'state'; u.status = v.ruler ? `Ruled by ${v.ruler}` : ''; }
     if (v.status !== undefined) { u.status = v.status; if (v.status && u.kind === 'state') u.kind = 'dep'; }
-    if (v.kind) u.kind = v.kind;
+    if (v.kind) { u.kind = v.kind; if (v.kind !== 'people') for (const f of feats) if (f.k === u.id) delete f.p; }
+    if (v.src) u.src = v.src;
+    if (v.life !== undefined) u.life = v.life;
     if (v.note !== undefined) u.note = v.note;
     if (v.quiz !== undefined) u.quiz = v.quiz;
     if (u.kind === 'people') { u.quiz = false; u.status = ''; u.ruler = ''; for (const f of feats) if (f.k === u.id) f.p = 1; }
