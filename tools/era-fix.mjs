@@ -17,7 +17,7 @@
 //          with from and parts (as in add) they are replaced by those outlines; with into they join that existing unit.
 //          A unit left with no rings is removed.
 //   front: [names] – their outlines go first, so a click inside an enclave finds it rather than the state drawn around it
-//   set:   { name: { name, ruler, status, note, kind, quiz, aliases, label, region, src, life, recount } } – a ruler gives "Ruled by <ruler>"; ruler '' makes it independent
+//   set:   { name: { name, ruler, status, note, kind, quiz, aliases, label, region, src, life, recount, area } } – a ruler gives "Ruled by <ruler>"; ruler '' makes it independent
 // A unit is chosen by its name, or by "name@ISO" (the present-day country holding most of its land) when two share a name.
 import fs from 'fs';
 import path from 'path';
@@ -219,6 +219,7 @@ export function applyEraFix(key, units, feats, problems = []) {
       u.today = todayOf(pts, km2, u.today).map(([k, s]) => [k, +s.toFixed(3)]).filter(([, s]) => s >= 0.001).sort((p, q) => q[1] - p[1]);
       u.span = +Math.max(...pts.flat().map((q) => gcDist(u.label, q))).toFixed(2);
     }
+    if (v.area) u.area = v.area; // a sourced figure where the outline is known to be short
     if (v.note !== undefined) u.note = v.note;
     if (v.quiz !== undefined) u.quiz = v.quiz;
     if (u.kind === 'people') { u.quiz = false; u.status = ''; u.ruler = ''; for (const f of feats) if (f.k === u.id) f.p = 1; }

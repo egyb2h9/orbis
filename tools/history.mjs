@@ -976,3 +976,38 @@ fixMore('1880', { add: {
   'Ceuta and Melilla': SPAIN_PLAZAS,
   Aden: { from: 'enclaves', parts: [{ unit: 'Aden' }], into: 'British Raj', today: [['YEM', 1]] },
 }, front: ['Portuguese India', 'French India', 'Macau', 'Gibraltar', 'Spain'] });
+
+// Leased territories and exclaves, outlines from OpenHistoricalMap (public domain; ohm-enclaves.json) cut to today's
+// coastline by enclaves-build.mjs. Checked on Wikipedia (British Weihaiwei, Kiautschou Bay Leased Territory, Guangzhouwan,
+// Walvis Bay, Ifni, Ifni War):
+// - Kiautschou: leased to Germany 6 March 1898; taken by Japan 7 November 1914; returned to China 10 December 1922. 552 km².
+// - Weihaiwei: leased to the United Kingdom 1898 to 1 October 1930; capital Port Edward. 750 km².
+// - Kwangchowan: leased to France 1898 to 1945 (Japanese from February 1943); capital Fort-Bayard. 1,300 km² of land.
+// - Walvis Bay: annexed by the Cape Colony in 1884, part of the Union of South Africa from 1910; run as part of
+//   South West Africa from 1922 to 1977, then part of South Africa again until 1 March 1994. 1,124 km².
+// - Ifni: ceded to Spain in 1860 but not occupied until 1934; a Spanish province from 1958; returned to Morocco 30 June 1969.
+const lease = (o) => ({ from: 'enclaves', kind: 'dep', region: 'Asia', quiz: true, today: [['CHN', 1]], ...o });
+const KIAU = { parts: [{ unit: 'Kiautschou' }], capital: 'Tsingtao (Qingdao)', label: [120.3, 36.15], wiki: 'Kiautschou_Bay_Leased_Territory', aliases: ['Kiaochow', 'Jiaozhou Bay', 'Tsingtao', 'Qingdao'] };
+const WEIHAI = lease({ parts: [{ unit: 'Weihaiwei' }], status: 'Leased to the United Kingdom', capital: 'Port Edward', label: [122.1, 37.45], wiki: 'British_Weihaiwei', aliases: ['Wei-hai-wei', 'Weihai'],
+  note: 'A naval base leased by China to Britain in 1898, returned in 1930.' });
+const KWANG = lease({ parts: [{ unit: 'Kwangchowan' }], status: 'Leased to France', capital: 'Fort-Bayard', label: [110.36, 21.22], wiki: 'Guangzhouwan', aliases: ['Guangzhouwan', 'Kouang-Tchéou-Wan', 'Fort-Bayard'],
+  note: 'Leased by China to France in 1898 and governed from French Indochina; returned to China in 1945. Its land area was about 1,300 km²; the outline here, from OpenHistoricalMap cut to today\'s coastline, covers only about 980 km², so its inland border may be drawn too tight.' });
+const IFNI = (status, note) => ({ from: 'enclaves', parts: [{ unit: 'Ifni' }], kind: 'dep', status, capital: 'Sidi Ifni', label: [-10.05, 29.35], region: 'Africa', quiz: true, today: [['MAR', 1]], wiki: 'Ifni', aliases: ['Sidi Ifni'], note });
+const WALVIS = (into) => ({ from: 'enclaves', parts: [{ unit: 'Walvis Bay' }], into, today: [['NAM', 1]] });
+// Basutoland (Lesotho) is drawn under South Africa on the CShapes maps from 1914, so a click inside it found South Africa:
+// it goes first, ahead of South Africa (which goes first itself where Walvis Bay joins it).
+const BASUTO = { 1914: 'Basutoland', 1920: 'Basutoland', 1938: 'Basutoland', 1946: 'Basutoland', 1960: 'Basutoland', 1975: 'Lesotho', 1990: 'Lesotho' };
+const leased = {
+  1900: { add: { Kiautschou: lease({ ...KIAU, status: 'Leased to Germany', note: 'A naval base and port leased by China to Germany in 1898. Japan took it in 1914.' }), Weihaiwei: WEIHAI, Kwangchowan: KWANG, 'Walvis Bay': WALVIS('Cape Colony') } },
+  1914: { add: { Kiautschou: lease({ ...KIAU, status: 'Leased to Germany', note: 'A naval base and port leased by China to Germany in 1898. Japan took it in November 1914.' }), Weihaiwei: WEIHAI, Kwangchowan: KWANG, 'Walvis Bay': WALVIS('Union of South Africa') } },
+  1920: { add: { Kiautschou: lease({ ...KIAU, status: 'Occupied by Japan', note: 'The German leased territory, taken by Japan in 1914 and kept at the 1919 peace conference; Japan returned it to China in December 1922.' }), Weihaiwei: WEIHAI, Kwangchowan: KWANG, 'Walvis Bay': WALVIS('Union of South Africa') } },
+  1938: { add: { Kwangchowan: KWANG, Ifni: IFNI('Spanish territory', 'A coastal enclave ceded to Spain in 1860 but only occupied in 1934. It was returned to Morocco in 1969.') } },
+  1946: { add: { Ifni: IFNI('Spanish territory', 'A coastal enclave ceded to Spain in 1860 but only occupied in 1934. It was returned to Morocco in 1969.') } },
+  1960: { add: { Ifni: IFNI('Spanish province', 'A coastal enclave ceded to Spain in 1860 and occupied in 1934. After the Ifni War of 1957 and 1958 Spain held only Sidi Ifni and its surroundings, although the whole territory, shown here, stayed a Spanish province until it was returned to Morocco in 1969.') } },
+  1990: { add: { 'Walvis Bay': WALVIS('South Africa') } },
+};
+for (const [y, v] of Object.entries(leased)) {
+  const set = {}; if (v.add.Kwangchowan) set.Kwangchowan = { area: 1300 };
+  fixMore(y, { add: v.add, set, front: [...(BASUTO[y] ? [BASUTO[y]] : []), ...Object.entries(v.add).map(([n, a]) => a.into || n)] });
+}
+fixMore('1975', { front: [BASUTO['1975']] });
