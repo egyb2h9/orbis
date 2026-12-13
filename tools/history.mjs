@@ -623,6 +623,17 @@ const TONGA = 'Tuʻi Tonga Empire'; // drawn over Fiji (83%) rather than Tonga (
 export const eraFix = {
   1880: {
     drop: ['Saint Barthelemy'], // drawn on Sint Maarten
+    // the source leaves Australia and the Philippines blank; their 1900 outlines (CShapes) fit 1880, as the colonies' borders were unchanged
+    add: {
+      'New South Wales': { from: '1900', parts: [{ unit: 'New South Wales' }], kind: 'dep', ruler: UK, status: 'Ruled by the United Kingdom', quiz: false, wiki: 'New_South_Wales' },
+      'Victoria': { from: '1900', parts: [{ unit: 'Victoria' }], kind: 'dep', ruler: UK, status: 'Ruled by the United Kingdom', quiz: false, wiki: 'Victoria' },
+      'Queensland': { from: '1900', parts: [{ unit: 'Queensland' }], kind: 'dep', ruler: UK, status: 'Ruled by the United Kingdom', quiz: false, wiki: 'Queensland' },
+      'South Australia': { from: '1900', parts: [{ unit: 'South Australia' }], kind: 'dep', ruler: UK, status: 'Ruled by the United Kingdom', quiz: false, wiki: 'South_Australia' },
+      'Western Australia': { from: '1900', parts: [{ unit: 'Western Australia' }], kind: 'dep', ruler: UK, status: 'Ruled by the United Kingdom', quiz: false, wiki: 'Western_Australia' },
+      'Tasmania': { from: '1900', parts: [{ unit: 'Tasmania' }], kind: 'dep', ruler: UK, status: 'Ruled by the United Kingdom', quiz: false, wiki: 'Tasmania' },
+      Philippines: { from: '1900', parts: [{ unit: 'Philippines' }], kind: 'dep', ruler: 'Spain', status: 'Ruled by Spain', quiz: false, aliases: ['Spanish East Indies'], note: 'Spain ruled the islands from Manila. The Muslim sultanates of Mindanao and Sulu stayed largely outside its control; Sulu accepted Spanish protection in 1878.' },
+    },
+    fill: { 'Balinese kingdoms': { from: '1600', unit: 'Balinese Kingdom', aliases: ['Bali'], wiki: 'Bali', note: 'Bali was divided among several Hindu kingdoms, such as Klungkung, Badung and Tabanan. The Dutch conquered the last of them between 1906 and 1908.' } },
     merge: { Barotse: 'Lozi', 'American Samoa': 'Samoa' }, // the same kingdom; Tutuila became American only in 1900
     set: {
       Lozi: { name: 'Lozi Kingdom (Barotseland)', aliases: ['Lozi', 'Barotse', 'Barotseland', 'Lozi Kingdom'] },
@@ -651,6 +662,7 @@ export const eraFix = {
       Malaya: { name: 'Malay states', aliases: ['Malaya'], note: 'Malay sultanates, several with British "residents" since 1874, and on Borneo, Sarawak (ruled by a British family of rajas) and North Borneo. Britain held the Straits Settlements.' },
       'French Indochina': { name: 'French Cochinchina and Cambodia', aliases: ['French Indochina', 'Cochinchina', 'Cambodia'], note: 'France ruled Cochinchina as a colony and Cambodia as a protectorate. French Indochina was formed from them and other lands in 1887.' },
       Canada: { note: 'A self-governing dominion of the British Empire since 1867.' },
+      'South Australia': { note: 'Including the Northern Territory, which South Australia ran from 1863 to 1911.' },
       'United States Virgin Islands': { name: 'Danish West Indies', ruler: 'Denmark', note: 'Sold to the United States in 1917.' },
       'Antigua and Barbuda': { ruler: UK }, Dominica: { ruler: UK }, Montserrat: { ruler: UK }, Anguilla: { ruler: UK }, 'Saint Kitts and Nevis': { ruler: UK }, Malta: { ruler: UK },
       Guadeloupe: { ruler: 'France' }, 'Saint Martin': { ruler: 'France' }, 'Netherlands Antilles': { ruler: 'the Netherlands' },
@@ -659,7 +671,29 @@ export const eraFix = {
   1815: {
     // the Great Lakes kingdoms are each drawn one place along (Nkore where Rwanda was, and so on); Oyo is drawn over Ghana and Togo
     drop: ['Rwanda', 'Burundi', 'Nkore', 'Bunyoro', 'Kazembe', 'Oyo', 'Spanish Guinea', 'Dutch East Indies@ZAF', 'Saint Barthelemy', 'Hong Kong', TONGA],
-    merge: { 'Cochin China': 'Annam', Arakan: 'Burma', Cuxhaven: 'Hamburg' }, // both part of those states by 1815 (Arakan since 1784)
+    merge: { 'Cochin China': 'Annam', Arakan: 'Burma', Cuxhaven: 'Hamburg' },
+    // states the source leaves out or covers only with peoples: cut from earlier outlines (Cliopatria), keeping land with no other state;
+    // they may lie over the peoples layer. Order matters: each fill sees the ones before it.
+    fill: {
+      'Khanate of Khiva': { from: '1715', unit: 'Khanate of Khiva', people: true, aliases: ['Khiva', 'Khwarazm'], wiki: 'Khanate_of_Khiva', note: 'An Uzbek khanate on the lower Amu Darya, ruled from Khiva. The outline comes from the 1715 map.' },
+      'Emirate of Bukhara': { from: '1715', unit: 'Khanate of Bukhara', people: true, aliases: ['Bukhara', 'Khanate of Bukhara'], wiki: 'Emirate_of_Bukhara', note: 'Ruled from Bukhara by the Manghit emirs since 1785. The outline comes from the 1715 map; by 1815 Bukhara had lost Balkh and the lands south of the Amu Darya to the Afghans.' },
+      'Khanate of Kokand': { from: '1715', unit: 'Khanate of Kokand', people: true, aliases: ['Kokand'], wiki: 'Khanate_of_Kokand', note: 'Ruled from Kokand, in the Fergana valley. The outline comes from the 1715 map; by 1815 Kokand was larger, having taken Tashkent in 1809.' },
+      'Sultanate of Darfur': { from: '1715', unit: 'Sultanate of Darfur', people: true, aliases: ['Darfur'], wiki: 'Sultanate_of_Darfur', note: 'The Fur sultanate, ruled from El Fasher. The outline comes from the 1715 map, with Kordofan, which Darfur took from the Funj in 1785.' },
+      Kordofan: { from: '1715', unit: 'Funj Sultanate', box: [27, 8, 32.3, 17], into: 'Sultanate of Darfur', people: true },
+      'Funj Sultanate': { from: '1715', unit: 'Funj Sultanate', people: true, box: [32.3, 8, 40, 20], aliases: ['Sennar', 'Sultanate of Sennar'], wiki: 'Funj_Sultanate', note: 'The sultanate of Sennar on the Blue Nile. By 1815 its sultans were puppets of their Hamaj regents, and real power reached little beyond the Gezira; Egypt conquered it in 1821. The outline comes from the 1715 map.' },
+      'Wadai Sultanate': { from: '1715', unit: 'Wadai Empire', people: true, aliases: ['Wadai', 'Wadai Empire'], wiki: 'Wadai_Sultanate', note: 'Ruled from Wara, east of Lake Chad. The outline comes from the 1715 map.' },
+      'Sultanate of Sulu': { from: '1600', unit: 'Sultanate of Sulu', people: true, aliases: ['Sulu'], wiki: 'Sultanate_of_Sulu', note: 'The outline comes from the 1600 map.' },
+      'Sultanate of Maguindanao': { from: '1600', unit: 'Sultanate of Maguindanao', people: true, aliases: ['Maguindanao'], wiki: 'Sultanate_of_Maguindanao', note: 'A sultanate in western Mindanao, outside Spanish rule. The outline comes from the 1600 map.' },
+      Philippines: { from: '1900', unit: 'Philippines', label: [121.0, 15.5], kind: 'dep', ruler: 'Spain', status: 'Ruled by Spain', aliases: ['Spanish East Indies'], wiki: 'Captaincy_General_of_the_Philippines', note: 'Spain ruled the islands from Manila, as part of the Viceroyalty of New Spain until 1821. The outline is the 1900 one, less the sultanates of Mindanao and Sulu.' },
+      'Sultanate of Aceh': { from: '1600', unit: 'Sultanate of Aceh', people: true, aliases: ['Aceh'], wiki: 'Aceh_Sultanate', note: 'Ruled from Banda Aceh, at the northern tip of Sumatra. The outline comes from the 1600 map.' },
+      'Palembang Sultanate': { from: '1492', unit: 'Sultanate of Palembang', people: true, aliases: ['Palembang', 'Sultanate of Palembang'], wiki: 'Palembang_Sultanate', note: 'In southern Sumatra. Britain held it during its occupation of 1812 to 1816, and the Dutch abolished it in 1823. The outline comes from the 1492 map.' },
+      'Sultanate of Jambi': { from: '1715', unit: 'Sultanate of Jambi', people: true, aliases: ['Jambi'], wiki: 'Jambi_Sultanate', note: 'The outline comes from the 1715 map.' },
+      'Sultanate of Banjar': { from: '1600', unit: 'Sultanate of Banjar', people: true, aliases: ['Banjar', 'Banjarmasin'], wiki: 'Banjar_Sultanate', note: 'In southern Borneo. The outline comes from the 1600 map.' },
+      'Sultanate of Sambas': { from: '1715', unit: 'Sultanate of Sambas', people: true, aliases: ['Sambas'], wiki: 'Sambas_Sultanate', note: 'In western Borneo. The outline comes from the 1715 map.' },
+      'Sultanate of Sukadana': { from: '1715', unit: 'Sultanate of Sukadana', people: true, aliases: ['Sukadana'], wiki: 'Sukadana_Sultanate', note: 'In western Borneo. The outline comes from the 1715 map.' },
+      'Balinese kingdoms': { from: '1600', unit: 'Balinese Kingdom', people: true, aliases: ['Bali'], wiki: 'Bali', note: 'Bali was divided among several Hindu kingdoms, such as Klungkung, Badung and Tabanan. The outline comes from the 1600 map.' },
+      'Sultanate of Bima': { from: '1715', unit: 'Sultanate of Bima', people: true, aliases: ['Bima'], wiki: 'Bima_Sultanate', note: 'On Sumbawa; the eruption of nearby Mount Tambora in April 1815 devastated it. The outline comes from the 1715 map.' },
+    }, // both part of those states by 1815 (Arakan since 1784)
     set: {
       'United Provinces of the Río de la Plata': { ruler: '', note: 'Self-governing since the May Revolution of 1810. It declared independence from Spain in July 1816.' },
       Canada: { name: 'British North America', ruler: UK, aliases: ['Canada'], note: 'Britain\'s colonies of Upper and Lower Canada, Nova Scotia, New Brunswick and Newfoundland, with the vast lands of the Hudson\'s Bay Company. In the far north Britain\'s claim was still vague.' },
@@ -679,7 +713,9 @@ export const eraFix = {
       Zanzibar: { ruler: 'Oman', note: 'Zanzibar and other coastal towns under the Sultan of Oman (Mombasa held out until 1837). Zanzibar became a separate sultanate in 1856. The outline reaches far inland, where Oman had no control.' },
       Zulu: { note: 'The Zulu kingdom was built from 1816 onwards; around 1815 the Mthethwa confederacy led this area.' },
       Congo: { name: 'Kingdom of Kongo', aliases: ['Kongo', 'Congo'] },
-      Modena: { ruler: '' }, Parma: { ruler: '' }, Wetzlar: { status: 'Part of Prussia from 1815' }, Pontremoli: { status: 'Part of the Grand Duchy of Tuscany' }, Fivizzano: { status: 'Part of the Grand Duchy of Tuscany' },
+      Modena: { ruler: '' }, Parma: { ruler: '' },
+      'central Asian khanates': { name: 'Kazakh Khanate', aliases: ['Kazakh hordes', 'central Asian khanates'], wiki: 'Kazakh_Khanate', note: 'By 1815 the Kazakhs were split into three hordes (zhuz). The Middle Horde, here, had accepted Russian overlordship in name, and Kokand was taking over the Senior Horde in the south. The source map labels this area \"central Asian khanates\".' },
+      'Turkmen tribes': { name: 'Turkmen and Kazakh peoples', note: 'The source map covers all of western Central Asia with one label, \"Turkmen tribes\". Turkmen lived in the south and Kazakhs of the Junior Horde in the north. The Khanates of Khiva, Bukhara and Kokand are drawn over it from the 1715 map.' }, Wetzlar: { status: 'Part of Prussia from 1815' }, Pontremoli: { status: 'Part of the Grand Duchy of Tuscany' }, Fivizzano: { status: 'Part of the Grand Duchy of Tuscany' },
       Schleswig: { status: 'Duchy ruled by the King of Denmark' }, Holstein: { status: 'Duchy ruled by the King of Denmark, in the German Confederation' },
       Luxembourg: { status: 'Grand duchy ruled by the King of the Netherlands' },
       'New South Wales': { note: 'Britain then claimed only eastern Australia, and the west from 1829. Aboriginal nations held almost all of the land.' },

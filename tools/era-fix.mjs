@@ -43,8 +43,8 @@ function dp(pts, tol) { // Douglas-Peucker on an open line
   return m > tol ? [...dp(pts.slice(0, mi + 1), tol).slice(0, -1), ...dp(pts.slice(mi), tol)] : [a, b];
 }
 // cells of a grid that are inside the source outline and blank on this map, traced into outer rings
-function blankPart(srcRings, box, feats, res = 0.05) {
-  const S = boxed(srcRings), T = boxed(feats.flatMap((f) => f.r.map(dec)));
+function blankPart(srcRings, box, feats, overPeople, res = 0.05) {
+  const S = boxed(srcRings), T = boxed(feats.filter((f) => !(overPeople && f.p)).flatMap((f) => f.r.map(dec)));
   let x0 = Math.min(...S.map((b) => b.x0)), x1 = Math.max(...S.map((b) => b.x1)), y0 = Math.min(...S.map((b) => b.y0)), y1 = Math.max(...S.map((b) => b.y1));
   if (box) { x0 = Math.max(x0, box[0]); y0 = Math.max(y0, box[1]); x1 = Math.min(x1, box[2]); y1 = Math.min(y1, box[3]); }
   const W = Math.ceil((x1 - x0) / res), H = Math.ceil((y1 - y0) / res), on = new Uint8Array(W * H); let km2 = 0;
@@ -79,28 +79,28 @@ export function applyEraFix(key, units, feats, problems = []) {
   for (const sel of fx.drop || []) { const u = pick(sel); if (u) remove(u); }
   for (const [name, v] of Object.entries(fx.add || {})) {
     if (units.some((u) => u.name === name && u.borrowed)) continue;
-    const src = JSON.parse(fs.readFileSync(path.join(ERAS, v.from + '.json'), 'utf8')), rings = []; let from0 = '';
+    const src = JSON.parse(fs.readFileSync(path.join(ERAS, v.from + '.json'), 'utf8')), rings = []; let from0 = '', first = null;
     for (const p of v.parts) {
-      const su = src.u.find((u) => u.name === p.unit); from0 = from0 || (su && su.src); if (!su) { problems.push(`${key} eraFix add ${name}: no ${p.unit} in ${v.from}`); continue; }
+      const su = src.u.find((u) => u.name === p.unit); from0 = from0 || (su && su.src); first = first || su; if (!su) { problems.push(`${key} eraFix add ${name}: no ${p.unit} in ${v.from}`); continue; }
       for (const f of src.f) if (f.k === su.id) for (const r of f.r) { const c = mean(dec(r)); if (!p.box || (c[0] > p.box[0] && c[1] > p.box[1] && c[0] < p.box[2] && c[1] < p.box[3])) rings.push(r); }
     }
     if (!rings.length) continue;
-    const id = key + '.add' + units.length, pts = rings.map(dec), { from, parts, ...rest } = v;
-    const span = Math.max(...pts.flat().map((q) => gcDist(v.label, q)));
+    const id = key + '.add' + units.length, pts = rings.map(dec), { from, parts, ...rest } = v, label = v.label || first.label;
+    const span = Math.max(...pts.flat().map((q) => gcDist(label, q)));
     feats.push({ k: id, r: rings });
-    units.push({ id, kind: 'state', status: '', ruler: '', group: '', note: '', wiki: name.replace(/ /g, '_'), aliases: [], quiz: true, ...rest, name, src: from0, borrowed: v.from, area: Math.round(pts.reduce((s, p) => s + ringKm2(p), 0)), span: +span.toFixed(2) });
+    units.push({ id, kind: 'state', status: '', ruler: '', group: '', note: '', wiki: name.replace(/ /g, '_'), aliases: [], quiz: true, today: first.today, region: first.region, ...rest, label, name, src: from0 === 'cshapes' || !from0 ? 'cshapes' : from0, borrowed: v.from, area: Math.round(pts.reduce((s, p) => s + ringKm2(p), 0)), span: +span.toFixed(2) });
   }
   for (const [name, v] of Object.entries(fx.fill || {})) {
     const tgt = v.into ? units.find((u) => u.name === v.into || u.name === (fx.set || {})[v.into]?.name) : null; // set may already have renamed it
     if (v.into ? !tgt || (tgt.filled || []).includes(name) : units.some((u) => u.name === name && u.borrowed)) { if (v.into && !tgt) problems.push(`${key} eraFix fill: no ${v.into}`); continue; }
     const src = JSON.parse(fs.readFileSync(path.join(ERAS, v.from + '.json'), 'utf8')), su = src.u.find((u) => u.name === v.unit);
     if (!su) { problems.push(`${key} eraFix fill ${name}: no ${v.unit} in ${v.from}`); continue; }
-    const { rings, km2 } = blankPart(src.f.filter((f) => f.k === su.id).flatMap((f) => f.r.map(dec)), v.box, feats);
+    const { rings, km2 } = blankPart(src.f.filter((f) => f.k === su.id).flatMap((f) => f.r.map(dec)), v.box, feats, v.people);
     const enc = rings.map(encode).filter(Boolean); if (!enc.length) { problems.push(`${key} eraFix fill ${name}: nothing blank`); continue; }
     if (tgt) { feats.push({ k: tgt.id, r: enc }); tgt.area = Math.round(tgt.area + km2); (tgt.filled ||= []).push(name); continue; }
-    const id = key + '.fill' + units.length, { from, unit, box, into, ...rest } = v;
+    const id = key + '.fill' + units.length, { from, unit, box, into, people, ...rest } = v, label = v.label || su.label;
     feats.push({ k: id, r: enc });
-    units.push({ id, kind: 'state', status: '', ruler: '', group: '', note: '', wiki: name.replace(/ /g, '_'), aliases: [], quiz: false, ...rest, name, src: su.src, borrowed: v.from, area: Math.round(km2), span: +Math.max(...rings.flat().map((q) => gcDist(v.label, q))).toFixed(2) });
+    units.push({ id, kind: 'state', status: '', ruler: '', group: '', note: '', wiki: name.replace(/ /g, '_'), aliases: [], quiz: false, today: su.today, region: su.region, ...rest, label, name, src: su.src || 'cshapes', borrowed: v.from, area: Math.round(km2), span: +Math.max(...rings.flat().map((q) => gcDist(label, q))).toFixed(2) });
   }
   for (const [from, into] of Object.entries(fx.merge || {})) {
     const a = pick(from), b = pick(into); if (!a) continue; if (!b) { problems.push(`${key} eraFix: merge target not found: ${into}`); continue; }
