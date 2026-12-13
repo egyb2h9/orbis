@@ -15,7 +15,7 @@
 //   into, like fill
 //   split: { name: { unit, box, from?, parts?, ...fields } } – the rings of unit centred inside box become a unit of their own;
 //          with from and parts (as in add) they are replaced by those outlines. A unit left with no rings is removed.
-//   set:   { name: { name, ruler, status, note, kind, quiz, aliases } } – a ruler gives "Ruled by <ruler>"; ruler '' makes it independent
+//   set:   { name: { name, ruler, status, note, kind, quiz, aliases, label, region, src, life, recount } } – a ruler gives "Ruled by <ruler>"; ruler '' makes it independent
 // A unit is chosen by its name, or by "name@ISO" (the present-day country holding most of its land) when two share a name.
 import fs from 'fs';
 import path from 'path';
@@ -203,6 +203,13 @@ export function applyEraFix(key, units, feats, problems = []) {
     if (v.kind) { u.kind = v.kind; if (v.kind !== 'people') for (const f of feats) if (f.k === u.id) delete f.p; }
     if (v.src) u.src = v.src;
     if (v.life !== undefined) u.life = v.life;
+    if (v.label) u.label = v.label;
+    if (v.region) u.region = v.region;
+    if (v.recount) { // area and present-day countries measured again from the outline as it now is
+      const pts = feats.filter((f) => f.k === u.id).flatMap((f) => f.r.map(dec)), km2 = pts.reduce((s, p) => s + ringKm2(p), 0); u.area = Math.round(km2);
+      u.today = todayOf(pts, km2, u.today).map(([k, s]) => [k, +s.toFixed(3)]).filter(([, s]) => s >= 0.001).sort((p, q) => q[1] - p[1]);
+      u.span = +Math.max(...pts.flat().map((q) => gcDist(u.label, q))).toFixed(2);
+    }
     if (v.note !== undefined) u.note = v.note;
     if (v.quiz !== undefined) u.quiz = v.quiz;
     if (u.kind === 'people') { u.quiz = false; u.status = ''; u.ruler = ''; for (const f of feats) if (f.k === u.id) f.p = 1; }

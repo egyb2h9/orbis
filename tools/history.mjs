@@ -873,3 +873,18 @@ eraFix['1880'].split['Comoro sultanates'] = { unit: 'Comorians', box: THREE, fro
 eraFix['1900'].add['Comoro protectorates'] = { from: 'now', parts: [{ unit: 'COM' }], kind: 'dep', status: 'Protectorates of France (each island kept its sultan)', label: [43.6, -11.9], today: [['COM', 1]], region: 'Africa', quiz: true,
   wiki: 'History_of_the_Comoros', aliases: ['comoros', 'comoro islands', 'grande comore', 'anjouan', 'moheli', 'mohéli'],
   note: 'Grande Comore, Anjouan and Mohéli became French protectorates in 1886. France annexed them in 1908-1912, joining them to the colony of Madagascar.' };
+
+// 1715 "French India" (Cliopatria): its label sat on Réunion, which was Île Bourbon, a colony of the French East India
+// Company settled from 1665, not part of French India; its Pondicherry outline missed the town (11.93°N) by 1.5 km; and its
+// Bengal outline lay over the Calcutta area (English from 1690), 10 km south of the French post at Chandernagore (from 1688).
+// Chandernagore is redrawn as a small square around the town (about 10 km²; the enclave was 7.8 km² in 1816).
+// (Wikipedia: Réunion, Pondicherry, Chandannagar)
+((eraFix['1715'].split ||= {}))['Île Bourbon (Réunion)'] = { unit: 'French India', box: [54.5, -22, 56.5, -20.5], from: 'now', parts: [{ unit: 'FRA', box: [55, -21.5, 56, -20.8] }],
+  kind: 'dep', status: 'Ruled by France (the French East India Company)', src: 'islands', wiki: 'Réunion', label: [55.53, -21.13], life: 'French from 1642, settled from 1665',
+  note: 'Called Île Bourbon until 1793. The French East India Company ran it and sent the first settlers in 1665.' };
+((eraFix['1715'].move ||= {}))['French India'] = [
+  [79.81, 11.92, 79.81, 11.95], [79.81, 11.92, 79.81, 11.95], // Pondicherry: the ring's first point is repeated at its end
+  [88.52, 22.79, 88.39, 22.88], [88.49, 22.59, 88.39, 22.85], [88.34, 22.59, 88.36, 22.85], [88.37, 22.79, 88.36, 22.88], [88.37, 22.79, 88.36, 22.88],
+];
+((eraFix['1715'].set ||= {}))['French India'] = { label: [79.82, 11.9], region: 'Asia', recount: true,
+  note: 'The French East India Company\'s trading posts: Pondicherry, its headquarters from 1674 (held by the Dutch from 1693 to 1699), and Chandernagore in Bengal, from 1688. Both are drawn larger than they were.' };
