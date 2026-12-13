@@ -620,7 +620,18 @@ const INCA = 'In 1492 this area was part of the Inca Empire (Tawantinsuyu), whic
 // that the player sees in the facts panel; wrong names and rulers are corrected.
 const UK = 'the United Kingdom';
 const TONGA = 'Tuʻi Tonga Empire'; // drawn over Fiji (83%) rather than Tonga (3%)
+// CShapes' coast, used on every map from 1900 (and borrowed for 1880), puts Darwin's centre (130.84°E, 12.46°S) just offshore;
+// its peninsula really reaches about 12.47°S
+const DARWIN = [[130.85, -12.46, 130.84, -12.47]];
 export const eraFix = {
+  1900: { move: { 'South Australia': DARWIN } },
+  1914: { move: { Australia: DARWIN } },
+  1920: { move: { Australia: DARWIN } },
+  1938: { move: { Australia: DARWIN } },
+  1946: { move: { Australia: DARWIN } },
+  1960: { move: { Australia: DARWIN } },
+  1975: { move: { Australia: DARWIN } },
+  1990: { move: { Australia: DARWIN } },
   1880: {
     drop: ['Saint Barthelemy'], // drawn on Sint Maarten
     // the source leaves Australia and the Philippines blank; their 1900 outlines (CShapes) fit 1880, as the colonies' borders were unchanged
@@ -634,7 +645,7 @@ export const eraFix = {
       Philippines: { from: '1900', parts: [{ unit: 'Philippines' }], kind: 'dep', ruler: 'Spain', status: 'Ruled by Spain', quiz: false, aliases: ['Spanish East Indies'], note: 'Spain ruled the islands from Manila. The Muslim sultanates of Mindanao and Sulu stayed largely outside its control; Sulu accepted Spanish protection in 1878.' },
     },
     // the CShapes coast puts Darwin's centre (130.84°E, 12.46°S) just offshore; its peninsula really reaches about 12.47°S
-    move: { 'South Australia': [[130.85, -12.46, 130.84, -12.47]] },
+    move: { 'South Australia': DARWIN },
     fill: { 'Balinese kingdoms': { from: '1600', unit: 'Balinese Kingdom', aliases: ['Bali'], wiki: 'Bali', note: 'Bali was divided among several Hindu kingdoms, such as Klungkung, Badung and Tabanan. The Dutch conquered the last of them between 1906 and 1908.' } },
     merge: { Barotse: 'Lozi', 'American Samoa': 'Samoa' }, // the same kingdom; Tutuila became American only in 1900
     set: {

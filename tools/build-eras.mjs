@@ -316,7 +316,8 @@ for (const era of eras) {
       unit.quiz = true;
       units.push(unit); feats.push({ k: id, r: enc });
     }
-  } else { buildOld(era, units, feats); applyEraFix(era.key, units, feats, problems); }
+  } else buildOld(era, units, feats);
+  applyEraFix(era.key, units, feats, problems); // hand corrections (history.mjs eraFix), for dated and older maps alike
   // accepted answers
   if (era.src === 'cshapes') for (const u of units) {
     const al = new Set(histAliases[u.name] || []);
