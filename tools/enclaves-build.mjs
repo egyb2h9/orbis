@@ -31,10 +31,8 @@ for (const [name, [a3, adm, box]] of Object.entries(PICK)) {
   if (!rings.length) throw new Error('nothing for ' + name);
   u.push({ id: name, name, src: 'ne1' }); f.push({ k: name, r: rings });
 }
-// Natural Earth draws Mahé about 45 km too far north (around 75.3°E, 12.05°N; the town is at 75.54°E, 11.70°N, Wikipedia).
-// The 1955 US Army sheet NC 43-3 Calicut draws no border there but labels the town at the river mouth and "PONDICHERY" on
-// the villages round Pallur north of the river, so Mahé is two small squares on those places (it was about 9 km²).
-u.push({ id: 'Mahé', name: 'Mahé', src: 'hand' }); f.push({ k: 'Mahé', r: [encode([[75.528, 11.707], [75.542, 11.707], [75.542, 11.693], [75.528, 11.693], [75.528, 11.707]]), encode([[75.527, 11.748], [75.552, 11.748], [75.552, 11.722], [75.527, 11.722], [75.527, 11.748]])] });
+// Natural Earth draws Mahé about 45 km too far north (around 75.3°E, 12.05°N); its outline comes from OpenStreetMap below.
+u.push({ id: 'Mahé', name: 'Mahé', src: 'osm' }); f.push({ k: 'Mahé', r: [] });
 // Chandernagore is no longer its own district. NF 45-7 Calcutta (1955) draws no border, so this is the town's built-up
 // area on the west bank of the Hooghly (the east bank, Jagatdal, was British); the enclave was 7.8 km² from 1816.
 u.push({ id: 'Chandernagore', name: 'Chandernagore', src: 'hand' }); f.push({ k: 'Chandernagore', r: [encode([[88.364, 22.8808], [88.3899, 22.8808], [88.3898, 22.8732], [88.3823, 22.8663], [88.3761, 22.8593], [88.3733, 22.8511], [88.3739, 22.8435], [88.364, 22.8435], [88.364, 22.8808]])] });
@@ -81,6 +79,13 @@ for (const [k, t] of Object.entries(IN.units)) { const i = u.findIndex((x) => x.
   const rs = t.clip ? clipToLand([...t.r, ...(t.holes || [])]) : [...t.r, ...(t.holes || [])];
   u[i].src = 'ams'; f[i].r = rs.map(encode).filter(Boolean);
   console.log(k, 'traced', Math.round(rs.reduce((s, r) => s + kmArea(r), 0) - 2 * (t.clip ? 0 : (t.holes || []).reduce((s, r) => s + kmArea(r), 0))), 'km² in', rs.length, 'rings'); }
+// French India: Puducherry's four districts keep the borders of the French establishments, so their outlines come from
+// OpenStreetMap (french-india-osm.json, ODbL): Natural Earth draws Pondicherry as one block and leaves out Bahour and the
+// western pieces, and the 1955 US Army sheets show no readable border.
+const FI = JSON.parse(fs.readFileSync(path.join(HERE, 'french-india-osm.json'), 'utf8'));
+for (const [k, t] of Object.entries(FI.units)) { const i = u.findIndex((x) => x.id === k); if (i < 0) throw new Error('no unit ' + k);
+  const rs = [...t.r, ...(t.holes || [])]; u[i].src = 'osm'; f[i].r = rs.map(encode).filter(Boolean);
+  console.log(k, 'OSM', Math.round(t.r.reduce((s, r) => s + kmArea(r), 0) - (t.holes || []).reduce((s, r) => s + kmArea(r), 0)), 'km²,', f[i].r.length, 'of', rs.length, 'rings kept'); }
 const TRACED = { Kwangchowan: [KW, 'kwmaps'], Ifni: [IF, 'ams'] };
 for (const x of ohm.f) { if (TRACED[x.k]) { x.r = TRACED[x.k][0].r; x.relation = 'traced'; } const rs = clipToLand(x.r); u.push({ id: x.k, name: x.k, src: TRACED[x.k] ? TRACED[x.k][1] : 'ohm', relation: x.relation });
   f.push({ k: x.k, r: rs.map(encode).filter(Boolean) });
