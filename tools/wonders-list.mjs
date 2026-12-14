@@ -62,7 +62,7 @@ export const WONDERS = [
   { cat: 'art', wiki: 'Ubirr', c: ['AUS'], at: [132.94, -12.41], place: 'Kakadu, Northern Territory', kept: 'Still on the rock shelters' },
   { cat: 'art', wiki: 'Hei-tiki', file: 'Hei-tiki at BM.jpg', c: ['NZL'], at: [174.0, -41.0], place: 'Aotearoa New Zealand', kept: 'Treasured family heirlooms, and museums around the world' },
   { cat: 'art', wiki: 'Malagan', c: ['PNG'], at: [151.8, -3.0], place: 'New Ireland', kept: 'Museums around the world; still made today' },
-  { cat: 'art', wiki: 'Tapa cloth', name: 'Ngatu (Tongan bark cloth)', file: 'Paint ngatu.jpg', c: ['TON'], at: [-175.2, -21.14], place: 'Tonga', kept: 'Still made today, by groups of women' },
+  { cat: 'art', wiki: 'Tapa cloth', name: 'Ngatu (Tongan bark cloth)', file: 'Paint ngatu.jpg', c: ['TON'], at: [-175.2, -21.2], place: 'Tonga', kept: 'Still made today, by groups of women' },
   { cat: 'art', wiki: 'ʻAhu ʻula', name: "ʻAhu ʻula (Hawaiian feather cloak)", file: "'Ahu'ula, Hawaiian feather cloak, Bishop Museum, 00323.JPG", c: ['USA'], at: [-157.86, 21.31], place: 'Hawaiʻi', kept: 'Bishop Museum, Honolulu, and others' },
 
   // ---------- ARCHITECTURE ----------
@@ -407,4 +407,27 @@ export const WONDERS = [
   // Oceania
   { cat: 'story', wiki: 'Sand drawing', c: ['VUT'], at: [168.32, -17.73], place: 'Vanuatu' },
   { cat: 'story', wiki: 'Songline', c: ['AUS'], at: [133.0, -23.7], place: 'Aboriginal peoples of Australia', nopic: true },
+  // Second set of traditions (added 2026-12-14, list agreed with the user). Left out after checking: the Ozidi saga,
+  // Kwagh-hir, ntsomi, Somali gabay, the hakawati of Damascus, cyfarwydd, the Midnight Robber, Gorogly and ahellil (no
+  // article of their own); Gẹlẹdẹ (religious masquerade); vallenato (a music genre); kamishibai (a second from Japan);
+  // Mongol epic poetry (to keep Asia from outgrowing the rest).
+  { cat: 'story', wiki: 'Mwindo epic', name: 'The Mwindo epic', c: ['COD'], at: [27.8, -1.4], place: 'Nyanga people of eastern DR Congo', nopic: true },
+  { cat: 'story', wiki: 'Azmari', c: ['ETH'], at: [37.47, 12.6], place: 'Amhara Region, in the Ethiopian highlands', note: 'Azmari, both men and women, make up verses on the spot as they sing.' },
+  { cat: 'story', wiki: 'Hainteny', c: ['MDG'], at: [47.52, -18.91], place: 'Merina people of the highlands', nopic: true },
+  { cat: 'story', wiki: 'Oríkì', c: ['NGA', 'BEN'], at: [3.9, 7.4], place: 'Yoruba speakers of West Africa', nopic: true },
+  { cat: 'story', wiki: 'Wayang', c: ['IDN'], at: [110.4, -7.8], place: 'Java, and also Bali' },
+  { cat: 'story', wiki: 'Dastangoi', c: ['IND', 'PAK'], at: [77.21, 28.65], place: 'Urdu-speaking storytellers', nopic: true },
+  { cat: 'story', wiki: 'Rakugo', c: ['JPN'], at: [139.77, 35.68], place: 'Yose theatres, such as in Tokyo' },
+  { cat: 'story', wiki: 'Pingshu', c: ['CHN'], at: [116.4, 39.9], place: 'Northern China; in the south it is called pinghua' },
+  { cat: 'story', wiki: 'Bylina', name: 'Byliny', c: ['RUS'], at: [35.0, 62.0], place: 'Northern Russia, where they survived', note: 'They go back to the time of Kievan Rus\', but by the 1800s they were sung only in northern Russia.' },
+  { cat: 'story', wiki: 'Duma (epic)', name: 'Dumy', c: ['UKR'], at: [31.0, 49.0], place: 'Sung by kobzars, wandering bards who were often blind' },
+  { cat: 'story', wiki: 'Opera dei Pupi', c: ['ITA'], at: [13.36, 38.12], place: 'Sicily, such as Palermo and Catania' },
+  { cat: 'story', wiki: 'Karagiozis', name: 'Karagiozis shadow theatre', c: ['GRC'], at: [23.73, 37.98], place: 'Greece', note: 'It is the Greek form of Karagöz, the shadow theatre of Turkey.' },
+  { cat: 'story', wiki: 'Rímur', c: ['ISL'], at: [-20.0, 64.5], place: 'Iceland', nopic: true },
+  { cat: 'story', wiki: 'Rabinal Achí', c: ['GTM'], at: [-90.49, 15.09], place: 'Rabinal, Baja Verapaz, every 25 January' },
+  { cat: 'story', wiki: 'Lira popular', c: ['CHL'], at: [-70.65, -33.45], place: 'Streets of Santiago and other Chilean towns' },
+  { cat: 'story', wiki: 'Punto guajiro', c: ['CUB'], at: [-80.0, 22.4], place: 'Western and central Cuba', nopic: true },
+  { cat: 'story', wiki: 'Nanabozho', name: 'Nanabozho stories', c: ['CAN', 'USA'], at: [-77.2, 44.85], place: 'Anishinaabe peoples, such as the Ojibwe, around the Great Lakes' },
+  { cat: 'story', wiki: 'Fāgogo', c: ['WSM'], at: [-171.76, -13.85], place: 'Told by the old to the young at night', nopic: true },
+  { cat: 'story', wiki: 'Lakalaka', c: ['TON'], at: [-175.2, -21.2], place: 'Tonga\'s national dance', note: 'UNESCO lists it as dances and sung speeches, which tell of Tonga\'s history and families.' },
 ];

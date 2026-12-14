@@ -100,11 +100,14 @@ const SENT = { 'Kiwi (bird)': 'the kiwi', "Queen Alexandra's birdwing": "Queen A
   "Goethe's Faust": "Goethe's Faust", 'Les Misérables': 'Les Misérables', 'Kristin Lavransdatter': 'Kristin Lavransdatter', 'Castle Rackrent': 'Castle Rackrent',
   'Finn Family Moomintroll': 'Finn Family Moomintroll', 'The Good Soldier Švejk': 'The Good Soldier Švejk', 'Martín Fierro': 'Martín Fierro', 'The House of the Spirits': 'The House of the Spirits',
   'Deep Rivers': 'Deep Rivers', 'Annie John': 'Annie John', 'Sab (novel)': 'Sab', 'Doña Bárbara': 'Doña Bárbara', 'Cloudstreet': 'Cloudstreet', 'Seven Little Australians': 'Seven Little Australians',
+  'Mwindo epic': 'the Mwindo epic', 'Azmari': 'azmari singing', 'Hainteny': 'hainteny', 'Oríkì': 'oríkì', 'Wayang': 'wayang', 'Dastangoi': 'dastangoi', 'Rakugo': 'rakugo', 'Pingshu': 'pingshu',
+  'Bylina': 'byliny', 'Duma (epic)': 'dumy', 'Opera dei Pupi': 'the Opera dei Pupi', 'Karagiozis': 'Karagiozis shadow theatre', 'Rímur': 'rímur', 'Rabinal Achí': 'the Rabinal Achí',
+  'Lira popular': 'the lira popular', 'Punto guajiro': 'punto guajiro', 'Nanabozho': 'Nanabozho stories', 'Fāgogo': 'fāgogo', 'Lakalaka': 'the lakalaka',
   'Epic of Sundiata': 'the Epic of Sundiata', 'Anansi': 'Anansi stories', 'Taghribat Bani Hilal': 'the Hilali epic', 'Jemaa el-Fnaa': 'the storytellers of Jemaa el-Fnaa',
   'Izibongo': 'izibongo praise poetry', 'Pansori': 'pansori', 'Epic of Manas': 'the Epic of Manas', 'Naqqāli': 'naqqali', 'Hudhud ni Aliguyon': 'hudhud chants',
   'Palestinian hikaye': 'hikaye', 'Meddah': 'meddah storytelling', 'Runic song': 'runo song', 'Seanchaí': 'the seanchaí', 'Bertsolaritza': 'bertsolaritza',
   'Cordel literature': 'literatura de cordel', 'Payada': 'the payada', 'Corrido': 'the corrido', "Br'er Rabbit": "Br'er Rabbit stories", 'Sand drawing': 'sand drawing', 'Songline': 'songlines' };
-const PLURAL = new Set(['Uilleann pipes', 'Taonga pūoro', 'Persian carpet', 'Anansi', 'Jemaa el-Fnaa', 'Hudhud ni Aliguyon', "Br'er Rabbit", 'Songline']);
+const PLURAL = new Set(['Uilleann pipes', 'Taonga pūoro', 'Persian carpet', 'Anansi', 'Jemaa el-Fnaa', 'Hudhud ni Aliguyon', "Br'er Rabbit", 'Songline', 'Bylina', 'Duma (epic)', 'Rímur', 'Nanabozho']);
 function inSentence(w) {
   if (SENT[w.wiki]) return SENT[w.wiki];
   const m = w.extract.match(/^(The )?(.+?)(?= \(| is | are |,)/);

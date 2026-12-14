@@ -48,7 +48,7 @@ for (let i = 0; i < files.length; i += 25) {
   }
   save(); process.stderr.write('f'); await sleep(2500);
 }
-const FREE = /^(public domain|pd|cc0|cc by(-sa)? [0-9.]+|cc by(-sa)?|cc-by(-sa)?-[0-9.]+|attribution|gfdl|fal|free art)/i;
+const FREE = /^(public domain|pd|cc0|copyrighted free use|cc by(-sa)? [0-9.]+|cc by(-sa)?|cc-by(-sa)?-[0-9.]+|attribution|gfdl|fal|free art)/i;
 const res = WONDERS.map((w) => {
   const p = cache.wiki[w.wiki] || {}, img = w.file || p.image, f = img ? cache.file[img] || {} : {};
   return { ...w, title: p.title, missing: !!p.missing, disamb: p.disamb, extract: (p.extract || '').slice(0, 1200), coord: p.coord, image: img, file: f, free: !!(f.thumb && FREE.test(f.license || '') && !f.nonfree) };
