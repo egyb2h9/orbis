@@ -314,4 +314,68 @@ export const WONDERS = [
   { cat: 'textile', wiki: 'Tivaevae', name: 'Tīvaevae', c: ['COK', 'PYF'], at: [-159.78, -21.23], place: 'Cook Islands, and in French Polynesia as tifaifai' },
   { cat: 'textile', wiki: 'ʻIe tōga', c: ['WSM'], at: [-172.1, -13.85], place: 'Samoa' },
   { cat: 'textile', wiki: 'Māori traditional textiles', name: 'Korowai', file: 'Maori korowai at Pasifika Festival. (PASF-D-2015-080).jpg', c: ['NZL'], at: [176.0, -38.5], place: 'Māori weaving' },
+  // ---------- LITERATURE and ORAL STORYTELLING (added 2026-12-14, list agreed with the user) ----------
+  // Literature: c = the writer's own country (where it was written abroad, the note says so); about the work, never the
+  // writer, though the writer is named as its maker; half of the named writers are women; no religious scripture.
+  // Modern novels have no free picture (their covers are under copyright), so they show a title card instead (nopic).
+  // Left out after checking: Albert Wendt's Sons for the Return Home (its title leads to the film).
+  // Literature: Africa
+  { cat: 'lit', wiki: 'Things Fall Apart', c: ['NGA'], at: [6.88, 6.15], place: 'Igbo lands of south-eastern Nigeria, where it is set', by: [['Chinua Achebe', 'm']], date: '1958', nopic: true },
+  { cat: 'lit', wiki: 'So Long a Letter', c: ['SEN'], at: [-17.45, 14.69], place: 'Dakar', by: [['Mariama Bâ', 'f']], date: '1979', nopic: true },
+  { cat: 'lit', wiki: 'When Rain Clouds Gather', c: ['BWA'], at: [26.71, -22.39], place: 'A Botswana village, where it is set', by: [['Bessie Head', 'f']], date: '1968', nopic: true, note: 'Bessie Head was born in South Africa and wrote it in exile in Botswana, which became her home.' },
+  { cat: 'lit', wiki: 'Palace Walk', c: ['EGY'], at: [31.26, 30.05], place: 'Cairo, where it is set', by: [['Naguib Mahfouz', 'm']], date: '1956', nopic: true },
+  { cat: 'lit', wiki: 'Kebra Nagast', c: ['ETH'], at: [38.72, 14.13], place: 'Aksum', by: [['Nebure Id Yeshaq', 'm']], date: '1300s' },
+  { cat: 'lit', wiki: 'Woman at Point Zero', c: ['EGY'], at: [31.26, 30.05], place: 'Cairo', by: [['Nawal El Saadawi', 'f']], date: '1975', nopic: true },
+  // Asia
+  { cat: 'lit', wiki: 'The Tale of Genji', file: 'Genji emaki 01003 003.jpg', c: ['JPN'], at: [135.77, 35.01], place: 'Heian-kyō (Kyoto)', by: [['Murasaki Shikibu', 'f']], date: 'early 1000s' },
+  { cat: 'lit', wiki: 'Dream of the Red Chamber', c: ['CHN'], at: [116.4, 39.9], place: 'Beijing', by: [['Cao Xueqin', 'm']], date: '1700s' },
+  { cat: 'lit', wiki: 'Epic of Gilgamesh', c: ['IRQ'], at: [45.64, 31.32], place: 'Ancient Mesopotamia; its hero was king of Uruk', date: 'first poems about 2100 BCE' },
+  { cat: 'lit', wiki: 'Shahnameh', c: ['IRN'], at: [59.6, 36.48], place: 'Tus, near Mashhad', by: [['Ferdowsi', 'm']], date: 'about 977–1010', note: 'It is loved across the Persian-speaking world, including Afghanistan and Tajikistan.' },
+  { cat: 'lit', wiki: 'The God of Small Things', c: ['IND'], at: [76.53, 9.6], place: 'Aymanam, Kerala, where it is set', by: [['Arundhati Roy', 'f']], date: '1997', nopic: true },
+  { cat: 'lit', wiki: 'The Vegetarian', c: ['KOR'], at: [126.98, 37.57], place: 'Seoul, where it is set', by: [['Han Kang', 'f']], date: '2007', nopic: true },
+  // Europe
+  { cat: 'lit', wiki: 'Don Quixote', c: ['ESP'], at: [-3.0, 39.4], place: 'La Mancha, where it is set', by: [['Miguel de Cervantes', 'm']], date: '1605 and 1615' },
+  { cat: 'lit', wiki: 'Pride and Prejudice', c: ['GBR'], at: [-1.22, 51.23], place: 'Steventon, Hampshire, where it was first written', by: [['Jane Austen', 'f']], date: '1813' },
+  { cat: 'lit', wiki: 'War and Peace', c: ['RUS'], at: [37.53, 54.07], place: 'Yasnaya Polyana, near Tula', by: [['Leo Tolstoy', 'm']], date: '1865–1869' },
+  { cat: 'lit', wiki: 'The Wonderful Adventures of Nils', c: ['SWE'], at: [15.63, 60.6], place: 'Sweden, which Nils flies across', by: [['Selma Lagerlöf', 'f']], date: '1906–1907' },
+  { cat: 'lit', wiki: 'Njáls saga', c: ['ISL'], at: [-20.2, 63.75], place: 'South Iceland, where it is set', date: '1200s' },
+  { cat: 'lit', wiki: 'Divine Comedy', c: ['ITA'], at: [12.2, 44.42], place: 'Written in exile, mostly in Verona and Ravenna', by: [['Dante Alighieri', 'm']], date: 'about 1308–1321' },
+  // Americas
+  { cat: 'lit', wiki: 'One Hundred Years of Solitude', c: ['COL'], at: [-74.19, 10.59], place: 'A town like Aracataca, where its writer grew up', by: [['Gabriel García Márquez', 'm']], date: '1967', nopic: true, note: 'It was written in Mexico City, where García Márquez was living.' },
+  { cat: 'lit', wiki: 'Popol Vuh', c: ['GTM'], at: [-91.11, 14.94], place: 'Kʼicheʼ Maya lands; the oldest copy was kept in Chichicastenango', date: 'written down in the 1550s' },
+  { cat: 'lit', wiki: 'Beloved (novel)', name: 'Beloved', c: ['USA'], at: [-84.51, 39.1], place: 'Cincinnati, Ohio, where it is set', by: [['Toni Morrison', 'f']], date: '1987', nopic: true },
+  { cat: 'lit', wiki: 'Anne of Green Gables', c: ['CAN'], at: [-63.38, 46.49], place: 'Cavendish, Prince Edward Island', by: [['L. M. Montgomery', 'f']], date: '1908' },
+  { cat: 'lit', wiki: 'Primero sueño', name: 'First Dream (Primero sueño)', c: ['MEX'], at: [-99.13, 19.43], place: 'Mexico City, in the convent of San Jerónimo', by: [['Sor Juana Inés de la Cruz', 'f']], date: '1692' },
+  { cat: 'lit', wiki: 'Dom Casmurro', c: ['BRA'], at: [-43.2, -22.9], place: 'Rio de Janeiro, where it is set', by: [['Machado de Assis', 'm']], date: '1899' },
+  // Oceania
+  { cat: 'lit', wiki: 'The Bone People', c: ['NZL'], at: [170.45, -43.2], place: 'The South Island coast, where it is set', by: [['Keri Hulme', 'f']], date: '1984', nopic: true },
+  { cat: 'lit', wiki: 'My Brilliant Career', c: ['AUS'], at: [148.9, -35.4], place: 'Rural New South Wales, where it is set', by: [['Miles Franklin', 'f']], date: '1901' },
+  // Oral storytelling: living traditions, so c is every country its Wikipedia article (or UNESCO listing) names.
+  // Left out after checking: rakugo (to keep Asia from outgrowing the rest), Haitian and Mapuche storytelling and
+  // Māori pūrākau (no article of their own), Jamaican Anansi tales (the same article as Ghana's), meke (a dance).
+  // Storytelling: Africa
+  { cat: 'story', wiki: 'Epic of Sundiata', file: 'Susu Griot, circa 1910, Conakry, Guinea.jpg', c: ['MLI', 'GIN'], at: [-8.38, 11.93], place: 'Told by griots of the Malinke people', note: 'Griots tell it across the lands of the old Mali Empire, which today spans Mali, Guinea and their neighbours.' },
+  { cat: 'story', wiki: 'Anansi', name: 'Anansi stories', c: ['GHA'], at: [-1.62, 6.69], place: 'Akan people of southern Ghana', note: 'Enslaved Africans carried the stories to the Caribbean and the Americas, where they are still told.' },
+  { cat: 'story', wiki: 'Taghribat Bani Hilal', name: 'Hilali epic (Sirat Bani Hilal)', c: ['EGY'], at: [32.72, 26.16], place: 'Sung by poets in Upper Egypt', note: 'It tells of the Banu Hilal tribe\'s journey from Arabia to Tunisia. UNESCO lists it as Egypt\'s.' },
+  { cat: 'story', wiki: 'Jemaa el-Fnaa', name: 'Storytellers of Jemaa el-Fnaa', c: ['MAR'], at: [-7.989, 31.626], place: 'The main square of Marrakesh', note: 'UNESCO lists the square\'s storytellers, musicians and performers as world heritage.' },
+  { cat: 'story', wiki: 'Izibongo', name: 'Izibongo (praise poetry)', c: ['ZAF'], at: [31.0, -28.5], place: 'Zulu and Xhosa peoples', nopic: true },
+  // Asia
+  { cat: 'story', wiki: 'Pansori', c: ['KOR'], at: [126.9, 35.8], place: 'Korea, especially the south-west' },
+  { cat: 'story', wiki: 'Epic of Manas', file: 'Kyrgyz Manaschi, Karakol.jpg', c: ['KGZ'], at: [74.6, 41.5], place: 'Told by manaschi reciters of the Kyrgyz people' },
+  { cat: 'story', wiki: 'Naqqāli', name: 'Naqqali', c: ['IRN'], at: [51.4, 35.7], place: 'Coffee houses of Iran' },
+  { cat: 'story', wiki: 'Hudhud ni Aliguyon', name: 'Hudhud chants', file: 'Hudhud ni Aliguyon.jpg', c: ['PHL'], at: [121.1, 16.9], place: 'Ifugao people, sung at harvest time' },
+  { cat: 'story', wiki: 'Palestinian hikaye', c: ['PSE'], at: [35.2, 31.9], place: 'Told by Palestinian women', nopic: true },
+  { cat: 'story', wiki: 'Meddah', c: ['TUR'], at: [28.97, 41.01], place: 'Coffee houses of the Ottoman Empire, such as in Istanbul' },
+  // Europe
+  { cat: 'story', wiki: 'Runic song', name: 'Runo song', c: ['FIN', 'EST'], at: [27.0, 62.5], place: 'Finnish, Karelian and Estonian singers', note: 'Many of the songs gathered into the Kalevala were sung in Karelia, now partly in Russia.' },
+  { cat: 'story', wiki: 'Seanchaí', file: 'IVRLA 10443 Ó hEinirí.jpg', c: ['IRL'], at: [-9.5, 53.3], place: 'Ireland', note: 'Scotland\'s Gaelic storytellers, the seanchaidh, share the tradition.' },
+  { cat: 'story', wiki: 'Bertsolaritza', c: ['ESP', 'FRA'], at: [-2.0, 43.2], place: 'The Basque Country, which spans Spain and France' },
+  // Americas
+  { cat: 'story', wiki: 'Cordel literature', name: 'Literatura de cordel', c: ['BRA'], at: [-35.0, -8.0], place: 'Street markets of north-eastern Brazil' },
+  { cat: 'story', wiki: 'Payada', c: ['ARG', 'URY'], at: [-58.4, -34.6], place: 'Gaucho country of the River Plate', note: 'It is also sung in southern Brazil and Paraguay, and in Chile as the paya.' },
+  { cat: 'story', wiki: 'Corrido', c: ['MEX'], at: [-104.0, 26.0], place: 'Mexico, especially the north', note: 'Corridos are also sung in the south-western United States.' },
+  { cat: 'story', wiki: "Br'er Rabbit", c: ['USA'], at: [-81.1, 32.08], place: 'African-American storytellers of the southern United States' },
+  // Oceania
+  { cat: 'story', wiki: 'Sand drawing', c: ['VUT'], at: [168.32, -17.73], place: 'Vanuatu' },
+  { cat: 'story', wiki: 'Songline', c: ['AUS'], at: [133.0, -23.7], place: 'Aboriginal peoples of Australia', nopic: true },
 ];

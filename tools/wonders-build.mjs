@@ -85,8 +85,20 @@ const SENT = { 'Kiwi (bird)': 'the kiwi', "Queen Alexandra's birdwing": "Queen A
   'Batik': 'batik', 'Persian carpet': 'Persian carpets', 'Shibori': 'shibori', 'Banarasi sari': 'the Banarasi sari', 'Piña': 'piña cloth', 'Suzani (textile)': 'suzani embroidery',
   'Harris Tweed': 'Harris Tweed', 'Brussels lace': 'Brussels lace', 'Aubusson tapestry': 'Aubusson tapestry', 'Vyshyvanka': 'the vyshyvanka',
   'Mola (art form)': 'the mola', 'Navajo weaving': 'Navajo weaving', 'Huipil': 'the huipil', 'Ñandutí': 'ñandutí lace', 'Arpillera': 'the arpillera', 'Cowichan sweater': 'the Cowichan sweater',
-  'Tivaevae': 'tīvaevae quilting', 'ʻIe tōga': 'the ʻie tōga', 'Māori traditional textiles': 'the korowai' };
-const PLURAL = new Set(['Uilleann pipes', 'Taonga pūoro', 'Persian carpet']);
+  'Tivaevae': 'tīvaevae quilting', 'ʻIe tōga': 'the ʻie tōga', 'Māori traditional textiles': 'the korowai',
+  // literature and storytelling
+  'Things Fall Apart': 'Things Fall Apart', 'So Long a Letter': 'So Long a Letter', 'When Rain Clouds Gather': 'When Rain Clouds Gather', 'Palace Walk': 'Palace Walk',
+  'Kebra Nagast': 'the Kebra Nagast', 'Woman at Point Zero': 'Woman at Point Zero', 'The Tale of Genji': 'The Tale of Genji', 'Dream of the Red Chamber': 'Dream of the Red Chamber',
+  'Epic of Gilgamesh': 'the Epic of Gilgamesh', 'Shahnameh': 'the Shahnameh', 'The God of Small Things': 'The God of Small Things', 'The Vegetarian': 'The Vegetarian',
+  'Don Quixote': 'Don Quixote', 'Pride and Prejudice': 'Pride and Prejudice', 'War and Peace': 'War and Peace', 'The Wonderful Adventures of Nils': 'The Wonderful Adventures of Nils',
+  'Njáls saga': 'Njáls saga', 'Divine Comedy': 'the Divine Comedy', 'One Hundred Years of Solitude': 'One Hundred Years of Solitude', 'Popol Vuh': 'the Popol Vuh',
+  'Beloved (novel)': 'Beloved', 'Anne of Green Gables': 'Anne of Green Gables', 'Primero sueño': 'First Dream', 'Dom Casmurro': 'Dom Casmurro',
+  'The Bone People': 'The Bone People', 'My Brilliant Career': 'My Brilliant Career',
+  'Epic of Sundiata': 'the Epic of Sundiata', 'Anansi': 'Anansi stories', 'Taghribat Bani Hilal': 'the Hilali epic', 'Jemaa el-Fnaa': 'the storytellers of Jemaa el-Fnaa',
+  'Izibongo': 'izibongo praise poetry', 'Pansori': 'pansori', 'Epic of Manas': 'the Epic of Manas', 'Naqqāli': 'naqqali', 'Hudhud ni Aliguyon': 'hudhud chants',
+  'Palestinian hikaye': 'hikaye', 'Meddah': 'meddah storytelling', 'Runic song': 'runo song', 'Seanchaí': 'the seanchaí', 'Bertsolaritza': 'bertsolaritza',
+  'Cordel literature': 'literatura de cordel', 'Payada': 'the payada', 'Corrido': 'the corrido', "Br'er Rabbit": "Br'er Rabbit stories", 'Sand drawing': 'sand drawing', 'Songline': 'songlines' };
+const PLURAL = new Set(['Uilleann pipes', 'Taonga pūoro', 'Persian carpet', 'Anansi', 'Jemaa el-Fnaa', 'Hudhud ni Aliguyon', "Br'er Rabbit", 'Songline']);
 function inSentence(w) {
   if (SENT[w.wiki]) return SENT[w.wiki];
   const m = w.extract.match(/^(The )?(.+?)(?= \(| is | are |,)/);
@@ -100,8 +112,9 @@ const UA = 'OrbisGeographyQuiz/1.0 (educational globe game)';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 for (const w of src) {
   const id = w.cat + '-' + slug(w.work || w.name || w.wiki);
-  const f = w.file;
-  if (withImages && !fs.existsSync(`${tmp}/${id}.img`)) {
+  const f = w.nopic ? null : w.file;
+  if (!f && !w.nopic) throw new Error('no free image for ' + w.wiki + ': set nopic or a file');
+  if (f && withImages && !fs.existsSync(`${tmp}/${id}.img`)) {
     for (let t = 0; t < 8; t++) {
       const r = await fetch(f.thumb, { headers: { 'User-Agent': UA } });
       if (r.ok) { fs.writeFileSync(`${tmp}/${id}.img`, Buffer.from(await r.arrayBuffer())); break; }
@@ -111,9 +124,9 @@ for (const w of src) {
   }
   out.push({
     id, cat: w.cat, name: w.work || w.name || NAME[w.wiki] || w.title, wiki: w.title, c: w.c, at: w.at, place: w.place,
-    by: BY[w.wiki] || w.by, pat: w.pat, kept: w.kept, note: w.note || NOTE[w.wiki], status: w.cat === 'animal' && !SUBSP.has(w.wiki) && STATUS[w.wiki] && STATUS[w.wiki].system === 'IUCN3.1' ? IUCN[STATUS[w.wiki].status] : undefined, date: DATE[w.wiki], about: clean(w.extract),
-    then: THEN[w.title], sent: ['animal', 'instrument', 'textile'].includes(w.cat) ? inSentence(w) : undefined, pl: PLURAL.has(w.wiki) || undefined, img: `data/wonders/${id}.jpg`,
-    credit: { artist: (f.artist || '').replace(/\s+/g, ' ').slice(0, 120) || 'unknown', license: f.license, licenseUrl: f.licenseUrl, page: f.page },
+    by: BY[w.wiki] || w.by, pat: w.pat, kept: w.kept, note: w.note || NOTE[w.wiki], status: w.cat === 'animal' && !SUBSP.has(w.wiki) && STATUS[w.wiki] && STATUS[w.wiki].system === 'IUCN3.1' ? IUCN[STATUS[w.wiki].status] : undefined, date: w.date || DATE[w.wiki], about: clean(w.extract),
+    then: THEN[w.title], sent: ['animal', 'instrument', 'textile', 'lit', 'story'].includes(w.cat) ? inSentence(w) : undefined, pl: PLURAL.has(w.wiki) || undefined, img: f ? `data/wonders/${id}.jpg` : null,
+    credit: f && { artist: (f.artist || '').replace(/\s+/g, ' ').slice(0, 120) || 'unknown', license: f.license, licenseUrl: f.licenseUrl, page: f.page },
   });
 }
 fs.writeFileSync(new URL('wonders.json', root), JSON.stringify(out));
