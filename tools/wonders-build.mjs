@@ -135,7 +135,7 @@ for (const w of src) {
     id, cat: w.cat, name: w.work || w.name || NAME[w.wiki] || w.title, wiki: w.title, c: w.c, at: w.at, place: w.place,
     by: BY[w.wiki] || w.by, pat: w.pat, kept: w.kept, note: w.note || NOTE[w.wiki], status: w.cat === 'animal' && !SUBSP.has(w.wiki) && STATUS[w.wiki] && STATUS[w.wiki].system === 'IUCN3.1' ? IUCN[STATUS[w.wiki].status] : undefined, date: w.date || DATE[w.wiki], about: clean(w.extract),
     then: THEN[w.title], sent: ['animal', 'instrument', 'textile', 'lit', 'story'].includes(w.cat) ? inSentence(w) : undefined, pl: PLURAL.has(w.wiki) || undefined, img: f ? `data/wonders/${id}.jpg` : null,
-    credit: f && { artist: (f.artist || '').replace(/\s+/g, ' ').slice(0, 120) || 'unknown', license: f.license, licenseUrl: f.licenseUrl, page: f.page },
+    credit: f && { artist: (w.photoBy || f.artist || '').replace(/\s+/g, ' ').slice(0, 120) || 'unknown', license: f.license, licenseUrl: f.licenseUrl, page: f.page },
   });
 }
 fs.writeFileSync(new URL('wonders.json', root), JSON.stringify(out));

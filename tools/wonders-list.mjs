@@ -20,6 +20,19 @@ export const WONDERS = [
   { cat: 'art', wiki: 'Djenné-Djenno', name: 'Djenné terracotta figures', file: 'Djenne Terracotta Equestrian (13th-15th cent).jpg', c: ['MLI'], at: [-4.56, 13.89], place: 'Djenné-Djenno', kept: 'Museums in Mali and abroad; many were looted and sold illegally.' },
   { cat: 'art', wiki: 'Virgil Mosaic', c: ['TUN'], at: [10.2, 36.27], place: 'Hadrumetum (Sousse)', kept: 'Bardo National Museum, Tunis' },
   { cat: 'art', wiki: 'Nkisi', c: ['COD'], at: [13.5, -5.6], place: 'Kongo lands near the Atlantic coast', kept: 'Museums around the world; many were taken in colonial times.' },
+  // Second set of art (Africa)
+  { cat: 'art', wiki: 'Nok culture', name: 'Nok terracottas', file: 'Africa Nok Head Kimbell.jpg', c: ['NGA'], at: [8.0, 9.6], place: 'around Nok, southern Kaduna State', kept: 'Museums in Nigeria and abroad; many were dug up illegally and sold.' },
+  { cat: 'art', wiki: 'Zimbabwe Bird', name: 'Zimbabwe Birds', file: 'Soapstone birds on pedestals.jpg', c: ['ZWE'], at: [30.93, -20.27], place: 'Great Zimbabwe', kept: 'All are back in Zimbabwe. Several were taken to South Africa and Germany; South Africa returned the last one in April 2026.' },
+  { cat: 'art', wiki: 'Makonde art', name: 'Makonde carvings', file: 'Helmet mask, Mozambique, Makonde people, early 20th century, wood, beeswax, hair - De Young Museum - DSC01108.JPG', c: ['MOZ', 'TZA'], at: [39.5, -11.7], place: 'the Makonde Plateau, on both sides of the Ruvuma River', kept: 'Still carved today; this mask is in the de Young Museum, San Francisco, USA' },
+  { cat: 'art', wiki: 'Tsodilo', name: 'Tsodilo Hills rock paintings', c: ['BWA'], at: [21.73, -18.75], place: 'Tsodilo Hills, Ngamiland', kept: 'Still on the rocks where they were made' },
+  { cat: 'art', wiki: 'Aloalo', c: ['MDG'], at: [44.5, -24.0], place: 'south-western Madagascar', kept: 'On tombs, and in museums' },
+  { cat: 'art', wiki: 'Sao civilisation', name: 'Sao terracottas', c: ['TCD', 'CMR'], at: [15.1, 12.0], place: 'along the Chari River, south of Lake Chad', kept: 'Museums in Chad, Cameroon and abroad' },
+  { cat: 'art', wiki: 'Kigango', name: 'Vigango memorial posts', c: ['KEN'], at: [39.6, -3.6], place: 'Mijikenda lands on the Kenyan coast', kept: 'Many were stolen and sold abroad; museums in the USA have returned dozens to Kenya.' },
+  { cat: 'art', wiki: 'Bwa people', name: 'Bwa plank masks', file: 'Plank mask.jpg', c: ['BFA'], at: [-3.5, 12.0], place: 'Bwa villages of western Burkina Faso', kept: 'Still used in Bwa ceremonies, and in museums' },
+  { cat: 'art', wiki: 'Akan goldweights', c: ['GHA', 'CIV'], at: [-1.62, 6.69], place: 'Akan lands, such as Asante around Kumasi', kept: 'Museums and collections around the world' },
+  { cat: 'art', wiki: 'Ethiopian cross', name: 'Ethiopian processional crosses', file: 'Ethiopian - Processional Cross - Walters 542894 - Side A.jpg', c: ['ETH', 'ERI'], at: [39.05, 12.03], place: 'monastery workshops of the Ethiopian highlands', kept: 'Still carried in church processions; this one is in the Walters Art Museum, Baltimore, USA' },
+  { cat: 'art', wiki: 'Lukasa', name: 'Lukasa memory boards', c: ['COD'], at: [26.0, -8.0], place: 'Luba lands of Katanga', kept: 'Museums around the world' },
+  { cat: 'art', wiki: 'Ndebele house painting', c: ['ZAF', 'ZWE'], at: [28.9, -25.3], place: 'Ndebele villages of Mpumalanga, South Africa', kept: 'Still painted on houses today', note: 'Done mostly by women.' },
   // Asia
   { cat: 'art', wiki: 'The Great Wave off Kanagawa', c: ['JPN'], at: [139.77, 35.68], place: 'Edo (Tokyo)', by: [['Katsushika Hokusai', 'm']], kept: 'Many prints survive, in museums around the world' },
   { cat: 'art', wiki: 'Katsushika Ōi', file: 'Yoshiwara Kōshisaki no zu by Katsushika Ōi.jpg', c: ['JPN'], at: [139.77, 35.68], place: 'Edo (Tokyo)', by: [['Katsushika Ōi', 'f']], work: 'Night Scene in the Yoshiwara', kept: 'Ota Memorial Museum of Art, Tokyo' },
@@ -34,6 +47,19 @@ export const WONDERS = [
   { cat: 'art', wiki: 'Dong Son drum', c: ['VNM'], at: [105.78, 19.8], place: 'Đông Sơn, Thanh Hóa', kept: 'Museums in Vietnam and around Southeast Asia' },
   { cat: 'art', wiki: 'Afrasiab murals', c: ['UZB'], at: [66.99, 39.67], place: 'Afrasiyab (old Samarkand)', kept: 'Afrasiyab Museum, Samarkand' },
   { cat: 'art', wiki: 'Nakshi kantha', c: ['BGD', 'IND'], at: [90.4, 24.0], place: 'Bengal', kept: 'Still made today, mostly by women' },
+  // Second set of art (Asia)
+  { cat: 'art', wiki: 'Sigiriya', name: 'Sigiriya frescoes', file: 'Sigiriya, Wolkenmädchen 3.jpg', c: ['LKA'], at: [80.76, 7.96], place: 'Sigiriya rock', kept: 'Still on the rock face' },
+  { cat: 'art', wiki: 'Priest-King (sculpture)', c: ['PAK'], at: [68.14, 27.33], place: 'Mohenjo-daro, Sindh', kept: 'National Museum of Pakistan, Karachi' },
+  { cat: 'art', wiki: 'Manunggul Jar', c: ['PHL'], at: [118.5, 9.7], place: 'Tabon Caves, Palawan', kept: 'National Museum of the Philippines, Manila' },
+  { cat: 'art', wiki: 'Issyk kurgan', name: 'The Golden Man of Issyk', file: 'Golden Man (Issyk kurgan).jpg', c: ['KAZ'], at: [77.45, 43.35], place: 'Issyk, near Almaty', kept: 'Astana, Kazakhstan', note: 'The gold pieces were found in a grave; the figure shown is a reconstruction of how they were worn.' },
+  { cat: 'art', wiki: 'Tillya Tepe', name: 'Bactrian gold', c: ['AFG'], at: [65.7, 36.67], place: 'Tillya Tepe, near Sheberghan', kept: 'Kabul, Afghanistan. It was hidden in a bank vault in 1989 and found safe in 2003.' },
+  { cat: 'art', wiki: 'Zanabazar', work: 'White Tara', file: 'White Tara.jpg', c: ['MNG'], at: [106.92, 47.92], place: 'Khalkha Mongolia', by: [['Zanabazar', 'm']], kept: 'Zanabazar Fine Arts Museum, Ulaanbaatar' },
+  { cat: 'art', wiki: 'Guan Daosheng', work: 'Bamboo and Stone', file: 'Bamboo and Stone by Guan Daosheng.jpg', c: ['CHN'], at: [120.09, 30.87], place: 'Wuxing (Huzhou), Zhejiang', by: [['Guan Daosheng', 'f']], kept: 'National Palace Museum, Taipei, Taiwan' },
+  { cat: 'art', wiki: 'Uemura Shōen', work: 'Cherry Blossom Viewing', file: 'Shoen Uemura - Cherry Blossom Viewing - Google Art Project.jpg', c: ['JPN'], at: [135.77, 35.01], place: 'Kyoto', by: [['Uemura Shōen', 'f']] },
+  { cat: 'art', wiki: 'Goryeo ware', name: 'Goryeo celadon', c: ['KOR'], at: [126.77, 34.63], place: 'kilns at Gangjin', kept: 'National Museum of Korea, Seoul, and museums around the world' },
+  { cat: 'art', wiki: 'Tughra', name: "Sultan Süleiman's tughra", file: 'Tughra (Official Signature) of Sultan Süleiman the Magnificent (r. 1520–66) MET DP251197.jpg', c: ['TUR'], at: [28.98, 41.01], place: 'Istanbul', kept: 'Metropolitan Museum of Art, New York, USA' },
+  { cat: 'art', wiki: 'Niko Pirosmani', work: 'Giraffe', file: 'Pirosmani - Giraffe.jpg', c: ['GEO'], at: [44.8, 41.7], place: 'Tbilisi', by: [['Niko Pirosmani', 'm']] },
+  { cat: 'art', wiki: 'Madhubani art', name: 'Madhubani painting', c: ['IND', 'NPL'], at: [86.07, 26.35], place: 'the Mithila region', kept: 'Still painted today', note: 'Traditionally painted by women.' },
   // Europe
   { cat: 'art', wiki: 'Mona Lisa', c: ['ITA'], at: [11.26, 43.77], place: 'Florence', by: [['Leonardo da Vinci', 'm']], kept: 'Louvre, Paris, France' },
   { cat: 'art', wiki: 'Judith Slaying Holofernes (Artemisia Gentileschi, Florence)', c: ['ITA'], at: [11.26, 43.77], place: 'Florence', by: [['Artemisia Gentileschi', 'f']], kept: 'Uffizi Gallery, Florence' },
@@ -46,6 +72,19 @@ export const WONDERS = [
   { cat: 'art', wiki: 'Las Meninas', c: ['ESP'], at: [-3.7, 40.42], place: 'Madrid', by: [['Diego Velázquez', 'm']], kept: 'Prado Museum, Madrid' },
   { cat: 'art', wiki: 'Käthe Kollwitz', file: "Käthe Kollwitz, Ein Weberaufstand - Weberzug, , KKS19696, Statens Museum for Kunst.jpg", c: ['DEU'], at: [13.4, 52.52], place: 'Berlin', by: [['Käthe Kollwitz', 'f']], work: 'A Weavers\' Revolt', kept: 'Many prints, in museums around the world' },
   { cat: 'art', wiki: 'Lascaux', c: ['FRA'], at: [1.18, 45.05], place: 'Montignac, Dordogne', kept: 'Still in the cave, which is closed to protect it; visitors see a copy' },
+  // Second set of art (Europe)
+  { cat: 'art', wiki: 'Book of Kells', c: ['IRL', 'GBR'], at: [-6.88, 53.73], place: 'probably begun on Iona (Scotland) and finished at Kells (Ireland)', kept: 'Trinity College Dublin, Ireland' },
+  { cat: 'art', wiki: 'Venus of Willendorf', c: ['AUT'], at: [15.4, 48.32], place: 'Willendorf, Lower Austria', kept: 'Natural History Museum, Vienna' },
+  { cat: 'art', wiki: 'Bayeux Tapestry', c: ['GBR'], at: [1.08, 51.28], place: 'probably Canterbury, England', kept: 'Bayeux, Normandy, France; on show at the British Museum, London, until 2027 while its museum is renovated' },
+  { cat: 'art', wiki: 'Venus de Milo', c: ['GRC'], at: [24.42, 36.7], place: 'the island of Milos', kept: 'Louvre, Paris, France' },
+  { cat: 'art', wiki: 'Trinity (Andrei Rublev)', name: 'Trinity', c: ['RUS'], at: [38.13, 56.31], place: 'Trinity Lavra of St. Sergius, Sergiyev Posad', by: [['Andrei Rublev', 'm']], kept: 'Tretyakov Gallery, Moscow' },
+  { cat: 'art', wiki: 'The Slav Epic', file: 'Mucha Apoteoza.jpg', c: ['CZE'], at: [13.77, 49.86], place: 'Zbiroh Castle, Bohemia', by: [['Alphonse Mucha', 'm']], kept: 'Moravský Krumlov, Czech Republic' },
+  { cat: 'art', wiki: 'Saint Vincent Panels', c: ['PRT'], at: [-9.14, 38.71], place: 'Lisbon', by: [['Nuno Gonçalves', 'm']], kept: 'National Museum of Ancient Art, Lisbon', note: 'Believed to be by Nuno Gonçalves; no one is certain.' },
+  { cat: 'art', wiki: 'Battle of Grunwald (Matejko)', name: 'Battle of Grunwald', c: ['POL'], at: [19.94, 50.06], place: 'Kraków', by: [['Jan Matejko', 'm']], kept: 'National Museum, Warsaw' },
+  { cat: 'art', wiki: 'Helene Schjerfbeck', work: 'Wounded Warrior in the Snow', file: 'Helene Schjerfbeck - Wounded Warrior in the Snow.jpg', c: ['FIN'], at: [24.94, 60.17], place: 'Helsinki', by: [['Helene Schjerfbeck', 'f']], kept: 'Ateneum, Helsinki' },
+  { cat: 'art', wiki: 'Anna Ancher', work: 'Harvesters', file: 'Anna Ancher - Harvesters - Google Art Project.jpg', c: ['DNK'], at: [10.3, 57.5], place: 'Skagen', by: [['Anna Ancher', 'f']] },
+  { cat: 'art', wiki: 'Clara Peeters', work: 'Still Life with Cheeses, Almonds and Pretzels', file: 'Clara Peeters - Still Life with Cheeses, Almonds and Pretzels.jpg', c: ['BEL'], at: [4.4, 51.22], place: 'Antwerp', by: [['Clara Peeters', 'f']], kept: 'Mauritshuis, The Hague, Netherlands' },
+  { cat: 'art', wiki: 'The Game of Chess (Sofonisba Anguissola)', name: 'The Game of Chess', c: ['ITA'], at: [10.02, 45.13], place: 'Cremona', by: [['Sofonisba Anguissola', 'f']], kept: 'National Museum, Poznań, Poland' },
   // Americas
   { cat: 'art', wiki: 'Aztec sun stone', c: ['MEX'], at: [-99.13, 19.43], place: 'Tenochtitlan (Mexico City)', kept: 'National Museum of Anthropology, Mexico City' },
   { cat: 'art', wiki: 'Nazca Lines', c: ['PER'], at: [-75.13, -14.74], place: 'Nazca Desert', kept: 'Still drawn on the desert floor' },
@@ -57,6 +96,20 @@ export const WONDERS = [
   { cat: 'art', wiki: 'Emily Carr', work: 'Indian Church', file: 'Emily Carr - Indian Church.jpg', c: ['CAN'], at: [-123.37, 48.43], place: 'Victoria, British Columbia', by: [['Emily Carr', 'f']], kept: 'Art Gallery of Ontario, Toronto' },
   { cat: 'art', wiki: 'Muisca raft', c: ['COL'], at: [-73.81, 4.96], place: 'Lake Guatavita area', kept: 'Gold Museum, Bogotá' },
   { cat: 'art', wiki: 'Copán', c: ['HND'], at: [-89.14, 14.84], place: 'Copán', kept: 'Still at the site, with some in the Copán sculpture museum' },
+  // Second set of art (Americas)
+  { cat: 'art', wiki: 'Olmec colossal heads', c: ['MEX'], at: [-94.75, 17.75], place: 'San Lorenzo and La Venta, on the Gulf Coast', kept: 'Museums in Xalapa, Villahermosa and Mexico City' },
+  { cat: 'art', wiki: 'Stone spheres of Costa Rica', c: ['CRI'], at: [-83.47, 8.95], place: 'the Diquís Delta', kept: 'Many are still where they were found; others are in museums and gardens' },
+  { cat: 'art', wiki: 'Zemi', name: 'Taíno zemís', c: ['DOM', 'HTI', 'CUB', 'JAM'], at: [-70.2, 18.9], place: 'Taíno lands of the Caribbean', kept: 'Museums in the Caribbean and around the world' },
+  // Commons names Miguel de Santiago (a painter) as artist; the Met gives no maker, so the photo is credited to the Met.
+  { cat: 'art', wiki: 'Quito School', name: 'Quito School sculpture', file: 'Virgin of Quito MET DP105182.jpg', photoBy: 'Metropolitan Museum of Art', c: ['ECU'], at: [-78.51, -0.22], place: 'Quito', kept: 'Churches of Quito, and museums; this statuette is in the Metropolitan Museum of Art, New York, USA' },
+  { cat: 'art', wiki: 'Melchor Pérez de Holguín', work: 'Entry of Viceroy Morcillo into Potosí', file: 'Entrada Virrey Arzobispo Morcillo.jpg', c: ['BOL'], at: [-65.75, -19.58], place: 'Potosí', by: [['Melchor Pérez de Holguín', 'm']], kept: 'Museo de América, Madrid, Spain' },
+  { cat: 'art', wiki: 'Juan Manuel Blanes', work: 'An Episode of Yellow Fever in Buenos Aires', file: 'Juan Manuel Blanes Episodio de la Fiebre Amarilla.jpg', c: ['URY'], at: [-56.19, -34.9], place: 'Montevideo', by: [['Juan Manuel Blanes', 'm']], kept: 'National Museum of Visual Arts, Montevideo' },
+  { cat: 'art', wiki: 'Arturo Michelena', work: 'Miranda in La Carraca', file: 'Miranda en la Carraca by Arturo Michelena.jpg', c: ['VEN'], at: [-66.9, 10.5], place: 'Caracas', by: [['Arturo Michelena', 'm']], kept: 'National Art Gallery, Caracas' },
+  { cat: 'art', wiki: 'Hector Hyppolite', work: 'Flight of Zombies', file: 'Vol de Zombis (Hector Hyppolite painting).jpg', c: ['HTI'], at: [-72.34, 18.54], place: 'Port-au-Prince', by: [['Hector Hyppolite', 'm']], kept: "Musée d'Art Haïtien, Port-au-Prince" },
+  { cat: 'art', wiki: 'Mapuche silverwork', c: ['CHL', 'ARG'], at: [-72.6, -38.74], place: 'Mapuche lands of Araucanía', kept: 'Still made and worn today' },
+  { cat: 'art', wiki: 'Abigail de Andrade', work: 'A Corner of My Studio', file: 'Abigail de Andrade - Um canto no meu ateliê, 1884.jpg', c: ['BRA'], at: [-43.2, -22.9], place: 'Rio de Janeiro', by: [['Abigail de Andrade', 'f']] },
+  { cat: 'art', wiki: 'Frances Anne Hopkins', work: 'Canoe Manned by Voyageurs Passing a Waterfall', file: 'Canoe Manned by Voyageurs Passing a Waterfall.jpg', c: ['CAN'], at: [-73.57, 45.5], place: 'Montreal', by: [['Frances Anne Hopkins', 'f']], kept: 'Library and Archives Canada, Ottawa', note: 'She was born in England and lived in Canada from 1858 to 1870.' },
+  { cat: 'art', wiki: 'Lilly Martin Spencer', work: 'Peeling Onions', file: 'Lilly Martin Spencer Peeling onions (ca. 1852).jpg', c: ['USA'], at: [-74.0, 40.71], place: 'New York', by: [['Lilly Martin Spencer', 'f']], kept: 'Memorial Art Gallery, Rochester, New York' },
   // Oceania
   { cat: 'art', wiki: 'Moai', c: ['CHL'], at: [-109.35, -27.12], place: 'Rapa Nui (Easter Island)', kept: 'Mostly still on the island; one is in the British Museum, and Rapa Nui has asked for it back.' },
   { cat: 'art', wiki: 'Ubirr', c: ['AUS'], at: [132.94, -12.41], place: 'Kakadu, Northern Territory', kept: 'Still on the rock shelters' },
@@ -65,6 +118,8 @@ export const WONDERS = [
   { cat: 'art', wiki: 'Tapa cloth', name: 'Ngatu (Tongan bark cloth)', file: 'Paint ngatu.jpg', c: ['TON'], at: [-175.2, -21.2], place: 'Tonga', kept: 'Still made today, by groups of women' },
   { cat: 'art', wiki: 'ʻAhu ʻula', name: "ʻAhu ʻula (Hawaiian feather cloak)", file: "'Ahu'ula, Hawaiian feather cloak, Bishop Museum, 00323.JPG", c: ['USA'], at: [-157.86, 21.31], place: 'Hawaiʻi', kept: 'Bishop Museum, Honolulu, and others' },
 
+  // Second set of art (Oceania)
+  { cat: 'art', wiki: 'Nguzu nguzu', name: 'Nguzu nguzu canoe figureheads', c: ['SLB'], at: [157.2, -8.25], place: 'New Georgia, Western Province', kept: 'Museums around the world' },
   // ---------- ARCHITECTURE ----------
   // Africa
   { cat: 'arch', wiki: 'Great Pyramid of Giza', c: ['EGY'], at: [31.134, 29.979], pat: ['Khufu', 'm'] },
