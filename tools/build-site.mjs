@@ -34,6 +34,9 @@ js = js.replace(chLine, 'const CHALLENGES = true;');
 const offLine = "const OFFLINE = false; // the website build turns this on: sw.js saves the game in the browser so it works without internet";
 if (!js.includes(offLine)) throw new Error('build-site: OFFLINE line not found');
 js = js.replace(offLine, 'const OFFLINE = true;');
+const packLine = "const PHOTO_PACKS = true; // the website build turns this off: the claude.ai artifact can hold only 512 files, so there its quiz photos come bundled (tools/photo-packs.mjs)";
+if (!js.includes(packLine)) throw new Error('build-site: PHOTO_PACKS line not found');
+js = js.replace(packLine, 'const PHOTO_PACKS = false; // the website serves each photo as its own file');
 const ver = crypto.createHash('sha256').update(js).digest('hex').slice(0, 10); // changes whenever the script does, so browsers never mix old and new
 html = html.replace(m[0], () => `<script type="module" src="app.js?v=${ver}"></script>`);
 

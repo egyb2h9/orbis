@@ -519,6 +519,7 @@ import * as THREE from './vendor/three.module.js';
 const FEEDBACK_URL = null; // the website build sets this to '/api/feedback'; the claude.ai version has no feedback service
 const CHALLENGES = false; // the website build turns this on (a page inside claude.ai can't read the link it was opened with)
 const OFFLINE = false; // the website build turns this on: sw.js saves the game in the browser so it works without internet
+const PHOTO_PACKS = true; // the website build turns this off: the claude.ai artifact can hold only 512 files, so there its quiz photos come bundled (tools/photo-packs.mjs)
 {
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1312,8 +1313,20 @@ function showPhys(x) {
     ${x.kind === 'volcano' ? `<p class="src">Facts and description: Smithsonian Institution, Global Volcanism Program, <i>Volcanoes of the World</i> (December 2026), where it is listed as ${esc(x.gname)}. <a href="https://volcano.si.edu/volcano.cfm?vn=${x.gvp}">Read more at the Smithsonian</a></p>` : x.kind === 'plate' ? `<p class="src">Plate outline and edges: Peter Bird (2003), "An updated digital model of plate boundaries", converted by Hugo Ahlenius (Open Data Commons Attribution License). Area and edges measured from that map. This map divides the Earth into 52 plates; simpler maps join some of them together.</p>` : `<p class="src">Shape: ${x.poly || x.line ? 'Natural Earth (public domain)' : 'Natural Earth has no outline for it, so a ring marks where it is'}. Facts: Wikidata, checked against Wikipedia, December 2026; the description is the opening of the Wikipedia article. <a href="https://en.wikipedia.org/wiki/${encodeURIComponent(x.wiki.replace(/ /g, '_'))}">Read more on Wikipedia</a></p>`}`;
   $('#facts').classList.add('open'); document.body.classList.add('fo'); $('#facts').scrollTop = 0;
 }
+// Quiz photos: in the artifact they are read out of packs/*.json (several photos a file, in base64) and shown as data: URLs.
+// If the bundles are missing (a local copy that has not run photo-packs), the loose files in data/wonders/ are used.
+let PACKIX = null; const PACKS = {}, PURL = {};
+function photoSrc(img) {
+  const e = PACKIX && PACKIX[img];
+  if (!e) return Promise.resolve(img);
+  if (PURL[img]) return Promise.resolve(PURL[img]);
+  PACKS[e] ||= fetch('packs/' + e + '.json').then((r) => { if (!r.ok) throw new Error('pack ' + r.status); return r.json(); });
+  return PACKS[e].then((d) => (d[img] ? (PURL[img] = 'data:image/jpeg;base64,' + d[img]) : img), () => { delete PACKS[e]; return img; });
+}
+function setPhoto(el, img) { el.dataset.img = img; photoSrc(img).then((u) => { if (el.dataset.img === img) el.src = u; }); }
 async function loadWonders() {
   if (WON) return WON;
+  if (PHOTO_PACKS) PACKIX = await fetch('packs/index.json').then((r) => (r.ok ? r.json() : null), () => null);
   const r = await fetch('data/wonders.json'); if (!r.ok) throw new Error('wonders ' + r.status);
   WON = await r.json(); WBY = Object.fromEntries(WON.map((w) => [w.id, w])); return WON;
 }
@@ -1358,10 +1371,11 @@ function showWonder(w) {
     w.kept && ['Kept today', esc(w.kept)],
   ].filter(Boolean);
   const cr = w.credit || {};
-  $('#factsBody').innerHTML = `${w.img ? `<figure class="wimg"><img src="${esc(w.img)}" alt="${esc(w.name)}"><figcaption>Photo: ${esc(cr.artist || 'unknown')}, <a href="${esc(cr.licenseUrl || cr.page)}">${esc(cr.license)}</a>, via <a href="${esc(cr.page)}">Wikimedia Commons</a></figcaption></figure>` : ''}
+  $('#factsBody').innerHTML = `${w.img ? `<figure class="wimg"><img alt="${esc(w.name)}"><figcaption>Photo: ${esc(cr.artist || 'unknown')}, <a href="${esc(cr.licenseUrl || cr.page)}">${esc(cr.license)}</a>, via <a href="${esc(cr.page)}">Wikimedia Commons</a></figcaption></figure>` : ''}
     <div class="fhead"><p class="kicker">${WCAT[w.cat]}${w.eraName ? ' · map of ' + esc(ERA.label) : ''}</p><h2>${esc(w.name)}${sayBtn(w.name)}</h2></div>
     ${colsHtml(`<dl>${rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`, `${w.eraNote ? `<p class="hnote">${esc(w.eraNote)}</p>` : ''}${w.note ? `<p class="hnote">${esc(w.note)}</p>` : ''}<p class="wabout">${esc(w.about)}</p>`)}
     <p class="src">About: from the English Wikipedia article (CC BY-SA 4.0). <a href="https://en.wikipedia.org/wiki/${encodeURIComponent(w.wiki.replace(/ /g, '_'))}">Read more on Wikipedia</a></p>`;
+  if (w.img) setPhoto($('#factsBody .wimg img'), w.img);
   $('#facts').classList.add('open'); document.body.classList.add('fo'); $('#facts').scrollTop = 0;
 }
 function eraWonderHints(w, find) {
@@ -3076,7 +3090,7 @@ function nextQ() {
     $('#ptext').textContent = c.eraName ? `Which state was this ${madeIn(c)} in?` : c.cat === 'art' ? 'Which country was this made in?' : c.cat === 'animal' ? 'This animal lives wild in only one country. Which?' : c.cat === 'instrument' ? 'Which country is this instrument from?' : c.cat === 'textile' ? 'Which country is this textile from?' : c.cat === 'lit' ? 'Which country does this book come from?' : c.cat === 'story' ? 'Which country is this storytelling tradition from?' : 'Which country is this in?';
     if (c.eraName) $('#pnote').textContent += ` · on the map of ${ERA.label}`;
     else if (c.c.length > 1) $('#pnote').textContent += ' · more than one country is right';
-    if (c.img) $('#wq img').src = c.img; else $('#wq img').removeAttribute('src'); // books under copyright have no picture: a title card instead
+    if (c.img) setPhoto($('#wq img'), c.img); else { $('#wq img').dataset.img = ''; $('#wq img').removeAttribute('src'); } // books under copyright have no picture: a title card instead
     $('#wq img').alt = 'Picture of ' + cap.name; $('#wq').classList.remove('nopic'); $('#wq').classList.toggle('card', !c.img);
     $('#wq figcaption').innerHTML = (c.img ? '' : `<span class="kind">${c.cat === 'lit' ? 'A book' : 'A storytelling tradition'}</span>`) + esc(cap.name) + (cap.sub ? `<small>${esc(cap.sub)}</small>` : '');
     $('#wq').style.display = 'block';

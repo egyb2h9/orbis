@@ -10,3 +10,5 @@ Thumbs.db
 .env*
 # downloads cached by the data tools
 .cache/
+# photo bundles for the claude.ai artifact: made by `node tools/photo-packs.mjs`
+packs/
