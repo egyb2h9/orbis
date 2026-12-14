@@ -350,6 +350,35 @@ export const WONDERS = [
   // Oceania
   { cat: 'lit', wiki: 'The Bone People', c: ['NZL'], at: [170.45, -43.2], place: 'The South Island coast, where it is set', by: [['Keri Hulme', 'f']], date: '1984', nopic: true },
   { cat: 'lit', wiki: 'My Brilliant Career', c: ['AUS'], at: [148.9, -35.4], place: 'Rural New South Wales, where it is set', by: [['Miles Franklin', 'f']], date: '1901' },
+  // Second set of books (added 2026-12-14, list agreed with the user). Left out after checking: Assia Djebar's Fantasia,
+  // Masters of the Dew, Sia Figiel's Where We Once Belonged and Potiki (no article of their own), Carolina Maria de Jesus's
+  // diary (no article apart from her biography), and the Odyssey (it may have been composed in today's Turkey, not Greece).
+  { cat: 'lit', wiki: 'Season of Migration to the North', c: ['SDN'], at: [31.0, 18.0], place: 'A village on the Nile in northern Sudan, where it is set', by: [['Tayeb Salih', 'm']], date: '1966', nopic: true, note: 'It first appeared in a magazine in Beirut, Lebanon.' },
+  { cat: 'lit', wiki: 'Nervous Conditions', c: ['ZWE'], at: [31.05, -17.83], place: 'Rhodesia (now Zimbabwe) in the 1960s, where it is set', by: [['Tsitsi Dangarembga', 'f']], date: '1988', nopic: true },
+  { cat: 'lit', wiki: 'Weep Not, Child', c: ['KEN'], at: [36.64, -1.1], place: 'Colonial Kenya, where it is set', by: [["Ngũgĩ wa Thiong'o", 'm']], date: '1964', nopic: true },
+  { cat: 'lit', wiki: 'Dreams of Trespass', c: ['MAR'], at: [-5.0, 34.03], place: 'Morocco in the 1940s, where it is set', by: [['Fatima Mernissi', 'f']], date: '1994', nopic: true },
+  { cat: 'lit', wiki: 'Our Sister Killjoy', c: ['GHA'], at: [-0.19, 5.6], place: 'Its Ghanaian heroine travels to Europe', by: [['Ama Ata Aidoo', 'f']], date: '1977', nopic: true },
+  { cat: 'lit', wiki: 'Sleepwalking Land', c: ['MOZ'], at: [34.5, -19.4], place: 'Mozambique during its civil war, where it is set', by: [['Mia Couto', 'm']], date: '1992', nopic: true },
+  { cat: 'lit', wiki: 'Noli Me Tángere (novel)', name: 'Noli Me Tángere', c: ['PHL'], at: [120.98, 14.6], place: 'The Philippines under Spanish rule, where it is set', by: [['José Rizal', 'm']], date: '1887', note: 'Rizal wrote it in Spanish while studying in Europe, and it was first printed in Berlin.' },
+  { cat: 'lit', wiki: 'The Tale of Kieu', name: 'The Tale of Kiều', c: ['VNM'], at: [105.85, 21.03], place: 'Vietnam', by: [['Nguyễn Du', 'm']], date: 'early 1800s' },
+  { cat: 'lit', wiki: 'Cracking India', c: ['PAK'], at: [74.34, 31.55], place: 'Lahore, where it is set', by: [['Bapsi Sidhwa', 'f']], date: '1988', nopic: true },
+  { cat: 'lit', wiki: "Sultana's Dream", c: ['BGD', 'IND'], at: [89.25, 25.75], place: 'Bengal', by: [['Begum Rokeya', 'f']], date: '1905', nopic: true, note: 'Begum Rokeya came from Bengal, which is now divided between Bangladesh and India.' },
+  { cat: 'lit', wiki: 'The Secret History of the Mongols', c: ['MNG'], at: [102.83, 47.2], place: 'Written for the Mongol royal family', date: '1200s' },
+  { cat: 'lit', wiki: 'The Story of Zahra', c: ['LBN'], at: [35.5, 33.89], place: 'Beirut, where it is set', by: [['Hanan al-Shaykh', 'f']], date: '1980', nopic: true },
+  { cat: 'lit', wiki: "Goethe's Faust", name: 'Faust', c: ['DEU'], at: [11.33, 50.98], place: 'Weimar', by: [['Johann Wolfgang von Goethe', 'm']], date: '1808 and 1832' },
+  { cat: 'lit', wiki: 'Les Misérables', c: ['FRA'], at: [2.35, 48.86], place: 'Paris, where much of it is set', by: [['Victor Hugo', 'm']], date: '1862', note: 'Hugo finished it in exile on the island of Guernsey.' },
+  { cat: 'lit', wiki: 'Kristin Lavransdatter', c: ['NOR'], at: [9.6, 61.6], place: 'Medieval Norway, where it is set', by: [['Sigrid Undset', 'f']], date: '1920–1922', nopic: true },
+  { cat: 'lit', wiki: 'Castle Rackrent', c: ['IRL'], at: [-7.6, 53.7], place: 'Ireland, where it is set', by: [['Maria Edgeworth', 'f']], date: '1800' },
+  { cat: 'lit', wiki: 'Finn Family Moomintroll', c: ['FIN'], at: [24.94, 60.17], place: 'Helsinki', by: [['Tove Jansson', 'f']], date: '1948', nopic: true, note: 'It was written in Swedish, which is also an official language of Finland.' },
+  { cat: 'lit', wiki: 'The Good Soldier Švejk', c: ['CZE'], at: [14.42, 50.09], place: 'Prague', by: [['Jaroslav Hašek', 'm']], date: '1921–1923', nopic: true },
+  { cat: 'lit', wiki: 'Martín Fierro', c: ['ARG'], at: [-60.0, -36.0], place: 'The Pampas, where it is set', by: [['José Hernández', 'm']], date: '1872 and 1879' },
+  { cat: 'lit', wiki: 'The House of the Spirits', c: ['CHL'], at: [-70.65, -33.45], place: 'Chile, where it is set', by: [['Isabel Allende', 'f']], date: '1982', nopic: true, note: 'Allende wrote it in exile in Caracas, Venezuela, and it was first published in Barcelona.' },
+  { cat: 'lit', wiki: 'Deep Rivers', c: ['PER'], at: [-71.97, -13.53], place: 'The Peruvian Andes, where it is set', by: [['José María Arguedas', 'm']], date: '1958', nopic: true, note: 'It was first published in Buenos Aires, Argentina.' },
+  { cat: 'lit', wiki: 'Annie John', c: ['ATG'], at: [-61.85, 17.12], place: 'Antigua, where it is set', by: [['Jamaica Kincaid', 'f']], date: '1985', nopic: true },
+  { cat: 'lit', wiki: 'Sab (novel)', name: 'Sab', c: ['CUB'], at: [-77.92, 21.38], place: 'Cuba, where it is set', by: [['Gertrudis Gómez de Avellaneda', 'f']], date: '1841', note: 'It was published in Madrid, where its writer lived, and was not printed in Cuba until 1914.' },
+  { cat: 'lit', wiki: 'Doña Bárbara', c: ['VEN'], at: [-68.0, 7.5], place: 'The Llanos plains, where it is set', by: [['Rómulo Gallegos', 'm']], date: '1929', nopic: true },
+  { cat: 'lit', wiki: 'Cloudstreet', c: ['AUS'], at: [115.86, -31.95], place: 'Perth, where it is set', by: [['Tim Winton', 'm']], date: '1991', nopic: true },
+  { cat: 'lit', wiki: 'Seven Little Australians', c: ['AUS'], at: [151.17, -33.77], place: 'Sydney, where it is set', by: [['Ethel Turner', 'f']], date: '1894' },
   // Oral storytelling: living traditions, so c is every country its Wikipedia article (or UNESCO listing) names.
   // Left out after checking: rakugo (to keep Asia from outgrowing the rest), Haitian and Mapuche storytelling and
   // Māori pūrākau (no article of their own), Jamaican Anansi tales (the same article as Ghana's), meke (a dance).
