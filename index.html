@@ -370,6 +370,7 @@ body.touring .score{display:none}
   <label class="chk glass" title="Keep the globe zoomed out when it turns to a place, so you can see the neighbours"><input type="checkbox" id="zoomFar"> <span><span class="long">Stay zoomed out</span><span class="short">Zoomed out</span></span></label>
   <button class="glass" id="famBtn" aria-pressed="false" title="Take turns with 2 to 6 players on this device">Players</button>
   <label class="chk glass" id="easyWrap" title="For younger players: bigger, better-known countries, and four answers to pick from"><input type="checkbox" id="easy"> <span>Easy<span class="long"> level</span></span></label>
+  <label class="chk glass" id="mcWrap" title="Pick from four answers instead of typing"><input type="checkbox" id="mc"> <span><span class="long">Multiple choice</span><span class="short">Choices</span></span></label>
   <button class="glass" id="infoBtn" aria-label="About Orbis">About</button>
   <button class="glass" id="aboutBtn" aria-label="Where the facts come from">Data</button>
   <div class="score glass"><div>Score<b id="sScore">0</b></div><div>Streak<b id="sStreak">0</b></div><div>Done<b id="sDone">0/0</b></div></div>
@@ -444,6 +445,7 @@ body.touring .score{display:none}
     <li><b>Neighbours:</b> land borders come from mledoze/countries, checked against the borders drawn on the globe. Two corrections: France borders Brazil and Suriname through French Guiana, which is part of France; and Sri Lanka has no land border (the source listed India). Borders too small to draw are still counted, such as Botswana and Zambia's few hundred metres at Kazungula. Canada and Greenland's border on Hans Island, agreed in 2022, is mentioned in the answer but not asked, because the map is older than the agreement. Territories count only when "Territories too" is on.</li>
     <li><b>True size:</b> a country you pick up is redrawn on a patch of the sphere and moved by turning that patch around the globe's centre, so its size and shape stay exactly as they are; north stays up. Only the main land and what lies near it is picked up: far-off islands and overseas regions (Hawaii, French Guiana) stay behind, and the text says so. Areas are the ones in the facts panel; for a part of a country, the area is in proportion to the land picked up, measured on the sphere.</li>
     <li><b>Easy level:</b> for younger players. Every question shows four names to pick from (typing still works), and the country quizzes (the globe, flags, find countries and find capitals) use only the better-known countries: in each region, the quarter of its countries that are largest by area and the quarter with the most people. That makes 66 countries, from every part of the world. Writing systems, famous places, animals, instruments, textiles and past periods keep all their items, since the picture and the four names already make them easier.</li>
+    <li><b>Multiple choice:</b> the four names to pick from, without the easier questions. Typing still works, and the “find it on the globe” questions stay as they are. A Daily score made with it says so when you share it.</li>
     <li><b>Find it and capitals:</b> in Find it, the game names a place and you click it on the globe. Very small countries, capitals by the sea and places offshore (such as the Great Barrier Reef) also count from a click close by. Capital locations are the coordinates given in each capital's English Wikipedia article, December 2026, each checked to fall inside its own country. Where a country has more than one capital, the quiz asks about the first one listed.</li>
     <li><b>Challenge links</b> (on orbisglobe.com): after any quiz, press "Challenge someone with these questions" to get a link. Everyone who opens it gets the same questions (up to 50), on the same map and the same Easy setting, with your score to beat. The link holds only the questions and the score: no names.</li>
     <li><b>Daily challenge:</b> ten questions a day, worked out from the date alone, so everyone who plays on the same date gets the same ones, in the same order. They mix the globe, flags, capitals, finding places, famous places, rivers, mountains and deserts, and writing systems; the first three use better-known countries, and the countries are spread across the regions. It always uses today's map and every country, whatever the settings; Easy adds answer buttons and is shown in your result. Only your first try each day is kept, in this browser. Sharing copies a short text with your score and a coloured square for each question; nothing is sent anywhere unless you paste it.</li>
@@ -630,7 +632,8 @@ const EASY = new Set();
 const FAM_COL = ['#ffc24d', '#6fe0ff', '#ff8ad8', '#7ee08a', '#ff9550', '#b39dff'];
 const FAM = (() => { const f = store.get('fam', {}); return { on: false, cur: null, form: null, n: f.n || 2, each: f.each || 5, players: [0, 1, 2, 3, 4, 5].map((k) => ({ name: (f.players && f.players[k] && f.players[k].name) || `Player ${k + 1}`, easy: !!(f.players && f.players[k] && f.players[k].easy), score: 0, streak: 0, right: 0, turns: 0 })) }; })();
 const CH = { active: false, starting: false, deck: [], jmap: null, score: 0, max: 0, easy: false, mode: 'globe', era: 'now' }; // the challenge being played, if any
-const easy = () => (CH.active ? CH.easy : FAM.on && FAM.cur ? FAM.cur.easy : $('#easy').checked); // in family turns, the player whose turn it is
+const easy = () => (CH.active ? CH.easy : FAM.on && FAM.cur ? FAM.cur.easy : $('#easy').checked);
+const choicesOn = () => easy() || $('#mc').checked; // answers to pick from: always on Easy, or on their own with the Multiple choice switch // in family turns, the player whose turn it is
 
 // ---------- geometry decode ----------
 const Q = SHAPES.q;
@@ -1603,9 +1606,9 @@ function jrAnswer(text) {
   g.path.push(x.id); $('#answer').value = ''; $('#jback').disabled = false; jrPaint(); jrNote();
   if (x.id === g.t) { const extraN = g.path.length - 2 - g.best; if (extraN > 0) game.h.cost += 2 * extraN; return reveal(true); }
   setFb(`On to ${x.name}. Which country next?`, '');
-  if (easy()) showJrChoices();
+  if (choicesOn()) showJrChoices();
 }
-$('#jback').onclick = () => { const g = game.jr; if (!g || game.revealed || g.path.length < 2) return; const x = g.path.pop(); jrPaint(); jrNote(); $('#jback').disabled = g.path.length < 2; setFb(`Back in ${byId[g.path[g.path.length - 1]].name}.`, ''); if (easy()) showJrChoices(); };
+$('#jback').onclick = () => { const g = game.jr; if (!g || game.revealed || g.path.length < 2) return; const x = g.path.pop(); jrPaint(); jrNote(); $('#jback').disabled = g.path.length < 2; setFb(`Back in ${byId[g.path[g.path.length - 1]].name}.`, ''); if (choicesOn()) showJrChoices(); };
 // easy level: buttons for the countries next to where you are
 function showJrChoices() {
   const g = game.jr, cur = g.path[g.path.length - 1], box = $('#choices');
@@ -2207,14 +2210,14 @@ function dailyStreak() {
 const MARK = { p: '🟩', h: '🟨', x: '🟥' };
 function dailyText(k, r) {
   const [y, m, d] = k.split('-').map(Number);
-  return `Orbis daily #${dailyNo(k)} · ${d} ${MON[m - 1].slice(0, 3)} ${y}\n${r.marks.split('').map((c) => MARK[c]).join('')}\n${r.score}/${r.max}${r.easy ? ' (Easy)' : ''}\n${SHARE_URL}`;
+  return `Orbis daily #${dailyNo(k)} · ${d} ${MON[m - 1].slice(0, 3)} ${y}\n${r.marks.split('').map((c) => MARK[c]).join('')}\n${r.score}/${r.max}${r.easy ? ' (Easy)' : r.mc ? ' (multiple choice)' : ''}\n${SHARE_URL}`;
 }
 function untilMidnight() { const n = new Date(), m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1); const mins = Math.max(1, Math.round((m - n) / 6e4)); return mins >= 60 ? `${Math.floor(mins / 60)} h ${mins % 60} min` : `${mins} min`; }
 function dailyCard(k, r, fresh) {
   const st = dailyStreak(), txt = dailyText(k, r);
   $('#sumBody').innerHTML = `<h3>${fresh ? 'Daily challenge done!' : "You've played today's challenge"}</h3>
     <p class="dmarks" aria-label="${r.marks.split('').map((c) => ({ p: 'perfect', h: 'right with help', x: 'missed' })[c]).join(', ')}">${r.marks.split('').map((c) => MARK[c]).join('')}</p>
-    <p class="big"><b>${r.score}</b> of ${r.max} points${r.easy ? ' on Easy' : ''}. ${st > 1 ? `You have played ${st} days in a row.` : ''}</p>
+    <p class="big"><b>${r.score}</b> of ${r.max} points${r.easy ? ' on Easy' : r.mc ? ' with multiple choice' : ''}. ${st > 1 ? `You have played ${st} days in a row.` : ''}</p>
     <p class="src">🟩 right first time, no hints · 🟨 right with hints or a miss · 🟥 missed. Everyone gets the same ${r.marks.length} questions today. A new challenge starts at midnight, in ${untilMidnight()}.</p>
     <textarea id="dShareTxt" readonly rows="4" aria-label="Your result, to share">${esc(txt)}</textarea>
     <div class="row"><button class="primary" id="dShare" type="button">Share my score</button></div><p id="dShareMsg" class="src"></p>`;
@@ -2241,7 +2244,7 @@ function dailyIntro(open = true) {
 }
 function dailyEnd() {
   const k = DAILY.key || dayKey(), marks = game.results.map((x) => (x.pts === BASE ? 'p' : x.ok ? 'h' : 'x')).join('');
-  const r = { score: game.score, max: BASE * game.results.length, marks, easy: easy() };
+  const r = { score: game.score, max: BASE * game.results.length, marks, easy: easy(), mc: !easy() && !!game.mcUsed };
   const all = dailyAll(), first = !all[k] && !DAILY.replay;
   if (first) { all[k] = r; store.set('daily', all); }
   if (first) return dailyCard(k, r, true);
@@ -2275,10 +2278,11 @@ function poolFor() {
 function showChoices(c) {
   const box = $('#choices'); box.innerHTML = '';
   if (game.q === 'tz' || game.q === 'higher' || game.q === 'climq') return; // these show their own answers to pick from
-  if (game.q === 'langq') { if (easy()) lgChoices(c); else box.classList.add('hidden'); return; }
-  if (game.q === 'thennow') { if (easy()) tnChoices(c); else box.classList.add('hidden'); return; }
+  if (game.q === 'langq') { if (choicesOn()) lgChoices(c); else box.classList.add('hidden'); return; }
+  if (game.q === 'thennow') { if (choicesOn()) tnChoices(c); else box.classList.add('hidden'); return; }
   if (game.q === 'whoruled') return wrChoices(c);
-  if (!easy() || FIND.has(game.q)) return box.classList.add('hidden');
+  if (!choicesOn() || FIND.has(game.q)) return box.classList.add('hidden');
+  if (!easy()) game.mcUsed = true;
   if (game.q === 'nbrs') { if (game.nb) showNbrChoices(c); else box.classList.add('hidden'); return; }
   if (game.q === 'journey') { if (game.jr) showJrChoices(); else box.classList.add('hidden'); return; }
   if (game.q === 'phys') return showPhysChoices(c);
@@ -3032,6 +3036,7 @@ function qcSet(max) {
   return off ? 0 : +box.value;
 }
 function startRound(list) {
+  game.mcUsed = false;
   stEnd();
   if (game.mode === 'labelm' && !list) return lbStart();
   if (game.mode === 'daily' && !list) DAILY.key = dayKey();
@@ -3164,7 +3169,7 @@ function nextQ() {
     flyTo(c.label[0], c.label[1], distFor(c), { turns: 1, ms: 2600 });
     setTimeout(() => { if (game.cur === c && byId[c.id] === c) highlight(c.id); }, reduce ? 0 : 1700);
   }
-  if (!(easy() && matchMedia('(pointer:coarse)').matches)) setTimeout(() => $('#answer').focus({ preventScroll: true }), 50);
+  if (!(choicesOn() && matchMedia('(pointer:coarse)').matches)) setTimeout(() => $('#answer').focus({ preventScroll: true }), 50);
 }
 function reveal(gotIt, extra = '') {
   const c = game.cur; game.revealed = true;
@@ -3659,6 +3664,7 @@ $('#peopleChk').onchange = () => {
 };
 $('#region').onchange = () => { CH.active = false; store.set('region', $('#region').value); if (game.mode === 'tour') startTour(); else if (game.mode === 'progress') showProgress(); else if (!BROWSE.has(game.mode)) startRound(); };
 $('#terr').onchange = () => { CH.active = false; store.set('terr', $('#terr').checked); if (game.mode === 'tour') startTour(); else if (game.mode === 'progress') showProgress(); else if (!BROWSE.has(game.mode)) startRound(); };
+$('#mc').onchange = () => { store.set('mc', $('#mc').checked); if (QUIZ.has(game.mode) && game.cur && !game.revealed) { showChoices(game.cur); if (!$('#mc').checked && !easy()) $('#choices').classList.add('hidden'); } };
 $('#easy').onchange = () => { CH.active = false; store.set('easy', $('#easy').checked); if (QUIZ.has(game.mode)) startRound(); };
 $('#aboutBtn').onclick = () => $('#about').classList.add('open');
 $('#about').addEventListener('click', (e) => { if (e.target.id === 'about') $('#about').classList.remove('open'); });
@@ -3828,7 +3834,7 @@ async function setEra(key) {
 }
 $('#era').onchange = () => { CH.active = false; setEra($('#era').value); };
 
-$('#region').value = store.get('region', 'all'); $('#terr').checked = store.get('terr', false); $('#easy').checked = store.get('easy', false);
+$('#region').value = store.get('region', 'all'); $('#terr').checked = store.get('terr', false); $('#easy').checked = store.get('easy', false); $('#mc').checked = store.get('mc', false);
 const L = $('#loading'); L.style.opacity = 0; setTimeout(() => L.remove(), 700);
 // the globe is up; the buttons wait for the flags, so every quiz (and the daily challenge) is built from the same full set
 if (!FLAGS) { $('header').inert = true; $('#dock').style.visibility = 'hidden'; await flagsReady; $('header').inert = false; $('#dock').style.visibility = ''; }
