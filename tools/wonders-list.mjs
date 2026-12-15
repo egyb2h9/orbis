@@ -477,8 +477,8 @@ export const WONDERS = [
   // c = the country or countries the tradition comes from, as its Wikipedia article says; at = a place it is known for.
   // Kente, Tongan ngatu and Harriet Powers's quilts are already in the art list, so they are not repeated here.
   // Left out after checking: kanga (its article gives no place of origin), barkcloth (made across three continents),
-  // Burano lace, Toile de Jouy and bilum (the titles lead to other articles), Hudson's Bay blankets (made in England),
-  // and, to keep Europe no larger than Africa, the Aran jumper and the lopapeysa.
+  // Burano lace, Toile de Jouy and bilum (the titles lead to other articles), Hudson's Bay blankets (made in England).
+  // (The Aran jumper and the lopapeysa, first left out to keep Europe no larger than Africa, were added with the second set.)
   // Instruments: Africa
   { cat: 'instrument', wiki: 'Kora (instrument)', name: 'Kora', c: ['MLI', 'SEN', 'GMB', 'GIN', 'GNB'], at: [-8.0, 12.65], place: 'Played by Mandinka griots across West Africa' },
   { cat: 'instrument', wiki: 'Mbira', c: ['ZWE'], at: [31.05, -17.83], place: 'Shona people' },
@@ -549,6 +549,13 @@ export const WONDERS = [
   { cat: 'textile', wiki: 'Adire (textile art)', name: 'Adire', c: ['NGA'], at: [3.35, 7.15], place: 'Yoruba people, such as in Abeokuta' },
   { cat: 'textile', wiki: 'Kuba textiles', name: 'Kuba raffia cloth', file: 'Raffia Cloth; Democratic Republic of the Congo, Kuba people; early 20th century; Raffia.jpg', c: ['COD'], at: [21.0, -4.5], place: 'Kuba Kingdom, Kasai' },
   { cat: 'textile', wiki: 'Shweshwe', name: 'Shweshwe', file: 'ShweShwe.JPG', c: ['ZAF', 'LSO'], at: [27.9, -29.3], place: 'Basotho clothing in South Africa and Lesotho' },
+  // Second set of textiles (Africa)
+  { cat: 'textile', wiki: "Habesha kemis", c: ['ETH'], at: [38.75, 9], place: "Amhara people of Ethiopia" },
+  { cat: 'textile', wiki: "Lamba (garment)", name: "Lamba", c: ['MDG'], at: [47.5, -18.9], place: "Madagascar" },
+  { cat: 'textile', wiki: "Khayamiya", c: ['EGY'], at: [31.26, 30.04], place: "Street of the Tentmakers, Cairo" },
+  { cat: 'textile', wiki: "Gomesi", c: ['UGA'], at: [32.58, 0.32], place: "Buganda and Busoga" },
+  { cat: 'textile', wiki: "Korhogo cloth", c: ['CIV'], at: [-5.63, 9.46], place: "Senufo people, around Korhogo" },
+  { cat: 'textile', wiki: "Kikoi", c: ['KEN', 'TZA'], at: [39.6, -3.95], place: "Swahili coast of Kenya and Tanzania" },
   // Asia
   { cat: 'textile', wiki: 'Batik', c: ['IDN'], at: [110.42, -7.8], place: 'Java', note: 'Batik is also made in other countries, such as Malaysia, but Indonesian batik is the best known, and is on UNESCO\'s list of the world\'s intangible heritage.' },
   { cat: 'textile', wiki: 'Persian carpet', c: ['IRN'], at: [51.67, 32.65], place: 'Iran' },
@@ -556,11 +563,25 @@ export const WONDERS = [
   { cat: 'textile', wiki: 'Banarasi sari', c: ['IND'], at: [83.0, 25.32], place: 'Varanasi' },
   { cat: 'textile', wiki: 'Piña', c: ['PHL'], at: [122.37, 11.7], place: 'Aklan, Panay' },
   { cat: 'textile', wiki: 'Suzani (textile)', name: 'Suzani', c: ['UZB', 'TJK', 'AFG'], at: [64.42, 39.77], place: 'Central Asia, such as Bukhara' },
+  // Second set of textiles (Asia)
+  { cat: 'textile', wiki: "Jamdani", c: ['BGD'], at: [90.5, 23.7], place: "Narayanganj, on the Shitalakshya River" },
+  { cat: 'textile', wiki: "Turkmen rug", c: ['TKM', 'AFG', 'IRN'], at: [58.38, 37.95], place: "Turkmen tribes of Turkmenistan, Afghanistan and Iran" },
+  { cat: 'textile', wiki: "Suzhou embroidery", c: ['CHN'], at: [120.62, 31.3], place: "Suzhou, Jiangsu" },
+  { cat: 'textile', wiki: "Thai silk", c: ['THA'], at: [102.1, 15], place: "Thailand" },
+  { cat: 'textile', wiki: "Jogakbo", c: ['KOR', 'PRK'], at: [127, 37.55], place: "Traditional Korean craft" },
+  { cat: 'textile', wiki: "Tais", c: ['TLS'], at: [125.57, -8.56], place: "Timor-Leste" },
   // Europe
   { cat: 'textile', wiki: 'Harris Tweed', c: ['GBR'], at: [-6.7, 58.0], place: 'Outer Hebrides, Scotland' },
   { cat: 'textile', wiki: 'Brussels lace', c: ['BEL'], at: [4.35, 50.85], place: 'Brussels' },
   { cat: 'textile', wiki: 'Vyshyvanka', c: ['UKR', 'BLR'], at: [30.52, 50.45], place: 'Ukraine and Belarus' },
   { cat: 'textile', wiki: 'Aubusson tapestry', c: ['FRA'], at: [2.17, 45.96], place: 'Aubusson and Felletin' },
+  // Second set of textiles (Europe)
+  { cat: 'textile', wiki: "Aran jumper", c: ['IRL'], at: [-9.66, 53.12], place: "Aran Islands, off the west of Ireland" },
+  { cat: 'textile', wiki: "Lopapeysa", c: ['ISL'], at: [-21.9, 64.15], place: "Iceland" },
+  { cat: 'textile', wiki: "Idrija lace", c: ['SVN'], at: [14.03, 46], place: "Idrija" },
+  { cat: 'textile', wiki: "Pag lace", c: ['HRV'], at: [15.1, 44.4], place: "The island of Pag" },
+  { cat: 'textile', wiki: "Halas lace", c: ['HUN'], at: [19.48, 46.43], place: "Kiskunhalas" },
+  { cat: 'textile', wiki: "Chiprovtsi kilim", c: ['BGR'], at: [22.88, 43.38], place: "Chiprovtsi" },
   // Americas
   { cat: 'textile', wiki: 'Mola (art form)', name: 'Mola', c: ['PAN'], at: [-78.9, 9.4], place: 'Guna people, Guna Yala' },
   { cat: 'textile', wiki: 'Navajo weaving', c: ['USA'], at: [-109.5, 36.0], place: 'Navajo Nation' },
@@ -568,10 +589,19 @@ export const WONDERS = [
   { cat: 'textile', wiki: 'Ñandutí', c: ['PRY'], at: [-57.25, -25.45], place: 'Itauguá' },
   { cat: 'textile', wiki: 'Arpillera', name: 'Arpillera', c: ['CHL'], at: [-70.65, -33.45], place: 'Chile' },
   { cat: 'textile', wiki: 'Cowichan sweater', name: 'Cowichan sweater', c: ['CAN'], at: [-123.7, 48.78], place: 'Cowichan Valley, Vancouver Island' },
+  // Second set of textiles (Americas)
+  { cat: 'textile', wiki: "Ruana", c: ['COL'], at: [-73.36, 5.53], place: "Boyacá and the Colombian Andes" },
+  { cat: 'textile', wiki: "Chamanto", file: "Chilean Man Chile Chamanto Poncho.JPG", c: ['CHL'], at: [-71, -34.5], place: "Central Chile" },
+  { cat: 'textile', wiki: "Tenango embroidery", c: ['MEX'], at: [-98.22, 20.34], place: "Tenango de Doria, Hidalgo" },
+  { cat: 'textile', wiki: "Mundillo", c: ['PRI', 'USA', 'PAN'], at: [-67.11, 18.39], place: "Puerto Rico, such as Moca, and Panama" },
+  { cat: 'textile', wiki: "Panama hat", note: "Despite the name, it comes from Ecuador: the hats were shipped through Panama on their way abroad.", c: ['ECU'], at: [-80.66, -1.05], place: "Montecristi and Cuenca" },
   // Oceania
   { cat: 'textile', wiki: 'Tivaevae', name: 'Tīvaevae', c: ['COK', 'PYF'], at: [-159.78, -21.23], place: 'Cook Islands, and in French Polynesia as tifaifai' },
   { cat: 'textile', wiki: 'ʻIe tōga', c: ['WSM'], at: [-172.1, -13.85], place: 'Samoa' },
   { cat: 'textile', wiki: 'Māori traditional textiles', name: 'Korowai', file: 'Maori korowai at Pasifika Festival. (PASF-D-2015-080).jpg', c: ['NZL'], at: [176.0, -38.5], place: 'Māori weaving' },
+  // Second set of textiles (Oceania)
+  { cat: 'textile', wiki: "Hawaiian quilt", c: ['USA'], at: [-157.86, 21.31], place: "Hawaii" },
+  { cat: 'textile', wiki: "Taʻovala", file: "Tonga - Mr Marles' visit to Vaiola Hospital (10730055895) - cropped (man with ta'ovala).jpg", c: ['TON'], at: [-175.2, -21.13], place: "Tonga" },
   // ---------- LITERATURE and ORAL STORYTELLING (added 2026-12-14, list agreed with the user) ----------
   // Literature: c = the writer's own country (where it was written abroad, the note says so); about the work, never the
   // writer, though the writer is named as its maker; half of the named writers are women; no religious scripture.
