@@ -166,6 +166,9 @@ select option,select optgroup{background:#0d1a33;color:var(--ink)}select option{
 #dock{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));padding:16px;z-index:3;transition:transform .3s}
 #dock.shake{animation:shake .4s}
 @keyframes shake{20%,60%{transform:translateX(calc(-50% - 8px))}40%,80%{transform:translateX(calc(-50% + 8px))}}
+#miniBtn{display:none;position:absolute;right:14px;bottom:100%;margin-bottom:6px;padding:6px 14px;border-radius:999px;font:600 14px/1.2 Figtree,system-ui,sans-serif}
+#dock:has(#qbtns:not(.hidden)) #miniBtn{display:block}
+#dock.mini #wq,#dock.mini #flagq,#dock.mini #sq,#dock.mini #clues,#dock.mini #qbtns,#dock.mini #eraNote,#dock.mini #famBar{display:none!important}
 #prompt{font:600 18px/1.3 Sora;margin:0 0 10px;display:flex;justify-content:space-between;gap:10px}
 #prompt span{font:400 14px Figtree;color:var(--mute);white-space:nowrap}
 #flagq{display:none;justify-content:center;margin:2px 0 14px}
@@ -373,6 +376,7 @@ body.touring .score{display:none}
 </header>
 
 <section id="dock" class="glass" aria-live="polite">
+  <button type="button" id="miniBtn" class="glass" aria-expanded="true">▾ See the map</button>
   <div id="famBar" class="hidden" aria-label="Players and scores"></div>
   <p id="eraNote" class="hidden"></p>
   <p id="prompt"><b id="ptext">Which country is highlighted?</b><span id="pnote"></span></p>
@@ -1284,7 +1288,7 @@ function physAnswer(text) {
   if (r.kind === 'near') return setFb(r.msg, '');
   game.tries++; $('#dock').classList.remove('shake'); void $('#dock').offsetWidth; $('#dock').classList.add('shake');
   const o = r.other;
-  setFb((!o ? `Hmm, that isn't one of the ${PH_PL[x.kind]} in this quiz.` : o.kind !== x.kind ? `${capFirst(physThe(o))} ${physIs(o) === 'are' ? 'are mountains' : 'is ' + aWord(physWord(o))}, not ${aWord(PH_WORD[x.kind])}.` : `Not quite. ${capFirst(physThe(o))} ${physIs(o)} somewhere else.`) + ` Worth up to ${ptsLeft()} now.`, 'bad');
+  setFb((!o ? `Hmm, that isn't one of the ${PH_PL[x.kind]} in this quiz.` : o.kind !== x.kind ? `${capFirst(physThe(o))} ${physIs(o) === 'are' ? 'are mountains' : 'is ' + aWord(physWord(o))}, not ${aWord(PH_WORD[x.kind])}.` : `Not quite. The answer isn't ${physThe(o)}.`) + ` Worth up to ${ptsLeft()} now.`, 'bad');
   $('#answer').select();
 }
 function showPhysChoices(x) {
@@ -3068,8 +3072,10 @@ function stGo() { const d = STUDY.deck.slice(); stEnd(); closeFacts(); startRoun
 function updateScore() { const p = game.turnOf && FAM.cur; $('#sScore').textContent = p ? p.score : game.score; $('#sStreak').textContent = p ? p.streak : game.streak; $('#sDone').textContent = `${game.done}/${game.deck.length}`; }
 function setFb(msg, cls = '') { msg = String(msg).replace(/(?<!\.)\.\.(?!\.)/g, '.'); // "Washington, D.C.." at the end of a sentence
   if (game.turnOf || game.mode === 'daily' || CH.active || STUDY.on) msg = msg.replace(' It will come back later in this round.', ''); const f = $('#fb'); f.textContent = msg; f.className = cls; $('#fbReport').classList.toggle('hidden', !FEEDBACK_URL || !msg || !game.revealed); }
+function setMini(on) { $('#dock').classList.toggle('mini', on); const b = $('#miniBtn'); b.textContent = on ? '▴ Show the question' : '▾ See the map'; b.setAttribute('aria-expanded', String(!on)); }
+$('#miniBtn').onclick = () => setMini(!$('#dock').classList.contains('mini'));
 function nextQ() {
-  closeFacts(); clearNbrs(); dnTarget = 0; DN.live = true; DN.play = false;
+  setMini(false); closeFacts(); clearNbrs(); dnTarget = 0; DN.live = true; DN.play = false;
   if (game.i >= game.deck.length) return endRound();
   const raw = game.deck[game.i], c = itemOf(raw);
   if (!c) { game.deck.splice(game.i, 1); if (game.turnOf) game.turnOf.splice(game.i, 1); return nextQ(); }
@@ -3270,7 +3276,7 @@ $('#form').addEventListener('submit', (e) => {
   if (r.kind === 'ambig' || r.kind === 'near') return setFb(r.msg, '');
   game.tries++;
   $('#dock').classList.remove('shake'); void $('#dock').offsetWidth; $('#dock').classList.add('shake');
-  setFb((r.kind === 'wrong' ? `Not quite. ${r.other ? r.other.name : text.trim()} is somewhere else.` : ERA ? `Hmm, that isn't a name I know for ${ERA.label}.` : `Hmm, that isn't a country name I know.`) + ` Worth up to ${ptsLeft()} now.`, 'bad');
+  setFb((r.kind === 'wrong' ? `Not quite. The answer isn't ${r.other ? r.other.name : text.trim()}.` : ERA ? `Hmm, that isn't a name I know for ${ERA.label}.` : `Hmm, that isn't a country name I know.`) + ` Worth up to ${ptsLeft()} now.`, 'bad');
   $('#answer').select();
 });
 function judgeWonder(text, w) {
@@ -3409,8 +3415,8 @@ $('#hint').onclick = () => {
   const cost = nextHintCost(); if (!cost) return;
   h.cost += cost; game.hints++;
   if (h.idx < h.list.length) {
-    const it = h.list[h.idx++]; if (it.act) it.act();
-    const li = document.createElement('li'); li.innerHTML = `<small>${esc(it.label)} · −${it.cost}</small>`; li.append(it.text); $('#clues').append(li); $('#clues').scrollTop = 1e6;
+    const it = h.list[h.idx++]; if (it.act) it.act(); const mapHint = it.act && /globe/.test(it.text) && $('#dock').offsetHeight > innerHeight * 0.45;
+    const li = document.createElement('li'); li.innerHTML = `<small>${esc(it.label)} · −${it.cost}</small>`; li.append(it.text); $('#clues').append(li); $('#clues').scrollTop = 1e6; if (mapHint) setMini(true);
   } else {
     h.tiles = true; h.shown.add(h.order[h.shown.size]);
   }
