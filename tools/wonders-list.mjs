@@ -375,7 +375,7 @@ export const WONDERS = [
   { cat: 'animal', wiki: "Bannerman's turaco", file: "Bannerman's Turaco (Tauraco bannermani).jpg", c: ['CMR'], at: [10.4, 6.2], place: "Bamenda Highlands, such as the Kilum-Ijim forest" },
   { cat: 'animal', wiki: "Sun-tailed monkey", c: ['GAB'], at: [11.8, -0.8], place: "Forests of central Gabon, such as the Forêt des Abeilles" },
   { cat: 'animal', wiki: "Tana River red colobus", c: ['KEN'], at: [40.13, -1.9], place: "Forests along the lower Tana River" },
-  { cat: 'animal', wiki: "Zanzibar red colobus", c: ['TZA'], at: [39.42, -6.26], place: "Unguja island, such as Jozani Forest" },
+  { cat: 'animal', wiki: "Zanzibar red colobus", photoBy: 'Anton Zelenov', c: ['TZA'], at: [39.42, -6.26], place: "Unguja island, such as Jozani Forest" },
   { cat: 'animal', wiki: "Aldabra giant tortoise", c: ['SYC'], at: [46.35, -9.42], place: "Aldabra atoll" },
   { cat: 'animal', wiki: "Mauritius kestrel", c: ['MUS'], at: [57.4, -20.4], place: "Forests and cliffs of the south-west" },
   { cat: 'animal', wiki: "Cape sugarbird", c: ['ZAF'], at: [19.5, -33.9], place: "Fynbos of the Western and Eastern Cape" },
@@ -443,7 +443,7 @@ export const WONDERS = [
   // Second set of animals (Americas)
   { cat: 'animal', wiki: "Galapagos penguin", name: "Galápagos penguin", c: ['ECU'], at: [-91.5, -0.4], place: "Fernandina and western Isabela, Galápagos" },
   { cat: 'animal', wiki: "Cuban crocodile", c: ['CUB'], at: [-81.4, 22.3], place: "Zapata Swamp and the Isla de la Juventud" },
-  { cat: 'animal', wiki: "Imperial amazon", c: ['DMA'], at: [-61.33, 15.5], place: "Mountain forests around Morne Diablotin" },
+  { cat: 'animal', wiki: "Imperial amazon", photoBy: 'Andrew Szymanski, edited by Snowmanradio', c: ['DMA'], at: [-61.33, 15.5], place: "Mountain forests around Morne Diablotin" },
   { cat: 'animal', wiki: "Saint Lucia amazon", file: "Stlpar1 Amazona versicolor St. Lucia Parrot (cropped).jpg", c: ['LCA'], at: [-60.97, 13.88], place: "Rainforests of the interior" },
   { cat: 'animal', wiki: "Grenada dove", c: ['GRD'], at: [-61.75, 12.1], place: "Dry forests of the west and south" },
   { cat: 'animal', wiki: "Trinidad piping guan", c: ['TTO'], at: [-61.2, 10.75], place: "Forests of Trinidad" },
@@ -451,7 +451,7 @@ export const WONDERS = [
   { cat: 'animal', wiki: "Honduran emerald", c: ['HND'], at: [-86.5, 15], place: "Dry forests of inland valleys" },
   { cat: 'animal', wiki: "Pygmy three-toed sloth", file: "Perezoso La Mochila.jpg", c: ['PAN'], at: [-81.55, 9.1], place: "Isla Escudo de Veraguas" },
   { cat: 'animal', wiki: "Lear's macaw", c: ['BRA'], at: [-38.9, -9.9], place: "Raso da Catarina, Bahia" },
-  { cat: 'animal', wiki: "Hooded grebe", c: ['ARG'], at: [-71, -48.5], place: "Lakes of the Patagonian plateau, Santa Cruz" },
+  { cat: 'animal', wiki: "Hooded grebe", photoBy: 'Juan María Raggio', c: ['ARG'], at: [-71, -48.5], place: "Lakes of the Patagonian plateau, Santa Cruz" },
   { cat: 'animal', wiki: "Marvelous spatuletail", c: ['PER'], at: [-77.9, -6], place: "Utcubamba valley, Amazonas region" },
   { cat: 'animal', wiki: "Common coquí", name: "Coquí", c: ['PRI', 'USA'], at: [-66.5, 18.25], place: "Across Puerto Rico" },
   // Oceania
@@ -466,7 +466,7 @@ export const WONDERS = [
   { cat: 'animal', wiki: 'Tooth-billed pigeon', c: ['WSM'], at: [-172.4, -13.6], place: "Upland forests of Savai'i and Upolu" },
   { cat: 'animal', wiki: 'Tongan megapode', c: ['TON'], at: [-175.63, -15.6], place: "Niuafo'ou island" },
   // Second set of animals (Oceania)
-  { cat: 'animal', wiki: "Tasmanian devil", c: ['AUS'], at: [146.6, -42], place: "Tasmania" },
+  { cat: 'animal', wiki: "Tasmanian devil", photoBy: 'JJ Harrison', c: ['AUS'], at: [146.6, -42], place: "Tasmania" },
   { cat: 'animal', wiki: "Kea", c: ['NZL'], at: [171.5, -43.4], place: "Mountains of the South Island" },
   { cat: 'animal', wiki: "Nene (bird)", name: "Nēnē", c: ['USA'], at: [-155.3, 19.6], place: "Hawaiʻi, Maui, Kauaʻi and Molokaʻi" },
   { cat: 'animal', wiki: "Palau fruit dove", c: ['PLW'], at: [134.55, 7.5], place: "Across Palau" },
@@ -486,6 +486,13 @@ export const WONDERS = [
   { cat: 'instrument', wiki: 'Valiha', c: ['MDG'], at: [47.5, -18.9], place: 'Madagascar' },
   { cat: 'instrument', wiki: 'Sintir', c: ['MAR', 'DZA', 'TUN'], at: [-9.77, 31.51], place: 'Gnawa musicians, such as in Essaouira' },
   { cat: 'instrument', wiki: 'Mvet', c: ['CMR', 'GAB', 'GNQ', 'COD', 'STP'], at: [11.5, 3.0], place: 'Fang and Beti peoples' },
+  // Second set of instruments (Africa)
+  { cat: 'instrument', wiki: "Balafon", c: ['GIN', 'MLI', 'BFA'], at: [-8, 11.5], place: "Mande and neighbouring peoples of West Africa" },
+  { cat: 'instrument', wiki: "Gyile", name: "Gyil", c: ['GHA', 'BFA'], at: [-2.5, 10.1], place: "Dagara and Birifor peoples, Upper West Ghana" },
+  { cat: 'instrument', wiki: "Akonting", c: ['SEN', 'GMB', 'GNB'], at: [-16.3, 12.6], place: "Jola people, such as in Casamance" },
+  { cat: 'instrument', wiki: "Udu", c: ['NGA'], at: [7.5, 6], place: "Igbo people of south-eastern Nigeria" },
+  { cat: 'instrument', wiki: "Nyatiti", file: "Nyatiti (20th c., Luo people, Nyanza, Kenya) - MIM PHX (2022-04-06 02.01.08 by Terry Ballard).jpg", c: ['KEN'], at: [34.3, 0.06], place: "Luo people, around Siaya" },
+  { cat: 'instrument', wiki: "Inanga (instrument)", name: "Inanga", c: ['BDI', 'RWA', 'UGA', 'COD'], at: [29.9, -3.4], place: "Burundi, Rwanda and nearby" },
   // Asia
   { cat: 'instrument', wiki: 'Sitar', c: ['IND', 'PAK', 'BGD'], at: [82.99, 25.32], place: 'Hindustani classical music' },
   { cat: 'instrument', wiki: 'Erhu', c: ['CHN'], at: [116.4, 39.9], place: 'China' },
@@ -493,6 +500,13 @@ export const WONDERS = [
   { cat: 'instrument', wiki: 'Gamelan', c: ['IDN'], at: [110.37, -7.8], place: 'Java and Bali' },
   { cat: 'instrument', wiki: 'Morin khuur', c: ['MNG'], at: [106.9, 47.9], place: 'Mongolia' },
   { cat: 'instrument', wiki: 'Duduk', c: ['ARM'], at: [44.5, 40.18], place: 'Armenia' },
+  // Second set of instruments (Asia)
+  { cat: 'instrument', wiki: "Gayageum", c: ['KOR', 'PRK'], at: [127, 37.55], place: "Traditional Korean music" },
+  { cat: 'instrument', wiki: "Đàn bầu", c: ['VNM'], at: [105.85, 21.03], place: "Vietnam" },
+  { cat: 'instrument', wiki: "Khaen", file: "A Mangkong man plays khene in Laos.jpg", note: "Also played by the Lao people of Isan, in north-east Thailand.", c: ['LAO'], at: [102.6, 17.97], place: "Lao music" },
+  { cat: 'instrument', wiki: "Kulintang", c: ['PHL', 'MYS', 'IDN', 'BRN'], at: [124.2, 7.2], place: "Southern Philippines, eastern Malaysia, Brunei and eastern Indonesia" },
+  { cat: 'instrument', wiki: "Santur", file: "Santur Persian Musical-Instrument-Photo-by Dena Barmas.jpg", c: ['IRN'], at: [51.4, 35.7], place: "Persian classical music" },
+  { cat: 'instrument', wiki: "Dombra", note: "Uzbeks, Tajiks, Hazaras and other Central Asian peoples play it too.", c: ['KAZ'], at: [71.45, 51.17], place: "Kazakh music" },
   // Europe
   { cat: 'instrument', wiki: 'Balalaika', c: ['RUS'], at: [37.6, 55.75], place: 'Russia' },
   { cat: 'instrument', wiki: 'Bouzouki', c: ['GRC'], at: [23.73, 37.98], place: 'Greece' },
@@ -500,6 +514,13 @@ export const WONDERS = [
   { cat: 'instrument', wiki: 'Uilleann pipes', c: ['IRL'], at: [-8.0, 53.3], place: 'Ireland' },
   { cat: 'instrument', wiki: 'Kantele', c: ['FIN'], at: [27.0, 62.5], place: 'Finland and Karelia' },
   { cat: 'instrument', wiki: 'Bandura', file: 'Chernihiv-style bandura.jpg', c: ['UKR'], at: [30.52, 50.45], place: 'Ukraine' },
+  // Second set of instruments (Europe)
+  { cat: 'instrument', wiki: "Cimbalom", c: ['HUN'], at: [19.04, 47.5], place: "Budapest, where the concert cimbalom was made in 1874" },
+  { cat: 'instrument', wiki: "Nyckelharpa", c: ['SWE'], at: [17.6, 60.2], place: "Uppland, Sweden" },
+  { cat: 'instrument', wiki: "Fujara", c: ['SVK'], at: [19.3, 48.6], place: "Central Slovakia" },
+  { cat: 'instrument', wiki: "Portuguese guitar", c: ['PRT'], at: [-9.14, 38.71], place: "Fado, in Lisbon and Coimbra" },
+  { cat: 'instrument', wiki: "Kokle", c: ['LVA'], at: [24.1, 56.95], place: "Latvia" },
+  { cat: 'instrument', wiki: "Launeddas", c: ['ITA'], at: [9, 39.5], place: "Sardinia" },
   // Americas
   { cat: 'instrument', wiki: 'Charango', c: ['BOL', 'PER'], at: [-65.75, -19.0], place: 'The Andes', note: 'Bolivia and Peru both claim it. It is also played in Ecuador, Chile and Argentina.' },
   { cat: 'instrument', wiki: 'Steelpan', c: ['TTO'], at: [-61.5, 10.66], place: 'Trinidad' },
@@ -507,11 +528,22 @@ export const WONDERS = [
   { cat: 'instrument', wiki: 'Cuatro (Venezuela)', name: 'Venezuelan cuatro', c: ['VEN'], at: [-66.9, 10.5], place: 'Venezuela' },
   { cat: 'instrument', wiki: 'Tres (instrument)', name: 'Tres cubano', file: 'Trescubano.jpg', c: ['CUB'], at: [-75.8, 20.0], place: 'Eastern Cuba, in son music' },
   { cat: 'instrument', wiki: 'Cajón', c: ['PER'], at: [-77.04, -12.05], place: 'Afro-Peruvian music' },
+  // Second set of instruments (Americas)
+  { cat: 'instrument', wiki: "Paraguayan harp", c: ['PRY'], at: [-57.6, -25.3], place: "Paraguay" },
+  { cat: 'instrument', wiki: "Guitarrón mexicano", c: ['MEX'], at: [-103.35, 20.67], place: "Mariachi music" },
+  { cat: 'instrument', wiki: "Bombo legüero", c: ['ARG'], at: [-64.26, -27.8], place: "Argentine folk music" },
+  { cat: 'instrument', wiki: "Puerto Rican cuatro", c: ['PRI', 'USA'], at: [-66.5, 18.2], place: "Puerto Rico" },
+  { cat: 'instrument', wiki: "Güira", c: ['DOM'], at: [-69.9, 18.48], place: "Merengue and bachata" },
+  { cat: 'instrument', wiki: "Mejoranera", c: ['PAN'], at: [-80.4, 7.8], place: "Panama" },
   // Oceania
   { cat: 'instrument', wiki: 'Didgeridoo', c: ['AUS'], at: [134.0, -12.5], place: 'Arnhem Land, northern Australia' },
   { cat: 'instrument', wiki: 'Kundu drum', name: 'Kundu', c: ['PNG'], at: [145.0, -6.0], place: 'Papua New Guinea' },
   { cat: 'instrument', wiki: 'Lali (drum)', name: 'Lali', c: ['FJI'], at: [178.44, -18.14], place: 'Fiji' },
   { cat: 'instrument', wiki: 'Taonga pūoro', name: 'Taonga pūoro', c: ['NZL'], at: [175.0, -39.0], place: 'Māori music' },
+  // Second set of instruments (Oceania)
+  { cat: 'instrument', wiki: "Ukulele", note: "It came from a Portuguese instrument and was made popular in Hawaii.", c: ['USA'], at: [-157.86, 21.31], place: "Hawaii" },
+  { cat: 'instrument', wiki: "Pahu", c: ['USA'], at: [-155.5, 19.6], place: "Hawaii, played for hula" },
+  { cat: 'instrument', wiki: "Garamut", photoBy: 'Andreas Praefcke', c: ['PNG'], at: [143.6, -3.6], place: "Papua New Guinea" },
   // Textiles: Africa
   { cat: 'textile', wiki: 'Bògòlanfini', c: ['MLI'], at: [-6.0, 13.0], place: 'Bamana people' },
   { cat: 'textile', wiki: 'Adire (textile art)', name: 'Adire', c: ['NGA'], at: [3.35, 7.15], place: 'Yoruba people, such as in Abeokuta' },
