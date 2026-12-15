@@ -367,6 +367,20 @@ export const WONDERS = [
   { cat: 'animal', wiki: 'Kipunji', c: ['TZA'], at: [33.7, -9.1], place: 'Southern Highlands' },
   { cat: 'animal', wiki: 'Giant sable antelope', c: ['AGO'], at: [17.5, -9.6], place: 'Malanje province' },
   { cat: 'animal', wiki: "Livingstone's fruit bat", c: ['COM'], at: [44.4, -12.25], place: 'Anjouan and Mohéli islands' },
+  // Second set of animals (Africa)
+  { cat: 'animal', wiki: "Algerian nuthatch", c: ['DZA'], at: [5.5, 36.5], place: "Mountain forests of Kabylie, such as Mount Babor" },
+  { cat: 'animal', wiki: "Raso lark", c: ['CPV'], at: [-24.58, 16.62], place: "Raso islet" },
+  { cat: 'animal', wiki: "Djibouti spurfowl", file: "Pternistis ochropectus - Benjamin W - 512813873.jpeg", c: ['DJI'], at: [42.65, 11.77], place: "Forêt du Day and the Mabla Mountains" },
+  { cat: 'animal', wiki: "Sclater's guenon", c: ['NGA'], at: [7, 5.5], place: "Forests between the Niger and Cross rivers" },
+  { cat: 'animal', wiki: "Bannerman's turaco", file: "Bannerman's Turaco (Tauraco bannermani).jpg", c: ['CMR'], at: [10.4, 6.2], place: "Bamenda Highlands, such as the Kilum-Ijim forest" },
+  { cat: 'animal', wiki: "Sun-tailed monkey", c: ['GAB'], at: [11.8, -0.8], place: "Forests of central Gabon, such as the Forêt des Abeilles" },
+  { cat: 'animal', wiki: "Tana River red colobus", c: ['KEN'], at: [40.13, -1.9], place: "Forests along the lower Tana River" },
+  { cat: 'animal', wiki: "Zanzibar red colobus", c: ['TZA'], at: [39.42, -6.26], place: "Unguja island, such as Jozani Forest" },
+  { cat: 'animal', wiki: "Aldabra giant tortoise", c: ['SYC'], at: [46.35, -9.42], place: "Aldabra atoll" },
+  { cat: 'animal', wiki: "Mauritius kestrel", c: ['MUS'], at: [57.4, -20.4], place: "Forests and cliffs of the south-west" },
+  { cat: 'animal', wiki: "Cape sugarbird", c: ['ZAF'], at: [19.5, -33.9], place: "Fynbos of the Western and Eastern Cape" },
+  { cat: 'animal', wiki: "Giant sunbird", c: ['STP'], at: [6.6, 0.25], place: "Forests of central São Tomé" },
+  { cat: 'animal', wiki: "Kafue lechwe", c: ['ZMB'], at: [27, -15.8], place: "Kafue Flats" },
   // Asia
   { cat: 'animal', wiki: 'Giant panda', c: ['CHN'], at: [103.5, 31.0], place: 'Mountain forests of Sichuan, Shaanxi and Gansu' },
   { cat: 'animal', wiki: 'Komodo dragon', c: ['IDN'], at: [120.1, -8.65], place: 'Komodo, Rinca, Flores and nearby islands' },
@@ -380,6 +394,20 @@ export const WONDERS = [
   { cat: 'animal', wiki: 'Tonkin snub-nosed monkey', c: ['VNM'], at: [105.0, 22.6], place: 'Forests of the far north' },
   { cat: 'animal', wiki: 'Asiatic cheetah', c: ['IRN'], at: [55.5, 34.0], place: 'Deserts and steppes of central Iran' },
   { cat: 'animal', wiki: 'Gobi bear', c: ['MNG'], at: [97.5, 43.5], place: 'Gobi Desert' },
+  // Second set of animals (Asia)
+  { cat: 'animal', wiki: "Tamaraw", c: ['PHL'], at: [121.2, 12.9], place: "Mindoro, such as Mounts Iglit-Baco" },
+  { cat: 'animal', wiki: "Philippine tarsier", c: ['PHL'], at: [124.1, 9.8], place: "Bohol, Samar, Leyte and Mindanao" },
+  { cat: 'animal', wiki: "Bali starling", c: ['IDN'], at: [114.5, -8.15], place: "West Bali National Park" },
+  { cat: 'animal', wiki: "Javan rhinoceros", c: ['IDN'], at: [105.35, -6.75], place: "Ujung Kulon National Park, western Java", note: 'Until the early 1900s it also lived across mainland South-east Asia, eastern India, Bhutan and southern China. The last one in Vietnam was shot in 2010.' },
+  { cat: 'animal', wiki: "Chinese alligator", c: ['CHN'], at: [118.4, 30.9], place: "Lower Yangtze, Anhui province" },
+  { cat: 'animal', wiki: "Golden snub-nosed monkey", c: ['CHN'], at: [107.8, 33.7], place: "Mountain forests of central and south-west China" },
+  { cat: 'animal', wiki: "Nilgiri tahr", c: ['IND'], at: [77.08, 10.2], place: "Nilgiri Hills and the southern Western Ghats" },
+  { cat: 'animal', wiki: "Sri Lankan junglefowl", c: ['LKA'], at: [80.8, 7.5], place: "Forests across Sri Lanka" },
+  { cat: 'animal', wiki: "Burmese star tortoise", c: ['MMR'], at: [95.5, 21], place: "Dry forests of central Myanmar" },
+  { cat: 'animal', wiki: "Spiny babbler", c: ['NPL'], at: [85.33, 27.6], place: "Middle Hills, such as around the Kathmandu valley" },
+  { cat: 'animal', wiki: "Japanese giant salamander", c: ['JPN'], at: [134, 35.3], place: "Rivers of western Honshu, Shikoku and Kyushu" },
+  { cat: 'animal', wiki: "Delacour's langur", file: "Delacour's langur (Trachypithecus delacouri) Van Long.jpg", c: ['VNM'], at: [105.85, 20.35], place: "Limestone hills of the north, such as Vân Long" },
+  { cat: 'animal', wiki: "Socotra starling", c: ['YEM'], at: [53.9, 12.5], place: "Socotra" },
   // Europe
   { cat: 'animal', wiki: 'Baikal seal', c: ['RUS'], at: [108.0, 53.5], place: 'Lake Baikal' },
   // Scottish crossbill: Commons has one photo of it; the raw image was cropped by hand to the bird (x 300-1060, y 170-730)
@@ -392,6 +420,13 @@ export const WONDERS = [
   { cat: 'animal', wiki: 'Cyprus mouflon', c: ['CYP'], at: [32.8, 34.95], place: 'Paphos Forest' },
   { cat: 'animal', wiki: 'Marsican brown bear', c: ['ITA'], at: [13.8, 41.8], place: 'Central Apennine mountains' },
   { cat: 'animal', wiki: 'Svalbard reindeer', c: ['NOR'], at: [16.0, 78.3], place: 'Svalbard' },
+  // Second set of animals (Europe)
+  { cat: 'animal', wiki: "Saimaa ringed seal", c: ['FIN'], at: [28.5, 61.5], place: "Lake Saimaa" },
+  { cat: 'animal', wiki: "Hungarian meadow viper", c: ['HUN'], at: [19.4, 46.9], place: "Grasslands of the Kiskunság and the Hanság", note: 'It once also lived in Austria and Romania; today it is found only in Hungary.' },
+  { cat: 'animal', wiki: "Spectacled salamander", c: ['ITA'], at: [15.8, 40.2], place: "Southern Apennines" },
+  { cat: 'animal', wiki: "Macrovipera lebetinus schweizeri", name: "Milos viper", file: "Milosadder - Milos Viper - Macrovipera lebetinus schweizeri 05.jpg", c: ['GRC'], at: [24.42, 36.7], place: "Milos and nearby islands of the western Cyclades" },
+  { cat: 'animal', wiki: "Trocaz pigeon", c: ['PRT'], at: [-16.95, 32.76], place: "Laurel forests of Madeira" },
+  { cat: 'animal', wiki: "El Hierro giant lizard", c: ['ESP'], at: [-18, 27.75], place: "Cliffs of El Hierro, Canary Islands" },
   // Americas
   { cat: 'animal', wiki: 'Axolotl', c: ['MEX'], at: [-99.1, 19.27], place: 'Lake Xochimilco, Mexico City' },
   { cat: 'animal', wiki: 'Vaquita', file: 'Vaquita2 Olson NOAA crop2.jpg', c: ['MEX'], at: [-114.6, 31.0], place: 'Northern Gulf of California' },
@@ -405,6 +440,20 @@ export const WONDERS = [
   { cat: 'animal', wiki: 'Yellow-tailed woolly monkey', c: ['PER'], at: [-77.6, -5.8], place: 'Cloud forests of the northern Andes' },
   { cat: 'animal', wiki: 'Red wolf', c: ['USA'], at: [-76.9, 35.9], place: 'North Carolina' },
   { cat: 'animal', wiki: 'Vancouver Island marmot', c: ['CAN'], at: [-124.8, 49.2], place: 'Mountains of Vancouver Island' },
+  // Second set of animals (Americas)
+  { cat: 'animal', wiki: "Galapagos penguin", name: "Galápagos penguin", c: ['ECU'], at: [-91.5, -0.4], place: "Fernandina and western Isabela, Galápagos" },
+  { cat: 'animal', wiki: "Cuban crocodile", c: ['CUB'], at: [-81.4, 22.3], place: "Zapata Swamp and the Isla de la Juventud" },
+  { cat: 'animal', wiki: "Imperial amazon", c: ['DMA'], at: [-61.33, 15.5], place: "Mountain forests around Morne Diablotin" },
+  { cat: 'animal', wiki: "Saint Lucia amazon", file: "Stlpar1 Amazona versicolor St. Lucia Parrot (cropped).jpg", c: ['LCA'], at: [-60.97, 13.88], place: "Rainforests of the interior" },
+  { cat: 'animal', wiki: "Grenada dove", c: ['GRD'], at: [-61.75, 12.1], place: "Dry forests of the west and south" },
+  { cat: 'animal', wiki: "Trinidad piping guan", c: ['TTO'], at: [-61.2, 10.75], place: "Forests of Trinidad" },
+  { cat: 'animal', wiki: "Antiguan racer", file: "Alsophis antiguae 32762776.jpg", c: ['ATG'], at: [-61.73, 17.14], place: "Great Bird Island and other islets off Antigua" },
+  { cat: 'animal', wiki: "Honduran emerald", c: ['HND'], at: [-86.5, 15], place: "Dry forests of inland valleys" },
+  { cat: 'animal', wiki: "Pygmy three-toed sloth", file: "Perezoso La Mochila.jpg", c: ['PAN'], at: [-81.55, 9.1], place: "Isla Escudo de Veraguas" },
+  { cat: 'animal', wiki: "Lear's macaw", c: ['BRA'], at: [-38.9, -9.9], place: "Raso da Catarina, Bahia" },
+  { cat: 'animal', wiki: "Hooded grebe", c: ['ARG'], at: [-71, -48.5], place: "Lakes of the Patagonian plateau, Santa Cruz" },
+  { cat: 'animal', wiki: "Marvelous spatuletail", c: ['PER'], at: [-77.9, -6], place: "Utcubamba valley, Amazonas region" },
+  { cat: 'animal', wiki: "Common coquí", name: "Coquí", c: ['PRI', 'USA'], at: [-66.5, 18.25], place: "Across Puerto Rico" },
   // Oceania
   { cat: 'animal', wiki: 'Platypus', c: ['AUS'], at: [146.5, -37.0], place: 'Rivers of eastern Australia and Tasmania' },
   { cat: 'animal', wiki: 'Koala', c: ['AUS'], at: [150.5, -30.0], place: 'Eucalyptus woodlands of the east and south' },
@@ -416,6 +465,14 @@ export const WONDERS = [
   { cat: 'animal', wiki: 'Fiji crested iguana', c: ['FJI'], at: [178.42, -16.83], place: 'Yadua Taba and other western islands' },
   { cat: 'animal', wiki: 'Tooth-billed pigeon', c: ['WSM'], at: [-172.4, -13.6], place: "Upland forests of Savai'i and Upolu" },
   { cat: 'animal', wiki: 'Tongan megapode', c: ['TON'], at: [-175.63, -15.6], place: "Niuafo'ou island" },
+  // Second set of animals (Oceania)
+  { cat: 'animal', wiki: "Tasmanian devil", c: ['AUS'], at: [146.6, -42], place: "Tasmania" },
+  { cat: 'animal', wiki: "Kea", c: ['NZL'], at: [171.5, -43.4], place: "Mountains of the South Island" },
+  { cat: 'animal', wiki: "Nene (bird)", name: "Nēnē", c: ['USA'], at: [-155.3, 19.6], place: "Hawaiʻi, Maui, Kauaʻi and Molokaʻi" },
+  { cat: 'animal', wiki: "Palau fruit dove", c: ['PLW'], at: [134.55, 7.5], place: "Across Palau" },
+  { cat: 'animal', wiki: "Vanuatu megapode", c: ['VUT'], at: [167.4, -16.2], place: "Across Vanuatu" },
+  { cat: 'animal', wiki: "Nauru reed warbler", c: ['NRU'], at: [166.93, -0.53], place: "Nauru" },
+  { cat: 'animal', wiki: "Pohnpei lorikeet", c: ['FSM'], at: [158.2, 6.88], place: "Pohnpei and nearby Ant Atoll" },
   // ---------- MUSICAL INSTRUMENTS and TEXTILES (added 2026-12-12) ----------
   // c = the country or countries the tradition comes from, as its Wikipedia article says; at = a place it is known for.
   // Kente, Tongan ngatu and Harriet Powers's quilts are already in the art list, so they are not repeated here.

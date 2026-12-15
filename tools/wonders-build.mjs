@@ -54,7 +54,7 @@ const BY = { // fuller credits, from the Wikipedia articles
 // Animals: the IUCN Red List status from each article's infobox (animal-status.mjs). Not shown for subspecies and
 // local populations, whose infobox can give the whole species' status instead.
 const STATUS = fs.existsSync(new URL('animal-status.json', import.meta.url)) ? JSON.parse(fs.readFileSync(new URL('animal-status.json', import.meta.url), 'utf8')) : {};
-const SUBSP = new Set(['Giant sable antelope', 'Asiatic lion', 'Asiatic cheetah', 'Gobi bear', 'Kri-kri', 'Cyprus mouflon', 'Marsican brown bear', 'Svalbard reindeer', 'Kiwi (bird)']);
+const SUBSP = new Set(['Giant sable antelope', 'Asiatic lion', 'Asiatic cheetah', 'Gobi bear', 'Kri-kri', 'Cyprus mouflon', 'Marsican brown bear', 'Svalbard reindeer', 'Kiwi (bird)', 'Kafue lechwe', 'Hungarian meadow viper', 'Macrovipera lebetinus schweizeri', 'El Hierro giant lizard']);
 const IUCN = { LC: 'Least concern', NT: 'Near threatened', VU: 'Vulnerable', EN: 'Endangered', CR: 'Critically endangered', EW: 'Extinct in the wild' };
 const NOTE = {
   'Asiatic lion': 'Lions once lived across south-west Asia. In Asia they now survive only in and around the Gir Forest in India.',

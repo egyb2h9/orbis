@@ -222,5 +222,213 @@
  "Tongan megapode": {
   "status": "VU",
   "system": "IUCN3.1"
+ },
+ "Algerian nuthatch": {
+  "status": "EN",
+  "system": "IUCN3.1"
+ },
+ "Raso lark": {
+  "status": "CR",
+  "system": "IUCN3.1"
+ },
+ "Djibouti spurfowl": {
+  "status": "CR",
+  "system": "IUCN3.1"
+ },
+ "Sclater's guenon": {
+  "status": "EN",
+  "system": "IUCN3.1"
+ },
+ "Bannerman's turaco": {
+  "status": "NT",
+  "system": "IUCN3.1"
+ },
+ "Sun-tailed monkey": {
+  "status": "NT",
+  "system": "IUCN3.1"
+ },
+ "Tana River red colobus": {
+  "status": "CR",
+  "system": "IUCN3.1"
+ },
+ "Zanzibar red colobus": {
+  "status": "EN",
+  "system": "IUCN3.1"
+ },
+ "Aldabra giant tortoise": {
+  "status": "VU",
+  "system": "IUCN2.3"
+ },
+ "Mauritius kestrel": {
+  "status": "EN",
+  "system": "IUCN3.1"
+ },
+ "Cape sugarbird": {
+  "status": "LC",
+  "system": "IUCN3.1"
+ },
+ "Giant sunbird": {
+  "status": "VU",
+  "system": "IUCN3.1"
+ },
+ "Kafue lechwe": {
+  "status": "EN",
+  "system": "IUCN3.1"
+ },
+ "Tamaraw": {
+  "status": "CR",
+  "system": "IUCN3.1"
+ },
+ "Philippine tarsier": {
+  "status": "NT",
+  "system": "IUCN3.1"
+ },
+ "Bali starling": {
+  "status": "CR",
+  "system": "IUCN3.1"
+ },
+ "Javan rhinoceros": {
+  "status": "CR",
+  "system": "IUCN3.1"
+ },
+ "Chinese alligator": {
+  "status": "CR",
+  "system": "IUCN3.1"
+ },
+ "Golden snub-nosed monkey": {
+  "status": "EN",
+  "system": "IUCN3.1"
+ },
+ "Nilgiri tahr": {
+  "status": "EN",
+  "system": "IUCN3.1"
+ },
+ "Sri Lankan junglefowl": {
+  "status": "LC",
+  "system": "IUCN3.1"
+ },
+ "Burmese star tortoise": {
+  "status": "CR",
+  "system": "IUCN3.1"
+ },
+ "Spiny babbler": {
+  "status": "LC",
+  "system": "IUCN3.1"
+ },
+ "Japanese giant salamander": {
+  "status": "VU",
+  "system": "IUCN3.1"
+ },
+ "Delacour's langur": {
+  "status": "CR",
+  "system": "IUCN3.1"
+ },
+ "Socotra starling": {
+  "status": "LC",
+  "system": "IUCN3.1"
+ },
+ "Saimaa ringed seal": {
+  "status": "EN",
+  "system": "IUCN3.1"
+ },
+ "Hungarian meadow viper": {
+  "status": "EN",
+  "system": "IUCN3.1"
+ },
+ "Spectacled salamander": {
+  "status": "LC",
+  "system": "IUCN3.1"
+ },
+ "Macrovipera lebetinus schweizeri": {
+  "status": null,
+  "system": null
+ },
+ "Trocaz pigeon": {
+  "status": "LC",
+  "system": "IUCN3.1"
+ },
+ "El Hierro giant lizard": {
+  "status": "CR",
+  "system": "IUCN3.1"
+ },
+ "Galapagos penguin": {
+  "status": "EN",
+  "system": "IUCN3.1"
+ },
+ "Cuban crocodile": {
+  "status": "CR",
+  "system": "IUCN3.1"
+ },
+ "Imperial amazon": {
+  "status": "CR",
+  "system": "IUCN3.1"
+ },
+ "Saint Lucia amazon": {
+  "status": "VU",
+  "system": "IUCN3.1"
+ },
+ "Grenada dove": {
+  "status": "CR",
+  "system": "IUCN3.1"
+ },
+ "Trinidad piping guan": {
+  "status": "CR",
+  "system": "IUCN3.1"
+ },
+ "Antiguan racer": {
+  "status": "CR",
+  "system": "IUCN3.1"
+ },
+ "Honduran emerald": {
+  "status": "VU",
+  "system": "IUCN3.1"
+ },
+ "Pygmy three-toed sloth": {
+  "status": "CR",
+  "system": "IUCN3.1"
+ },
+ "Lear's macaw": {
+  "status": "EN",
+  "system": "IUCN3.1"
+ },
+ "Hooded grebe": {
+  "status": "CR",
+  "system": "IUCN3.1"
+ },
+ "Marvelous spatuletail": {
+  "status": "NT",
+  "system": "IUCN3.1"
+ },
+ "Common coquí": {
+  "status": "LC",
+  "system": "IUCN3.1"
+ },
+ "Tasmanian devil": {
+  "status": "EN",
+  "system": "IUCN3.1"
+ },
+ "Kea": {
+  "status": "EN",
+  "system": "IUCN3.1"
+ },
+ "Nene (bird)": {
+  "status": "NT",
+  "system": "IUCN3.1"
+ },
+ "Palau fruit dove": {
+  "status": "LC",
+  "system": "IUCN3.1"
+ },
+ "Vanuatu megapode": {
+  "status": "LC",
+  "system": "IUCN3.1"
+ },
+ "Nauru reed warbler": {
+  "status": "NT",
+  "system": "IUCN3.1"
+ },
+ "Pohnpei lorikeet": {
+  "status": "NT",
+  "system": "IUCN3.1"
  }
 }
