@@ -1,0 +1,34 @@
+// "What is this?" quiz: what kind of place each famous building and natural place is.
+// The four names offered for a photo are of the same kind where there are enough (wrong answers may include the left-out places below), so the words in a name ("Falls", "Mosque")
+// don't give the answer away. Tagged by hand from each place's Wikipedia introduction (2026-12-18).
+// wonders-build.mjs adds the kind to data/wonders.json and stops if an arch or nature item has none.
+// SKIP: places left out of this quiz because their photo gives the name away or shows too little to tell
+// (checked on contact sheets of all 209 photos).
+export const KINDS = {
+  // ---- buildings
+  mosque: ['great-mosque-of-djenne', 'university-of-al-qarawiyyin', 'larabanga-mosque', 'great-mosque-of-kairouan', 'agadez-mosque', 'chinguetti-mosque', 'hagia-sophia', 'bait-ur-rouf-mosque', 'musalla-of-herat', 'great-mosque-of-samarra'],
+  church: ['rock-hewn-churches-lalibela', 'sagrada-familia', 'rila-monastery', 'urnes-stave-church', 'saint-sophia-cathedral-kyiv', 'las-lajas-sanctuary', 'santa-catalina-monastery', 'la-santisima-trinidad-de-parana', 'churches-of-chiloe', 'st-george-s-cathedral-georgetown', 'old-st-paul-s-wellington', 'vardzia'],
+  temple: ['mortuary-temple-of-hatshepsut', 'angkor-wat', 'borobudur', 'shwedagon-pagoda', 'wat-arun', 'parthenon', 'paro-taktsang', 'ggantija', 'taputapuatea-marae'],
+  palace: ['royal-palaces-of-abomey', 'fort-jesus', 'rova-of-antananarivo', 'fasil-ghebbi', 'summer-palace', 'himeji-castle', 'arg-e-bam', 'alhambra', 'chateau-de-chenonceau', 'schonbrunn-palace', 'winter-palace', 'drottningholm-palace', 'trakai-island-castle', 'neuschwanstein-castle', 'hearst-castle', 'citadelle-laferriere', 'alcazar-de-colon', 'imperial-city-of-hue', 'great-wall-of-china'],
+  ruins: ['great-zimbabwe', 'kilwa-kisiwani', 'leptis-magna', 'ruins-of-loropeni', 'timgad', 'sukur', 'petra', 'colosseum', 'machu-picchu', 'chichen-itza', 'tikal', 'tiwanaku', 'joya-de-ceren', 'xunantunich', 'panama-viejo', 'nan-madol'],
+  town: ['island-of-mozambique', 'goree-island', 'shibam', 'registan', 'stari-most'],
+  monument: ['great-pyramid-of-giza', 'pyramids-of-meroe', 'kasubi-tombs', 'taj-mahal', 'humayun-s-tomb', 'christ-the-redeemer-statue', 'ha-amonga-a-maui', 'stonehenge', 'newgrange', 'cheomseongdae', 'rani-ki-vav'],
+  tower: ['burj-khalifa', 'petronas-towers', 'eiffel-tower', 'belem-tower', 'aqua-chicago', 'desert-view-watchtower'],
+  modern: ['hungarian-parliament-building', 'el-capitolio', 'guangzhou-opera-house', 'sydney-opera-house', 'tampere-central-fire-station', 'sao-paulo-museum-of-art', 'habitat-67', 'national-theatre-of-costa-rica', 'teatro-colon', 'solis-theatre', 'the-capitol-theatre-melbourne', 'london-aquatics-centre', 'e-1027', 'villa-tugendhat', 'rietveld-schroder-house', 'fallingwater'],
+  // ---- nature
+  waterfall: ['victoria-falls', 'kuang-si-falls', 'krimml-waterfalls', 'niagara-falls', 'iguazu-falls', 'angel-falls', 'kaieteur-falls'],
+  volcano: ['mount-kilimanjaro', 'mount-nyiragongo', 'mount-cameroon', 'pico-do-fogo', 'mount-fuji', 'teide', 'sete-cidades', 'masaya-volcano', 'arenal-volcano', 'cotopaxi', 'mount-yasur', 'kilauea', 'tavurvur', 'pitons-saint-lucia', 'tongariro-national-park'],
+  mountain: ['table-mountain', 'rwenzori-mountains', 'hoggar-mountains', 'mount-everest', 'adam-s-peak', 'matterhorn', 'dolomites', 'high-tatras', 'torres-del-paine-national-park', 'maloti-drakensberg-park', 'ennedi-plateau'],
+  rock: ['tsingy-de-bemaraha-national-park', 'zhangjiajie-national-forest-park', 'chocolate-hills', 'meteora', 'avolja-varos', 'uluru', 'vinales-valley', 'pamukkale', 'dallol-hydrothermal-system', 'giant-s-causeway'],
+  lake: ['lake-retba', 'lake-malawi', 'lake-baikal', 'issyk-kul', 'inle-lake', 'lake-khovsgol', 'lake-saiful-muluk', 'plitvice-lakes-national-park', 'jokulsarlon', 'lake-ohrid', 'moraine-lake', 'lake-atitlan', 'lake-titicaca', 'pitch-lake', 'boiling-lake', 'band-e-amir-national-park'],
+  desert: ['sossusvlei', 'erg-chebbi', 'chott-el-djerid', 'white-desert-national-park', 'lut-desert', 'sharqiya-sands', 'salar-de-uyuni', 'atacama-desert', 'sigatoka-sand-dunes', 'lencois-maranhenses-national-park', 'wadi-rum'],
+  coast: ['ha-long-bay', 'phang-nga-bay', 'socotra', 'jeju-island', 'geirangerfjord', 'cliffs-of-moher', 'bay-of-kotor', 'curonian-spit', 'galapagos-islands', 'milford-sound', 'bora-bora', 'rock-islands', 'marovo-lagoon', 'great-barrier-reef', 'great-blue-hole', 'banc-d-arguin-national-park', 'wadden-sea'],
+  canyon: ['charyn-canyon', 'verdon-gorge', 'skocjan-caves', 'grand-canyon', 'cenote', 'gunung-mulu-national-park'],
+  wild: ['maasai-mara', 'okavango-delta', 'loango-national-park', 'vallee-de-mai', 'komodo-national-park', 'sundarbans', 'mesopotamian-marshes', 'bia-owieza-forest', 'danube-delta', 'sarek-national-park', 'perito-moreno-glacier', 'cano-cristales'],
+};
+export const SKIP = [
+  'sukur', 'solis-theatre', 'the-capitol-theatre-melbourne', // the name is on a sign, the front or a screen
+  'goree-island', 'ruins-of-loropeni', 'joya-de-ceren', // a speck on the sea, a close-up of a wall, a dark shelter
+  'chocolate-hills', 'maasai-mara', 'banc-d-arguin-national-park', 'gunung-mulu-national-park', 'lake-khovsgol', // clouds, a plain sunset, a plain beach, mist, bare hills
+  'lake-titicaca', 'boiling-lake', 'high-tatras', 'sarek-national-park', 'tongariro-national-park', // far away, fog or haze
+];

@@ -338,6 +338,7 @@ body.touring .score{display:none}
     <select id="quiz" aria-label="What the quiz asks about">
       <optgroup label="Countries"><option value="globe">Globe</option><option value="flags">Flags</option><option value="mixed">Globe and flags</option><option value="script">Writing systems</option><option value="nbrs">Neighbours</option><option value="capq">Capitals</option></optgroup>
       <optgroup label="Famous places"><option value="art">Famous art</option><option value="arch">Famous architecture</option><option value="nature">Famous nature</option></optgroup>
+      <optgroup label="What is this?"><option value="whatb">Buildings</option><option value="whatn">Nature</option><option value="whatall">Both</option></optgroup>
       <optgroup label="Wildlife found in only one country"><option value="animal">Animals</option></optgroup>
       <optgroup label="Music and cloth"><option value="instrument">Musical instruments</option><option value="textile">Textiles</option></optgroup>
       <optgroup label="Stories"><option value="lit">Literature</option><option value="story">Oral storytelling</option></optgroup>
@@ -448,10 +449,11 @@ body.touring .score{display:none}
     <li><b>Multiple choice:</b> the four names to pick from, without the easier questions. Typing still works, and the “find it on the globe” questions stay as they are. A Daily score made with it says so when you share it.</li>
     <li><b>Find it and capitals:</b> in Find it, the game names a place and you click it on the globe. Very small countries, capitals by the sea and places offshore (such as the Great Barrier Reef) also count from a click close by. Capital locations are the coordinates given in each capital's English Wikipedia article, December 2026, each checked to fall inside its own country. Where a country has more than one capital, the quiz asks about the first one listed.</li>
     <li><b>Challenge links</b> (on orbisglobe.com): after any quiz, the Daily included, press "Challenge someone with these questions" to get a link. Everyone who opens it gets the same questions (up to 50), on the same map and the same Easy setting, with your score to beat. The link holds only the questions and the score: no names.</li>
-    <li><b>Daily challenge:</b> ten questions a day, worked out from the date alone, so everyone who plays on the same date gets the same ones, in the same order. They mix the globe, flags, capitals, finding places, famous places, rivers, mountains and deserts, and writing systems; the first three use better-known countries, and the countries are spread across the regions. It always uses today's map and every country, whatever the settings; Easy adds answer buttons and is shown in your result. Only your first try each day is kept, in this browser. Sharing copies a short text with your score and a coloured square for each question; on orbisglobe.com its link opens straight into the Daily, so whoever plays it that day gets the same questions. Nothing is sent anywhere unless you paste it.</li>
+    <li><b>Daily challenge:</b> ten questions a day, worked out from the date alone, so everyone who plays on the same date gets the same ones, in the same order. They mix the globe, flags, capitals, finding places, famous places, rivers, mountains and deserts, and writing systems, and since 19 December 2026 a "What is this?" photo; the first three use better-known countries, and the countries are spread across the regions. It always uses today's map and every country, whatever the settings; Easy adds answer buttons and is shown in your result. Only your first try each day is kept, in this browser. Sharing copies a short text with your score and a coloured square for each question; on orbisglobe.com its link opens straight into the Daily, so whoever plays it that day gets the same questions. Nothing is sent anywhere unless you paste it.</li>
     <li><b>Family turns:</b> press Players to take turns with 2 to 6 people on one device, in any quiz except Review. Each player gets the same number of questions, and anyone can be on Easy, which picks their questions from the easier list and gives them four answers to choose from. A missed question does not come back, so every player gets fresh ones. Family games are not saved to the progress on the device, and names are kept only in this browser.</li>
     <li><b>Your progress:</b> your results are saved only in this browser on this device, and never sent anywhere. Clearing your browser's site data, or "Clear my progress", removes them.</li>
     <li><b>Famous places:</b> 309 works of art, buildings and natural sites, chosen by hand to cover every part of the world. Africa, Asia, Europe and the Americas have 23 to 25 each in every list; Oceania, with far fewer countries, has 5 to 10. (The moai of Rapa Nui and Hawaiian feather cloaks count under the Americas, because Chile and the United States govern those islands today.) Of the 93 named makers of art and buildings, 45 are women; for buildings, a woman who commissioned or paid for it (such as Fatima al-Fihri, who founded al-Qarawiyyin) counts. Art is placed where it was made, not where it is kept now; the facts panel says where it is kept, and notes where return is being asked for. So artists who made most of their work abroad were left out (such as Olga Boznańska, who worked in Munich and Paris, Lola Mora and Rebeca Matte, who worked in Rome and Paris, and Pedro Figari, who painted mostly in Buenos Aires and Paris), and for others a work made at home was chosen. Works were also left out where Wikipedia has no article of their own (such as Senegalese glass paintings, Fang reliquary guardians and the Chokwe Mwana Pwo mask), or where a country already had two (such as the Ife Head) or the art is still under copyright (most 20th-century art, such as Frida Kahlo's). Recent buildings were left out where the country does not allow free photos of them (such as Uruguay's Palacio Salvo and Côte d'Ivoire's Basilica of Our Lady of Peace), and the Dome of the Rock because of the dispute over Jerusalem. For the same reason the nature list leaves out K2 (in disputed Kashmir), the Dead Sea (whose shore includes occupied Palestinian territory) and Taroko Gorge (Taiwan). The short descriptions are from the English Wikipedia articles (CC BY-SA 4.0), December 2026. Photos are from Wikimedia Commons, reduced in size; each one's author and licence are shown under it, with a link to its Commons page.</li>
+    <li><b>What is this?</b> a photo of a famous building or natural place, and four names to pick from (always multiple choice, since few people could type them). The four names are all the same kind of place, such as four waterfalls or four mosques, so a word like "Falls" in a name gives nothing away, and one of them is from another part of the world when there is one. It uses 193 of the 209 buildings and natural places; 16 are left out because their photo shows the name (Sukur, the Solís Theatre and the Capitol in Melbourne) or shows too little to tell apart (mist, haze, or something far away). The list of kinds is in tools/whatis-kinds.mjs.</li>
     <li><b>Time periods, 1900–1990:</b> borders from <a href="https://icr.ethz.ch/data/cshapes/">CShapes 2.0</a> (Schvitz, Girardin, Rüegger, Weidmann, Cederman and Gleditsch, ETH Zürich; CC BY-NC-SA 4.0), a research dataset of states and colonies since 1886. Each map shows one day, given under the period picker. Which places were independent follows the Gleditsch and Ward list of states. Colonial status, names and capitals at the time were checked by hand. CShapes often gives a colony its present-day capital, so those were corrected (Lagos, not Abuja, for Nigeria in 1914). Gaps in CShapes were filled: the Comoro islands, missing from the 1900 map, and Mayotte, missing from every map, are drawn from today's map; so are the small colonies CShapes leaves out of every map: Portuguese India (Goa, Daman, Diu, and Dadra and Nagar Haveli until 1954), French India (until 1954), Macau, Hong Kong, Gibraltar, and Spain's Ceuta and Melilla. Aden, governed as part of British India until 1937, was added to it. The leased ports of China (German Kiautschou, British Weihaiwei and French Kwangchowan), Spanish Ifni (from 1934) and Walvis Bay (with the Cape and South Africa, except from 1922 to 1977, when it was run as part of South West Africa) come from OpenHistoricalMap (public domain), cut to today's coastline. Kwangchowan's land border, which OpenHistoricalMap draws across its north-east corner, is traced instead from two French maps on Wikimedia Commons (a 1908 survey and a 1933 road map, both public domain), tied together through 17 villages and guard posts named on both. Ifni's border, which OpenHistoricalMap takes from a small overview map and starts 16 km too far north, is traced instead from a 1954 US Army Map Service 1:250,000 sheet (public domain); its land area comes to 1,445 km², against 1,502 km² in the records. The outlines of Kiautschou, Weihaiwei and Walvis Bay were checked against a 1910 German colonial atlas, British and Chinese maps of 1906 and 1935, and the 1911 Walvis Bay boundary award, and agree to within about 2 km. Basutoland (Lesotho), which CShapes draws under South Africa from 1914, now answers a click. Portuguese India (Goa, Daman, Diu, and Dadra and Nagar Haveli) is traced from 1955 US Army Map Service 1:250,000 sheets (public domain), as Natural Earth's modern outlines leave out most of Diu Island, draw Goa about 280 km² too small and move Dadra and Nagar Haveli's eastern border by up to 5 km; its four parts come to about 4,250 km², against 4,305 km² in the records. French India's Pondicherry, Karaikal, Yanam and Mahé keep their old borders as the four districts of today's Puducherry, so their outlines come from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> (© OpenStreetMap contributors, Open Database License; the outline file, tools/french-india-osm.json, is under the same licence), as Natural Earth draws Pondicherry as one block, leaving out Bahour and its other scattered pieces, and puts Mahé 45 km too far north. Chandernagore, which is no longer a district of its own and has no border on the 1955 sheets, is the town on the west bank of the Hooghly; the French zone of occupied Togoland, with Lomé, is drawn from the 1938 map on the 1920 map; and 17 coastal capitals that the 1 km outlines left just offshore (Stockholm, Copenhagen, Conakry and others) are put on land by a small notch in the coast. On these maps the quiz asks about every state and colony.</li>
     <li><b>Older eras (323 BCE to 1880):</b> from 1715 back, states come from <a href="https://github.com/Seshat-Global-History-Databank/cliopatria">Cliopatria</a> (Seshat Global History Databank, CC BY 4.0). The 1815 and 1880 maps, and a few states Cliopatria lacks, come from <a href="https://github.com/aourednik/historical-basemaps">historical-basemaps</a> by André Ourednik and contributors (GPL-3.0). Borders before modern surveys are rough, so these maps are marked "approximate". Outlines that did not fit their date were removed, and the corrections are noted in the build files. In December 2026 every quiz state was checked against its capital and standard histories. Outlines drawn in the wrong place were removed (on the 1815 map: the Great Lakes kingdoms, which were each shifted one place along, plus Oyo, Kazembe and Spanish Guinea; the Tuʻi Tonga Empire, drawn over Fiji, from every map; and a speck for Songhai in 1600, after its fall). Sicily and southern Italy, missing from the source in 1279, are drawn with the kingdom's outline from the 1492 map, as its borders hardly changed between those dates. In the same way, states the source leaves out are filled in from another year's outline, keeping only land that is otherwise blank: the Malwa Sultanate and Jaunpur in 1492, and the Vijayanagara Empire and Moroccan Timbuktu in 1600. Their notes say where each outline comes from. A few states are still missing where no fair outline was to hand, such as the Ahom kingdom of Assam, the Khanate of Kalat in 1715 and the Hindu Shahi kingdom of Punjab in 1000, so those areas stay blank. On the 1715 map the source's "Kingdom of Lunda" is really the Kingdom of Kongo and is relabelled, and Portuguese Angola, drawn only as coastal towns, gets its hinterland from the 1815 map. On the 1000 map, an outline the source calls the Kingdom of Pagan shows Pagan after its conquests of the 1050s, so it is relabelled as the lands of the Mon and Bamar peoples. The 1815 map, which covers much of Africa and Asia only with peoples, gets states from earlier maps where they still existed: the Khanates of Khiva, Bukhara and Kokand, the Darfur, Funj and Wadai sultanates, and sultanates of Sumatra, Borneo, Bali, Sumbawa and the southern Philippines; Spanish Philippines comes from the 1900 map. On the 1880 map, Australia's six British colonies and Spanish Philippines, which the source leaves blank, are taken from the 1900 map, as their borders were unchanged. Wrong rulers and names were corrected, and outlines that show the wrong extent for their date, such as Bulgaria and Greece in 1880 and the Maratha Confederacy in 1815, carry a note saying so in the facts panel. The quiz only asks about a hand-picked list of major states. The Comoro islands: Cliopatria gave them to French India in 1715, and the 1815 and 1880 maps show only the Comorian people's lands. They are now the Comoro sultanates, with Mayotte French from 1841, drawn with today's coastline. Cliopatria's French India of 1715 also took in Réunion, then Île Bourbon (now its own colony), and put Chandernagore over English Calcutta. It is now redrawn around Pondicherry and Chandernagore. On the 1815 and 1880 maps, Portuguese India (the 1815 map had put Goa 80 km too far south), Macau, Gibraltar, Ceuta and Melilla were added, and in 1880 French India and Aden too. A scan for small territories in the wrong place or hidden under their neighbours also fixed: San Marino and the Thuringian states in 1815, which clicks could not reach; the Cham principality of Panduranga and the Brandenburger Gold Coast in 1715, mislabelled "Đại Việt" and "Brandenburg-Prussia"; Nepal in 1600 and 1715, shown as one Gorkha Kingdom although Gorkha was one of dozens of hill kingdoms until 1744; the Principality of Orange in 1600, given to the Dutch Republic; Jolo, the centre of the Sultanate of Sulu, missing in 1492, and Gorizia mislabelled Styria; and in 1279 a stray copy of Styria, Touraine drawn over the Limousin, and "Viking settlements" on the Isle of Man (Scottish from 1266), at Limerick and in the Lofoten islands.</li>
     <li><b>Peoples and nations</b> (soft green outlines, which you can switch off): in North America in 1492 and 1600, from Harold Driver and others, <i>Indian Tribes of North America</i> (1953), digitised by Charles Perreault (2025, CC BY 4.0); in Africa in 1815 and 1880, from George P. Murdock's 1959 map, digitised by Nathan Nunn; in Australia, from Native Land Digital via historical-basemaps; elsewhere, from historical-basemaps. Where no reliable map exists for a date, the land is left blank. Flag questions are switched off for all past periods.</li>
@@ -1171,7 +1173,7 @@ $('#factsBody').addEventListener('click', (e) => { const s = e.target.closest('.
 $('#close').onclick = () => closeFacts();
 
 // ---------- famous art, architecture and nature (today's map only) ----------
-const WTYPES = new Set(['art', 'arch', 'nature', 'animal', 'instrument', 'textile', 'lit', 'story']), QUIZ = new Set(['thennow', 'whoruled', 'labelm', 'globe', 'flags', 'mixed', 'script', 'nbrs', 'capq', 'journey', 'art', 'arch', 'nature', 'animal', 'instrument', 'textile', 'lit', 'story', 'findc', 'findcap', 'findw', 'review', 'rivers', 'ranges', 'deserts', 'phys', 'seas', 'straits', 'lakes', 'islands', 'water', 'volcanoes', 'plates', 'langq', 'climq', 'tz', 'higher', 'daily']);
+const WTYPES = new Set(['art', 'arch', 'nature', 'animal', 'instrument', 'textile', 'lit', 'story']), QUIZ = new Set(['whatb', 'whatn', 'whatall', 'thennow', 'whoruled', 'labelm', 'globe', 'flags', 'mixed', 'script', 'nbrs', 'capq', 'journey', 'art', 'arch', 'nature', 'animal', 'instrument', 'textile', 'lit', 'story', 'findc', 'findcap', 'findw', 'review', 'rivers', 'ranges', 'deserts', 'phys', 'seas', 'straits', 'lakes', 'islands', 'water', 'volcanoes', 'plates', 'langq', 'climq', 'tz', 'higher', 'daily']);
 const PHM = { rivers: 'river', ranges: 'range', deserts: 'desert', phys: ['river', 'range', 'desert'], seas: 'sea', straits: 'strait', lakes: 'lake', islands: 'island', water: ['sea', 'strait', 'lake', 'island'], volcanoes: 'volcano', plates: 'plate' }; // the physical quizzes, and the kinds each asks
 const FIND = new Set(['findc', 'findcap', 'findw']); // the name is given; the player clicks the globe
 const ERA_OK = new Set(['globe', 'findc', 'review', 'art', 'arch', 'findw', 'thennow', 'whoruled']); // quizzes that also work on the maps of the past
@@ -1834,6 +1836,50 @@ function wrAsk(w) {
   spin = false; flyTo(w.x.label[0], w.x.label[1], Math.min(MAX_D, fitD(Math.max(distFor(w.x), 2.2))), { turns: 1, ms: 2400 });
   setTimeout(() => { if (game.cur === w && !game.revealed) setFb(`Today's ${w.x.country ? 'country' : 'territory'} is shaded in gold, with the borders of ${ERA.label} around it. ${w.pw ? 'Pick an answer.' : 'Pick an answer, or click a state on the map.'}`); }, 0);
 }
+// ---------- "What is this?": name a famous building or natural place from its photo ----------
+// Four names to pick from, all of the same kind of place (tools/whatis-kinds.mjs), so "Falls" or "Mosque" in a
+// name gives nothing away; one of them from another part of the world when there is one. Photos that show the
+// name or too little to tell are left out (w.wi is set only for the ones used).
+const WHAT = { whatb: ['arch'], whatn: ['nature'], whatall: ['arch', 'nature'] };
+function wiAsk(c) {
+  highlight(null); spin = true; fly = null; if (view.d < 2.6) flyTo(view.lon + 30, 15, 3.2, { ms: 1400 });
+  $('#flagq').style.display = 'none'; $('#ptext').textContent = 'What is this?';
+  setPhoto($('#wq img'), c.img); $('#wq img').alt = 'Photo of the place to name';
+  $('#wq').classList.remove('nopic', 'card'); $('#wq figcaption').innerHTML = ''; $('#wq figcaption').style.display = 'none'; $('#wq').style.display = 'block';
+}
+function wiChoices(c) {
+  const reg = (w) => (wCountries(w)[0] || {}).region, pool = (WON || []).filter((w) => w.kind && w.id !== c.id && w.name !== c.name);
+  const same = shuffle(pool.filter((w) => w.kind === c.kind)), far = same.find((w) => reg(w) !== reg(c)), pick = far ? [far] : [];
+  for (const w of [...same, ...shuffle(pool.filter((x) => x.cat === c.cat))]) if (pick.length < 3 && !pick.includes(w)) pick.push(w);
+  const box = $('#choices');
+  box.innerHTML = shuffle([c, ...pick]).map((w) => `<button type="button" data-id="${esc(w.id)}">${esc(w.name)}</button>`).join('');
+  box.querySelectorAll('button').forEach((b) => (b.onclick = () => wiPick(c, b)));
+  box.classList.remove('hidden');
+}
+function wiPick(c, b) {
+  if (game.revealed || b.disabled) return;
+  if (b.dataset.id === c.id) { b.classList.add('yes'); return reveal(true); }
+  b.disabled = true; b.classList.add('no'); game.tries++;
+  const left = [...$('#choices').querySelectorAll('button:not(:disabled)')];
+  if (left.length === 1) { left[0].classList.add('yes'); return reveal(false); } // only the right one is left
+  setFb(`Not quite. Try another. Worth up to ${ptsLeft()} now.`, 'bad');
+}
+function wiHints(c) {
+  const cs = wCountries(c);
+  return [
+    { cost: 1, label: 'Part of the world', text: `It is in ${andList(hintRegs(cs))}.` },
+    { cost: 2, label: 'Which country', text: `It is in ${andList(cs.map((x) => countryThe(x.name)))}.`, act: () => { if (cs[0]) highlight(cs[0].id); flyTo(c.at[0], c.at[1], Math.max(cs[0] ? distFor(cs[0]) : 2, 2.2), { ms: 1400 }); } },
+    { cost: 2, label: 'Fifty-fifty', text: '', act() { const bs = shuffle([...$('#choices').querySelectorAll('button:not(:disabled)')].filter((b) => b.dataset.id !== c.id)); bs.slice(0, Math.max(0, bs.length - 1)).forEach((b) => { b.disabled = true; b.classList.add('no'); }); this.text = 'Two wrong answers are now crossed out.'; } },
+  ];
+}
+function wiReveal(gotIt, pts) {
+  const c = game.cur, cs = wCountries(c), where = andList(cs.map((x) => countryThe(x.name)));
+  if (cs[0]) highlight(cs[0].id); pin(c.at); flyTo(c.at[0], c.at[1], Math.max(cs[0] ? distFor(cs[0]) : 2, 1.9), { ms: 1600 });
+  setTimeout(() => { if (game.cur === c) { showWonder(c); pin(c.at); } }, reduce ? 0 : 700);
+  $('#qbtns').classList.add('hidden'); $('#nbtns').classList.remove('hidden'); $('#fnext').classList.remove('hidden'); $('#wq').style.display = 'none'; $('#clues').innerHTML = '';
+  setFb(gotIt ? `Yes! ${c.name}, in ${where}. +${pts}` : `The answer: ${c.name}, in ${where}. It will come back later in this round.`, gotIt ? 'good' : 'bad');
+  $('#next').focus({ preventScroll: true }); game.i++;
+}
 function wrChoices(w) {
   if (w.pw) return wrPowers(w);
   const bad = new Set([w.u.id, ...w.others.map((o) => o.id)]), seen = new Set([norm(w.u.name)]);
@@ -2181,6 +2227,8 @@ function seeded(str) { // mulberry32, seeded from a hash of the text
 }
 // question types in order: the first three from the better-known countries, then harder
 const DAILY_PLAN = ['globe:easy', 'flags:easy', 'capq:easy', 'wonder', 'findc', 'phys', 'globe', 'flags|script', 'findcap', 'wonder'];
+// from 19 Dec 2026 a "What is this?" photo takes the place of the second globe question (days before keep their questions)
+const DAILY_PLAN2 = ['globe:easy', 'flags:easy', 'capq:easy', 'wonder', 'findc', 'phys', 'whatis', 'flags|script', 'findcap', 'wonder'], DAILY_WI_FROM = '2026-12-19';
 function dailyDeck(key) {
   const rnd = seeded('orbis-daily-' + key), pick = (a) => a[Math.floor(rnd() * a.length)];
   const byIdSort = (a) => a.slice().sort((x, y) => (x.id < y.id ? -1 : 1));
@@ -2188,7 +2236,8 @@ function dailyDeck(key) {
   const regs = ['Africa', 'Americas', 'Asia', 'Europe', 'Oceania'];
   for (let i = regs.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [regs[i], regs[j]] = [regs[j], regs[i]]; }
   const used = new Set(), out = []; let ri = 0;
-  for (const slot of DAILY_PLAN) {
+  for (const slot of (key >= DAILY_WI_FROM ? DAILY_PLAN2 : DAILY_PLAN)) {
+    if (slot === 'whatis') { const w = pick(byIdSort((WON || []).filter((x) => x.wi && !used.has(x.id)))); if (w) { used.add(w.id); out.push('whatis~' + w.id); } continue; }
     if (slot === 'wonder') { const w = pick(byIdSort((WON || []).filter((x) => !used.has(x.id)))); if (w) { used.add(w.id); out.push('wonder~' + w.id); } continue; }
     // the daily picks stay as they were before the seas were added
     if (slot === 'phys') { const x = pick(byIdSort((PHY || []).filter((p) => !used.has(p.id) && PH_OLD.has(p.kind)))); if (x) { used.add(x.id); out.push('phys~' + x.id); } continue; }
@@ -2258,6 +2307,7 @@ function poolFor() {
   if (game.mode === 'review') return dueList();
   if (game.mode === 'daily') return dailyDeck(DAILY.key);
   if (HIST.has(game.mode)) return ERA ? histDeck(game.mode, reg, terr) : [];
+  if (game.mode in WHAT) return (WON || []).filter((w) => w.wi && WHAT[game.mode].includes(w.cat) && (reg === 'all' || wCountries(w).some((c) => c.region === reg))).map((w) => 'whatis~' + w.id);
   if (game.mode === 'findw' && ERA) return eraItems().filter((w) => reg === 'all' || wCountries(w).some((c) => c.region === reg));
   if (WTYPES.has(game.mode) && ERA) return eraItems().filter((w) => w.cat === game.mode && (reg === 'all' || wCountries(w).some((c) => c.region === reg)));
   if (game.mode === 'findw') return (WON || []).filter((w) => PLACES(w) && (reg === 'all' || wCountries(w).some((c) => c.region === reg)));
@@ -2282,6 +2332,7 @@ function showChoices(c) {
   if (game.q === 'langq') { if (choicesOn()) lgChoices(c); else box.classList.add('hidden'); return; }
   if (game.q === 'thennow') { if (choicesOn()) tnChoices(c); else box.classList.add('hidden'); return; }
   if (game.q === 'whoruled') return wrChoices(c);
+  if (game.q === 'whatis') return wiChoices(c);
   if (!choicesOn() || FIND.has(game.q)) return box.classList.add('hidden');
   if (!easy()) game.mcUsed = true;
   if (game.q === 'nbrs') { if (game.nb) showNbrChoices(c); else box.classList.add('hidden'); return; }
@@ -2970,7 +3021,7 @@ function chFromRound() { // this round's questions (first try of each), as a cha
   if (Object.keys(j).length) o.j = j;
   return { o, cut: firsts.length > CH_MAX };
 }
-const chLabel = (o) => { const q = optOf('#quiz', o.m), er = optOf('#era', o.e); if (o.m === 'daily') return `a daily challenge${o.z ? ', on Easy' : ''}`; return `${q ? (q.value === 'phys' || q.value === 'water' ? q.parentElement.label : q.textContent) : 'Quiz'}${o.e !== 'now' && er ? `, on the ${er.textContent} map` : ''}${o.z ? ', on Easy' : ''}`; };
+const chLabel = (o) => { const q = optOf('#quiz', o.m), er = optOf('#era', o.e); if (o.m === 'daily') return `a daily challenge${o.z ? ', on Easy' : ''}`; return `${q ? (q.value === 'phys' || q.value === 'water' ? q.parentElement.label : q.value in WHAT ? `${q.parentElement.label} (${q.textContent})` : q.textContent) : 'Quiz'}${o.e !== 'now' && er ? `, on the ${er.textContent} map` : ''}${o.z ? ', on Easy' : ''}`; };
 async function shareOut(txt, area, msg) { // phone share sheet, else copy, else select the text for copying
   try { if (navigator.share && matchMedia('(pointer:coarse)').matches) { await navigator.share({ text: txt }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(txt); msg.textContent = 'Copied. Paste it into a message to send it.'; }
@@ -3014,7 +3065,7 @@ async function chStart() {
     if (eraKey() !== o.e) { $('#era').value = o.e; await setEra(o.e); }
     // load what the questions need before checking them (a friend's page may not have it yet)
     const has = (re) => o.d.some((r) => re.test(r));
-    await Promise.all([has(/^langq~/) && loadLang(), has(/^climq~/) && loadClim().then(loadCaps), has(/^higher~/) && loadWD(), has(/^phys~/) && loadPhys(), has(/^(wonder|findw)~/) && loadWonders(), has(/^script~/) && loadScripts()].filter(Boolean)).catch(() => {});
+    await Promise.all([has(/^langq~/) && loadLang(), has(/^climq~/) && loadClim().then(loadCaps), has(/^higher~/) && loadWD(), has(/^phys~/) && loadPhys(), has(/^(wonder|findw|whatis)~/) && loadWonders(), has(/^script~/) && loadScripts()].filter(Boolean)).catch(() => {});
     const deck = o.d.filter((r) => { const it = itemOf(r); return it && (!r.startsWith('journey~') || o.j[r.slice(8)]); });
     if (!deck.length) { setFb("Sorry, this challenge's questions aren't in Orbis any more."); return; }
     Object.assign(CH, { active: true, deck, jmap: o.j, score: o.s, max: o.x, easy: o.z, mode: o.m, era: o.e });
@@ -3090,15 +3141,15 @@ function nextQ() {
   game.cur = c; game.raw = raw; game.tries = 0; game.hints = 0; game.revealed = false; game.hit = null;
   game.q = fq || (c.ph ? 'phys' : c.cat ? (game.mode === 'findw' ? 'findw' : 'wonder') : game.mode === 'mixed' ? (Math.random() < 0.5 ? 'globe' : 'flags') : game.mode);
   if (game.q === 'flags' && (c.flagNote || !flagURL[c.id])) game.q = 'globe'; // no undisputed flag to ask about
-  $('#jback').classList.toggle('hidden', game.q !== 'journey'); $('#jback').disabled = true; { const lab = game.q === 'phys' || game.q === 'tz' || game.q === 'higher' || game.q === 'climq' || game.q === 'langq' || HIST.has(game.q) ? 'Next' : 'Next country'; $('#next').textContent = lab + ' ⏎'; $('#next2').textContent = lab; }
-  $('#qbtns').classList.remove('hidden'); $('#nbtns').classList.add('hidden'); $('#fnext').classList.add('hidden'); $('#form').classList.toggle('hidden', FIND.has(game.q) || game.q === 'tz' || game.q === 'higher' || game.q === 'climq' || game.q === 'whoruled');
+  $('#jback').classList.toggle('hidden', game.q !== 'journey'); $('#jback').disabled = true; { const lab = game.q === 'phys' || game.q === 'whatis' || game.q === 'tz' || game.q === 'higher' || game.q === 'climq' || game.q === 'langq' || HIST.has(game.q) ? 'Next' : 'Next country'; $('#next').textContent = lab + ' ⏎'; $('#next2').textContent = lab; }
+  $('#qbtns').classList.remove('hidden'); $('#nbtns').classList.add('hidden'); $('#fnext').classList.add('hidden'); $('#form').classList.toggle('hidden', FIND.has(game.q) || game.q === 'tz' || game.q === 'higher' || game.q === 'climq' || game.q === 'whoruled' || game.q === 'whatis');
   $('#answer').value = ''; setFb(''); setupHints(c); showChoices(c);
   $('#pnote').textContent = `${game.i + 1} of ${game.deck.length}`;
   $('#wq').style.display = 'none'; $('#sq').style.display = 'none';
   if (game.q === 'wonder') {
     highlight(null); spin = true; fly = null; if (view.d < 2.6) flyTo(view.lon + 30, 15, 3.2, { ms: 1400 });
     $('#flagq').style.display = 'none';
-    const cap = wCaption(c);
+    const cap = wCaption(c); $('#wq figcaption').style.display = '';
     $('#ptext').textContent = c.eraName ? `Which state was this ${madeIn(c)} in?` : c.cat === 'art' ? 'Which country was this made in?' : c.cat === 'animal' ? 'This animal lives wild in only one country. Which?' : c.cat === 'instrument' ? 'Which country is this instrument from?' : c.cat === 'textile' ? 'Which country is this textile from?' : c.cat === 'lit' ? 'Which country does this book come from?' : c.cat === 'story' ? 'Which country is this storytelling tradition from?' : 'Which country is this in?';
     if (c.eraName) $('#pnote').textContent += ` · on the map of ${ERA.label}`;
     else if (c.c.length > 1) $('#pnote').textContent += ' · more than one country is right';
@@ -3121,6 +3172,8 @@ function nextQ() {
     tnAsk(c);
   } else if (game.q === 'whoruled') {
     wrAsk(c);
+  } else if (game.q === 'whatis') {
+    wiAsk(c);
   } else if (game.q === 'langq') {
     lgAsk(c);
   } else if (game.q === 'tz') {
@@ -3188,6 +3241,7 @@ function reveal(gotIt, extra = '') {
   if (game.q === 'langq') return lgReveal(gotIt, pts);
   if (game.q === 'thennow') return tnReveal(gotIt, pts);
   if (game.q === 'whoruled') return wrReveal(gotIt, pts);
+  if (game.q === 'whatis') return wiReveal(gotIt, pts);
   if (game.q === 'journey') {
     const g = game.jr, route = jrRoute(g.a, g.t), done = g.path[g.path.length - 1] === g.t, nm = (L) => L.map((id) => byId[id].name).join(' → ');
     const used = done ? g.path : route, between = g.path.length - 2, notes = jrNotes(used);
@@ -3276,7 +3330,7 @@ $('#form').addEventListener('submit', (e) => {
   if (game.q === 'climq') return clAnswer(text);
   if (game.q === 'langq') return lgAnswer(text);
   if (game.q === 'thennow') return tnAnswer(text);
-  if (game.q === 'whoruled') return;
+  if (game.q === 'whoruled' || game.q === 'whatis') return;
   const r = game.cur.cat ? judgeWonder(text, game.cur) : judge(text, game.cur.id); if (!r) return;
   if (r.kind === 'right') return reveal(true, [r.typo && 'watch the spelling', r.note].filter(Boolean).join(' · '));
   if (r.kind === 'ambig' || r.kind === 'near') return setFb(r.msg, '');
@@ -3380,6 +3434,7 @@ function buildHints(c, q) {
   if (q === 'langq') return lgHints(c);
   if (q === 'thennow') return tnHints(c);
   if (q === 'whoruled') return wrHints(c);
+  if (q === 'whatis') return wiHints(c);
   if (c.hist) return histHints(c);
   if (c.cat) return wonderHints(c);
   const H = [], f = c.facts || [];
@@ -3405,7 +3460,7 @@ function letterOrder(name) {
   return firsts.concat(rest).slice(0, Math.max(1, idx.length - 1)); // always leave one letter to work out
 }
 function setupHints(c) {
-  game.h = { list: buildHints(c, game.q), idx: 0, cost: 0, shown: new Set(), order: letterOrder(ansName(c)), tiles: false, flagAt: -1, noTiles: FIND.has(game.q) || game.q === 'nbrs' || game.q === 'journey' || game.q === 'tz' || game.q === 'higher' || game.q === 'climq' || game.q === 'langq' || HIST.has(game.q) };
+  game.h = { list: buildHints(c, game.q), idx: 0, cost: 0, shown: new Set(), order: letterOrder(ansName(c)), tiles: false, flagAt: -1, noTiles: FIND.has(game.q) || game.q === 'nbrs' || game.q === 'journey' || game.q === 'tz' || game.q === 'higher' || game.q === 'climq' || game.q === 'langq' || game.q === 'whatis' || HIST.has(game.q) };
   $('#clues').innerHTML = ''; $('#tiles').innerHTML = ''; $('#flagq img').classList.remove('blur'); updateHintBtn();
 }
 function ptsLeft() { const n = Math.max(1, BASE - WRONG * game.tries - game.h.cost); return n + (n === 1 ? ' point' : ' points'); }
@@ -3453,7 +3508,7 @@ async function setMode(m) {
   clearNbrs(); clearShapes(); lbClear(); stEnd(); $('#sbtns').classList.toggle('hidden', m !== 'size');
   $('#dnbox').classList.toggle('hidden', m !== 'dn'); $('#wdbox').classList.toggle('hidden', m !== 'wdata'); $('#pjbox').classList.toggle('hidden', m !== 'proj'); $('#pjCv').classList.toggle('hidden', m !== 'proj'); document.body.classList.toggle('pj', m === 'proj'); $('#hoverTip').classList.add('hidden'); dnTarget = m === 'dn' ? 1 : 0; DN.play = false; DN.live = true;
   if (ERA && QUIZ.has(m) && (!ERA_OK.has(m) || $('#quiz').querySelector(`[value="${m}"]`).disabled)) m = 'globe';
-  if (WTYPES.has(m) || m === 'findw' || m === 'review' || m === 'progress' || m === 'daily') { try { await loadWonders(); } catch (e) { setFb('Could not load the famous places: ' + e.message, 'bad'); m = 'globe'; } }
+  if (WTYPES.has(m) || m in WHAT || m === 'findw' || m === 'review' || m === 'progress' || m === 'daily') { try { await loadWonders(); } catch (e) { setFb('Could not load the famous places: ' + e.message, 'bad'); m = 'globe'; } }
   if (m === 'script' || m === 'daily' || ((m === 'review' || m === 'progress') && !ERA)) { try { await loadScripts(); } catch (e) { setFb('Could not load the writing systems: ' + e.message, 'bad'); if (m === 'script') m = 'globe'; } }
   else loadScripts().catch(() => {});
   if (m in PHM || m === 'daily' || ((m === 'review' || m === 'progress') && !ERA)) { try { await loadPhys(); } catch (e) { setFb('Could not load the physical geography: ' + e.message, 'bad'); if (m in PHM) m = 'globe'; } }
@@ -3505,7 +3560,7 @@ function record(q, id, ok, perfect) {
   store.set('prog', PROG);
 }
 const level = (box) => (box === 0 ? 'miss' : box >= 3 ? 'known' : 'learn');
-const itemFor = (q, id) => (q === 'wonder' || q === 'findw' ? wItem(id) : q === 'phys' ? PBY[id] : q === 'langq' ? LBY[id] : q === 'higher' ? hiItem(id) : HIST.has(q) ? histItem(id) : byId[id]);
+const itemFor = (q, id) => (q === 'wonder' || q === 'findw' || q === 'whatis' ? wItem(id) : q === 'phys' ? PBY[id] : q === 'langq' ? LBY[id] : q === 'higher' ? hiItem(id) : HIST.has(q) ? histItem(id) : byId[id]);
 const inRegion = (it, reg) => reg === 'all' || (it.regions ? it.regions.includes(reg) : it.lg ? (NOW.byId[it.main] || {}).region === reg : it.hi ? it.a.region === reg || it.b.region === reg : it.cat ? wCountries(it).some((x) => x.region === reg) : it.region === reg);
 function eraRecords() { const pre = eraKey() + '|', out = []; for (const [k, r] of Object.entries(PROG)) if (k.startsWith(pre)) { const [, q, id] = k.split('|'); const it = itemFor(q, id); if (it) out.push({ q, id, it, r }); } return out; }
 function dueList() {
@@ -3527,7 +3582,7 @@ function showProgress() {
   const n = { known: 0, learn: 0, miss: 0, none: 0 }; const missed = [];
   for (const u of pool) { const s = statusOf(u.id); n[s || 'none']++; if (s === 'miss') missed.push(u); }
   const word = ERA ? 'states' : terr ? 'countries and territories' : 'countries';
-  const NAME = { globe: ERA ? 'Name the highlighted state' : 'Name the highlighted country', flags: 'Flags', script: 'Writing systems', nbrs: 'Neighbours', capq: 'Name the capital', tz: 'Time zones', higher: 'Which is higher?', climq: 'Climate zones', langq: 'Languages', thennow: 'Then and now', whoruled: 'Who ruled here?', volcanoes: 'Volcanoes', plates: 'Tectonic plates', journey: 'Border journeys', phys: 'Physical geography', findc: ERA ? 'Find states' : 'Find countries', findcap: 'Find capitals', findw: 'Find famous places' };
+  const NAME = { globe: ERA ? 'Name the highlighted state' : 'Name the highlighted country', flags: 'Flags', script: 'Writing systems', nbrs: 'Neighbours', capq: 'Name the capital', tz: 'Time zones', higher: 'Which is higher?', climq: 'Climate zones', langq: 'Languages', thennow: 'Then and now', whoruled: 'Who ruled here?', whatis: 'What is this?', volcanoes: 'Volcanoes', plates: 'Tectonic plates', journey: 'Border journeys', phys: 'Physical geography', findc: ERA ? 'Find states' : 'Find countries', findcap: 'Find capitals', findw: 'Find famous places' };
   const rows = {};
   for (const { q, it, r } of eraRecords()) { if (!inRegion(it, reg)) continue; const name = q === 'wonder' ? WCAT[it.cat] : NAME[q]; const t = (rows[name] ||= { known: 0, learn: 0, miss: 0 }); t[level(r[0])]++; }
   const due = dueList().length, tot = pool.length || 1, seg = (k) => `<i style="width:${(n[k] / tot) * 100}%;background:${PCOL[k]}"></i>`;
@@ -3845,7 +3900,7 @@ game.mode = wantDaily ? 'daily' : store.get('mode', 'globe');
 if (!wantDaily && store.get('era', 'now') !== 'now' && ERAS.some((e) => e.key === store.get('era'))) await setEra(store.get('era')); else setMode(game.mode);
 if (CHALLENGES && location.hash.startsWith('#c=')) chOpen(location.hash.slice(3));
 window.addEventListener('hashchange', () => { if (CHALLENGES && location.hash.startsWith('#c=')) chOpen(location.hash.slice(3)); else if (CHALLENGES && location.hash === '#daily') { history.replaceState(null, '', location.pathname + location.search); if (!ERA) setMode('daily'); } });
-window.__orbis = { hist: () => { histBuild(); return { TN, WR }; }, tour, stopOf, hints: (c, q = 'globe') => buildHints(c, q), norm, itemOf, game, get byId() { return byId; }, judge, countryAt, view, setEra, showFacts: (id) => showFacts(byId[id]), showHist: (id) => showHistFacts(byId[id]), findClick, capOf, get PROG() { return PROG; }, get ERA() { return ERA; } };
+window.__orbis = { dailyDeck, hist: () => { histBuild(); return { TN, WR }; }, tour, stopOf, hints: (c, q = 'globe') => buildHints(c, q), norm, itemOf, game, get byId() { return byId; }, judge, countryAt, view, setEra, showFacts: (id) => showFacts(byId[id]), showHist: (id) => showHistFacts(byId[id]), findClick, capOf, get PROG() { return PROG; }, get ERA() { return ERA; } };
 }
 </script>
 </body>
