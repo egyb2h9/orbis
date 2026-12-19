@@ -40,6 +40,12 @@ export const KINDS = {
   rug: ['persian-carpet', 'turkmen-rug', 'chiprovtsi-kilim', 'navajo-weaving', 'aubusson-tapestry'],
   needlework: ['khayamiya', 'mola', 'arpillera', 'tenango-embroidery', 'suzani', 'jogakbo', 'tivaevae', 'hawaiian-quilt', 'nanduti', 'suzhou-embroidery'],
   lace: ['brussels-lace', 'halas-lace', 'idrija-lace', 'pag-lace', 'mundillo'],
+  // ---- traditional boats (added 2026-12-19, agreed with the user)
+  outrigger: ['ngalawa', 'lakana', 'jukung', 'paraw', 'drua', 'lakatoi', 'walap', 'baurua', 'tepukei'],
+  sail: ['felucca', 'mtepe', 'junk', 'skutsje', 'skipjack', 'jangada', 'rabelo-boat'],
+  rowed: ['gondola', 'trajinera', 'oselvar', 'chundan-vallam', 'waka', 'mokoro', 'mashoof', 'dalca'],
+  reed: ['tankwa', 'caballito-de-totora', 'currach', 'tarai-bune'],
+  workboat: ['luzzu', 'cape-islander'],
 };
 export const SKIP = [
   'sukur', 'solis-theatre', 'the-capitol-theatre-melbourne', // the name is on a sign, the front or a screen
@@ -49,11 +55,13 @@ export const SKIP = [
   'tres-cubano', // instrument: every photo looks like an ordinary guitar
   'suzhou-embroidery', 'pina', 'kikoi', // textiles: folding screens, a white-on-white close-up, two people far away
   'brussels-lace', 'halas-lace', 'idrija-lace', 'pag-lace', 'mundillo', // white laces: four together is a guess, one among other kinds is given away by its name
+  'baurua', // boat: a close-up of a man leaning on a hull
 ];
 
-// Instruments and textiles that look almost the same in a photo: no two from one group are offered together.
+// Instruments, textiles and boats that look almost the same in a photo: no two from one group are offered together.
 export const LOOKALIKE = [
   ['venezuelan-cuatro', 'puerto-rican-cuatro', 'tres-cubano', 'ukulele', 'mejoranera'],
   ['kantele', 'kokle'], ['koto', 'gayageum'], ['balafon', 'gyil'], ['lali', 'garamut'], ['cimbalom', 'santur'],
   ['adire', 'shibori'], ['chamanto', 'ruana'], ['jamdani', 'thai-silk'], ['ie-toga', 'ta-ovala'], // textiles
+  ['ngalawa', 'jukung', 'paraw'], ['felucca', 'jangada'], ['chundan-vallam', 'waka'], ['mokoro', 'mashoof'], ['walap', 'tepukei'], // boats
 ];
