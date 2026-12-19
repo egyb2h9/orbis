@@ -3414,10 +3414,11 @@ function findClick(lon, lat, id) {
     if (!hit && (c.area < 30000 || c.span < 1.5) && gc(P, c.label) < 0.025) hit = c.id; // ≈ 160 km
   }
   if (hit) { game.hit = hit; return reveal(true); }
-  game.tries++;
-  const u = id && byId[id]; highlight(u ? id : null);
+  const u = id && byId[id];
+  if (!u) return setFb(`${ERA ? 'There is nothing on this map there.' : "That's the sea."} It doesn't count against you. Zoom in to pick a small island.`); // a click on the sea is free: small islands are easy to miss
+  game.tries++; highlight(id);
   $('#dock').classList.remove('shake'); void $('#dock').offsetWidth; $('#dock').classList.add('shake');
-  setFb(`${u ? `That's ${u.name}.` : ERA ? 'There is nothing on this map there.' : "That's the sea."} Try again. Worth up to ${ptsLeft()} now.`, 'bad');
+  setFb(`That's ${u.name}. Try again. Worth up to ${ptsLeft()} now.`, 'bad');
 }
 function scriptHints(c) {
   const sc = scrOf(c), S = SCR.scripts[sc.sc], H = [];
