@@ -5,8 +5,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { THEN } from './wonders-eras.mjs';
-import { KINDS, SKIP } from './whatis-kinds.mjs';
+import { KINDS, SKIP, LOOKALIKE } from './whatis-kinds.mjs';
 const KIND_OF = {}; for (const [k, ids] of Object.entries(KINDS)) for (const i of ids) KIND_OF[i] = k; // "What is this?" quiz
+const NEAR_OF = {}; LOOKALIKE.forEach((g, n) => g.forEach((i) => { NEAR_OF[i] = n + 1; }));
+const WI_CATS = ['arch', 'nature', 'instrument'];
 const src = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
 const withImages = process.argv.includes('--images');
 const root = new URL('../data/', import.meta.url);
@@ -139,10 +141,10 @@ for (const w of src) {
     }
     process.stderr.write('.'); await sleep(1200);
   }
-  const kind = w.cat === 'arch' || w.cat === 'nature' ? KIND_OF[id.slice(w.cat.length + 1)] : undefined;
-  if ((w.cat === 'arch' || w.cat === 'nature') && !kind) throw new Error('no kind for ' + id + ': add it to tools/whatis-kinds.mjs');
+  const kind = WI_CATS.includes(w.cat) ? KIND_OF[id.slice(w.cat.length + 1)] : undefined;
+  if (WI_CATS.includes(w.cat) && !kind) throw new Error('no kind for ' + id + ': add it to tools/whatis-kinds.mjs');
   out.push({
-    id, cat: w.cat, kind, wi: kind && f && !SKIP.includes(id.slice(w.cat.length + 1)) ? 1 : undefined, name: w.work || w.name || NAME[w.wiki] || w.title, wiki: w.title, c: w.c, at: w.at, place: w.place,
+    id, cat: w.cat, kind, wi: kind && f && !SKIP.includes(id.slice(w.cat.length + 1)) ? 1 : undefined, near: NEAR_OF[id.slice(w.cat.length + 1)], name: w.work || w.name || NAME[w.wiki] || w.title, wiki: w.title, c: w.c, at: w.at, place: w.place,
     by: BY[w.wiki] || w.by, pat: w.pat, kept: w.kept, note: w.note || NOTE[w.wiki], status: w.cat === 'animal' && !SUBSP.has(w.wiki) && STATUS[w.wiki] && STATUS[w.wiki].system === 'IUCN3.1' ? IUCN[STATUS[w.wiki].status] : undefined, date: w.date || DATE[w.wiki], about: clean(w.extract),
     then: THEN[w.title], sent: ['animal', 'instrument', 'textile', 'boat', 'lit', 'story'].includes(w.cat) ? inSentence(w) : undefined, pl: PLURAL.has(w.wiki) || undefined, img: f ? `data/wonders/${id}.jpg` : null,
     credit: f && { artist: (w.photoBy || f.artist || '').replace(/\s+/g, ' ').replace(/(Unknown author)\1/g, '$1').slice(0, 120) || 'unknown', license: f.license, licenseUrl: f.licenseUrl, page: f.page },

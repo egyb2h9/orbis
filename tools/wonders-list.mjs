@@ -483,7 +483,7 @@ export const WONDERS = [
   { cat: 'instrument', wiki: 'Kora (instrument)', name: 'Kora', c: ['MLI', 'SEN', 'GMB', 'GIN', 'GNB'], at: [-8.0, 12.65], place: 'Played by Mandinka griots across West Africa' },
   { cat: 'instrument', wiki: 'Mbira', c: ['ZWE'], at: [31.05, -17.83], place: 'Shona people' },
   { cat: 'instrument', wiki: 'Krar', c: ['ETH', 'ERI'], at: [38.75, 9.0], place: 'Ethiopia and Eritrea' },
-  { cat: 'instrument', wiki: 'Valiha', c: ['MDG'], at: [47.5, -18.9], place: 'Madagascar' },
+  { cat: 'instrument', wiki: 'Valiha', file: "Valiha de Madagascar-Musée d'Aquitaine.jpg", c: ['MDG'], at: [47.5, -18.9], place: 'Madagascar' },
   { cat: 'instrument', wiki: 'Sintir', c: ['MAR', 'DZA', 'TUN'], at: [-9.77, 31.51], place: 'Gnawa musicians, such as in Essaouira' },
   { cat: 'instrument', wiki: 'Mvet', c: ['CMR', 'GAB', 'GNQ', 'COD', 'STP'], at: [11.5, 3.0], place: 'Fang and Beti peoples' },
   // Second set of instruments (Africa)
@@ -505,7 +505,7 @@ export const WONDERS = [
   { cat: 'instrument', wiki: "Đàn bầu", c: ['VNM'], at: [105.85, 21.03], place: "Vietnam" },
   { cat: 'instrument', wiki: "Khaen", file: "A Mangkong man plays khene in Laos.jpg", note: "Also played by the Lao people of Isan, in north-east Thailand.", c: ['LAO'], at: [102.6, 17.97], place: "Lao music" },
   { cat: 'instrument', wiki: "Kulintang", c: ['PHL', 'MYS', 'IDN', 'BRN'], at: [124.2, 7.2], place: "Southern Philippines, eastern Malaysia, Brunei and eastern Indonesia" },
-  { cat: 'instrument', wiki: "Santur", file: "Santur Persian Musical-Instrument-Photo-by Dena Barmas.jpg", c: ['IRN'], at: [51.4, 35.7], place: "Persian classical music" },
+  { cat: 'instrument', wiki: "Santur", file: "Santur.jpg", c: ['IRN'], at: [51.4, 35.7], place: "Persian classical music" },
   { cat: 'instrument', wiki: "Dombra", note: "Uzbeks, Tajiks, Hazaras and other Central Asian peoples play it too.", c: ['KAZ'], at: [71.45, 51.17], place: "Kazakh music" },
   // Europe
   { cat: 'instrument', wiki: 'Balalaika', c: ['RUS'], at: [37.6, 55.75], place: 'Russia' },
@@ -526,7 +526,7 @@ export const WONDERS = [
   { cat: 'instrument', wiki: 'Steelpan', c: ['TTO'], at: [-61.5, 10.66], place: 'Trinidad' },
   { cat: 'instrument', wiki: 'Berimbau', file: 'Capoeira-three-berimbau-one-pandeiro.jpg', c: ['BRA', 'AGO'], at: [-38.5, -12.97], place: 'Bahia, played for capoeira', note: 'It came to Brazil from Angola, where it is a traditional musical bow.' },
   { cat: 'instrument', wiki: 'Cuatro (Venezuela)', name: 'Venezuelan cuatro', c: ['VEN'], at: [-66.9, 10.5], place: 'Venezuela' },
-  { cat: 'instrument', wiki: 'Tres (instrument)', name: 'Tres cubano', file: 'Trescubano.jpg', c: ['CUB'], at: [-75.8, 20.0], place: 'Eastern Cuba, in son music' },
+  { cat: 'instrument', wiki: 'Tres (instrument)', name: 'Tres cubano', file: 'Tres cubano.jpg', c: ['CUB'], at: [-75.8, 20.0], place: 'Eastern Cuba, in son music' },
   { cat: 'instrument', wiki: 'Cajón', c: ['PER'], at: [-77.04, -12.05], place: 'Afro-Peruvian music' },
   // Second set of instruments (Americas)
   { cat: 'instrument', wiki: "Paraguayan harp", c: ['PRY'], at: [-57.6, -25.3], place: "Paraguay" },

@@ -27,6 +27,8 @@ export const UI = {
   'Buildings': ['Edificios', 'Bâtiments', 'Edifícios', 'Majengo', 'Gine-gine', 'इमारतें', '建筑', '建物', 'المباني'],
   'Nature': ['Naturaleza', 'Nature', 'Natureza', 'Mandhari', 'Yanayi', 'प्रकृति', '自然', '自然', 'الطبيعة'],
   'Both': ['Ambos', 'Les deux', 'Ambos', 'Vyote viwili', 'Duka biyun', 'दोनों', '两者', '両方', 'كلاهما'],
+  'Instruments': ['Instrumentos', 'Instruments', 'Instrumentos', 'Ala za muziki', 'Kayan kiɗa', 'वाद्य', '乐器', '楽器', 'الآلات'],
+  'All': ['Todo', 'Tout', 'Tudo', 'Zote', 'Duka', 'सभी', '全部', 'すべて', 'الكل'],
   'Try another.': ['Prueba otra.', 'Essaie une autre.', 'Tente outra.', 'Jaribu nyingine.', 'Gwada wata.', 'दूसरा चुनें।', '再选一个。', '別のを選んでください。', 'جرّب غيرها.'],
   'Famous art': ['Arte famoso', 'Œuvres célèbres', 'Arte famosa', 'Sanaa maarufu', 'Fasaha shahararriya', 'प्रसिद्ध कला', '著名艺术', '有名な美術', 'فن شهير'],
   'Famous architecture': ['Arquitectura famosa', 'Architecture célèbre', 'Arquitetura famosa', 'Majengo maarufu', 'Gine-gine shahararru', 'प्रसिद्ध वास्तुकला', '著名建筑', '有名な建築', 'عمارة شهيرة'],

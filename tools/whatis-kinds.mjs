@@ -25,10 +25,25 @@ export const KINDS = {
   coast: ['ha-long-bay', 'phang-nga-bay', 'socotra', 'jeju-island', 'geirangerfjord', 'cliffs-of-moher', 'bay-of-kotor', 'curonian-spit', 'galapagos-islands', 'milford-sound', 'bora-bora', 'rock-islands', 'marovo-lagoon', 'great-barrier-reef', 'great-blue-hole', 'banc-d-arguin-national-park', 'wadden-sea'],
   canyon: ['charyn-canyon', 'verdon-gorge', 'skocjan-caves', 'grand-canyon', 'cenote', 'gunung-mulu-national-park'],
   wild: ['maasai-mara', 'okavango-delta', 'loango-national-park', 'vallee-de-mai', 'komodo-national-park', 'sundarbans', 'mesopotamian-marshes', 'bia-owieza-forest', 'danube-delta', 'sarek-national-park', 'perito-moreno-glacier', 'cano-cristales'],
+  // ---- instruments (added 2026-12-18, agreed with the user), grouped by how they are built
+  lute: ['akonting', 'balalaika', 'bouzouki', 'charango', 'dombra', 'guitarron-mexicano', 'mejoranera', 'portuguese-guitar', 'puerto-rican-cuatro', 'venezuelan-cuatro', 'tres-cubano', 'ukulele', 'sitar', 'sintir', 'bandura'],
+  harp: ['kora', 'krar', 'nyatiti', 'paraguayan-harp'],
+  zither: ['koto', 'gayageum', 'kantele', 'kokle', 'valiha', 'mvet', 'an-bau', 'cimbalom', 'santur', 'inanga', 'berimbau'],
+  bowed: ['erhu', 'morin-khuur', 'hardanger-fiddle', 'nyckelharpa'],
+  wind: ['duduk', 'fujara', 'launeddas', 'uilleann-pipes', 'khaen', 'didgeridoo', 'taonga-puoro'],
+  drum: ['bombo-leguero', 'cajon', 'kundu', 'pahu', 'lali', 'garamut', 'udu'],
+  tuned: ['balafon', 'gyil', 'gamelan', 'kulintang', 'steelpan', 'mbira', 'guira'],
 };
 export const SKIP = [
   'sukur', 'solis-theatre', 'the-capitol-theatre-melbourne', // the name is on a sign, the front or a screen
   'goree-island', 'ruins-of-loropeni', 'joya-de-ceren', // a speck on the sea, a close-up of a wall, a dark shelter
   'chocolate-hills', 'maasai-mara', 'banc-d-arguin-national-park', 'gunung-mulu-national-park', 'lake-khovsgol', // clouds, a plain sunset, a plain beach, mist, bare hills
   'lake-titicaca', 'boiling-lake', 'high-tatras', 'sarek-national-park', 'tongariro-national-park', // far away, fog or haze
+  'tres-cubano', // instrument: every photo looks like an ordinary guitar
+];
+
+// Instruments that look almost the same in a photo: no two from one group are offered together.
+export const LOOKALIKE = [
+  ['venezuelan-cuatro', 'puerto-rican-cuatro', 'tres-cubano', 'ukulele', 'mejoranera'],
+  ['kantele', 'kokle'], ['koto', 'gayageum'], ['balafon', 'gyil'], ['lali', 'garamut'], ['cimbalom', 'santur'],
 ];
