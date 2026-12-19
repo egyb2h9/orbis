@@ -447,8 +447,8 @@ body.touring .score{display:none}
     <li><b>Easy level:</b> for younger players. Every question shows four names to pick from (typing still works), and the country quizzes (the globe, flags, find countries and find capitals) use only the better-known countries: in each region, the quarter of its countries that are largest by area and the quarter with the most people. That makes 66 countries, from every part of the world. Writing systems, famous places, animals, instruments, textiles and past periods keep all their items, since the picture and the four names already make them easier.</li>
     <li><b>Multiple choice:</b> the four names to pick from, without the easier questions. Typing still works, and the “find it on the globe” questions stay as they are. A Daily score made with it says so when you share it.</li>
     <li><b>Find it and capitals:</b> in Find it, the game names a place and you click it on the globe. Very small countries, capitals by the sea and places offshore (such as the Great Barrier Reef) also count from a click close by. Capital locations are the coordinates given in each capital's English Wikipedia article, December 2026, each checked to fall inside its own country. Where a country has more than one capital, the quiz asks about the first one listed.</li>
-    <li><b>Challenge links</b> (on orbisglobe.com): after any quiz, press "Challenge someone with these questions" to get a link. Everyone who opens it gets the same questions (up to 50), on the same map and the same Easy setting, with your score to beat. The link holds only the questions and the score: no names.</li>
-    <li><b>Daily challenge:</b> ten questions a day, worked out from the date alone, so everyone who plays on the same date gets the same ones, in the same order. They mix the globe, flags, capitals, finding places, famous places, rivers, mountains and deserts, and writing systems; the first three use better-known countries, and the countries are spread across the regions. It always uses today's map and every country, whatever the settings; Easy adds answer buttons and is shown in your result. Only your first try each day is kept, in this browser. Sharing copies a short text with your score and a coloured square for each question; nothing is sent anywhere unless you paste it.</li>
+    <li><b>Challenge links</b> (on orbisglobe.com): after any quiz, the Daily included, press "Challenge someone with these questions" to get a link. Everyone who opens it gets the same questions (up to 50), on the same map and the same Easy setting, with your score to beat. The link holds only the questions and the score: no names.</li>
+    <li><b>Daily challenge:</b> ten questions a day, worked out from the date alone, so everyone who plays on the same date gets the same ones, in the same order. They mix the globe, flags, capitals, finding places, famous places, rivers, mountains and deserts, and writing systems; the first three use better-known countries, and the countries are spread across the regions. It always uses today's map and every country, whatever the settings; Easy adds answer buttons and is shown in your result. Only your first try each day is kept, in this browser. Sharing copies a short text with your score and a coloured square for each question; on orbisglobe.com its link opens straight into the Daily, so whoever plays it that day gets the same questions. Nothing is sent anywhere unless you paste it.</li>
     <li><b>Family turns:</b> press Players to take turns with 2 to 6 people on one device, in any quiz except Review. Each player gets the same number of questions, and anyone can be on Easy, which picks their questions from the easier list and gives them four answers to choose from. A missed question does not come back, so every player gets fresh ones. Family games are not saved to the progress on the device, and names are kept only in this browser.</li>
     <li><b>Your progress:</b> your results are saved only in this browser on this device, and never sent anywhere. Clearing your browser's site data, or "Clear my progress", removes them.</li>
     <li><b>Famous places:</b> 309 works of art, buildings and natural sites, chosen by hand to cover every part of the world. Africa, Asia, Europe and the Americas have 23 to 25 each in every list; Oceania, with far fewer countries, has 5 to 10. (The moai of Rapa Nui and Hawaiian feather cloaks count under the Americas, because Chile and the United States govern those islands today.) Of the 93 named makers of art and buildings, 45 are women; for buildings, a woman who commissioned or paid for it (such as Fatima al-Fihri, who founded al-Qarawiyyin) counts. Art is placed where it was made, not where it is kept now; the facts panel says where it is kept, and notes where return is being asked for. So artists who made most of their work abroad were left out (such as Olga Boznańska, who worked in Munich and Paris, Lola Mora and Rebeca Matte, who worked in Rome and Paris, and Pedro Figari, who painted mostly in Buenos Aires and Paris), and for others a work made at home was chosen. Works were also left out where Wikipedia has no article of their own (such as Senegalese glass paintings, Fang reliquary guardians and the Chokwe Mwana Pwo mask), or where a country already had two (such as the Ife Head) or the art is still under copyright (most 20th-century art, such as Frida Kahlo's). Recent buildings were left out where the country does not allow free photos of them (such as Uruguay's Palacio Salvo and Côte d'Ivoire's Basilica of Our Lady of Peace), and the Dome of the Rock because of the dispute over Jerusalem. For the same reason the nature list leaves out K2 (in disputed Kashmir), the Dead Sea (whose shore includes occupied Palestinian territory) and Taroko Gorge (Taiwan). The short descriptions are from the English Wikipedia articles (CC BY-SA 4.0), December 2026. Photos are from Wikimedia Commons, reduced in size; each one's author and licence are shown under it, with a link to its Commons page.</li>
@@ -2210,7 +2210,7 @@ function dailyStreak() {
 const MARK = { p: '🟩', h: '🟨', x: '🟥' };
 function dailyText(k, r) {
   const [y, m, d] = k.split('-').map(Number);
-  return `Orbis daily #${dailyNo(k)} · ${d} ${MON[m - 1].slice(0, 3)} ${y}\n${r.marks.split('').map((c) => MARK[c]).join('')}\n${r.score}/${r.max}${r.easy ? ' (Easy)' : r.mc ? ' (multiple choice)' : ''}\n${SHARE_URL}`;
+  return `Orbis daily #${dailyNo(k)} · ${d} ${MON[m - 1].slice(0, 3)} ${y}\n${r.marks.split('').map((c) => MARK[c]).join('')}\n${r.score}/${r.max}${r.easy ? ' (Easy)' : r.mc ? ' (multiple choice)' : ''}\n${CHALLENGES ? SHARE_URL + '#daily' : SHARE_URL}`;
 }
 function untilMidnight() { const n = new Date(), m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1); const mins = Math.max(1, Math.round((m - n) / 6e4)); return mins >= 60 ? `${Math.floor(mins / 60)} h ${mins % 60} min` : `${mins} min`; }
 function dailyCard(k, r, fresh) {
@@ -2220,7 +2220,8 @@ function dailyCard(k, r, fresh) {
     <p class="big"><b>${r.score}</b> of ${r.max} points${r.easy ? ' on Easy' : r.mc ? ' with multiple choice' : ''}. ${st > 1 ? `You have played ${st} days in a row.` : ''}</p>
     <p class="src">🟩 right first time, no hints · 🟨 right with hints or a miss · 🟥 missed. Everyone gets the same ${r.marks.length} questions today. A new challenge starts at midnight, in ${untilMidnight()}.</p>
     <textarea id="dShareTxt" readonly rows="4" aria-label="Your result, to share">${esc(txt)}</textarea>
-    <div class="row"><button class="primary" id="dShare" type="button">Share my score</button></div><p id="dShareMsg" class="src"></p>`;
+    <div class="row"><button class="primary" id="dShare" type="button">Share my score</button></div><p id="dShareMsg" class="src"></p>${CHALLENGES && fresh ? `<p class="src">Anyone who opens that link today gets the same questions. For someone who will play on another day, send a challenge link instead: it holds these ${r.marks.length} questions and your score.</p><div class="row"><button id="dCh" type="button">Challenge someone with these questions</button></div>` : ''}`;
+  if ($('#dCh')) $('#dCh').onclick = () => { $('#dCh').parentElement.remove(); chShare(false); };
   $('#dShare').onclick = async () => {
     const msg = $('#dShareMsg');
     try { if (navigator.share && matchMedia('(pointer:coarse)').matches) { await navigator.share({ text: txt }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
@@ -2232,7 +2233,7 @@ function dailyCard(k, r, fresh) {
 }
 function dailyIntro(open = true) {
   const k = dayKey(), r = dailyAll()[k];
-  if (r && !DAILY.replay) {
+  if (r && !DAILY.replay && !CH.active) {
     clearNbrs(); $('#nbtns').classList.add('hidden'); $('#fnext').classList.add('hidden'); $('#tiles').innerHTML = ''; $('#clues').innerHTML = ''; $('#wq').style.display = 'none'; $('#sq').style.display = 'none';
     closeFacts(); highlight(null); game.cur = null; game.deck = []; $('#choices').classList.add('hidden'); $('#qbtns').classList.add('hidden'); $('#form').classList.add('hidden'); $('#flagq').style.display = 'none';
     $('#ptext').textContent = `Daily challenge #${dailyNo(k)}`; $('#pnote').textContent = '';
@@ -2953,7 +2954,7 @@ const optOf = (sel, v) => [...$(sel).options].find((o) => o.value === v);
 function chCheck(o) { // the shape of a challenge, before its questions are looked up
   if (!o || typeof o !== 'object' || o.v !== 1) return null;
   const { m, e, d, s, x, z, j } = o;
-  if (typeof m !== 'string' || !optOf('#quiz', m) || m === 'review' || typeof e !== 'string' || !optOf('#era', e)) return null;
+  if (typeof m !== 'string' || !(optOf('#quiz', m) || m === 'daily') || m === 'review' || typeof e !== 'string' || !optOf('#era', e)) return null;
   if (!Array.isArray(d) || !d.length || d.length > CH_MAX || !d.every((r) => typeof r === 'string' && CH_ID.test(r))) return null;
   if (!Number.isInteger(x) || !Number.isInteger(s) || x < 1 || x > BASE * CH_MAX || s < 0 || s > x) return null;
   const jm = {};
@@ -2969,7 +2970,7 @@ function chFromRound() { // this round's questions (first try of each), as a cha
   if (Object.keys(j).length) o.j = j;
   return { o, cut: firsts.length > CH_MAX };
 }
-const chLabel = (o) => { const q = optOf('#quiz', o.m), er = optOf('#era', o.e); return `${q ? (q.value === 'phys' || q.value === 'water' ? q.parentElement.label : q.textContent) : 'Quiz'}${o.e !== 'now' && er ? `, on the ${er.textContent} map` : ''}${o.z ? ', on Easy' : ''}`; };
+const chLabel = (o) => { const q = optOf('#quiz', o.m), er = optOf('#era', o.e); if (o.m === 'daily') return `a daily challenge${o.z ? ', on Easy' : ''}`; return `${q ? (q.value === 'phys' || q.value === 'water' ? q.parentElement.label : q.textContent) : 'Quiz'}${o.e !== 'now' && er ? `, on the ${er.textContent} map` : ''}${o.z ? ', on Easy' : ''}`; };
 async function shareOut(txt, area, msg) { // phone share sheet, else copy, else select the text for copying
   try { if (navigator.share && matchMedia('(pointer:coarse)').matches) { await navigator.share({ text: txt }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(txt); msg.textContent = 'Copied. Paste it into a message to send it.'; }
@@ -3009,11 +3010,11 @@ async function chStart() {
   const o = chPending; chPending = null; $('#chIntro').classList.remove('open'); if (!o) return;
   CH.starting = true;
   try {
-    game.mode = o.m; $('#quiz').value = o.m;
+    game.mode = o.m; if (o.m !== 'daily') $('#quiz').value = o.m;
     if (eraKey() !== o.e) { $('#era').value = o.e; await setEra(o.e); }
     // load what the questions need before checking them (a friend's page may not have it yet)
     const has = (re) => o.d.some((r) => re.test(r));
-    await Promise.all([has(/^langq~/) && loadLang(), has(/^climq~/) && loadClim().then(loadCaps), has(/^higher~/) && loadWD(), has(/^phys~/) && loadPhys(), has(/^(wonder|findw)~/) && loadWonders()].filter(Boolean)).catch(() => {});
+    await Promise.all([has(/^langq~/) && loadLang(), has(/^climq~/) && loadClim().then(loadCaps), has(/^higher~/) && loadWD(), has(/^phys~/) && loadPhys(), has(/^(wonder|findw)~/) && loadWonders(), has(/^script~/) && loadScripts()].filter(Boolean)).catch(() => {});
     const deck = o.d.filter((r) => { const it = itemOf(r); return it && (!r.startsWith('journey~') || o.j[r.slice(8)]); });
     if (!deck.length) { setFb("Sorry, this challenge's questions aren't in Orbis any more."); return; }
     Object.assign(CH, { active: true, deck, jmap: o.j, score: o.s, max: o.x, easy: o.z, mode: o.m, era: o.e });
@@ -3838,10 +3839,12 @@ $('#region').value = store.get('region', 'all'); $('#terr').checked = store.get(
 const L = $('#loading'); L.style.opacity = 0; setTimeout(() => L.remove(), 700);
 // the globe is up; the buttons wait for the flags, so every quiz (and the daily challenge) is built from the same full set
 if (!FLAGS) { $('header').inert = true; $('#dock').style.visibility = 'hidden'; await flagsReady; $('header').inert = false; $('#dock').style.visibility = ''; }
-game.mode = store.get('mode', 'globe');
-if (store.get('era', 'now') !== 'now' && ERAS.some((e) => e.key === store.get('era'))) await setEra(store.get('era')); else setMode(game.mode);
+const wantDaily = CHALLENGES && location.hash === '#daily'; // a shared daily result opens today's daily
+if (wantDaily) history.replaceState(null, '', location.pathname + location.search);
+game.mode = wantDaily ? 'daily' : store.get('mode', 'globe');
+if (!wantDaily && store.get('era', 'now') !== 'now' && ERAS.some((e) => e.key === store.get('era'))) await setEra(store.get('era')); else setMode(game.mode);
 if (CHALLENGES && location.hash.startsWith('#c=')) chOpen(location.hash.slice(3));
-window.addEventListener('hashchange', () => { if (CHALLENGES && location.hash.startsWith('#c=')) chOpen(location.hash.slice(3)); });
+window.addEventListener('hashchange', () => { if (CHALLENGES && location.hash.startsWith('#c=')) chOpen(location.hash.slice(3)); else if (CHALLENGES && location.hash === '#daily') { history.replaceState(null, '', location.pathname + location.search); if (!ERA) setMode('daily'); } });
 window.__orbis = { hist: () => { histBuild(); return { TN, WR }; }, tour, stopOf, hints: (c, q = 'globe') => buildHints(c, q), norm, itemOf, game, get byId() { return byId; }, judge, countryAt, view, setEra, showFacts: (id) => showFacts(byId[id]), showHist: (id) => showHistFacts(byId[id]), findClick, capOf, get PROG() { return PROG; }, get ERA() { return ERA; } };
 }
 </script>
