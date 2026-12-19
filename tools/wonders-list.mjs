@@ -602,6 +602,47 @@ export const WONDERS = [
   // Second set of textiles (Oceania)
   { cat: 'textile', wiki: "Hawaiian quilt", c: ['USA'], at: [-157.86, 21.31], place: "Hawaii" },
   { cat: 'textile', wiki: "Taʻovala", file: "Tonga - Mr Marles' visit to Vaiola Hospital (10730055895) - cropped (man with ta'ovala).jpg", c: ['TON'], at: [-175.2, -21.13], place: "Tonga" },
+  // ---------- BOATS (added 2026-12-18, list agreed with the user) ----------
+  // c = the country or countries the Wikipedia article names. Six from each part of the world.
+  // Left out: the dhow, sampan, long-tail boat, kayak, umiak, coracle and outrigger canoes in general (shared by many
+  // countries), the shikara (Kashmir is disputed), the pinisi (the article is about a rig), the pitpan (only blurry 1920s
+  // photos), Hōkūleʻa (one replica, not a kind of boat), and the Thames sailing barge, falkuša and gulet (to keep Europe
+  // no larger than Africa).
+  // Boats: Africa
+  { cat: 'boat', wiki: "Felucca", note: "Best known on the Nile. In Egypt, Sudan and Iraq it can have two sails; around Malta and Tunisia it has one.", c: ['EGY', 'SDN', 'IRQ', 'MLT', 'TUN'], at: [32.89, 24.09], place: "The Nile, and around Malta and Tunisia" },
+  { cat: 'boat', wiki: "Mokoro", c: ['BWA'], at: [22.9, -19.3], place: "Okavango Delta and Chobe River" },
+  { cat: 'boat', wiki: "Ngalawa", c: ['TZA'], at: [39.2, -6.16], place: "Zanzibar and the Tanzanian coast" },
+  { cat: 'boat', wiki: "Tankwa", c: ['ETH'], at: [37.39, 11.6], place: "Lake Tana" },
+  { cat: 'boat', wiki: "Lakana", c: ['MDG'], at: [44.3, -20.28], place: "Madagascar" },
+  { cat: 'boat', wiki: "Mtepe", file: "Mtepe on the beach at Zanzibar (about 1890).png", note: "Mtepe are no longer built. The photo shows one on the beach at Zanzibar in about 1890.", c: ['KEN', 'TZA'], at: [40.92, -2.27], place: "Swahili coast" },
+  // Boats: Asia
+  { cat: 'boat', wiki: "Junk (ship)", name: "Junk", c: ['CHN'], at: [113.26, 23.13], place: "China" },
+  { cat: 'boat', wiki: "Tarai-bune", note: "Once used across western Japan, they are now found only on Sado Island.", c: ['JPN'], at: [138.4, 38.05], place: "Sado Island" },
+  { cat: 'boat', wiki: "Mashoof", file: "Marsh Arabs in a mashoof.jpg", c: ['IRQ'], at: [47, 31], place: "Mesopotamian Marshes" },
+  { cat: 'boat', wiki: "Chundan vallam", c: ['IND'], at: [76.34, 9.5], place: "Kerala" },
+  { cat: 'boat', wiki: "Jukung", c: ['IDN'], at: [115.2, -8.65], place: "Bali" },
+  { cat: 'boat', wiki: "Paraw", c: ['PHL'], at: [121.94, 11.91], place: "The Philippines, such as Boracay" },
+  // Boats: Europe
+  { cat: 'boat', wiki: "Gondola", c: ['ITA'], at: [12.33, 45.44], place: "Venice" },
+  { cat: 'boat', wiki: "Currach", c: ['IRL'], at: [-9.5, 53.4], place: "West coast of Ireland" },
+  { cat: 'boat', wiki: "Luzzu", c: ['MLT'], at: [14.54, 35.84], place: "Malta" },
+  { cat: 'boat', wiki: "Rabelo boat", c: ['PRT'], at: [-8.61, 41.14], place: "Douro River" },
+  { cat: 'boat', wiki: "Oselvar", c: ['NOR'], at: [5.47, 60.19], place: "West coast of Norway" },
+  { cat: 'boat', wiki: "Skûtsje", c: ['NLD'], at: [5.8, 53.05], place: "Friesland" },
+  // Boats: Americas
+  { cat: 'boat', wiki: "Trajinera", c: ['MEX'], at: [-99.1, 19.26], place: "Xochimilco, Mexico City" },
+  { cat: 'boat', wiki: "Jangada", note: "The English Wikipedia says the northern region of Brazil, but the Portuguese article places the jangada in the North-east Region (the Nordeste), such as in Ceará.", c: ['BRA'], at: [-38.5, -3.73], place: "North-east Brazil" },
+  { cat: 'boat', wiki: "Caballito de totora", c: ['PER'], at: [-79.12, -8.08], place: "Huanchaco and the north coast of Peru" },
+  { cat: 'boat', wiki: "Dalca", note: "Dalcas were no longer in use by 1886; the photo shows a reconstruction.", c: ['CHL'], at: [-73.82, -42.59], place: "Chiloé and southern Chile" },
+  { cat: 'boat', wiki: "Cape Islander", c: ['CAN'], at: [-66.1, 43.84], place: "Atlantic Canada" },
+  { cat: 'boat', wiki: "Skipjack (boat)", name: "Skipjack", c: ['USA'], at: [-76.29, 38.75], place: "Chesapeake Bay" },
+  // Boats: Oceania
+  { cat: 'boat', wiki: "Waka (canoe)", name: "Waka", file: "Waka taua (5178913890).jpg", c: ['NZL'], at: [174.07, -35.27], place: "New Zealand" },
+  { cat: 'boat', wiki: "Drua", file: "Fijian Drua Canoe.jpg", c: ['FJI'], at: [178, -17.8], place: "Fiji" },
+  { cat: 'boat', wiki: "Lakatoi", c: ['PNG'], at: [147.18, -9.44], place: "Port Moresby and the Gulf of Papua" },
+  { cat: 'boat', wiki: "Walap", file: "Totale1(Marshall).jpg", note: "The walap in the photo was bought on Jaluit Atoll in 1880 and is now in the Ethnological Museum in Berlin.", c: ['MHL'], at: [169.65, 5.91], place: "Marshall Islands" },
+  { cat: 'boat', wiki: "Baurua", c: ['KIR'], at: [173.14, 1.37], place: "Gilbert Islands" },
+  { cat: 'boat', wiki: "Tepukei", note: "The tepukei in the photo is in the Ethnological Museum in Berlin.", c: ['SLB'], at: [165.87, -10.69], place: "Taumako, in the Duff Islands" },
   // ---------- LITERATURE and ORAL STORYTELLING (added 2026-12-14, list agreed with the user) ----------
   // Literature: c = the writer's own country (where it was written abroad, the note says so); about the work, never the
   // writer, though the writer is named as its maker; half of the named writers are women; no religious scripture.

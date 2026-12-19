@@ -88,6 +88,12 @@ const SENT = { 'Kiwi (bird)': 'the kiwi', "Queen Alexandra's birdwing": "Queen A
   'Harris Tweed': 'Harris Tweed', 'Brussels lace': 'Brussels lace', 'Aubusson tapestry': 'Aubusson tapestry', 'Vyshyvanka': 'the vyshyvanka',
   'Mola (art form)': 'the mola', 'Navajo weaving': 'Navajo weaving', 'Huipil': 'the huipil', 'Ñandutí': 'ñandutí lace', 'Arpillera': 'the arpillera', 'Cowichan sweater': 'the Cowichan sweater',
   'Tivaevae': 'tīvaevae quilting', 'ʻIe tōga': 'the ʻie tōga', 'Māori traditional textiles': 'the korowai',
+  // boats
+  'Felucca': 'the felucca', 'Mokoro': 'the mokoro', 'Ngalawa': 'the ngalawa', 'Tankwa': 'the tankwa', 'Lakana': 'the lakana', 'Mtepe': 'the mtepe',
+  'Junk (ship)': 'the junk', 'Tarai-bune': 'the tarai-bune', 'Mashoof': 'the mashoof', 'Chundan vallam': 'the chundan vallam', 'Jukung': 'the jukung', 'Paraw': 'the paraw',
+  'Gondola': 'the gondola', 'Currach': 'the currach', 'Luzzu': 'the luzzu', 'Rabelo boat': 'the rabelo boat', 'Oselvar': 'the oselvar', 'Skûtsje': 'the skûtsje',
+  'Trajinera': 'the trajinera', 'Jangada': 'the jangada', 'Caballito de totora': 'the caballito de totora', 'Dalca': 'the dalca', 'Cape Islander': 'the Cape Islander', 'Skipjack (boat)': 'the skipjack',
+  'Waka (canoe)': 'the waka', 'Drua': 'the drua', 'Lakatoi': 'the lakatoi', 'Walap': 'the walap', 'Baurua': 'the baurua', 'Tepukei': 'the tepukei',
   // literature and storytelling
   'Things Fall Apart': 'Things Fall Apart', 'So Long a Letter': 'So Long a Letter', 'When Rain Clouds Gather': 'When Rain Clouds Gather', 'Palace Walk': 'Palace Walk',
   'Kebra Nagast': 'the Kebra Nagast', 'Woman at Point Zero': 'Woman at Point Zero', 'The Tale of Genji': 'The Tale of Genji', 'Dream of the Red Chamber': 'Dream of the Red Chamber',
@@ -138,7 +144,7 @@ for (const w of src) {
   out.push({
     id, cat: w.cat, kind, wi: kind && f && !SKIP.includes(id.slice(w.cat.length + 1)) ? 1 : undefined, name: w.work || w.name || NAME[w.wiki] || w.title, wiki: w.title, c: w.c, at: w.at, place: w.place,
     by: BY[w.wiki] || w.by, pat: w.pat, kept: w.kept, note: w.note || NOTE[w.wiki], status: w.cat === 'animal' && !SUBSP.has(w.wiki) && STATUS[w.wiki] && STATUS[w.wiki].system === 'IUCN3.1' ? IUCN[STATUS[w.wiki].status] : undefined, date: w.date || DATE[w.wiki], about: clean(w.extract),
-    then: THEN[w.title], sent: ['animal', 'instrument', 'textile', 'lit', 'story'].includes(w.cat) ? inSentence(w) : undefined, pl: PLURAL.has(w.wiki) || undefined, img: f ? `data/wonders/${id}.jpg` : null,
+    then: THEN[w.title], sent: ['animal', 'instrument', 'textile', 'boat', 'lit', 'story'].includes(w.cat) ? inSentence(w) : undefined, pl: PLURAL.has(w.wiki) || undefined, img: f ? `data/wonders/${id}.jpg` : null,
     credit: f && { artist: (w.photoBy || f.artist || '').replace(/\s+/g, ' ').replace(/(Unknown author)\1/g, '$1').slice(0, 120) || 'unknown', license: f.license, licenseUrl: f.licenseUrl, page: f.page },
   });
 }
