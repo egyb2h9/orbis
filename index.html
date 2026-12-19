@@ -448,7 +448,7 @@ body.touring .score{display:none}
     <li><b>True size:</b> a country you pick up is redrawn on a patch of the sphere and moved by turning that patch around the globe's centre, so its size and shape stay exactly as they are; north stays up. Only the main land and what lies near it is picked up: far-off islands and overseas regions (Hawaii, French Guiana) stay behind, and the text says so. Areas are the ones in the facts panel; for a part of a country, the area is in proportion to the land picked up, measured on the sphere.</li>
     <li><b>Easy level:</b> for younger players. Every question shows four names to pick from (typing still works), and the country quizzes (the globe, flags, find countries and find capitals) use only the better-known countries: in each region, the quarter of its countries that are largest by area and the quarter with the most people. That makes 66 countries, from every part of the world. Writing systems, famous places, animals, instruments, textiles, boats and past periods keep all their items, since the picture and the four names already make them easier.</li>
     <li><b>Multiple choice:</b> the four names to pick from, without the easier questions. It is on when you first play; turn it off to type the answers. Typing still works, and the “find it on the globe” questions stay as they are. A Daily score made with it says so when you share it.</li>
-    <li><b>Find it and capitals:</b> in Find it, the game names a place and you click it on the globe. Very small countries, capitals by the sea and places offshore (such as the Great Barrier Reef) also count from a click close by. Capital locations are the coordinates given in each capital's English Wikipedia article, December 2026, each checked to fall inside its own country. Where a country has more than one capital, the quiz asks about the first one listed.</li>
+    <li><b>Find it and capitals:</b> in Find it, the game names a place and you click it on the globe. Very small countries, capitals by the sea and places offshore (such as the Great Barrier Reef) also count from a click close by. A click on the sea within about 50 km of the right country counts too, which helps with small islands, and any other click on the sea costs nothing. Capital locations are the coordinates given in each capital's English Wikipedia article, December 2026, each checked to fall inside its own country. Where a country has more than one capital, the quiz asks about the first one listed.</li>
     <li><b>Challenge links</b> (on orbisglobe.com): after any quiz, the Daily included, press "Challenge someone with these questions" to get a link. Everyone who opens it gets the same questions (up to 50), on the same map and the same Easy setting, with your score to beat. The link holds only the questions and the score: no names.</li>
     <li><b>Daily challenge:</b> ten questions a day, worked out from the date alone, so everyone who plays on the same date gets the same ones, in the same order. They mix the globe, flags, capitals, finding places, famous places, rivers, mountains and deserts, and writing systems, and since 19 December 2026 a "What is this?" photo; the first three use better-known countries, and the countries are spread across the regions. It always uses today's map and every country, whatever the settings; Easy adds answer buttons and is shown in your result. Only your first try each day is kept, in this browser. Sharing copies a short text with your score and a coloured square for each question; on orbisglobe.com its link opens straight into the Daily, so whoever plays it that day gets the same questions. Nothing is sent anywhere unless you paste it.</li>
     <li><b>Family turns:</b> press Players to take turns with 2 to 6 people on one device, in any quiz except Review. Each player gets the same number of questions, and anyone can be on Easy, which picks their questions from the easier list and gives them four answers to choose from. A missed question does not come back, so every player gets fresh ones. Family games are not saved to the progress on the device, and names are kept only in this browser.</li>
@@ -3405,6 +3405,24 @@ function findHints(c, q) {
   return H;
 }
 // a click on the globe in Find it. Small places, and capitals by the sea, also count from a click close by.
+// Is a point within about 50 km of a country's coast (its own shapes and any disputed area it holds)? Distances are measured on a flat map around the point, which is close enough at this size.
+function nearCoast(lon, lat, id, km = 50) {
+  const dy = km / 111.2, cl = Math.max(0.05, Math.cos(lat * Math.PI / 180)), dx = dy / cl, d2 = dy * dy;
+  const rings = (ringsByOwner[id] || []).concat(disp.filter((d) => d.o === id).flatMap((d) => d.rings));
+  const X = (x) => { let v = x - lon; if (v > 180) v -= 360; else if (v < -180) v += 360; return v * cl; };
+  for (const r of rings) {
+    let ax = X(r[r.length - 2]), ay = r[r.length - 1] - lat;
+    for (let i = 0; i < r.length; i += 2) {
+      const bx = X(r[i]), by = r[i + 1] - lat;
+      if (!((ax > dx * cl && bx > dx * cl) || (ax < -dx * cl && bx < -dx * cl) || (ay > dy && by > dy) || (ay < -dy && by < -dy))) {
+        const ex = bx - ax, ey = by - ay, L = ex * ex + ey * ey, t = L ? Math.max(0, Math.min(1, -(ax * ex + ay * ey) / L)) : 0, px = ax + t * ex, py = ay + t * ey;
+        if (px * px + py * py <= d2) return true;
+      }
+      ax = bx; ay = by;
+    }
+  }
+  return false;
+}
 function findClick(lon, lat, id) {
   const c = game.cur, q = game.q, P = [lon, lat]; let hit = null;
   if (q === 'findw') { if (id && c.c.includes(id)) hit = id; else if (gc(P, c.at) < 0.03) hit = c.c[0]; } // 0.03 rad ≈ 190 km
@@ -3413,6 +3431,7 @@ function findClick(lon, lat, id) {
     else if (q === 'findcap') { const cp = capOf(c); if (cp && gc(P, cp.at) < 0.016) hit = c.id; } // ≈ 100 km
     if (!hit && (c.area < 30000 || c.span < 1.5) && gc(P, c.label) < 0.025) hit = c.id; // ≈ 160 km
   }
+  if (!hit && !id) hit = (q === 'findw' ? c.c : [c.id]).find((k) => nearCoast(lon, lat, k)) || null; // a sea click just off the right coast counts
   if (hit) { game.hit = hit; return reveal(true); }
   const u = id && byId[id];
   if (!u) return setFb(`${ERA ? 'There is nothing on this map there.' : "That's the sea."} It doesn't count against you. Zoom in to pick a small island.`); // a click on the sea is free: small islands are easy to miss
