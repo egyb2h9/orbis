@@ -33,6 +33,13 @@ export const KINDS = {
   wind: ['duduk', 'fujara', 'launeddas', 'uilleann-pipes', 'khaen', 'didgeridoo', 'taonga-puoro'],
   drum: ['bombo-leguero', 'cajon', 'kundu', 'pahu', 'lali', 'garamut', 'udu'],
   tuned: ['balafon', 'gyil', 'gamelan', 'kulintang', 'steelpan', 'mbira', 'guira'],
+  // ---- textiles (added 2026-12-18, agreed with the user)
+  clothing: ['habesha-kemis', 'gomesi', 'lamba', 'kikoi', 'vyshyvanka', 'huipil', 'chamanto', 'ruana', 'aran-jumper', 'lopapeysa', 'cowichan-sweater', 'ta-ovala', 'panama-hat', 'korowai'],
+  dyed: ['adire', 'bogolanfini', 'batik', 'shibori', 'shweshwe', 'korhogo-cloth'],
+  woven: ['harris-tweed', 'jamdani', 'thai-silk', 'tais', 'ie-toga', 'kuba-raffia-cloth', 'banarasi-sari', 'pina'],
+  rug: ['persian-carpet', 'turkmen-rug', 'chiprovtsi-kilim', 'navajo-weaving', 'aubusson-tapestry'],
+  needlework: ['khayamiya', 'mola', 'arpillera', 'tenango-embroidery', 'suzani', 'jogakbo', 'tivaevae', 'hawaiian-quilt', 'nanduti', 'suzhou-embroidery'],
+  lace: ['brussels-lace', 'halas-lace', 'idrija-lace', 'pag-lace', 'mundillo'],
 };
 export const SKIP = [
   'sukur', 'solis-theatre', 'the-capitol-theatre-melbourne', // the name is on a sign, the front or a screen
@@ -40,10 +47,13 @@ export const SKIP = [
   'chocolate-hills', 'maasai-mara', 'banc-d-arguin-national-park', 'gunung-mulu-national-park', 'lake-khovsgol', // clouds, a plain sunset, a plain beach, mist, bare hills
   'lake-titicaca', 'boiling-lake', 'high-tatras', 'sarek-national-park', 'tongariro-national-park', // far away, fog or haze
   'tres-cubano', // instrument: every photo looks like an ordinary guitar
+  'suzhou-embroidery', 'pina', 'kikoi', // textiles: folding screens, a white-on-white close-up, two people far away
+  'brussels-lace', 'halas-lace', 'idrija-lace', 'pag-lace', 'mundillo', // white laces: four together is a guess, one among other kinds is given away by its name
 ];
 
-// Instruments that look almost the same in a photo: no two from one group are offered together.
+// Instruments and textiles that look almost the same in a photo: no two from one group are offered together.
 export const LOOKALIKE = [
   ['venezuelan-cuatro', 'puerto-rican-cuatro', 'tres-cubano', 'ukulele', 'mejoranera'],
   ['kantele', 'kokle'], ['koto', 'gayageum'], ['balafon', 'gyil'], ['lali', 'garamut'], ['cimbalom', 'santur'],
+  ['adire', 'shibori'], ['chamanto', 'ruana'], ['jamdani', 'thai-silk'], ['ie-toga', 'ta-ovala'], // textiles
 ];

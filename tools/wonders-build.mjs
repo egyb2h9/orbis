@@ -8,7 +8,7 @@ import { THEN } from './wonders-eras.mjs';
 import { KINDS, SKIP, LOOKALIKE } from './whatis-kinds.mjs';
 const KIND_OF = {}; for (const [k, ids] of Object.entries(KINDS)) for (const i of ids) KIND_OF[i] = k; // "What is this?" quiz
 const NEAR_OF = {}; LOOKALIKE.forEach((g, n) => g.forEach((i) => { NEAR_OF[i] = n + 1; }));
-const WI_CATS = ['arch', 'nature', 'instrument'];
+const WI_CATS = ['arch', 'nature', 'instrument', 'textile'];
 const src = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
 const withImages = process.argv.includes('--images');
 const root = new URL('../data/', import.meta.url);
