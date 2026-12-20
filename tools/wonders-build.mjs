@@ -58,7 +58,7 @@ const BY = { // fuller credits, from the Wikipedia articles
 // Animals: the IUCN Red List status from each article's infobox (animal-status.mjs). Not shown for subspecies and
 // local populations, whose infobox can give the whole species' status instead.
 const STATUS = fs.existsSync(new URL('animal-status.json', import.meta.url)) ? JSON.parse(fs.readFileSync(new URL('animal-status.json', import.meta.url), 'utf8')) : {};
-const SUBSP = new Set(['Giant sable antelope', 'Asiatic lion', 'Asiatic cheetah', 'Gobi bear', 'Kri-kri', 'Cyprus mouflon', 'Marsican brown bear', 'Svalbard reindeer', 'Kiwi (bird)', 'Kafue lechwe', 'Hungarian meadow viper', 'Macrovipera lebetinus schweizeri', 'El Hierro giant lizard']);
+const SUBSP = new Set(['Cedrus brevifolia', 'Giant sable antelope', 'Asiatic lion', 'Asiatic cheetah', 'Gobi bear', 'Kri-kri', 'Cyprus mouflon', 'Marsican brown bear', 'Svalbard reindeer', 'Kiwi (bird)', 'Kafue lechwe', 'Hungarian meadow viper', 'Macrovipera lebetinus schweizeri', 'El Hierro giant lizard']);
 const IUCN = { LC: 'Least concern', NT: 'Near threatened', VU: 'Vulnerable', EN: 'Endangered', CR: 'Critically endangered', EW: 'Extinct in the wild' };
 const NOTE = {
   'Asiatic lion': 'Lions once lived across south-west Asia. In Asia they now survive only in and around the Gir Forest in India.',
@@ -78,7 +78,20 @@ function clean(t) {
   for (const x of sents) { if (out && (out + x).length > 430) break; out += x; if (out.length > 220) break; }
   return out.trim().replace(/\s+,/g, ',');
 }
-const SENT = { 'Kiwi (bird)': 'the kiwi', "Queen Alexandra's birdwing": "Queen Alexandra's birdwing",
+const SENT = { 'Kiwi (bird)': 'the kiwi',
+  // plants: how each is named mid-sentence ("the king protea grows wild only in ...")
+  'Protea cynaroides': 'the king protea', 'Strelitzia reginae': 'the bird of paradise flower', 'Aloe polyphylla': 'the spiral aloe', 'Adansonia grandidieri': "Grandidier's baobab",
+  'Catharanthus roseus': 'the Madagascar periwinkle', 'Lodoicea': 'the coco de mer', 'Hyophorbe lagenicaulis': 'the bottle palm', 'Lobelia rhynchopetalum': 'the giant lobelia',
+  'Widdringtonia whytei': 'the Mulanje cedar', 'Abies numidica': 'the Algerian fir', 'Dracaena cinnabari': 'the Socotra dragon tree', 'Amorphophallus titanum': 'the titan arum',
+  'Metasequoia glyptostroboides': 'the dawn redwood', 'Davidia involucrata': 'the handkerchief tree', 'Sciadopitys': 'the Japanese umbrella pine', 'Strobilanthes kunthiana': 'neelakurinji',
+  'Strongylodon macrobotrys': 'the jade vine', 'Vanda sanderiana': 'the waling-waling orchid', 'Nepenthes rajah': 'the rajah pitcher plant', 'Abies koreana': 'the Korean fir',
+  'Echium wildpretii': 'the tower of jewels', 'Pinus canariensis': 'the Canary Island pine', 'Echium candicans': 'the Pride of Madeira', 'Zelkova abelicea': 'the Cretan zelkova',
+  'Abies cephalonica': 'the Greek fir', 'Abies nebrodensis': 'the Sicilian fir', 'Sorbus arranensis': 'the Arran whitebeam', 'Cheirolophus crassifolius': 'the Maltese centaury',
+  'Degenia': 'Degenia', 'Cedrus brevifolia': 'the Cyprus cedar', 'Sequoiadendron giganteum': 'the giant sequoia', 'Venus flytrap': 'the Venus flytrap',
+  'Argyroxiphium sandwicense': 'the Hawaiʻi silversword', 'Fouquieria columnaris': 'the boojum tree', 'Agave tequilana': 'blue agave', 'Jubaea': 'the Chilean wine palm',
+  'Lapageria': 'the copihue', 'Paubrasilia': 'brazilwood', 'Microcycas': 'the cork palm', 'Opuntia echios': 'the Galápagos prickly pear', 'Cattleya trianae': 'the Christmas orchid',
+  'Wollemia': 'the Wollemi pine', 'Adansonia gregorii': 'the boab', 'Telopea speciosissima': 'the waratah', 'Anigozanthos manglesii': 'the red-and-green kangaroo paw',
+  'Howea forsteriana': 'the Kentia palm', 'Agathis australis': 'the kauri', 'Metrosideros excelsa': 'the pōhutukawa', 'Cyathea dealbata': 'the silver fern', 'Medinilla waterhousei': 'tagimoucia', "Queen Alexandra's birdwing": "Queen Alexandra's birdwing",
   // instruments and textiles: how each is named mid-sentence ("the kora comes from ...")
   'Kora (instrument)': 'the kora', 'Mbira': 'the mbira', 'Krar': 'the krar', 'Valiha': 'the valiha', 'Sintir': 'the sintir', 'Mvet': 'the mvet',
   'Sitar': 'the sitar', 'Erhu': 'the erhu', 'Koto (instrument)': 'the koto', 'Gamelan': 'gamelan', 'Morin khuur': 'the morin khuur', 'Duduk': 'the duduk',
@@ -145,8 +158,8 @@ for (const w of src) {
   if (WI_CATS.includes(w.cat) && !kind) throw new Error('no kind for ' + id + ': add it to tools/whatis-kinds.mjs');
   out.push({
     id, cat: w.cat, kind, wi: kind && f && !SKIP.includes(id.slice(w.cat.length + 1)) ? 1 : undefined, near: NEAR_OF[id.slice(w.cat.length + 1)], name: w.work || w.name || NAME[w.wiki] || w.title, wiki: w.title, c: w.c, at: w.at, place: w.place,
-    by: BY[w.wiki] || w.by, pat: w.pat, kept: w.kept, note: w.note || NOTE[w.wiki], status: w.cat === 'animal' && !SUBSP.has(w.wiki) && STATUS[w.wiki] && STATUS[w.wiki].system === 'IUCN3.1' ? IUCN[STATUS[w.wiki].status] : undefined, date: w.date || DATE[w.wiki], about: clean(w.extract),
-    then: THEN[w.title], sent: ['animal', 'instrument', 'textile', 'boat', 'lit', 'story'].includes(w.cat) ? inSentence(w) : undefined, pl: PLURAL.has(w.wiki) || undefined, img: f ? `data/wonders/${id}.jpg` : null,
+    by: BY[w.wiki] || w.by, pat: w.pat, kept: w.kept, note: w.note || NOTE[w.wiki], status: (w.cat === 'animal' || w.cat === 'plant') && !SUBSP.has(w.wiki) && STATUS[w.wiki] && STATUS[w.wiki].system === 'IUCN3.1' ? IUCN[STATUS[w.wiki].status] : undefined, date: w.date || DATE[w.wiki], about: clean(w.extract),
+    then: THEN[w.title], sent: ['animal', 'plant', 'instrument', 'textile', 'boat', 'lit', 'story'].includes(w.cat) ? inSentence(w) : undefined, pl: PLURAL.has(w.wiki) || undefined, img: f ? `data/wonders/${id}.jpg` : null,
     credit: f && { artist: (w.photoBy || f.artist || '').replace(/\s+/g, ' ').replace(/(Unknown author)\1/g, '$1').slice(0, 120) || 'unknown', license: f.license, licenseUrl: f.licenseUrl, page: f.page },
   });
 }

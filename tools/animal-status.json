@@ -430,5 +430,205 @@
  "Pohnpei lorikeet": {
   "status": "NT",
   "system": "IUCN3.1"
+ },
+ "Protea cynaroides": {
+  "status": "LC",
+  "system": "IUCN3.1"
+ },
+ "Strelitzia reginae": {
+  "status": null,
+  "system": null
+ },
+ "Aloe polyphylla": {
+  "status": "CITES",
+  "system": "CITES"
+ },
+ "Adansonia grandidieri": {
+  "status": "EN",
+  "system": "IUCN3.1"
+ },
+ "Catharanthus roseus": {
+  "status": null,
+  "system": null
+ },
+ "Lodoicea": {
+  "status": "EN",
+  "system": "IUCN3.1"
+ },
+ "Hyophorbe lagenicaulis": {
+  "status": "CR",
+  "system": "IUCN2.3"
+ },
+ "Lobelia rhynchopetalum": {
+  "status": null,
+  "system": null
+ },
+ "Widdringtonia whytei": {
+  "status": "CR",
+  "system": "IUCN3.1"
+ },
+ "Abies numidica": {
+  "status": "CR",
+  "system": "IUCN3.1"
+ },
+ "Dracaena cinnabari": {
+  "status": "VU",
+  "system": "IUCN3.1"
+ },
+ "Amorphophallus titanum": {
+  "status": "EN",
+  "system": "IUCN3.1"
+ },
+ "Metasequoia glyptostroboides": {
+  "status": "EN",
+  "system": "IUCN3.1"
+ },
+ "Davidia involucrata": {
+  "status": null,
+  "system": null
+ },
+ "Sciadopitys": {
+  "status": null,
+  "system": null
+ },
+ "Strobilanthes kunthiana": {
+  "status": "VU",
+  "system": "IUCN3.1"
+ },
+ "Strongylodon macrobotrys": {
+  "status": null,
+  "system": null
+ },
+ "Vanda sanderiana": {
+  "status": null,
+  "system": null
+ },
+ "Nepenthes rajah": {
+  "status": "EN",
+  "system": "IUCN2.3"
+ },
+ "Abies koreana": {
+  "status": "EN",
+  "system": "IUCN3.1"
+ },
+ "Echium wildpretii": {
+  "status": null,
+  "system": null
+ },
+ "Pinus canariensis": {
+  "status": "LC",
+  "system": "IUCN3.1"
+ },
+ "Echium candicans": {
+  "status": "DD",
+  "system": "IUCN3.1"
+ },
+ "Zelkova abelicea": {
+  "status": "NT",
+  "system": "IUCN3.1"
+ },
+ "Abies cephalonica": {
+  "status": "LC",
+  "system": "IUCN3.1"
+ },
+ "Abies nebrodensis": {
+  "status": "CR",
+  "system": "IUCN3.1"
+ },
+ "Sorbus arranensis": {
+  "status": "EN",
+  "system": "IUCN3.1"
+ },
+ "Cheirolophus crassifolius": {
+  "status": "CR",
+  "system": "IUCN3.1"
+ },
+ "Degenia": {
+  "status": null,
+  "system": null
+ },
+ "Cedrus brevifolia": {
+  "status": "VU",
+  "system": "IUCN3.1"
+ },
+ "Sequoiadendron giganteum": {
+  "status": "EN",
+  "system": "IUCN3.1"
+ },
+ "Venus flytrap": {
+  "status": "VU",
+  "system": "IUCN2.3"
+ },
+ "Argyroxiphium sandwicense": {
+  "status": "EN",
+  "system": "IUCN3.1"
+ },
+ "Fouquieria columnaris": {
+  "status": null,
+  "system": null
+ },
+ "Agave tequilana": {
+  "status": null,
+  "system": null
+ },
+ "Jubaea": {
+  "status": "EN",
+  "system": "IUCN3.1"
+ },
+ "Lapageria": {
+  "status": null,
+  "system": null
+ },
+ "Paubrasilia": {
+  "status": "EN",
+  "system": "IUCN2.3"
+ },
+ "Microcycas": {
+  "status": "CR",
+  "system": "IUCN3.1"
+ },
+ "Opuntia echios": {
+  "status": "LC",
+  "system": "IUCN3.1"
+ },
+ "Cattleya trianae": {
+  "status": "CITES",
+  "system": "CITES"
+ },
+ "Wollemia": {
+  "status": "CR",
+  "system": "IUCN3.1"
+ },
+ "Adansonia gregorii": {
+  "status": "LC",
+  "system": "IUCN3.1"
+ },
+ "Telopea speciosissima": {
+  "status": null,
+  "system": null
+ },
+ "Anigozanthos manglesii": {
+  "status": null,
+  "system": null
+ },
+ "Howea forsteriana": {
+  "status": "VU",
+  "system": "IUCN2.3"
+ },
+ "Agathis australis": {
+  "status": "NV",
+  "system": "NZTCS"
+ },
+ "Metrosideros excelsa": {
+  "status": "NT",
+  "system": "NZTCS"
+ },
+ "Cyathea dealbata": {
+  "status": "NT",
+  "system": "NZTCS"
+ },
+ "Medinilla waterhousei": {
+  "status": null,
+  "system": null
  }
 }

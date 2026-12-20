@@ -602,6 +602,66 @@ export const WONDERS = [
   // Second set of textiles (Oceania)
   { cat: 'textile', wiki: "Hawaiian quilt", c: ['USA'], at: [-157.86, 21.31], place: "Hawaii" },
   { cat: 'textile', wiki: "Taʻovala", file: "Tonga - Mr Marles' visit to Vaiola Hospital (10730055895) - cropped (man with ta'ovala).jpg", c: ['TON'], at: [-175.2, -21.13], place: "Tonga" },
+  // ---------- PLANTS: grow wild in only one country (added 2026-12-19, list agreed with the user) ----------
+  // Each checked against its English Wikipedia article (2026-12-19): it is endemic to, or grows wild only in, that country.
+  // Left out: Joshua tree (USA and Mexico), Spanish fir (Spain and Morocco), Rafflesia arnoldii (Sumatra and Borneo), Vietnamese golden cypress (also China),
+  // Bhutan's blue poppy (also India and Tibet), welwitschia, argan tree, monkey puzzle (more than one country), Pride of Burma (extinct in the wild),
+  // Impatiens kilimanjari and the Moroccan fir (no English article), Easter orchid (article gives no range).
+  // Africa
+  { cat: 'plant', wiki: 'Protea cynaroides', name: 'King protea', c: ['ZAF'], at: [19.5, -33.95], place: 'Fynbos of the Western Cape' },
+  { cat: 'plant', wiki: 'Strelitzia reginae', name: 'Bird of paradise flower', c: ['ZAF'], at: [26.5, -33.3], place: 'Eastern Cape and KwaZulu-Natal' },
+  { cat: 'plant', wiki: 'Aloe polyphylla', name: 'Spiral aloe', c: ['LSO'], at: [28.3, -29.5], place: 'Drakensberg mountains' },
+  { cat: 'plant', wiki: 'Adansonia grandidieri', name: "Grandidier's baobab", c: ['MDG'], at: [44.42, -20.25], place: 'Western Madagascar, such as the Avenue of the Baobabs' },
+  { cat: 'plant', wiki: 'Catharanthus roseus', name: 'Madagascar periwinkle', c: ['MDG'], at: [46.5, -19.5], place: 'Madagascar' },
+  { cat: 'plant', wiki: 'Lodoicea', name: 'Coco de mer', c: ['SYC'], at: [55.73, -4.32], place: 'Praslin and Curieuse islands' },
+  { cat: 'plant', wiki: 'Hyophorbe lagenicaulis', name: 'Bottle palm', c: ['MUS'], at: [57.656, -20.003], place: 'Round Island, off the north coast' },
+  { cat: 'plant', wiki: 'Lobelia rhynchopetalum', name: 'Giant lobelia', c: ['ETH'], at: [38.2, 13.2], place: 'Simien and Bale mountains' },
+  { cat: 'plant', wiki: 'Widdringtonia whytei', name: 'Mulanje cedar', c: ['MWI'], at: [35.6, -15.95], place: 'Mulanje Massif' },
+  { cat: 'plant', wiki: 'Abies numidica', name: 'Algerian fir', c: ['DZA'], at: [5.48, 36.52], place: 'Mount Babor' },
+  // Asia
+  { cat: 'plant', wiki: 'Dracaena cinnabari', name: 'Socotra dragon tree', c: ['YEM'], at: [54.0, 12.5], place: 'Socotra' },
+  { cat: 'plant', wiki: 'Amorphophallus titanum', name: 'Titan arum', c: ['IDN'], at: [102.0, -2.0], place: 'Rainforests of Sumatra' },
+  { cat: 'plant', wiki: 'Metasequoia glyptostroboides', name: 'Dawn redwood', c: ['CHN'], at: [108.7, 30.2], place: 'Where Hubei, Hunan and Chongqing meet' },
+  { cat: 'plant', wiki: 'Davidia involucrata', name: 'Handkerchief tree', c: ['CHN'], at: [103.0, 29.6], place: 'Mountain forests of south-central China' },
+  { cat: 'plant', wiki: 'Sciadopitys', name: 'Japanese umbrella pine', c: ['JPN'], at: [135.6, 34.2], place: 'Mountains of Honshu, Shikoku and Kyushu' },
+  { cat: 'plant', wiki: 'Strobilanthes kunthiana', name: 'Neelakurinji', c: ['IND'], at: [77.06, 10.09], place: 'Shola forests of the Western Ghats, such as Munnar' },
+  { cat: 'plant', wiki: 'Strongylodon macrobotrys', name: 'Jade vine', c: ['PHL'], at: [121.25, 14.15], place: 'Rainforests of the Philippines' },
+  { cat: 'plant', wiki: 'Vanda sanderiana', name: 'Waling-waling', c: ['PHL'], at: [125.3, 7.0], place: 'Mindanao' },
+  { cat: 'plant', wiki: 'Nepenthes rajah', name: 'Rajah pitcher plant', c: ['MYS'], at: [116.55, 6.07], place: 'Mount Kinabalu, Sabah' },
+  { cat: 'plant', wiki: 'Abies koreana', name: 'Korean fir', c: ['KOR'], at: [126.53, 33.36], place: 'High mountains, such as Hallasan on Jeju' },
+  // Europe
+  { cat: 'plant', wiki: 'Echium wildpretii', name: 'Tower of jewels', c: ['ESP'], at: [-16.64, 28.27], place: 'Around Mount Teide, Tenerife' },
+  { cat: 'plant', wiki: 'Pinus canariensis', name: 'Canary Island pine', c: ['ESP'], at: [-17.87, 28.72], place: 'Canary Islands, such as La Palma' },
+  { cat: 'plant', wiki: 'Echium candicans', name: 'Pride of Madeira', c: ['PRT'], at: [-16.95, 32.75], place: 'Madeira' },
+  { cat: 'plant', wiki: 'Zelkova abelicea', name: 'Cretan zelkova', c: ['GRC'], at: [24.0, 35.3], place: 'Mountains of Crete' },
+  { cat: 'plant', wiki: 'Abies cephalonica', name: 'Greek fir', c: ['GRC'], at: [20.6, 38.2], place: 'Peloponnese and Kefalonia' },
+  { cat: 'plant', wiki: 'Abies nebrodensis', name: 'Sicilian fir', c: ['ITA'], at: [14.02, 37.85], place: 'Madonie mountains, Sicily' },
+  { cat: 'plant', wiki: 'Sorbus arranensis', name: 'Arran whitebeam', c: ['GBR'], at: [-5.2, 55.6], place: 'Isle of Arran, Scotland' },
+  { cat: 'plant', wiki: 'Cheirolophus crassifolius', name: 'Maltese centaury', c: ['MLT'], at: [14.36, 35.87], place: 'Western cliffs of Malta' },
+  { cat: 'plant', wiki: 'Degenia', name: 'Degenia', c: ['HRV'], at: [15.3, 44.6], place: 'Velebit and Kapela mountains' },
+  { cat: 'plant', wiki: 'Cedrus brevifolia', name: 'Cyprus cedar', c: ['CYP'], at: [32.7, 35.0], place: 'Troödos Mountains, such as Cedar Valley' },
+  // Americas
+  { cat: 'plant', wiki: 'Sequoiadendron giganteum', name: 'Giant sequoia', c: ['USA'], at: [-118.75, 36.55], place: 'Sierra Nevada, California' },
+  { cat: 'plant', wiki: 'Venus flytrap', c: ['USA'], at: [-78.0, 34.3], place: 'Wetlands of North and South Carolina' },
+  { cat: 'plant', wiki: 'Argyroxiphium sandwicense', name: 'Hawaiʻi silversword', c: ['USA'], at: [-156.25, 20.72], place: 'High volcanoes of Hawaiʻi, such as Haleakalā' },
+  { cat: 'plant', wiki: 'Fouquieria columnaris', name: 'Boojum tree', c: ['MEX'], at: [-114.0, 29.5], place: 'Baja California' },
+  { cat: 'plant', wiki: 'Agave tequilana', name: 'Blue agave', c: ['MEX'], at: [-103.8, 20.9], place: 'Jalisco and nearby states' },
+  { cat: 'plant', wiki: 'Jubaea', name: 'Chilean wine palm', c: ['CHL'], at: [-71.1, -33.0], place: 'Central Chile, such as La Campana' },
+  { cat: 'plant', wiki: 'Lapageria', name: 'Copihue', c: ['CHL'], at: [-72.6, -39.5], place: 'Forests of southern Chile' },
+  { cat: 'plant', wiki: 'Paubrasilia', name: 'Brazilwood', c: ['BRA'], at: [-39.5, -16.4], place: 'Atlantic Forest' },
+  { cat: 'plant', wiki: 'Microcycas', name: 'Cork palm', c: ['CUB'], at: [-83.6, 22.6], place: 'Pinar del Río' },
+  { cat: 'plant', wiki: 'Opuntia echios', name: 'Galápagos prickly pear', c: ['ECU'], at: [-90.35, -0.65], place: 'Galápagos Islands' },
+  { cat: 'plant', wiki: 'Cattleya trianae', name: 'Christmas orchid', c: ['COL'], at: [-75.5, 5.0], place: 'Andes of Colombia' },
+  // Oceania
+  { cat: 'plant', wiki: 'Wollemia', name: 'Wollemi pine', c: ['AUS'], at: [150.5, -33.0], place: 'Wollemi National Park, New South Wales' },
+  { cat: 'plant', wiki: 'Adansonia gregorii', name: 'Boab', c: ['AUS'], at: [124.0, -17.3], place: 'The Kimberley and the Northern Territory' },
+  { cat: 'plant', wiki: 'Telopea speciosissima', name: 'Waratah', c: ['AUS'], at: [151.0, -33.8], place: 'New South Wales' },
+  { cat: 'plant', wiki: 'Anigozanthos manglesii', name: 'Red-and-green kangaroo paw', c: ['AUS'], at: [115.9, -31.9], place: 'South-west Western Australia' },
+  { cat: 'plant', wiki: 'Howea forsteriana', name: 'Kentia palm', c: ['AUS'], at: [159.08, -31.53], place: 'Lord Howe Island' },
+  { cat: 'plant', wiki: 'Agathis australis', name: 'Kauri', c: ['NZL'], at: [173.55, -35.6], place: 'Northland, such as Waipoua Forest' },
+  { cat: 'plant', wiki: 'Metrosideros excelsa', name: 'Pōhutukawa', c: ['NZL'], at: [174.7, -36.9], place: 'Coasts of the northern North Island' },
+  { cat: 'plant', wiki: 'Cyathea dealbata', name: 'Silver fern', c: ['NZL'], at: [175.5, -39.5], place: 'Forests of New Zealand' },
+  { cat: 'plant', wiki: 'Medinilla waterhousei', name: 'Tagimoucia', c: ['FJI'], at: [-179.95, -16.85], place: 'Highland rainforest of Taveuni' },
   // ---------- BOATS (added 2026-12-18, list agreed with the user) ----------
   // c = the country or countries the Wikipedia article names. Six from each part of the world.
   // Left out: the dhow, sampan, long-tail boat, kayak, umiak, coracle and outrigger canoes in general (shared by many
