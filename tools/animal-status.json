@@ -630,5 +630,189 @@
  "Medinilla waterhousei": {
   "status": null,
   "system": null
+ },
+ "Leucadendron argenteum": {
+  "status": "VU",
+  "system": "IUCN3.1"
+ },
+ "Disa uniflora": {
+  "status": null,
+  "system": null
+ },
+ "Saintpaulia ionantha": {
+  "status": "NT",
+  "system": "IUCN3.1"
+ },
+ "Didierea madagascariensis": {
+  "status": "LC",
+  "system": "IUCN3.1"
+ },
+ "Euphorbia milii": {
+  "status": "LC",
+  "system": "IUCN3.1"
+ },
+ "Ruizia boutoniana": {
+  "status": null,
+  "system": null
+ },
+ "Medusagyne": {
+  "status": "CR",
+  "system": "IUCN3.1"
+ },
+ "Dracaena caboverdeana": {
+  "status": null,
+  "system": null
+ },
+ "Dendrosicyos": {
+  "status": "VU",
+  "system": "IUCN3.1"
+ },
+ "Tulipa sprengeri": {
+  "status": null,
+  "system": null
+ },
+ "Nepenthes distillatoria": {
+  "status": "VU",
+  "system": "IUCN2.3"
+ },
+ "Hydrangea macrophylla": {
+  "status": null,
+  "system": null
+ },
+ "Lilium japonicum": {
+  "status": null,
+  "system": null
+ },
+ "Pseudolarix": {
+  "status": null,
+  "system": null
+ },
+ "Paphiopedilum vietnamense": {
+  "status": null,
+  "system": null
+ },
+ "Rafflesia schadenbergiana": {
+  "status": null,
+  "system": null
+ },
+ "Rafflesia patma": {
+  "status": null,
+  "system": null
+ },
+ "Phoenix canariensis": {
+  "status": "LC",
+  "system": "IUCN3.1"
+ },
+ "Juniperus brevifolia": {
+  "status": "VU",
+  "system": "IUCN3.1"
+ },
+ "Geranium maderense": {
+  "status": "CR",
+  "system": "IUCN3.1"
+ },
+ "Cyclamen creticum": {
+  "status": null,
+  "system": null
+ },
+ "Zelkova sicula": {
+  "status": "CR",
+  "system": "IUCN3.1"
+ },
+ "Lundy cabbage": {
+  "status": null,
+  "system": null
+ },
+ "Cyclamen cyprium": {
+  "status": null,
+  "system": null
+ },
+ "Daphne arbuscula": {
+  "status": null,
+  "system": null
+ },
+ "Primula deorum": {
+  "status": "DD",
+  "system": "IUCN3.1"
+ },
+ "Dianthus callizonus": {
+  "status": null,
+  "system": null
+ },
+ "Sequoia sempervirens": {
+  "status": "EN",
+  "system": "IUCN3.1"
+ },
+ "Hibiscus brackenridgei": {
+  "status": "CR",
+  "system": "IUCN3.1"
+ },
+ "Cephalocereus senilis": {
+  "status": "EN",
+  "system": "IUCN3.1"
+ },
+ "Washingtonia robusta": {
+  "status": null,
+  "system": null
+ },
+ "Coccothrinax crinita": {
+  "status": null,
+  "system": null
+ },
+ "Leuenbergeria quisqueyana": {
+  "status": "CR",
+  "system": "IUCN3.1"
+ },
+ "Puya chilensis": {
+  "status": null,
+  "system": null
+ },
+ "Scalesia": {
+  "status": null,
+  "system": null
+ },
+ "Masdevallia veitchiana": {
+  "status": null,
+  "system": null
+ },
+ "Carpoxylon": {
+  "status": "CR",
+  "system": "IUCN2.3"
+ },
+ "Araucaria hunsteinii": {
+  "status": "NT",
+  "system": "IUCN3.1"
+ },
+ "Heliconia laufao": {
+  "status": null,
+  "system": null
+ },
+ "Horsfieldia palauensis": {
+  "status": "LR",
+  "system": "IUCN2.3"
+ },
+ "Swainsona formosa": {
+  "status": null,
+  "system": null
+ },
+ "Eucalyptus regnans": {
+  "status": "LC",
+  "system": "IUCN3.1"
+ },
+ "Lagarostrobos": {
+  "status": "LC",
+  "system": "IUCN3.1"
+ },
+ "Cordyline australis": {
+  "status": null,
+  "system": null
+ },
+ "Ranunculus lyallii": {
+  "status": null,
+  "system": null
+ },
+ "Rhopalostylis sapida": {
+  "status": "LC",
+  "system": "IUCN3.1"
  }
 }
