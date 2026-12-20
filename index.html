@@ -336,7 +336,7 @@ body.touring .score{display:none}
     <button data-mode="daily" aria-pressed="false" title="The same 10 questions for everyone today">Daily</button>
     <button data-mode="quiz" aria-pressed="true" id="quizBtn">Quiz on:</button>
     <select id="quiz" aria-label="What the quiz asks about">
-      <optgroup label="Countries"><option value="globe">Globe</option><option value="flags">Flags</option><option value="mixed">Globe and flags</option><option value="script">Writing systems</option><option value="nbrs">Neighbours</option><option value="capq">Capitals</option></optgroup>
+      <optgroup label="Countries"><option value="globe">Globe</option><option value="flags">Flags</option><option value="mixed">Globe and flags</option><option value="script">Writing systems</option><option value="endo">What it calls itself</option><option value="nbrs">Neighbours</option><option value="capq">Capitals</option></optgroup>
       <optgroup label="Famous places"><option value="art">Famous art</option><option value="arch">Famous architecture</option><option value="nature">Famous nature</option></optgroup>
       <optgroup label="What is this?"><option value="whatb">Buildings</option><option value="whatn">Nature</option><option value="whati">Instruments</option><option value="whatt">Textiles</option><option value="whatbo">Boats</option><option value="whatall">All</option></optgroup>
       <optgroup label="Found in only one country"><option value="animal">Animals</option><option value="plant">Plants</option></optgroup>
@@ -427,6 +427,7 @@ body.touring .score{display:none}
     <li><b>Imagery:</b> NASA Blue Marble (public domain).</li>
     <li><b>Saying names:</b> the speaker buttons use your own device's voice, which reads the spelling and can get unusual names wrong; it also varies between devices. The written guides under names (such as WAH-gə-DOO-goo for Ouagadougou) come from English Wikipedia, December 2026: Wikipedia's own respellings where it gives one, and otherwise written from the IPA in the article using Wikipedia's respelling key. Capitals mark the stressed part, and ə sounds like the "a" in "about". Names that English speakers rarely get wrong, or that Wikipedia gives no English pronunciation for, have no written guide. For historical states the same rule applies. For currencies, the guide covers the currency's own word (such as kwanza) and follows standard English dictionary pronunciations, using Wikipedia's where it has one.</li>
     <li><b>Famous places in past periods:</b> 47 works of art and buildings are also asked on the historical map nearest to when they were made, and the answer is the state they were made in (Mona Lisa: the Republic of Florence). The map can be a few decades from the date, so each one was checked by hand to be sure the state on the map is the one it was really made in; where a map's name needs explaining, the facts panel says so. Works were left out where no map fits, for example the Shahnameh of Shah Tahmasp, made in Safavid Tabriz in the 1520s, because the 1600 map shows Tabriz under Ottoman occupation. Older maps show few states in Africa and none in most of the Pacific, so those have fewer items here: Europe 14, Asia 13, the Americas 13, Africa 6 and Oceania 1. Among those with a named maker or patron, 18 are women and 18 are men.</li>
+    <li><b>What it calls itself:</b> 58 countries whose own name is clearly different from the English one, such as Suomi (Finland), Aotearoa (New Zealand) and Ayiti (Haiti): Europe 16, Asia 17, Africa 13, Oceania 7 and the Americas 5. Most countries in the Americas use Spanish, English or Portuguese names that look like the English ones, so their five use languages spoken there before Europeans arrived. The question shows the name in Latin letters; names in other scripts, the same ones as in Writing systems, appear after you answer and as a hint. Countries with several official languages may show more than one name. The names come from each country's English Wikipedia article and Unicode CLDR; what a name means is given only where Wikipedia states it, and where its origin is not known, the game says so. Aotearoa is the Māori name, widely used, but it is not part of New Zealand's official name. Taiwan is left out because its status is disputed.</li>
     <li><b>Writing systems:</b> each place's own name in its own writing, in its main language, from the Unicode Common Locale Data Repository (CLDR). A few are changed to the everyday short form, such as السعودية for Saudi Arabia and 조선 for North Korea (CLDR gives the South Korean name for it). The quiz covers the 56 countries and territories where a script other than the Latin alphabet is in everyday official use. Left out: Chad, Djibouti, Somalia and Comoros, where Arabic is official but most writing is in Latin letters; Bosnia and Herzegovina and Montenegro, which use both Cyrillic and Latin; and Uzbekistan, Azerbaijan and Turkmenistan, which switched to Latin. The ways of saying the names and the notes about each script were written by hand from Wikipedia. Some phones and computers lack a font for rarer scripts, such as Thaana or Tibetan, and show empty boxes instead.</li>
     <li><b>Animals found in one country:</b> 108 animals whose natural wild range lies inside a single country, each checked against its Wikipedia article. Some also live elsewhere in zoos, as pets or where people have brought them, and a few, such as the Asiatic lion and the Javan rhinoceros, once lived much more widely: the facts panel says so. Africa, Asia and the Americas have 25 each, Oceania 17 and Europe 16: Europe has very few animals found in only one country. Left out: the bontebok (also in Lesotho and Namibia), the Malaysian whistling thrush (its article says only "the Malay Peninsula", which reaches into Thailand), the Scottish wildcat (a population of the European wildcat, not a separate animal) and the Singapore freshwater crab (no photo). The status is the IUCN Red List category given in each article; it is left out for subspecies and local populations, such as the Asiatic lion, where the article can show the whole species' status instead. Photos are from Wikimedia Commons, credited on each one.</li>
     <li><b>Plants found in one country:</b> 96 plants that grow wild in only one country, each checked against its English Wikipedia article: Europe and the Americas have 20 each, Asia and Oceania 19 each, and Africa 18. In Oceania they come from Australia, New Zealand, Fiji, Vanuatu, Papua New Guinea, Samoa and Palau. Many are grown in gardens around the world, but grow wild in only one place. Left out because they grow wild in more than one country: the Joshua tree (the United States and Mexico), the Spanish fir (Spain and Morocco), Rafflesia arnoldii (Sumatra and Borneo), the Vietnamese golden cypress (also China), Bhutan's blue poppy, the welwitschia, the argan tree, the monkey puzzle tree, the ginkgo, wasabi, the Jamaican bellflower and the alerce. Others were left out because their article does not say clearly where they grow wild, such as the golden wattle, or because there is no photo of them, such as Degeneria from Fiji. The Pride of Burma is left out because it no longer grows in the wild. The bottle palm grows only on Round Island, which is too small to show on the globe, so its pin is on the nearby coast of Mauritius. The Cape Verde dragon tree was counted as the Canary Islands dragon tree until 2017, and its photo on Wikimedia Commons still uses that name. The status is the IUCN Red List category given in each article, where there is one. Photos are from Wikimedia Commons, credited on each one.</li>
@@ -948,7 +949,7 @@ function pick(e) {
   if (quizzing && FIND.has(game.q) && game.cur && !game.revealed) { findClick(lon, lat, id); return; }
   if (quizzing && game.q === 'thennow' && game.cur && !game.revealed) { const n = nowAt(lon, lat); if (n) { $('#answer').value = NOW.byId[n].name; $('#form').requestSubmit(); } return; }
   if (quizzing && game.q === 'whoruled' && game.cur && !game.revealed) { const b = id && [...$('#choices').querySelectorAll('button')].find((x) => x.dataset.id === id); if (game.cur.pw) setFb('Pick one of the answers.'); else if (b && !b.disabled) b.click(); else if (id && byId[id] && !b) setFb(`That's ${uThe(byId[id].name)}, which isn't one of the answers.`); return; }
-  if (quizzing && (game.q === 'wonder' || game.q === 'script' || game.q === 'nbrs' || game.q === 'journey') && !game.revealed && id && byId[id]) { $('#answer').value = byId[id].name; $('#form').requestSubmit(); return; }
+  if (quizzing && (game.q === 'wonder' || game.q === 'script' || game.q === 'endo' || game.q === 'nbrs' || game.q === 'journey') && !game.revealed && id && byId[id]) { $('#answer').value = byId[id].name; $('#form').requestSubmit(); return; }
   if (quizzing) return;
   if (game.mode === 'size') { if (id && byId[id]) addShape(byId[id]); return; }
   if (game.mode === 'dn') { if (id && byId[id]) { DN.sel = byId[id]; highlight(id); dnSay(byId[id]); } else { DN.sel = null; highlight(null); const el = sunElev(dnTime(), lon, lat); setFb(`Here (${latTxt(lat)}, ${lonTxt(lon)}) the sun is ${el > 0 ? `${Math.round(el)}° above` : `${Math.round(-el)}° below`} the horizon.`); } return; }
@@ -1160,8 +1161,8 @@ function showFacts(c, focus) {
     c.demonym && ['People', esc(c.demonym)],
     c.calling && ['Dialling code', esc(c.calling)], c.tld && ['Web domain', esc(c.tld)],
   ].filter(Boolean);
-  const sw = game.mode === 'script' && scrOf(c), SW = sw && SCR.scripts[sw.sc];
-  const side = (sw ? `<section class="dyk"><h3>Its writing: ${esc(SW.name)}</h3><p>${esc(SW.about)}</p>${sw.note ? `<p>${esc(sw.note)}</p>` : ''}</section>` : '') + (c.facts && c.facts.length ? `<section class="dyk"><h3>Did you know?</h3><ul>${c.facts.map((f) => `<li>${esc(f)}</li>`).join('')}</ul></section>` : '');
+  const sw = game.mode === 'script' && scrOf(c), SW = sw && SCR.scripts[sw.sc], ew = (game.mode === 'endo' || game.q === 'endo') && endoOf(c);
+  const side = (ew ? `<section class="dyk"><h3>What it calls itself</h3><ul>${ew.forms.map((f) => `<li><b class="nat">${esc(f.t)}</b>${f.rom ? ` (${esc(f.rom)})` : ''}, in ${esc(f.lang)}</li>`).join('')}</ul>${ew.mean ? `<p>${esc(ew.mean)}</p>` : ''}${ew.note ? `<p>${esc(ew.note)}</p>` : ''}</section>` : '') + (sw ? `<section class="dyk"><h3>Its writing: ${esc(SW.name)}</h3><p>${esc(SW.about)}</p>${sw.note ? `<p>${esc(sw.note)}</p>` : ''}</section>` : '') + (c.facts && c.facts.length ? `<section class="dyk"><h3>Did you know?</h3><ul>${c.facts.map((f) => `<li>${esc(f)}</li>`).join('')}</ul></section>` : '');
   $('#factsBody').innerHTML = `<div class="fhead${flagURL[c.id] ? ' hasflag' : ''}">${flagURL[c.id] ? `<div class="fimg"><img class="flag" src="${flagURL[c.id]}" alt="Flag of ${esc(c.name)}"></div>` : ''}
     <div><h2>${esc(c.name)}${sayBtn(c.name)}</h2>${c.en && c.en !== c.name ? `<p class="off" lang="en">${esc(c.en)}</p>` : ''}${pronHtml(pronOf('country', c.id))}<p class="off">${esc(c.official)}</p><span class="pill">${esc(c.status)}</span>${SUBJECT[c.id] || c.disputes.length ? `<span class="pill dpill">${FLAGICON} Disputed</span>` : ''}</div>${flagURL[c.id] && c.flagNote ? `<small class="fnote">${esc(c.flagNote)}</small>` : ''}</div>
     ${disputeBlock(c.disputes.concat(focus && !c.disputes.includes(focus) ? [focus] : []), focus, SUBJECT[c.id])}
@@ -1175,7 +1176,7 @@ $('#factsBody').addEventListener('click', (e) => { const s = e.target.closest('.
 $('#close').onclick = () => closeFacts();
 
 // ---------- famous art, architecture and nature (today's map only) ----------
-const WTYPES = new Set(['art', 'arch', 'nature', 'animal', 'plant', 'instrument', 'textile', 'boat', 'lit', 'story']), QUIZ = new Set(['whatb', 'whatn', 'whati', 'whatt', 'whatbo', 'whatall', 'thennow', 'whoruled', 'labelm', 'globe', 'flags', 'mixed', 'script', 'nbrs', 'capq', 'journey', 'art', 'arch', 'nature', 'animal', 'plant', 'instrument', 'textile', 'boat', 'lit', 'story', 'findc', 'findcap', 'findw', 'review', 'rivers', 'ranges', 'deserts', 'phys', 'seas', 'straits', 'lakes', 'islands', 'water', 'volcanoes', 'plates', 'langq', 'climq', 'tz', 'higher', 'daily']);
+const WTYPES = new Set(['art', 'arch', 'nature', 'animal', 'plant', 'instrument', 'textile', 'boat', 'lit', 'story']), QUIZ = new Set(['whatb', 'whatn', 'whati', 'whatt', 'whatbo', 'whatall', 'thennow', 'whoruled', 'labelm', 'globe', 'flags', 'mixed', 'script', 'endo', 'nbrs', 'capq', 'journey', 'art', 'arch', 'nature', 'animal', 'plant', 'instrument', 'textile', 'boat', 'lit', 'story', 'findc', 'findcap', 'findw', 'review', 'rivers', 'ranges', 'deserts', 'phys', 'seas', 'straits', 'lakes', 'islands', 'water', 'volcanoes', 'plates', 'langq', 'climq', 'tz', 'higher', 'daily']);
 const PHM = { rivers: 'river', ranges: 'range', deserts: 'desert', phys: ['river', 'range', 'desert'], seas: 'sea', straits: 'strait', lakes: 'lake', islands: 'island', water: ['sea', 'strait', 'lake', 'island'], volcanoes: 'volcano', plates: 'plate' }; // the physical quizzes, and the kinds each asks
 const FIND = new Set(['findc', 'findcap', 'findw']); // the name is given; the player clicks the globe
 const ERA_OK = new Set(['globe', 'findc', 'review', 'art', 'arch', 'findw', 'thennow', 'whoruled']); // quizzes that also work on the maps of the past
@@ -1184,6 +1185,9 @@ const BROWSE = new Set(['explore', 'progress', 'size', 'dn', 'wdata', 'proj']); 
 let SCR = null;
 async function loadScripts() { if (SCR) return SCR; const r = await fetch('data/scripts.json'); if (!r.ok) throw new Error('scripts ' + r.status); return (SCR = await r.json()); }
 const scrOf = (c) => (SCR && c && !c.hist && SCR.countries[c.id]) || null;
+let ENDO = null; // "What it calls itself": each country's own name, checked against Wikipedia and Unicode CLDR (tools/endonyms-build.mjs)
+async function loadEndo() { if (ENDO) return ENDO; const r = await fetch('data/endonyms.json'); if (!r.ok) throw new Error('endonyms ' + r.status); const j = await r.json(); j.byId = Object.fromEntries(j.items.map((x) => [x.id, x])); return (ENDO = j); }
+const endoOf = (c) => (ENDO && c && !c.hist && ENDO.byId[c.id]) || null;
 let CAPS = null; // capital coordinates, from each capital's Wikipedia article: { 'ID|Name': [lon, lat, title] }
 async function loadCaps() { if (CAPS) return CAPS; const r = await fetch('data/capitals.json'); if (!r.ok) throw new Error('capitals ' + r.status); return (CAPS = await r.json()); }
 function capOf(c) { for (const [n] of c.capitals || []) { const p = CAPS && CAPS[c.id + '|' + n]; if (p) return { name: n, at: [p[0], p[1]] }; } return null; }
@@ -2340,6 +2344,7 @@ function poolFor() {
   if (game.mode === 'capq') return DATA.filter((c) => (c.country || terr) && (reg === 'all' || c.region === reg) && c.shape && c.capitals.length && (!easy() || EASY.has(c.id)));
   if (game.mode === 'nbrs') return DATA.filter((c) => (c.country || terr) && (reg === 'all' || c.region === reg) && c.shape && nbrsOf(c).length && (!easy() || EASY.has(c.id)));
   if (game.mode === 'script') return DATA.filter((c) => scrOf(c) && (c.country || terr) && (reg === 'all' || c.region === reg));
+  if (game.mode === 'endo') return DATA.filter((c) => endoOf(c) && (reg === 'all' || c.region === reg));
   if (WTYPES.has(game.mode)) return (WON || []).filter((w) => w.cat === game.mode && (reg === 'all' || wCountries(w).some((c) => c.region === reg)));
   if (ERA) return DATA.filter((u) => u.quiz && (reg === 'all' || u.region === reg));
   return DATA.filter((c) => (c.country || terr) && (reg === 'all' || c.region === reg) && c.shape && (!easy() || EASY.has(c.id)));
@@ -2371,7 +2376,8 @@ function showChoices(c) {
   // half the time, make one of the wrong answers a neighbour, so it is not too easy
   const nb = !c.cat && !ERA && c.borders ? c.borders.map((b) => byId[b]).filter((x) => x && others.includes(x)) : [];
   const pick = shuffle(others.slice()).filter((x) => x.name !== right);
-  if (nb.length && Math.random() < 0.5) { const n = nb[(Math.random() * nb.length) | 0]; pick.splice(pick.indexOf(n), 1); pick.unshift(n); }
+  if (nb.length && game.q === 'endo') for (const n of shuffle(nb.slice()).slice(0, 2)) { pick.splice(pick.indexOf(n), 1); pick.unshift(n); } // own names often look alike next door
+  else if (nb.length && Math.random() < 0.5) { const n = nb[(Math.random() * nb.length) | 0]; pick.splice(pick.indexOf(n), 1); pick.unshift(n); }
   choiceButtons(shuffle([right, ...[...new Set(pick.map((x) => x.name))].slice(0, 3)]));
 }
 function choiceButtons(names) {
@@ -3231,6 +3237,13 @@ function nextQ() {
     $('#ptext').textContent = c.country ? 'Which country writes its name like this?' : 'Which place writes its name like this?';
     b.textContent = sc.t; b.lang = sc.tag; b.dir = SCR.scripts[sc.sc].rtl ? 'rtl' : 'ltr';
     $('#sq').style.display = 'block';
+  } else if (game.q === 'endo') {
+    highlight(null); spin = true; fly = null; if (view.d < 2.6) flyTo(view.lon + 30, 15, 3.2, { ms: 1400 });
+    $('#flagq').style.display = 'none';
+    const e = endoOf(c), b = $('#sq b');
+    $('#ptext').textContent = 'Which country calls itself this?';
+    b.textContent = e.show; b.removeAttribute('lang'); b.dir = 'ltr';
+    $('#sq').style.display = 'block';
   } else if (game.q === 'flags') {
     highlight(null); spin = true; fly = null; if (view.d < 2.6) flyTo(view.lon + 30, 15, 3.2, { ms: 1400 });
     $('#ptext').textContent = 'Which country flies this flag?';
@@ -3301,8 +3314,8 @@ function reveal(gotIt, extra = '') {
   if (cp) { pin(cp.at); flyTo(cp.at[0], cp.at[1], Math.min(distFor(c), 2.6), { ms: 900 }); }
   setTimeout(() => { if (game.cur !== c || !game.revealed) return; showFacts(c); if (cp) pin(cp.at); }, reduce ? 0 : 700);
   $('#qbtns').classList.add('hidden'); $('#nbtns').classList.remove('hidden'); $('#fnext').classList.remove('hidden'); $('#flagq').style.display = 'none'; $('#sq').style.display = 'none'; $('#clues').innerHTML = ''; showTiles(true);
-  const sq = game.q === 'script' && scrOf(c);
-  const said = sq ? `${sq.t} (${sq.rom}) is ${c.name}` : game.q === 'capq' ? capSaid(c) : cp ? `${cp.name} is the capital of ${countryThe(c.name)}` : game.q === 'findc' ? (gotIt ? `That's ${countryThe(c.name)}` : `Here is ${countryThe(c.name)}`) : null;
+  const sq = game.q === 'script' && scrOf(c), eq = game.q === 'endo' && endoOf(c), cT = countryThe(c.name);
+  const said = eq ? `${cT[0].toUpperCase() + cT.slice(1)} calls itself ${eq.show}` : sq ? `${sq.t} (${sq.rom}) is ${c.name}` : game.q === 'capq' ? capSaid(c) : cp ? `${cp.name} is the capital of ${countryThe(c.name)}` : game.q === 'findc' ? (gotIt ? `That's ${countryThe(c.name)}` : `Here is ${countryThe(c.name)}`) : null;
   setFb(gotIt ? `Yes! ${said || c.name}. +${pts}${extra ? ' · ' + extra : ''}` : `${said ? said + '.' : `That was ${countryThe(c.name)}.`} It will come back later in this round.`, gotIt ? 'good' : 'bad');
   $('#next').focus({ preventScroll: true });
   game.i++;
@@ -3462,9 +3475,20 @@ function scriptHints(c) {
   H.push({ cost: 3, label: 'How it sounds', text: `In ${sc.lang}, it is said roughly like this: ${sc.rom}.` });
   return H;
 }
+function endoHints(c) {
+  const e = endoOf(c), H = [], own = e.forms.filter((f) => f.rom);
+  if (own.length) H.push({ cost: 1, label: 'In its own writing', text: `In its own script, it is written like this: ${own.map((f) => f.t).join(' · ')}.` });
+  H.push({ cost: 2, label: 'Where in the world', text: `The globe has turned towards its part of the world: ${hintRegs([c])[0]}.`, act: () => { const j = () => (Math.random() - 0.5) * 18; flyTo(c.label[0] + j(), c.label[1] + j() * 0.5, 3.0, { ms: 1600 }); } });
+  const nb = c.borders.filter((b) => byId[b]);
+  H.push({ cost: 2, label: 'Neighbour', text: nb.length ? `It borders ${byId[nb[(Math.random() * nb.length) | 0]].name}${nb.length > 1 ? ` and ${nb.length - 1} other countr${nb.length > 2 ? 'ies' : 'y'}` : ''}.` : 'It has no land border with any other country.' });
+  if (c.capitals[0]) H.push({ cost: 3, label: 'Capital', text: capHint(c) });
+  H.push({ cost: 3, label: 'Language', text: `It is in ${maskAns(e.forms.map((f) => f.lang).filter((l, i, a) => a.indexOf(l) === i).join(', '), [c])}.` });
+  return H;
+}
 function buildHints(c, q) {
   if (FIND.has(q)) return findHints(c, q);
   if (q === 'script' && scrOf(c)) return scriptHints(c);
+  if (q === 'endo' && endoOf(c)) return endoHints(c);
   if (q === 'nbrs') return nbrHints(c);
   if (q === 'capq') return capHints(c);
   if (q === 'journey') return jrHints(c);
@@ -3551,6 +3575,7 @@ async function setMode(m) {
   if (WTYPES.has(m) || m in WHAT || m === 'findw' || m === 'review' || m === 'progress' || m === 'daily') { try { await loadWonders(); } catch (e) { setFb('Could not load the famous places: ' + e.message, 'bad'); m = 'globe'; } }
   if (m === 'script' || m === 'daily' || ((m === 'review' || m === 'progress') && !ERA)) { try { await loadScripts(); } catch (e) { setFb('Could not load the writing systems: ' + e.message, 'bad'); if (m === 'script') m = 'globe'; } }
   else loadScripts().catch(() => {});
+  if (m === 'endo' || ((m === 'review' || m === 'progress') && !ERA)) { try { await loadEndo(); } catch (e) { setFb('Could not load the countries\' own names: ' + e.message, 'bad'); if (m === 'endo') m = 'globe'; } }
   if (m in PHM || m === 'daily' || ((m === 'review' || m === 'progress') && !ERA)) { try { await loadPhys(); } catch (e) { setFb('Could not load the physical geography: ' + e.message, 'bad'); if (m in PHM) m = 'globe'; } }
   if (m === 'tz' || m === 'dn' || ((m === 'review' || m === 'progress') && !ERA)) { try { await loadTz(); } catch (e) { setFb('Could not load the time zones: ' + e.message, 'bad'); if (m === 'tz') m = 'globe'; } }
   if (m === 'wdata' || m === 'langq' || ((m === 'review' || m === 'progress') && !ERA)) { try { await loadLang(); } catch (e) { setFb('Could not load the languages: ' + e.message, 'bad'); if (m === 'langq') m = 'globe'; } }
@@ -3605,11 +3630,11 @@ const inRegion = (it, reg) => reg === 'all' || (it.regions ? it.regions.includes
 function eraRecords() { const pre = eraKey() + '|', out = []; for (const [k, r] of Object.entries(PROG)) if (k.startsWith(pre)) { const [, q, id] = k.split('|'); const it = itemFor(q, id); if (it) out.push({ q, id, it, r }); } return out; }
 function dueList() {
   const reg = $('#region').value;
-  const L = eraRecords().filter(({ q, it, r }) => isDue(r) && inRegion(it, reg) && !(q === 'flags' && (!flagURL[it.id] || it.flagNote)) && !(q === 'script' && !scrOf(it)) && !(q === 'findcap' && !capOf(it)) && q !== 'journey');
+  const L = eraRecords().filter(({ q, it, r }) => isDue(r) && inRegion(it, reg) && !(q === 'flags' && (!flagURL[it.id] || it.flagNote)) && !(q === 'script' && !scrOf(it)) && !(q === 'endo' && !endoOf(it)) && !(q === 'findcap' && !capOf(it)) && q !== 'journey');
   L.sort((a, b) => a.r[0] - b.r[0] || a.r[1] - b.r[1]); // missed first, then the longest ago
   return L.slice(0, 25).map(({ q, id }) => q + '~' + id);
 }
-const CQ = ['globe', 'flags', 'script', 'nbrs', 'capq', 'findc', 'findcap']; // the question types that are about a country or state
+const CQ = ['globe', 'flags', 'script', 'endo', 'nbrs', 'capq', 'findc', 'findcap']; // the question types that are about a country or state
 function statusOf(id) { let min = 9; for (const q of CQ) { const r = PROG[`${eraKey()}|${q}|${id}`]; if (r) min = Math.min(min, r[0]); } return min === 9 ? null : level(min); }
 function drawProgress() {
   const W = pCanvas.width, H = pCanvas.height; pctx.clearRect(0, 0, W, H);
@@ -3622,7 +3647,7 @@ function showProgress() {
   const n = { known: 0, learn: 0, miss: 0, none: 0 }; const missed = [];
   for (const u of pool) { const s = statusOf(u.id); n[s || 'none']++; if (s === 'miss') missed.push(u); }
   const word = ERA ? 'states' : terr ? 'countries and territories' : 'countries';
-  const NAME = { globe: ERA ? 'Name the highlighted state' : 'Name the highlighted country', flags: 'Flags', script: 'Writing systems', nbrs: 'Neighbours', capq: 'Name the capital', tz: 'Time zones', higher: 'Which is higher?', climq: 'Climate zones', langq: 'Languages', thennow: 'Then and now', whoruled: 'Who ruled here?', whatis: 'What is this?', volcanoes: 'Volcanoes', plates: 'Tectonic plates', journey: 'Border journeys', phys: 'Physical geography', findc: ERA ? 'Find states' : 'Find countries', findcap: 'Find capitals', findw: 'Find famous places' };
+  const NAME = { globe: ERA ? 'Name the highlighted state' : 'Name the highlighted country', flags: 'Flags', script: 'Writing systems', endo: 'What it calls itself', nbrs: 'Neighbours', capq: 'Name the capital', tz: 'Time zones', higher: 'Which is higher?', climq: 'Climate zones', langq: 'Languages', thennow: 'Then and now', whoruled: 'Who ruled here?', whatis: 'What is this?', volcanoes: 'Volcanoes', plates: 'Tectonic plates', journey: 'Border journeys', phys: 'Physical geography', findc: ERA ? 'Find states' : 'Find countries', findcap: 'Find capitals', findw: 'Find famous places' };
   const rows = {};
   for (const { q, it, r } of eraRecords()) { if (!inRegion(it, reg)) continue; const name = q === 'wonder' ? WCAT[it.cat] : NAME[q]; const t = (rows[name] ||= { known: 0, learn: 0, miss: 0 }); t[level(r[0])]++; }
   const due = dueList().length, tot = pool.length || 1, seg = (k) => `<i style="width:${(n[k] / tot) * 100}%;background:${PCOL[k]}"></i>`;
