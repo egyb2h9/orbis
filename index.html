@@ -461,7 +461,7 @@ body.touring .score{display:none}
     <li><b>Peoples and nations</b> (soft green outlines, which you can switch off): in North America in 1492 and 1600, from Harold Driver and others, <i>Indian Tribes of North America</i> (1953), digitised by Charles Perreault (2025, CC BY 4.0); in Africa in 1815 and 1880, from George P. Murdock's 1959 map, digitised by Nathan Nunn; in Australia, from Native Land Digital via historical-basemaps; elsewhere, from historical-basemaps. Where no reliable map exists for a date, the land is left blank. Flag questions are switched off for all past periods.</li>
     <li><b>Which places count:</b> the 193 UN member states, the two UN observer states (Vatican City, Palestine), Kosovo and Taiwan. Tick "Territories" to add places such as Greenland and Puerto Rico.</li>
   </ul>
-  <p><b>Scoring:</b> each country is worth 10 points. A wrong guess costs 2 and each hint costs what its button says, but a right answer always earns at least 1. Hints are different in each mode: in Globe mode they never tell you anything you can see on the map, and in Flag mode the globe itself becomes a hint. In past periods, typing a modern country name for a colony (Ghana for the Gold Coast) doesn't cost a guess: the game tells you you're in the right place and asks for the name used then.</p>
+  <p><b>Scoring:</b> each question is worth 10 points. A wrong typed guess costs 2. With three or four answers to pick from, points fall faster: 10 for the first pick, 5 for the second, 2 for the third and 1 for the last (the Daily scores picks this way from 21 December 2026). Each hint costs what its button says, but a right answer always earns at least 1. The end of each round shows how many answers were right first time, how many needed more tries, and how many were given up; a streak counts only answers right first time. Hints are different in each mode: in Globe mode they never tell you anything you can see on the map, and in Flag mode the globe itself becomes a hint. In past periods, typing a modern country name for a colony (Ghana for the Gold Coast) doesn't cost a guess: the game tells you you're in the right place and asks for the name used then.</p>
   <p>Area is total area including inland water. Rankings compare the 197 places above.</p>
   <button class="primary" id="aboutClose">Close</button>
 </div></div>
@@ -1936,6 +1936,15 @@ function wrReveal(gotIt, pts) {
 
 // ---------- game ----------
 const BASE = 10, WRONG = 2;
+// With three or four answers to pick from, a wrong pick says a lot, so the points fall faster: 10 on the first pick, then 5, 2 and 1
+// (random guessing averages about 4.5, not 7). Typed answers keep losing 2 a guess. The Daily keeps the old scoring until NEW_SCORING,
+// so everyone's scores for one day stay comparable.
+const MC_PTS = [10, 5, 2, 1], NEW_SCORING = '2026-12-21';
+const onChoices = () => { const b = $('#choices'), n = b.querySelectorAll('button').length; return !b.classList.contains('hidden') && n >= 3 && n <= 4; };
+function qPts() {
+  const old = game.mode === 'daily' && (DAILY.key || dayKey()) < NEW_SCORING;
+  return Math.max(1, (!old && onChoices() ? MC_PTS[Math.min(game.tries, 3)] : BASE - WRONG * game.tries) - game.h.cost);
+}
 const game = { mode: 'globe', deck: [], i: 0, cur: null, q: 'globe', tries: 0, hints: 0, revealed: false, h: null, score: 0, streak: 0, done: 0, results: [] };
 const best = { streak: store.get('bestStreak', 0) };
 // ---------- day and night ----------
@@ -2167,7 +2176,7 @@ function famBar() {
 }
 function famAfterReveal(gotIt, pts) {
   const p = FAM.cur; if (!p) return;
-  p.score += pts; p.turns++; p.streak = gotIt ? p.streak + 1 : 0; if (gotIt) p.right++;
+  p.score += pts; p.turns++; p.streak = gotIt && !game.tries ? p.streak + 1 : 0; if (gotIt) p.right++;
   const nx = game.turnOf[game.i], lab = nx == null ? 'See who won' : `Next: ${FAM.players[nx].name}`;
   $('#next').textContent = lab + ' ⏎'; $('#next2').textContent = lab;
   famBar(); updateScore();
@@ -3237,10 +3246,10 @@ function nextQ() {
 }
 function reveal(gotIt, extra = '') {
   const c = game.cur; game.revealed = true;
-  const st = STUDY.on, pts = gotIt && !st ? Math.max(1, BASE - WRONG * game.tries - game.h.cost) : 0;
-  if (!st) { game.score += pts; game.streak = gotIt ? game.streak + 1 : 0; }
+  const st = STUDY.on, pts = gotIt && !st ? qPts() : 0;
+  if (!st) { game.score += pts; game.streak = gotIt && !game.tries ? game.streak + 1 : 0; } // a streak counts only answers right first time
   if (!game.turnOf && game.streak > best.streak) { best.streak = game.streak; store.set('bestStreak', best.streak); }
-  if (!st) { game.done++; game.results.push({ id: game.raw, ok: gotIt, pts, q: game.q }); if (!game.turnOf) record(game.q, c.id, gotIt, pts === BASE); }
+  if (!st) { game.done++; game.results.push({ id: game.raw, ok: gotIt, pts, q: game.q, tries: game.tries }); if (!game.turnOf) record(game.q, c.id, gotIt, pts === BASE); }
   $('#choices').classList.add('hidden');
   if (!st && !gotIt && !game.turnOf && game.mode !== 'daily' && !CH.active) { const at = Math.min(game.deck.length, game.i + 5); game.deck.splice(at, 0, game.raw); }
   updateScore();
@@ -3303,9 +3312,10 @@ function endRound() {
   $('#famChange').classList.toggle('hidden', !game.turnOf);
   $('#chBtn').classList.add('hidden');
   if (game.turnOf) return famEnd();
-  const missed = [...new Set(game.results.filter((r) => !r.ok).map((r) => r.id))];
-  const first = game.results.filter((r) => r.pts === BASE).length;
-  $('#sumBody').innerHTML = `<h3>Round complete</h3><p>${game.score} points. ${first} perfect (no hints, no misses), ${missed.length} to practise. Best streak ever: ${best.streak}.</p>${missed.length ? `<div class="miss">${missed.map((id) => `<span class="pill">${esc(game.mode === 'journey' && game.jmap && game.jmap[id] ? `${itemOf(id).name} → ${byId[game.jmap[id]].name}` : itemOf(id).name)}</span>`).join('')}</div>` : '<p>A perfect round.</p>'}`;
+  // every question that took more than one try, or was given up, is one to practise
+  const R = game.results, missed = [...new Set(R.filter((r) => !r.ok || r.tries).map((r) => r.id))];
+  const first = R.filter((r) => r.ok && !r.tries).length, more = R.filter((r) => r.ok && r.tries).length, gave = R.filter((r) => !r.ok).length, wrong = R.reduce((t, r) => t + (r.tries || 0), 0);
+  $('#sumBody').innerHTML = `<h3>Round complete</h3><p>${game.score} of ${BASE * R.length} points. ${first} right first time, ${more} needed more tries, ${gave} given up.${wrong ? ` Wrong guesses: ${wrong}.` : ''} Best streak ever: ${best.streak}.</p>${missed.length ? `<p>To practise:</p><div class="miss">${missed.map((id) => `<span class="pill">${esc(game.mode === 'journey' && game.jmap && game.jmap[id] ? `${itemOf(id).name} → ${byId[game.jmap[id]].name}` : itemOf(id).name)}</span>`).join('')}</div>` : '<p>A perfect round: every answer right first time.</p>'}`;
   $('#missedBtn').classList.toggle('hidden', !missed.length); $('#missedBtn').onclick = () => startRound(missed);
   $('#chBtn').classList.toggle('hidden', !CHALLENGES || game.mode === 'daily' || !game.results.length); $('#chBtn').classList.remove('primary'); $('#chBtn').textContent = 'Challenge someone with these questions'; $('#chBtn').onclick = () => chShare(false);
   if (CH.active) return chEnd();
@@ -3493,7 +3503,7 @@ function setupHints(c) {
   game.h = { list: buildHints(c, game.q), idx: 0, cost: 0, shown: new Set(), order: letterOrder(ansName(c)), tiles: false, flagAt: -1, noTiles: FIND.has(game.q) || game.q === 'nbrs' || game.q === 'journey' || game.q === 'tz' || game.q === 'higher' || game.q === 'climq' || game.q === 'langq' || game.q === 'whatis' || HIST.has(game.q) };
   $('#clues').innerHTML = ''; $('#tiles').innerHTML = ''; $('#flagq img').classList.remove('blur'); updateHintBtn();
 }
-function ptsLeft() { const n = Math.max(1, BASE - WRONG * game.tries - game.h.cost); return n + (n === 1 ? ' point' : ' points'); }
+function ptsLeft() { const n = qPts(); return n + (n === 1 ? ' point' : ' points'); }
 function nextHintCost() { const h = game.h; if (!h) return 0; if (h.idx < h.list.length) return h.list[h.idx].cost; return !h.noTiles && h.shown.size < h.order.length ? 1 : 0; }
 function updateHintBtn() { const n = nextHintCost(); const b = $('#hint'); b.disabled = !n; b.textContent = n ? `Hint · −${n}` : 'No more hints'; }
 function blurFlag() { const h = game.h; if (h.flagAt < 0) return; const steps = h.idx - h.flagAt - 1; $('#flagq img').style.filter = `blur(${Math.max(0, 14 - steps * 4)}px)`; }
