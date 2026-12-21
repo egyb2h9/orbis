@@ -46,6 +46,13 @@ export const KINDS = {
   rowed: ['gondola', 'trajinera', 'oselvar', 'chundan-vallam', 'waka', 'mokoro', 'mashoof', 'dalca'],
   reed: ['tankwa', 'caballito-de-totora', 'currach', 'tarai-bune'],
   workboat: ['luzzu', 'cape-islander'],
+  // ---- traditional sports and games (added 2026-12-20, agreed with the user)
+  fighting: ['schwingen', 'glima', 'sumo', 'ssireum', 'mongolian-wrestling', 'oil-wrestling', 'pahlevani', 'dambe', 'senegalese-wrestling', 'nuba-wrestling', 'moraingy', 'tahtib', 'engolo', 'capoeira'],
+  teamball: ['hurling', 'shinty', 'lacrosse', 'calcio-storico', 'ki-o-rahi', 'australian-rules-football', 'kabaddi', 'kho-kho', 'ulama', 'basque-pelota'],
+  batball: ['pesapallo', 'lapta', 'kilikiti', 'hornussen'],
+  keepup: ['sepak-takraw', 'chinlone', 'jianzi', 'sipa', 'peteca'],
+  horse: ['buzkashi', 'yabusame', 'fantasia', 'pato', 'charreria', 'coleo'],
+  other: ['caber-toss', 'kubb', 'tejo', 'fierljeppen', 'land-diving', 'oware', 'bao'],
 };
 export const SKIP = [
   'sukur', 'solis-theatre', 'the-capitol-theatre-melbourne', // the name is on a sign, the front or a screen
@@ -56,6 +63,7 @@ export const SKIP = [
   'suzhou-embroidery', 'pina', 'kikoi', // textiles: folding screens, a white-on-white close-up, two people far away
   'brussels-lace', 'halas-lace', 'idrija-lace', 'pag-lace', 'mundillo', // white laces: four together is a guess, one among other kinds is given away by its name
   'baurua', // boat: a close-up of a man leaning on a hull
+  'ki-o-rahi', 'kilikiti', // sports: the photo shows only the ball, or a pile of bats
 ];
 
 // Instruments, textiles and boats that look almost the same in a photo: no two from one group are offered together.
@@ -64,4 +72,5 @@ export const LOOKALIKE = [
   ['kantele', 'kokle'], ['koto', 'gayageum'], ['balafon', 'gyil'], ['lali', 'garamut'], ['cimbalom', 'santur'],
   ['adire', 'shibori'], ['chamanto', 'ruana'], ['jamdani', 'thai-silk'], ['ie-toga', 'ta-ovala'], // textiles
   ['ngalawa', 'jukung', 'paraw'], ['felucca', 'jangada'], ['chundan-vallam', 'waka'], ['mokoro', 'mashoof'], ['walap', 'tepukei'], // boats
+  ['sumo', 'ssireum'], ['oware', 'bao'], ['hurling', 'shinty'], ['dambe', 'moraingy'], // sports
 ];

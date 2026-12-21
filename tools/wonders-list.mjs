@@ -757,6 +757,61 @@ export const WONDERS = [
   { cat: 'boat', wiki: "Walap", file: "Totale1(Marshall).jpg", note: "The walap in the photo was bought on Jaluit Atoll in 1880 and is now in the Ethnological Museum in Berlin.", c: ['MHL'], at: [169.65, 5.91], place: "Marshall Islands" },
   { cat: 'boat', wiki: "Baurua", c: ['KIR'], at: [173.14, 1.37], place: "Gilbert Islands" },
   { cat: 'boat', wiki: "Tepukei", note: "The tepukei in the photo is in the Ethnological Museum in Berlin.", c: ['SLB'], at: [165.87, -10.69], place: "Taumako, in the Duff Islands" },
+  // ---------- TRADITIONAL SPORTS AND GAMES (added 2026-12-20, list agreed with the user) ----------
+  // c = the country or countries the Wikipedia article names. Left out: martial arts (a big group of their own), chovgan and
+  // jereed (photos look like polo), pétanque and camel racing (played too widely), lucha libre and bossaball (modern),
+  // marn grook, palin and Chilean rodeo (only drawings or empty arenas), Nguni stick-fighting and Trobriand cricket (no photos), genna, Suri stick fighting and musangwe (no English article), haka and tinikling (dances).
+  // Sports: Europe
+  { cat: 'sport', wiki: "Hurling", c: ['IRL'], at: [-8.0, 52.9], place: "Ireland" },
+  { cat: 'sport', wiki: "Schwingen", c: ['CHE'], at: [8.3, 46.9], place: "Switzerland" },
+  { cat: 'sport', wiki: "Hornussen", c: ['CHE'], at: [7.7, 47.0], place: "Switzerland" },
+  { cat: 'sport', wiki: "Glíma", c: ['ISL'], at: [-19.0, 64.9], place: "Iceland" },
+  { cat: 'sport', wiki: "Basque pelota", c: ['ESP', 'FRA'], at: [-1.8, 43.2], place: "The Basque Country, in Spain and France" },
+  { cat: 'sport', wiki: "Calcio storico fiorentino", name: "Calcio storico", file: "Calcio in Costume 5.jpg", c: ['ITA'], at: [11.26, 43.77], place: "Florence" },
+  { cat: 'sport', wiki: "Caber toss", c: ['GBR'], at: [-4.2, 57.0], place: "Scotland" },
+  { cat: 'sport', wiki: "Shinty", file: "Shinty . (3800924389).jpg", c: ['GBR'], at: [-5.0, 56.9], place: "The Scottish Highlands" },
+  { cat: 'sport', wiki: "Fierljeppen", c: ['NLD'], at: [5.8, 53.1], place: "The Netherlands, especially Friesland" },
+  { cat: 'sport', wiki: "Kubb", note: "It is sometimes sold as a Viking game, but the earliest record of the name is from 1931, on Fårö near Gotland.", c: ['SWE'], at: [18.5, 57.5], place: "Sweden, especially Gotland" },
+  { cat: 'sport', wiki: "Pesäpallo", c: ['FIN'], at: [25.0, 62.0], place: "Finland" },
+  { cat: 'sport', wiki: "Lapta (game)", name: "Lapta", c: ['RUS'], at: [37.6, 55.75], place: "Russia" },
+  // Sports: Asia
+  { cat: 'sport', wiki: "Buzkashi", note: "It is also played in northern Pakistan.", c: ['AFG', 'KGZ', 'UZB', 'KAZ'], at: [67.0, 35.5], place: "Afghanistan and Central Asia" },
+  { cat: 'sport', wiki: "Sepak takraw", c: ['MYS', 'THA', 'SGP', 'MMR'], at: [101.7, 3.1], place: "South-east Asia" },
+  { cat: 'sport', wiki: "Kabaddi", c: ['IND', 'BGD'], at: [77.2, 28.6], place: "South Asia" },
+  { cat: 'sport', wiki: "Kho kho", c: ['IND'], at: [73.85, 18.52], place: "India" },
+  { cat: 'sport', wiki: "Sumo", c: ['JPN'], at: [139.79, 35.7], place: "Japan" },
+  { cat: 'sport', wiki: "Yabusame", c: ['JPN'], at: [139.55, 35.33], place: "Shrines across Japan, such as in Kamakura" },
+  { cat: 'sport', wiki: "Ssireum", file: "Korea-2008 Gyeongju Citizens' Athletics Festival-Ssireum-01.jpg", c: ['KOR', 'PRK'], at: [127.0, 37.5], place: "Korea" },
+  { cat: 'sport', wiki: "Mongolian wrestling", c: ['MNG'], at: [106.9, 47.9], place: "Mongolia" },
+  { cat: 'sport', wiki: "Oil wrestling", c: ['TUR'], at: [26.56, 41.67], place: "Türkiye, above all at Kırkpınar near Edirne" },
+  { cat: 'sport', wiki: "Pahlevani and zoorkhaneh rituals", name: "Pahlevani", c: ['IRN'], at: [51.4, 35.7], place: "Iran" },
+  { cat: 'sport', wiki: "Chinlone", file: "Chinlone Burma.jpg", c: ['MMR'], at: [96.1, 19.75], place: "Myanmar" },
+  { cat: 'sport', wiki: "Jianzi", c: ['CHN', 'VNM'], at: [116.4, 39.9], place: "China and Vietnam" },
+  { cat: 'sport', wiki: "Sipa", c: ['PHL'], at: [121.0, 14.6], place: "The Philippines" },
+  // Sports: Africa
+  { cat: 'sport', wiki: "Dambe", c: ['NGA', 'NER', 'TCD'], at: [8.5, 12.0], place: "Hausa lands of Nigeria, Niger and Chad" },
+  { cat: 'sport', wiki: "Senegalese wrestling", c: ['SEN', 'GMB'], at: [-17.45, 14.72], place: "Senegal and The Gambia" },
+  { cat: 'sport', wiki: "Nuba wrestling", c: ['SDN'], at: [30.0, 11.5], place: "The Nuba Mountains" },
+  { cat: 'sport', wiki: "Tahtib", c: ['EGY'], at: [32.6, 25.7], place: "Upper Egypt" },
+  { cat: 'sport', wiki: "Moraingy", c: ['MDG'], at: [47.5, -19.0], place: "Madagascar" },
+  { cat: 'sport', wiki: "Fantasia (performance)", name: "Fantasia", c: ['MAR', 'DZA', 'TUN', 'LBY', 'MRT', 'MLI', 'NER'], at: [-6.8, 33.0], place: "The Maghreb and the Sahara" },
+  { cat: 'sport', wiki: "Oware", c: ['GHA'], at: [-1.6, 6.7], place: "Ghana and West Africa" },
+  { cat: 'sport', wiki: "Bao (game)", name: "Bao", c: ['TZA', 'KEN'], at: [39.2, -6.16], place: "East Africa, such as Zanzibar" },
+  { cat: 'sport', wiki: "Engolo", file: "Engolo-Angola.jpg", c: ['AGO'], at: [15.0, -16.5], place: "Southern Angola" },
+  // Sports: Americas
+  { cat: 'sport', wiki: "Lacrosse", c: ['CAN', 'USA'], at: [-75.0, 44.5], place: "Canada and the United States" },
+  { cat: 'sport', wiki: "Pato", c: ['ARG'], at: [-60.0, -35.0], place: "Argentina" },
+  { cat: 'sport', wiki: "Charrería", c: ['MEX'], at: [-103.35, 20.67], place: "Mexico" },
+  { cat: 'sport', wiki: "Ulama (game)", name: "Ulama", c: ['MEX'], at: [-106.4, 23.2], place: "Sinaloa" },
+  { cat: 'sport', wiki: "Capoeira", file: "Capoeira em Lençóis, na Chapada Diamantina, Bahia Brasil.jpg", c: ['BRA'], at: [-38.5, -12.97], place: "Brazil, especially Bahia" },
+  { cat: 'sport', wiki: "Peteca", c: ['BRA'], at: [-43.9, -19.9], place: "Brazil" },
+  { cat: 'sport', wiki: "Tejo (sport)", name: "Tejo", c: ['COL'], at: [-73.36, 5.53], place: "Colombia" },
+  { cat: 'sport', wiki: "Coleo", c: ['VEN', 'COL'], at: [-67.5, 8.0], place: "Los Llanos of Venezuela and Colombia" },
+  // Sports: Oceania
+  { cat: 'sport', wiki: "Kī-o-rahi", c: ['NZL'], at: [175.3, -38.0], place: "New Zealand" },
+  { cat: 'sport', wiki: "Kilikiti", c: ['WSM'], at: [-171.75, -13.85], place: "Samoa" },
+  { cat: 'sport', wiki: "Land diving", c: ['VUT'], at: [168.2, -15.7], place: "Pentecost Island" },
+  { cat: 'sport', wiki: "Australian rules football", c: ['AUS'], at: [144.96, -37.82], place: "Australia" },
   // ---------- LITERATURE and ORAL STORYTELLING (added 2026-12-14, list agreed with the user) ----------
   // Literature: c = the writer's own country (where it was written abroad, the note says so); about the work, never the
   // writer, though the writer is named as its maker; half of the named writers are women; no religious scripture.

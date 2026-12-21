@@ -8,7 +8,7 @@ import { THEN } from './wonders-eras.mjs';
 import { KINDS, SKIP, LOOKALIKE } from './whatis-kinds.mjs';
 const KIND_OF = {}; for (const [k, ids] of Object.entries(KINDS)) for (const i of ids) KIND_OF[i] = k; // "What is this?" quiz
 const NEAR_OF = {}; LOOKALIKE.forEach((g, n) => g.forEach((i) => { NEAR_OF[i] = n + 1; }));
-const WI_CATS = ['arch', 'nature', 'instrument', 'textile', 'boat'];
+const WI_CATS = ['arch', 'nature', 'instrument', 'textile', 'boat', 'sport'];
 const src = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
 const withImages = process.argv.includes('--images');
 const root = new URL('../data/', import.meta.url);
@@ -79,6 +79,11 @@ function clean(t) {
   return out.trim().replace(/\s+,/g, ',');
 }
 const SENT = { 'Kiwi (bird)': 'the kiwi',
+  // sports: how each is named mid-sentence ("hurling comes from Ireland")
+  'Hurling': 'hurling', 'Schwingen': 'Schwingen', 'Hornussen': 'Hornussen', 'Glíma': 'glíma', 'Basque pelota': 'Basque pelota', 'Calcio storico fiorentino': 'calcio storico', 'Caber toss': 'the caber toss', 'Shinty': 'shinty', 'Fierljeppen': 'fierljeppen', 'Kubb': 'kubb', 'Pesäpallo': 'pesäpallo', 'Lapta (game)': 'lapta',
+  'Buzkashi': 'buzkashi', 'Sepak takraw': 'sepak takraw', 'Kabaddi': 'kabaddi', 'Kho kho': 'kho kho', 'Sumo': 'sumo', 'Yabusame': 'yabusame', 'Ssireum': 'ssireum', 'Mongolian wrestling': 'Mongolian wrestling', 'Oil wrestling': 'oil wrestling', 'Pahlevani and zoorkhaneh rituals': 'pahlevani', 'Chinlone': 'chinlone', 'Jianzi': 'jianzi', 'Sipa': 'sipa',
+  'Dambe': 'dambe', 'Senegalese wrestling': 'Senegalese wrestling', 'Nuba wrestling': 'Nuba wrestling', 'Tahtib': 'tahtib', 'Moraingy': 'moraingy', 'Fantasia (performance)': 'the fantasia', 'Oware': 'oware', 'Bao (game)': 'bao', 'Engolo': 'engolo',
+  'Lacrosse': 'lacrosse', 'Pato': 'pato', 'Charrería': 'charrería', 'Ulama (game)': 'ulama', 'Capoeira': 'capoeira', 'Peteca': 'peteca', 'Tejo (sport)': 'tejo', 'Coleo': 'coleo', 'Kī-o-rahi': 'kī-o-rahi', 'Kilikiti': 'kilikiti', 'Land diving': 'land diving', 'Australian rules football': 'Australian rules football',
   // plants: how each is named mid-sentence ("the king protea grows wild only in ...")
   'Protea cynaroides': 'the king protea', 'Strelitzia reginae': 'the bird of paradise flower', 'Aloe polyphylla': 'the spiral aloe', 'Adansonia grandidieri': "Grandidier's baobab",
   'Catharanthus roseus': 'the Madagascar periwinkle', 'Lodoicea': 'the coco de mer', 'Hyophorbe lagenicaulis': 'the bottle palm', 'Lobelia rhynchopetalum': 'the giant lobelia',
@@ -171,7 +176,7 @@ for (const w of src) {
   out.push({
     id, cat: w.cat, kind, wi: kind && f && !SKIP.includes(id.slice(w.cat.length + 1)) ? 1 : undefined, near: NEAR_OF[id.slice(w.cat.length + 1)], name: w.work || w.name || NAME[w.wiki] || w.title, wiki: w.title, c: w.c, at: w.at, place: w.place,
     by: BY[w.wiki] || w.by, pat: w.pat, kept: w.kept, note: w.note || NOTE[w.wiki], status: (w.cat === 'animal' || w.cat === 'plant') && !SUBSP.has(w.wiki) && STATUS[w.wiki] && STATUS[w.wiki].system === 'IUCN3.1' ? IUCN[STATUS[w.wiki].status] : undefined, date: w.date || DATE[w.wiki], about: clean(w.extract),
-    then: THEN[w.title], sent: ['animal', 'plant', 'instrument', 'textile', 'boat', 'lit', 'story'].includes(w.cat) ? inSentence(w) : undefined, pl: PLURAL.has(w.wiki) || undefined, img: f ? `data/wonders/${id}.jpg` : null,
+    then: THEN[w.title], sent: ['animal', 'plant', 'instrument', 'textile', 'boat', 'sport', 'lit', 'story'].includes(w.cat) ? inSentence(w) : undefined, pl: PLURAL.has(w.wiki) || undefined, img: f ? `data/wonders/${id}.jpg` : null,
     credit: f && { artist: (w.photoBy || f.artist || '').replace(/\s+/g, ' ').replace(/(Unknown author)\1/g, '$1').slice(0, 120) || 'unknown', license: f.license, licenseUrl: f.licenseUrl, page: f.page },
   });
 }
