@@ -8,11 +8,23 @@ import { THEN } from './wonders-eras.mjs';
 import { KINDS, SKIP, LOOKALIKE } from './whatis-kinds.mjs';
 const KIND_OF = {}; for (const [k, ids] of Object.entries(KINDS)) for (const i of ids) KIND_OF[i] = k; // "What is this?" quiz
 const NEAR_OF = {}; LOOKALIKE.forEach((g, n) => g.forEach((i) => { NEAR_OF[i] = n + 1; }));
-const WI_CATS = ['arch', 'nature', 'instrument', 'textile', 'boat', 'sport'];
+const WI_CATS = ['arch', 'nature', 'instrument', 'textile', 'boat', 'sport', 'falls'];
 const src = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
 const withImages = process.argv.includes('--images');
 const root = new URL('../data/', import.meta.url);
 
+// Waterfalls, canyons and caves: sizes from each article's infobox (2026-12-21), feet and miles turned into metres and kilometres.
+// Left out where the infobox gives none, or gives something unclear (Jim Jim Falls: '140 -').
+const DIMS = {
+  'Angel Falls': [['Height', '979 m']], 'Tugela Falls': [['Height', '983 m']], 'Yosemite Falls': [['Height', '739 m']], 'Gocta Cataracts': [['Height', '771 m']], 'Sutherland Falls': [['Height', '581 m']],
+  'Gavarnie Falls': [['Height', '422 m']], 'Wallaman Falls': [['Height', '305 m']], 'Jog Falls': [['Height', '253 m']], 'Kaieteur Falls': [['Height', '226 m']], 'Vøringsfossen': [['Height', '182 m']],
+  'Tequendama Falls': [['Height', '132 m']], 'Ouzoud Falls': [['Height', '110 m']], 'Victoria Falls': [['Height', '108 m']], 'Kegon Falls': [['Height', '97 m']], 'Montmorency Falls': [['Height', '83 m']],
+  'Wli waterfalls': [['Height', '80 m']], 'Niagara Falls': [['Height', '51 m']], 'Gullfoss': [['Height', '32 m']], 'Rhine Falls': [['Height', '23 m'], ['Width', '150 m']],
+  'Grand Canyon': [['Length', '446 km']], 'Charyn Canyon': [['Length', '154 km']], 'Tara River Canyon': [['Length', '82 km'], ['Depth', '1,333 m']], 'Colca Canyon': [['Length', '70 km'], ['Depth', '3,270 m']],
+  'Sulak Canyon': [['Length', '53 km']], 'Todgha Gorge': [['Length', 'about 24 km']], 'Antelope Canyon': [['Depth', 'about 37 m']],
+  'Eisriesenwelt': [['Length', '42 km']], 'Sof Omar Caves': [['Length', '15.1 km']], 'Hang Sơn Đoòng': [['Length', 'about 9 km']], 'Jeita Grotto': [['Length', '9 km']], 'Reed Flute Cave': [['Length', '240 m']],
+  'Cave of the Crystals': [['Length', '109 m']], 'Blue Grotto (Capri)': [['Length', '54 m']], 'Great Blue Hole': [['Depth', '124 m']],
+};
 const NAME = {
   'Twyfelfontein': 'Twyfelfontein rock engravings', 'Nkisi': 'Nkisi power figures', 'Ajanta Caves': 'Ajanta Caves paintings',
   'Copán': 'Copán stone carvings', 'Ubirr': 'Ubirr rock art', 'Malagan': 'Malagan carvings', 'Dong Son drum': 'Đông Sơn drums',
@@ -176,7 +188,7 @@ for (const w of src) {
   out.push({
     id, cat: w.cat, kind, wi: kind && f && !SKIP.includes(id.slice(w.cat.length + 1)) ? 1 : undefined, near: NEAR_OF[id.slice(w.cat.length + 1)], name: w.work || w.name || NAME[w.wiki] || w.title, wiki: w.title, c: w.c, at: w.at, place: w.place,
     by: BY[w.wiki] || w.by, pat: w.pat, kept: w.kept, note: w.note || NOTE[w.wiki], status: (w.cat === 'animal' || w.cat === 'plant') && !SUBSP.has(w.wiki) && STATUS[w.wiki] && STATUS[w.wiki].system === 'IUCN3.1' ? IUCN[STATUS[w.wiki].status] : undefined, date: w.date || DATE[w.wiki], about: clean(w.extract),
-    then: THEN[w.title], sent: ['animal', 'plant', 'instrument', 'textile', 'boat', 'sport', 'lit', 'story'].includes(w.cat) ? inSentence(w) : undefined, pl: PLURAL.has(w.wiki) || undefined, img: f ? `data/wonders/${id}.jpg` : null,
+    then: THEN[w.title], dims: DIMS[w.title], sent: ['animal', 'plant', 'instrument', 'textile', 'boat', 'sport', 'lit', 'story'].includes(w.cat) ? inSentence(w) : undefined, pl: PLURAL.has(w.wiki) || undefined, img: f ? `data/wonders/${id}.jpg` : null,
     credit: f && { artist: (w.photoBy || f.artist || '').replace(/\s+/g, ' ').replace(/(Unknown author)\1/g, '$1').slice(0, 120) || 'unknown', license: f.license, licenseUrl: f.licenseUrl, page: f.page },
   });
 }

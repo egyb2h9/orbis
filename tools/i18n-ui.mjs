@@ -46,6 +46,7 @@ export const UI = {
   'Music, cloth, boats and sport': ['Música, tejidos, barcos y deporte', 'Musique, tissus, bateaux et sport', 'Música, tecidos, barcos e desporto', 'Muziki, vitambaa, vyombo vya majini na michezo', 'Kiɗa, yadi, jiragen ruwa da wasanni', 'संगीत, कपड़ा, नावें और खेल', '音乐、织物、船和体育', '音楽、布、船、スポーツ', 'موسيقى وأقمشة وقوارب ورياضة'],
   'Traditional sports': ['Deportes tradicionales', 'Sports traditionnels', 'Desportos tradicionais', 'Michezo ya jadi', 'Wasannin gargajiya', 'पारंपरिक खेल', '传统体育', '伝統スポーツ', 'رياضات تقليدية'],
   'Sports': ['Deportes', 'Sports', 'Desportos', 'Michezo', 'Wasanni', 'खेल', '体育', 'スポーツ', 'رياضات'],
+  'Waterfalls, canyons and caves': ['Cascadas, cañones y cuevas', 'Cascades, canyons et grottes', 'Cascatas, desfiladeiros e grutas', 'Maporomoko, korongo na mapango', 'Magudanan ruwa, kwazazzabai da kogwanni', 'जलप्रपात, घाटियाँ और गुफाएँ', '瀑布、峡谷和洞穴', '滝・峡谷・洞窟', 'شلالات وأخاديد وكهوف'],
   'Find it on the globe': ['Encuéntralo en el globo', 'Trouve-le sur le globe', 'Encontre no globo', 'Kitafute kwenye tufe', 'Nemo shi a duniya', 'ग्लोब पर खोजिए', '在地球仪上找', '地球儀で探そう', 'اعثر عليه على الكرة'],
   'Find countries': ['Encuentra países', 'Trouve les pays', 'Encontre países', 'Tafuta nchi', 'Nemo ƙasashe', 'देश खोजिए', '找国家', '国を探す', 'اعثر على البلدان'],
   'Find capitals': ['Encuentra capitales', 'Trouve les capitales', 'Encontre capitais', 'Tafuta miji mikuu', 'Nemo manyan birane', 'राजधानियाँ खोजिए', '找首都', '首都を探す', 'اعثر على العواصم'],
