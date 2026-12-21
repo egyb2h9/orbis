@@ -16,7 +16,9 @@ const root = new URL('../data/', import.meta.url);
 // Waterfalls, canyons and caves: sizes from each article's infobox (2026-12-21), feet and miles turned into metres and kilometres.
 // Left out where the infobox gives none, or gives something unclear (Jim Jim Falls: '140 -').
 const DIMS = {
-  'Angel Falls': [['Height', '979 m']], 'Tugela Falls': [['Height', '983 m']], 'Yosemite Falls': [['Height', '739 m']], 'Gocta Cataracts': [['Height', '771 m']], 'Sutherland Falls': [['Height', '581 m']],
+  'Angel Falls': [['Height', '979 m']],
+  // the six highest points that are also in Famous nature (heights from Wikipedia's List of elevation extremes by country)
+  'Mount Kilimanjaro': [['Height', '5,895 m']], 'Mount Cameroon': [['Height', '4,040 m']], 'Pico do Fogo': [['Height', '2,829 m']], 'Mount Everest': [['Height', '8,849 m']], 'Mount Fuji': [['Height', '3,776 m']], 'Teide': [['Height', '3,715 m']], 'Tugela Falls': [['Height', '983 m']], 'Yosemite Falls': [['Height', '739 m']], 'Gocta Cataracts': [['Height', '771 m']], 'Sutherland Falls': [['Height', '581 m']],
   'Gavarnie Falls': [['Height', '422 m']], 'Wallaman Falls': [['Height', '305 m']], 'Jog Falls': [['Height', '253 m']], 'Kaieteur Falls': [['Height', '226 m']], 'Vøringsfossen': [['Height', '182 m']],
   'Tequendama Falls': [['Height', '132 m']], 'Ouzoud Falls': [['Height', '110 m']], 'Victoria Falls': [['Height', '108 m']], 'Kegon Falls': [['Height', '97 m']], 'Montmorency Falls': [['Height', '83 m']],
   'Wli waterfalls': [['Height', '80 m']], 'Niagara Falls': [['Height', '51 m']], 'Gullfoss': [['Height', '32 m']], 'Rhine Falls': [['Height', '23 m'], ['Width', '150 m']],
@@ -188,7 +190,7 @@ for (const w of src) {
   out.push({
     id, cat: w.cat, kind, wi: kind && f && !SKIP.includes(id.slice(w.cat.length + 1)) ? 1 : undefined, near: NEAR_OF[id.slice(w.cat.length + 1)], name: w.work || w.name || NAME[w.wiki] || w.title, wiki: w.title, c: w.c, at: w.at, place: w.place,
     by: BY[w.wiki] || w.by, pat: w.pat, kept: w.kept, note: w.note || NOTE[w.wiki], status: (w.cat === 'animal' || w.cat === 'plant') && !SUBSP.has(w.wiki) && STATUS[w.wiki] && STATUS[w.wiki].system === 'IUCN3.1' ? IUCN[STATUS[w.wiki].status] : undefined, date: w.date || DATE[w.wiki], about: clean(w.extract),
-    then: THEN[w.title], dims: DIMS[w.title], sent: ['animal', 'plant', 'instrument', 'textile', 'boat', 'sport', 'lit', 'story'].includes(w.cat) ? inSentence(w) : undefined, pl: PLURAL.has(w.wiki) || undefined, img: f ? `data/wonders/${id}.jpg` : null,
+    then: THEN[w.title], dims: w.dims || DIMS[w.title], sent: ['animal', 'plant', 'instrument', 'textile', 'boat', 'sport', 'lit', 'story'].includes(w.cat) ? inSentence(w) : undefined, pl: PLURAL.has(w.wiki) || undefined, img: f ? `data/wonders/${id}.jpg` : null,
     credit: f && { artist: (w.photoBy || f.artist || '').replace(/\s+/g, ' ').replace(/(Unknown author)\1/g, '$1').slice(0, 120) || 'unknown', license: f.license, licenseUrl: f.licenseUrl, page: f.page },
   });
 }
