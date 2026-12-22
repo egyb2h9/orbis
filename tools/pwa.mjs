@@ -60,7 +60,8 @@ export function writePwa(out) {
   })(out);
   const extraSize = Object.fromEntries(extra.map((u) => [u, sizes[u]]));
   const sw = `// Orbis offline worker, written by tools/pwa.mjs. It keeps this site's own files in the browser so the game works
-// without internet. The page is always fetched fresh when there is a connection; the saved copy is used only offline.
+// without internet. Every file is fetched fresh when there is a connection, and the saved copy is used only offline,
+// so a new page never meets old data (the first version served saved data files first, and a new quiz came up empty).
 // It never handles anything but this site's files, and never the feedback service (/api/).
 const FILES = ${JSON.stringify(files)};
 const EXTRA = ${JSON.stringify(extraSize)};
@@ -88,22 +89,18 @@ self.addEventListener('fetch', (e) => {
   const req = e.request, u = new URL(req.url);
   if (req.method !== 'GET' || u.origin !== location.origin || u.pathname.startsWith('/api/')) return;
   const id = urlOf(u); if (!(id in FILES)) return; // not one of the game's files: leave it to the network
-  if (id === '/index.html') { // the page: fresh when online, the saved copy when not
-    e.respondWith(fetch(req).catch(() => caches.open(CACHE).then((c) => c.match(key(id))).then((r) => r || Response.error())));
-    return;
-  }
-  e.respondWith(caches.open(CACHE).then(async (c) => {
-    const hit = await c.match(key(id)); if (hit) return hit;
-    const r = await fetch(req); if (r.status === 200) c.put(key(id), r.clone()).catch(() => {});
+  // fresh when online (the browser's own cache still answers "not changed" cheaply), the saved copy when not
+  e.respondWith(fetch(req).then((r) => {
+    if (r.status === 200 && id !== '/index.html') { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(key(id), copy)).catch(() => {}); }
     return r;
-  }));
+  }, () => caches.open(CACHE).then((c) => c.match(key(id))).then((r) => r || Response.error())));
 });
 self.addEventListener('message', (e) => {
   const reply = (m) => e.source && e.source.postMessage(m);
   const status = async () => {
     const c = await caches.open(CACHE), have = new Set((await c.keys()).map((r) => r.url)), has = (u) => have.has(new URL(key(u), location.origin).href);
     const ex = Object.keys(EXTRA), missing = ex.filter((u) => !has(u));
-    reply({ t: 'status', core: Object.keys(FILES).every((u) => u in EXTRA || has(u)), extra: ex.length - missing.length, extraAll: ex.length, extraMB: missing.reduce((s, u) => s + EXTRA[u], 0) / 1048576 });
+    reply({ t: 'status', v: 2, core: Object.keys(FILES).every((u) => u in EXTRA || has(u)), extra: ex.length - missing.length, extraAll: ex.length, extraMB: missing.reduce((s, u) => s + EXTRA[u], 0) / 1048576 });
   };
   const d = e.data || {};
   if (d.t === 'status') e.waitUntil(status());

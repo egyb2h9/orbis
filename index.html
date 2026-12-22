@@ -3951,10 +3951,17 @@ function offAsk() { if (OFFLINE && 'serviceWorker' in navigator) navigator.servi
 if (OFFLINE && 'serviceWorker' in navigator) {
   $('#offBox').classList.remove('hidden');
   const say = (t) => { $('#offState').textContent = t; };
+  // The first offline worker served its saved data files even when online, so after an update a fresh page could get
+  // old data (a new quiz then had no questions). If that old worker is in charge, reload once when the new one takes over.
+  const oldCtl = navigator.serviceWorker.controller; let legacy = false, swapped = false, reloaded = false;
+  const reloadIfStale = () => { if (legacy && swapped && !reloaded) { reloaded = true; location.reload(); } };
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (oldCtl) { swapped = true; reloadIfStale(); } });
+  if (oldCtl) oldCtl.postMessage({ t: 'status' });
   navigator.serviceWorker.register('sw.js').then(offAsk).catch((e) => say('This browser could not save Orbis for offline use (' + e.message + ').'));
   navigator.serviceWorker.addEventListener('message', (e) => {
     const d = e.data || {};
     if (d.t === 'status') {
+      if (!d.v) { legacy = true; reloadIfStale(); }
       const all = d.extra >= d.extraAll;
       say(!d.core ? 'Saving the game on this device so it works without internet…' : all ? 'Everything is saved on this device, so Orbis works without internet, old maps and photos included.' : `The game is saved on this device, so it works without internet. Old maps and famous-place photos are saved as you look at them (${d.extra} of ${d.extraAll} so far).`);
       const b = $('#offSave'); b.disabled = false; b.classList.toggle('hidden', !d.core || all); b.textContent = `Save all old maps and photos too (${Math.max(1, Math.round(d.extraMB))} MB)`;
