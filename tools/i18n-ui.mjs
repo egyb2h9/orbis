@@ -14,6 +14,13 @@ export const UI = {
   '{0} (approx.)': ['{0} (aprox.)', '{0} (env.)', '{0} (aprox.)', '{0} (takriban)', '{0} (kimanin)', '{0} (लगभग)', '{0}年（约）', '{0}年（およそ）', '{0} (تقريبًا)'],
   // modes and menus
   'Daily': ['Diario', 'Du jour', 'Diário', 'Kila siku', 'Na yau', 'आज का', '每日', '今日の', 'اليومي'],
+  'Menu': ["Menú","Menu","Menu","Menyu","Menu","मेनू","菜单","メニュー","القائمة"],
+  'Play': ["Jugar","Jouer","Jogar","Cheza","Yi wasa","खेलें","玩","あそぶ","العب"],
+  'Look around': ["Descubrir","Découvrir","Descobrir","Tazama ulimwengu","Duba duniya","दुनिया देखें","四处看看","見てまわる","تجوّل"],
+  'Map': ["Mapa","Carte","Mapa","Ramani","Taswira","नक्शा","地图","地図","الخريطة"],
+  'Year': ["Año","Année","Ano","Mwaka","Shekara","वर्ष","年份","年","السنة"],
+  'Questions': ["Preguntas","Questions","Perguntas","Maswali","Tambayoyi","प्रश्न","题目","問題","الأسئلة"],
+  'Back to the quiz': ["Volver al juego","Retour au quiz","Voltar ao quiz","Rudi kwenye maswali","Koma tambayoyi","क्विज़ पर वापस","返回测验","クイズに戻る","العودة إلى الاختبار"],
   'Quiz on:': ['Preguntas de:', 'Quiz :', 'Quiz de:', 'Maswali ya:', 'Tambayoyi kan:', 'क्विज़:', '测验：', 'クイズ：', 'اختبار في:'],
   'Countries': ['Países', 'Pays', 'Países', 'Nchi', 'Ƙasashe', 'देश', '国家', '国', 'البلدان'],
   'Globe': ['Globo', 'Globe', 'Globo', 'Tufe', 'Duniya', 'ग्लोब', '地球仪', '地球儀', 'الكرة الأرضية'],
