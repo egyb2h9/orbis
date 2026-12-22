@@ -1012,6 +1012,48 @@ export const WONDERS = [
   { cat: 'fest', wiki: "Dancing devils of Corpus Christi", name: "Dancing Devils of Corpus Christi", c: ['VEN'], at: [-66.74, 10.18], place: "San Francisco de Yare and ten other towns", say: "the Dancing Devils' Corpus Christi festival", dims: [['When', 'Corpus Christi (May or June)'], ['UNESCO list', '2012']] }, // 00639
   { cat: 'fest', wiki: "Candombe", file: "Desfile de Llamadas 2020 - Barrio Sur - Montevideo - Uruguay 200214-1020478-jikatu (49538047998).jpg", c: ['URY'], at: [-56.19, -34.905], place: "Montevideo", say: "Candombe", dims: [['When', 'Drum parades (llamadas) in February'], ['UNESCO list', '2009']] }, // 00182
   { cat: 'fest', wiki: "El Güegüense", c: ['NIC'], at: [-86.24, 11.86], place: "Diriamba, Carazo", say: "El Güegüense", dims: [['When', '17 to 27 January'], ['UNESCO list', '2005']] }, // 00111
+  // ---------- PROTECTED PRODUCTS (added 2026-12-21, list agreed with the user) ----------
+  // Products whose name is protected by where they come from (PDO, PGI, GI, appellation of origin, or a certification mark
+  // where a country has no GI law). Checked in EUIPO's GIview (EU register, EU trade agreements, WIPO Geneva Act), fetched
+  // 2026-12-21; national-only ones from the registration named in the English Wikipedia article. Played in "Protected
+  // products" (Find it on the globe), not as a photo quiz. Left out: names two countries claim (Gruyère, Basmati, Talavera,
+  // Pisco), argan oil and Quinoa Real (only applied), no English article (Oku honey, Ziama coffee, Malatya apricots, Kopi
+  // Gayo, Café Antigua and others), Harris Tweed and Banarasi saris (already textiles), all alcohol, and Mānuka honey
+  // (disputed between Australia and New Zealand). Oceania's protected names are all wines.
+  { cat: 'gi', wiki: "Penja pepper", c: ['CMR'], at: [9.68, 4.64], place: "Penja, in the Moungo valley, Littoral Region", say: "Penja pepper", dims: [['Protected', 'In the EU (PGI) and the 17 OAPI countries of Africa']] },
+  { cat: 'gi', wiki: "Rooibos", c: ['ZAF'], at: [19.0, -32.3], place: "The Cederberg mountains, Western Cape", say: "Rooibos", dims: [['Protected', 'South Africa, and in the EU (PDO, 2021)']] },
+  { cat: 'gi', wiki: "Cyclopia (plant)", name: "Honeybush tea", c: ['ZAF'], at: [23.5, -33.8], place: "The mountains of the Western and Eastern Cape", say: "Honeybush tea", dims: [['Protected', 'In the EU, by its trade agreement with southern Africa']] },
+  { cat: 'gi', wiki: "Kente cloth", name: "Kente", file: "Kent wove.jpg", c: ['GHA'], at: [-1.45, 6.79], place: "Bonwire and other weaving towns", say: "Kente", dims: [['Protected', 'Geographical indication of Ghana (2025)']], note: "Ewe weavers in Togo weave kente too; the protected name belongs to Ghana." },
+  { cat: 'gi', wiki: "Darjeeling tea", c: ['IND'], at: [88.26, 27.04], place: "Darjeeling and Kalimpong, West Bengal", say: "Darjeeling tea", dims: [['Protected', "India's first geographical indication (2004); in the EU since 2011"]] },
+  { cat: 'gi', wiki: "Kanchipuram silk sari", name: "Kanchipuram silk sari", c: ['IND'], at: [79.7, 12.83], place: "Kanchipuram, Tamil Nadu", say: "the Kanchipuram silk sari", dims: [['Protected', 'Geographical indication of India (2005)']] },
+  { cat: 'gi', wiki: "Channapatna toys", c: ['IND'], at: [77.21, 12.65], place: "Channapatna, Karnataka", say: "Channapatna toys", pl: true, dims: [['Protected', 'Geographical indication of India']] },
+  { cat: 'gi', wiki: "Cinnamomum verum", name: "Ceylon cinnamon", c: ['LKA'], at: [80.4, 6.3], place: "The south and west of Sri Lanka", say: "Ceylon cinnamon", dims: [['Protected', 'In the EU (PGI)']] },
+  { cat: 'gi', wiki: "Kampot pepper", c: ['KHM'], at: [104.18, 10.6], place: "Kampot and Kep provinces", say: "Kampot pepper", dims: [['Protected', 'Cambodia (2010) and the EU (2016)']] },
+  { cat: 'gi', wiki: "Doi Tung coffee", nopic: true, c: ['THA'], at: [99.8, 20.33], place: "Doi Tung, Chiang Rai Province", say: "Doi Tung coffee", dims: [['Protected', 'In the EU (PGI)']] },
+  { cat: 'gi', wiki: "Longjing tea", c: ['CHN'], at: [120.12, 30.24], place: "Around West Lake, Hangzhou", say: "Longjing tea", dims: [['Protected', 'China, and in the EU (PDO)']] },
+  { cat: 'gi', wiki: "Pu'er tea", name: "Pu'er tea", c: ['CHN'], at: [100.97, 22.79], place: "Pu'er and other parts of Yunnan", say: "Pu'er tea", dims: [['Protected', 'China (2008), and in the EU (PGI)']] },
+  { cat: 'gi', wiki: "Kobe beef", c: ['JPN'], at: [135.18, 34.69], place: "Hyōgo Prefecture", say: "Kobe beef", dims: [['Protected', 'Japan, and in the EU by the EU–Japan agreement']] },
+  { cat: 'gi', wiki: "Boswellia sacra", name: "Omani frankincense", c: ['OMN'], at: [54.1, 17.1], place: "Dhofar", say: "Omani frankincense", dims: [['Protected', 'Geographical indication of Oman, also protected in the EU']], note: "The frankincense tree also grows in Yemen, Somalia and Ethiopia; this protected name is for Oman's." },
+  { cat: 'gi', wiki: "Sevan trout", file: "Salmo ischchan 300140689.jpg", c: ['ARM'], at: [45.3, 40.35], place: "Lake Sevan", say: "Sevan trout", dims: [['Protected', 'Armenia, and in the EU by the EU–Armenia agreement']] },
+  { cat: 'gi', wiki: "Sulguni", c: ['GEO'], at: [41.87, 42.5], place: "Samegrelo, western Georgia", say: "Sulguni", dims: [['Protected', 'Georgia (2012), and in the EU']] },
+  { cat: 'gi', wiki: "Café de Colombia", file: "Chinchiná cafetal 2.jpg", c: ['COL'], at: [-75.6, 4.8], place: "The coffee regions of the Andes", say: "Café de Colombia", dims: [['Protected', 'Colombia, and in the EU (PGI)']] },
+  { cat: 'gi', wiki: "Jamaican Blue Mountain Coffee", name: "Jamaica Blue Mountain coffee", c: ['JAM'], at: [-76.6, 18.07], place: "The Blue Mountains", say: "Jamaica Blue Mountain coffee", dims: [['Protected', 'Certification mark, run by a Jamaican government authority']] },
+  { cat: 'gi', wiki: "Kona coffee", c: ['USA'], at: [-155.9, 19.5], place: "The Kona districts of Hawaiʻi Island", say: "Kona coffee", dims: [['Protected', 'Certification mark registered by the State of Hawaii (2000)']], note: "The United States protects food names with certification marks rather than a law on geographical indications." },
+  { cat: 'gi', wiki: "Chuao", name: "Chuao cacao", file: "Cacao Chuao 1.jpg", c: ['VEN'], at: [-67.53, 10.49], place: "Chuao, on the Aragua coast", say: "Chuao cacao", dims: [['Protected', 'Appellation of origin of Venezuela (2000)']] },
+  { cat: 'gi', wiki: "Chulucanas", name: "Chulucanas pottery", file: "Artesania de Chulucanas.jpg", c: ['PER'], at: [-80.16, -5.09], place: "Chulucanas, Piura", say: "Chulucanas pottery", dims: [['Protected', 'Appellation of origin of Peru (2008)']] },
+  { cat: 'gi', wiki: "Chiapas amber", c: ['MEX'], at: [-92.71, 17.14], place: "Simojovel and nearby towns, Chiapas", say: "Chiapas amber", dims: [['Protected', 'Denominación de origen of Mexico']] },
+  { cat: 'gi', wiki: "Canastra cheese", c: ['BRA'], at: [-46.5, -20.2], place: "The Serra da Canastra, Minas Gerais", say: "Canastra cheese", dims: [['Protected', 'Brazil, and in the EU by the EU–Mercosur agreement']] },
+  { cat: 'gi', wiki: "Jasus frontalis", name: "Juan Fernández lobster", file: "Isla Juan Fernandez- Langostas (Lobsters) (cropped).jpg", c: ['CHL'], at: [-78.83, -33.64], place: "The Juan Fernández Islands, 670 km off the coast", say: "the Juan Fernández lobster", dims: [['Protected', 'Chile, and in the EU by the EU–Chile agreement']] },
+  { cat: 'gi', wiki: "Roquefort", c: ['FRA'], at: [2.99, 43.98], place: "Roquefort-sur-Soulzon, Aveyron", say: "Roquefort", dims: [['Protected', "France's first appellation (1925); EU PDO"]] },
+  { cat: 'gi', wiki: "Limoges porcelain", c: ['FRA'], at: [1.26, 45.83], place: "Limoges", say: "Limoges porcelain", dims: [['Protected', "French geographical indication; on the EU's new register for crafts"]] },
+  { cat: 'gi', wiki: "Parmigiano Reggiano", c: ['ITA'], at: [10.6, 44.7], place: "Parma, Reggio Emilia, Modena, and parts of Bologna and Mantua", say: "Parmigiano Reggiano", dims: [['Protected', 'EU PDO (1996)']] },
+  { cat: 'gi', wiki: "Manchego", c: ['ESP'], at: [-3.0, 39.3], place: "La Mancha", say: "Manchego", dims: [['Protected', 'EU PDO (1996)']] },
+  { cat: 'gi', wiki: "Feta", c: ['GRC'], at: [22.0, 39.5], place: "Mainland Greece and Lesbos", say: "Feta", dims: [['Protected', 'EU PDO (2002)']] },
+  { cat: 'gi', wiki: "Oscypek", c: ['POL'], at: [19.95, 49.3], place: "Podhale, below the Tatra Mountains", say: "Oscypek", dims: [['Protected', 'EU PDO (2008)']] },
+  { cat: 'gi', wiki: "Stockfish", name: "Lofoten stockfish", c: ['NOR'], at: [13.9, 68.2], place: "The Lofoten Islands", say: "Lofoten stockfish", dims: [['Protected', 'Norway, and in the EU (PGI)']] },
+  { cat: 'gi', wiki: "Serra da Estrela cheese", c: ['PRT'], at: [-7.6, 40.35], place: "The Serra da Estrela mountains", say: "Serra da Estrela cheese", dims: [['Protected', 'EU PDO (1996)']] },
+  { cat: 'gi', wiki: "Saaz hops", file: "Plzeň, pivovar, žatecký chmel.jpg", c: ['CZE'], at: [13.55, 50.33], place: "Around Žatec (Saaz), Bohemia", say: "Saaz hops", pl: true, dims: [['Protected', 'EU PDO, as Žatecký chmel']] },
+  { cat: 'gi', wiki: "Tête de Moine", c: ['CHE'], at: [7.2, 47.27], place: "Bellelay and the Bernese Jura", say: "Tête de Moine", dims: [['Protected', 'Swiss AOP, and in the EU by the EU–Swiss agreement']] },
   // ---------- TRADITIONAL SPORTS AND GAMES (added 2026-12-20, list agreed with the user) ----------
   // c = the country or countries the Wikipedia article names. Left out: martial arts (a big group of their own), chovgan and
   // jereed (photos look like polo), pétanque and camel racing (played too widely), lucha libre and bossaball (modern),

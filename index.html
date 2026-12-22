@@ -343,7 +343,7 @@ body.touring .score{display:none}
       <optgroup label="Found in only one country"><option value="animal">Animals</option><option value="plant">Plants</option></optgroup>
       <optgroup label="Music, cloth, boats and sport"><option value="instrument">Musical instruments</option><option value="textile">Textiles</option><option value="boat">Boats</option><option value="sport">Traditional sports</option></optgroup>
       <optgroup label="Stories"><option value="lit">Literature</option><option value="story">Oral storytelling</option></optgroup>
-      <optgroup label="Find it on the globe"><option value="findc">Find countries</option><option value="findcap">Find capitals</option><option value="findw">Find famous places</option><option value="labelm">Label the map</option></optgroup>
+      <optgroup label="Find it on the globe"><option value="findc">Find countries</option><option value="findcap">Find capitals</option><option value="findw">Find famous places</option><option value="findg">Protected products</option><option value="labelm">Label the map</option></optgroup>
       <optgroup label="Rivers, mountains and deserts"><option value="rivers">Rivers</option><option value="ranges">Mountain ranges</option><option value="deserts">Deserts</option><option value="falls">Waterfalls, canyons and caves</option><option value="peak">Highest points</option><option value="phys">All three</option></optgroup>
       <optgroup label="Seas, straits, lakes and islands"><option value="seas">Seas and gulfs</option><option value="straits">Straits</option><option value="lakes">Lakes</option><option value="islands">Islands</option><option value="water">All four</option></optgroup>
       <optgroup label="Restless Earth"><option value="volcanoes">Volcanoes</option><option value="plates">Tectonic plates</option></optgroup>
@@ -440,6 +440,7 @@ body.touring .score{display:none}
     <li><b>Waterfalls, canyons and caves:</b> 69 places: 31 waterfalls, 17 canyons and gorges, and 21 caves (counting the Great Blue Hole, a sinkhole in the sea, and the cenotes of the Yucatán). Africa 13, Asia 15, Europe 15, the Americas 18 and Oceania 8. 55 are new; the other 14 are the waterfalls, canyons and caves also in Famous nature, such as Victoria Falls, the Grand Canyon and the Great Blue Hole. Countries, places, heights, lengths and depths come from each Wikipedia article (heights in feet turned into metres); a size is left out where the article gives none. Left out: Taroko Gorge and Krubera Cave, which are in disputed areas; the Cascata delle Marmore, which is man-made; and waterfalls and caves on the Pacific islands, which have no English Wikipedia article. Photos are from Wikimedia Commons.</li>
     <li><b>Top producers:</b> 51 crops, metals and other goods, and the country that produces the most of each: Africa 11, Asia 19, the Americas 13, Europe 6 and Oceania 2. The figures come from the production tables in English Wikipedia, which use the UN Food and Agriculture Organization for crops and the US Geological Survey for minerals; their years run from 2020 to 2026, and each shows its year. Where there is no table (such as cobalt, saffron and maple syrup), a sentence in the Wikipedia article is the source. Left out: goods where the lead is close or changes from year to year, such as wine and pineapples. China leads many more lists (steel, coal, cotton, wheat and others); only five are here, so that it does not take over the quiz.</li>
     <li><b>Highest points:</b> the highest point of 76 countries, on 72 mountains (Mount Everest, Mont Blanc, Mount Stanley and Korab are each shared by two): Africa 16, Asia 17, Europe 18, the Americas 17 and Oceania 4. Six are also in Famous nature, such as Kilimanjaro and Mount Fuji. Which peak, and its height, come from Wikipedia's <i>List of elevation extremes by country</i>, checked against Wikidata; where they disagreed, the list was used. Australia's is Mount Kosciuszko, the highest on the mainland; Mawson Peak, on remote Heard Island, is higher. Left out: countries whose highest point is in a disputed area (Pakistan, Serbia, Israel, Palestine, Syria, Somalia, Guyana and Taiwan); Myanmar and Kazakhstan, where it is unclear which peak is highest or which side of the border its summit is on; low countries with no real summit; and Tonga and Fiji, whose highest points have no photo on Wikimedia Commons.</li>
+    <li><b>Protected products:</b> 34 foods, teas and crafts whose names are protected by where they come from (such as a protected designation of origin or a geographical indication): Africa 4, Asia 12, the Americas 8 and Europe 10. You are given the name and click the country it comes from. Each was checked in GIview, the European Union Intellectual Property Office's database of protected names in the EU, in countries with EU trade agreements and under the WIPO Geneva Act; names protected only at home were checked against the registration named in the English Wikipedia article. Jamaica Blue Mountain and Kona coffee are certification marks, the way those countries protect such names. Left out: names that two countries claim (such as Gruyère, Basmati and Pisco), names only applied for, all alcohol, and Mānuka honey, which Australia and New Zealand dispute. Oceania's protected names are all wines, so it has none.</li>
     <li><b>UNESCO festivals:</b> 49 festivals, carnivals, processions and masquerades on UNESCO's lists of the Intangible Cultural Heritage of Humanity: Africa 9, Asia 15, Europe 13 and the Americas 12. UNESCO lists no festivals from Oceania. Each counts for the country or countries UNESCO listed it for (Timkat and Meskel also count for Eritrea, where they are kept too); the year shown is when UNESCO first listed it, and the date comes from the English Wikipedia article. Some stand for a group that UNESCO lists together, such as Gion Matsuri for Japan's 33 float festivals. Left out: festivals listed for many countries at once, such as Nowruz and Chinese New Year, because no one country is the answer.</li>
     <li><b>Traditional sports:</b> 46 traditional sports and games: Europe 12, Asia 13, Africa 9, the Americas 8 and Oceania 4. Each counts for the country or countries its Wikipedia article names; buzkashi, for example, counts for Afghanistan, Kyrgyzstan, Uzbekistan and Kazakhstan, and the fantasia for the seven countries of the Maghreb and the Sahara where its article says it is performed. Left out: martial arts in general (a large group of their own), chovgan and jereed (their photos look like polo), pétanque and camel racing (played too widely to pin to a country), lucha libre and bossaball (modern), marn grook, palin and Chilean rodeo (only drawings or photos of empty arenas), Nguni stick-fighting and Trobriand cricket (no photos), genna, Suri stick fighting and musangwe (no English Wikipedia article of their own), and the haka and tinikling (dances). Some photos come from elsewhere on Wikimedia Commons where the article's own picture was a painting, a video or a diagram.</li>
     <li><b>Boats:</b> 30 traditional boats, 6 from each part of the world, each from the country or countries its Wikipedia article names. The felucca counts for Egypt, Sudan, Iraq, Malta and Tunisia, as its article names all five. The mtepe and the dalca are no longer used: the mtepe photo was taken in Zanzibar in about 1890, and the dalca photo shows a reconstruction. Boats shared by many countries were left out, such as the dhow, sampan, long-tail boat, kayak, umiak, coracle and outrigger canoes in general, and so was the shikara, from Kashmir, which is disputed.</li>
@@ -1204,9 +1205,9 @@ $('#factsBody').addEventListener('click', (e) => { const s = e.target.closest('.
 $('#close').onclick = () => closeFacts();
 
 // ---------- famous art, architecture and nature (today's map only) ----------
-const WTYPES = new Set(['art', 'arch', 'nature', 'animal', 'plant', 'instrument', 'textile', 'boat', 'sport', 'falls', 'peak', 'prod', 'fest', 'lit', 'story']), QUIZ = new Set(['falls', 'peak', 'prod', 'fest', 'whatb', 'whatn', 'whati', 'whatt', 'whatbo', 'whatsp', 'whatall', 'thennow', 'whoruled', 'labelm', 'globe', 'flags', 'mixed', 'script', 'endo', 'bigc', 'curq', 'curc', 'shape', 'nbrs', 'capq', 'journey', 'art', 'arch', 'nature', 'animal', 'plant', 'instrument', 'textile', 'boat', 'sport', 'lit', 'story', 'findc', 'findcap', 'findw', 'review', 'rivers', 'ranges', 'deserts', 'phys', 'seas', 'straits', 'lakes', 'islands', 'water', 'volcanoes', 'plates', 'langq', 'climq', 'tz', 'higher', 'daily']);
+const WTYPES = new Set(['art', 'arch', 'nature', 'animal', 'plant', 'instrument', 'textile', 'boat', 'sport', 'falls', 'peak', 'prod', 'fest', 'lit', 'story']), QUIZ = new Set(['falls', 'peak', 'prod', 'fest', 'whatb', 'whatn', 'whati', 'whatt', 'whatbo', 'whatsp', 'whatall', 'thennow', 'whoruled', 'labelm', 'globe', 'flags', 'mixed', 'script', 'endo', 'bigc', 'curq', 'curc', 'shape', 'nbrs', 'capq', 'journey', 'art', 'arch', 'nature', 'animal', 'plant', 'instrument', 'textile', 'boat', 'sport', 'lit', 'story', 'findc', 'findcap', 'findw', 'findg', 'review', 'rivers', 'ranges', 'deserts', 'phys', 'seas', 'straits', 'lakes', 'islands', 'water', 'volcanoes', 'plates', 'langq', 'climq', 'tz', 'higher', 'daily']);
 const PHM = { rivers: 'river', ranges: 'range', deserts: 'desert', phys: ['river', 'range', 'desert'], seas: 'sea', straits: 'strait', lakes: 'lake', islands: 'island', water: ['sea', 'strait', 'lake', 'island'], volcanoes: 'volcano', plates: 'plate' }; // the physical quizzes, and the kinds each asks
-const FIND = new Set(['findc', 'findcap', 'findw']); // the name is given; the player clicks the globe
+const FIND = new Set(['findc', 'findcap', 'findw', 'findg']); // the name is given; the player clicks the globe
 const ERA_OK = new Set(['globe', 'findc', 'review', 'art', 'arch', 'findw', 'thennow', 'whoruled']); // quizzes that also work on the maps of the past
 const BROWSE = new Set(['explore', 'progress', 'size', 'dn', 'wdata', 'proj']); // click anything to read about it; nothing is asked
 // each country's own name in its own script (CLDR), with hand-written facts about the scripts: tools/scripts-build.mjs
@@ -1265,7 +1266,7 @@ function curChoices(c) {
 let CAPS = null; // capital coordinates, from each capital's Wikipedia article: { 'ID|Name': [lon, lat, title] }
 async function loadCaps() { if (CAPS) return CAPS; const r = await fetch('data/capitals.json'); if (!r.ok) throw new Error('capitals ' + r.status); return (CAPS = await r.json()); }
 function capOf(c) { for (const [n] of c.capitals || []) { const p = CAPS && CAPS[c.id + '|' + n]; if (p) return { name: n, at: [p[0], p[1]] }; } return null; }
-const WCAT = { art: 'Famous art', arch: 'Famous architecture', nature: 'Famous nature', animal: 'Animal found in one country', plant: 'Plant found in one country', instrument: 'Musical instrument', textile: 'Textile', boat: 'Traditional boat', sport: 'Traditional sport or game', falls: 'Waterfall, canyon or cave', peak: 'Highest point', prod: 'Top producer', fest: 'UNESCO festival', lit: 'Literature', story: 'Oral storytelling' };
+const WCAT = { art: 'Famous art', arch: 'Famous architecture', nature: 'Famous nature', animal: 'Animal found in one country', plant: 'Plant found in one country', instrument: 'Musical instrument', textile: 'Textile', boat: 'Traditional boat', sport: 'Traditional sport or game', falls: 'Waterfall, canyon or cave', peak: 'Highest point', prod: 'Top producer', fest: 'UNESCO festival', gi: 'Protected product', lit: 'Literature', story: 'Oral storytelling' };
 const PLACES = (w) => ['art', 'arch', 'nature', 'falls', 'peak'].includes(w.cat);
 const FCC = new Set(['waterfall', 'canyon', 'cave']), HPN = new Set(['nature-mount-kilimanjaro', 'nature-mount-cameroon', 'nature-pico-do-fogo', 'nature-mount-everest', 'nature-mount-fuji', 'nature-teide']), // highest points also in Famous nature
   inCat = (w, m) => w.cat === m || (m === 'falls' && w.cat === 'nature' && FCC.has(w.kind)) || (m === 'peak' && HPN.has(w.id)); // the waterfalls quiz also uses the 13 in Famous nature // the famous places (Find famous places and the tour)
@@ -2410,6 +2411,7 @@ function poolFor() {
   if (game.mode in WHAT) return (WON || []).filter((w) => w.wi && WHAT[game.mode].includes(w.cat) && (reg === 'all' || wCountries(w).some((c) => c.region === reg))).map((w) => 'whatis~' + w.id);
   if (game.mode === 'findw' && ERA) return eraItems().filter((w) => reg === 'all' || wCountries(w).some((c) => c.region === reg));
   if (WTYPES.has(game.mode) && ERA) return eraItems().filter((w) => w.cat === game.mode && (reg === 'all' || wCountries(w).some((c) => c.region === reg)));
+  if (game.mode === 'findg') return (WON || []).filter((w) => w.cat === 'gi' && (reg === 'all' || wCountries(w).some((c) => c.region === reg))); // protected products
   if (game.mode === 'findw') return (WON || []).filter((w) => PLACES(w) && (reg === 'all' || wCountries(w).some((c) => c.region === reg)));
   if (game.mode === 'findcap') return DATA.filter((c) => (c.country || terr) && (reg === 'all' || c.region === reg) && c.shape && capOf(c) && (!easy() || EASY.has(c.id)));
   if (game.mode === 'journey') return jrDeck(reg, terr);
@@ -3172,7 +3174,7 @@ async function chStart() {
     if (eraKey() !== o.e) { $('#era').value = o.e; await setEra(o.e); }
     // load what the questions need before checking them (a friend's page may not have it yet)
     const has = (re) => o.d.some((r) => re.test(r));
-    await Promise.all([has(/^langq~/) && loadLang(), has(/^climq~/) && loadClim().then(loadCaps), has(/^higher~/) && loadWD(), has(/^phys~/) && loadPhys(), has(/^(wonder|findw|whatis)~/) && loadWonders(), has(/^script~/) && loadScripts()].filter(Boolean)).catch(() => {});
+    await Promise.all([has(/^langq~/) && loadLang(), has(/^climq~/) && loadClim().then(loadCaps), has(/^higher~/) && loadWD(), has(/^phys~/) && loadPhys(), has(/^(wonder|findw|findg|whatis)~/) && loadWonders(), has(/^script~/) && loadScripts()].filter(Boolean)).catch(() => {});
     const deck = o.d.filter((r) => { const it = itemOf(r); return it && (!r.startsWith('journey~') || o.j[r.slice(8)]); });
     if (!deck.length) { setFb("Sorry, this challenge's questions aren't in Orbis any more."); return; }
     Object.assign(CH, { active: true, deck, jmap: o.j, score: o.s, max: o.x, easy: o.z, mode: o.m, era: o.e });
@@ -3246,7 +3248,7 @@ function nextQ() {
   FAM.cur = game.turnOf ? FAM.players[game.turnOf[game.i]] : null; famBar(); $('#skip').classList.toggle('hidden', !!game.turnOf || game.mode === 'daily' || CH.active); $('#studyBtn').classList.toggle('hidden', STUDY.on || game.i > 0 || game.done > 0 || !stOk()); updateScore(); // not on this map any more
   const fq = raw.includes('~') ? raw.slice(0, raw.indexOf('~')) : null;
   game.cur = c; game.raw = raw; game.tries = 0; game.hints = 0; game.revealed = false; game.hit = null;
-  game.q = fq || (c.ph ? 'phys' : c.cat ? (game.mode === 'findw' ? 'findw' : 'wonder') : game.mode === 'mixed' ? (Math.random() < 0.5 ? 'globe' : 'flags') : game.mode);
+  game.q = fq || (c.ph ? 'phys' : c.cat ? (game.mode === 'findw' || game.mode === 'findg' ? game.mode : 'wonder') : game.mode === 'mixed' ? (Math.random() < 0.5 ? 'globe' : 'flags') : game.mode);
   if (game.q === 'flags' && (c.flagNote || !flagURL[c.id])) game.q = 'globe'; // no undisputed flag to ask about
   $('#jback').classList.toggle('hidden', game.q !== 'journey'); $('#jback').disabled = true; { const lab = game.q === 'phys' || game.q === 'whatis' || game.q === 'tz' || game.q === 'higher' || game.q === 'climq' || game.q === 'langq' || HIST.has(game.q) ? 'Next' : 'Next country'; $('#next').textContent = lab + ' ⏎'; $('#next2').textContent = lab; }
   $('#qbtns').classList.remove('hidden'); $('#nbtns').classList.add('hidden'); $('#fnext').classList.add('hidden'); $('#form').classList.toggle('hidden', FIND.has(game.q) || game.q === 'tz' || game.q === 'higher' || game.q === 'climq' || game.q === 'whoruled' || game.q === 'whatis');
@@ -3269,6 +3271,7 @@ function nextQ() {
     if (view.d < 2.9) flyTo(view.lon, Math.max(-35, Math.min(45, view.lat)), 3.3, { ms: 1200 });
     if (game.q === 'findcap') { $('#ptext').textContent = `Find ${capOf(c).name}`; $('#pnote').textContent += ' · click the country it is the capital of'; }
     else if (game.q === 'findw' && c.eraName) { $('#ptext').textContent = `Find ${wCaption(c).name}`; $('#pnote').textContent += ` · click the state it was ${madeIn(c)} in, on the map of ${ERA.label}`; }
+    else if (game.q === 'findg') { $('#ptext').textContent = `Where ${c.pl ? 'do' : 'does'} ${sentName(c)} come from?`; $('#pnote').textContent += ' · click the country'; }
     else if (game.q === 'findw') { $('#ptext').textContent = `Find ${wCaption(c).name}`; $('#pnote').textContent += (c.cat === 'art' ? ' · click the country it was made in' : ' · click the country it is in') + (c.c.length > 1 ? ' (more than one is right)' : ''); }
     else { $('#ptext').textContent = `Find ${c.name}`; $('#pnote').textContent += ERA ? ` · on the map of ${ERA.label}` : ' · click it on the globe'; }
   } else if (game.q === 'higher') {
@@ -3412,7 +3415,7 @@ function reveal(gotIt, extra = '') {
     highlight(main.id); if (c.cat !== 'prod') pin(c.at); flyTo(c.at[0], c.at[1], Math.max(distFor(main), 1.9), { ms: 1600 }); // a top producer has no one spot to pin
     setTimeout(() => { if (game.cur === c) { showWonder(c); if (c.cat !== 'prod') pin(c.at); } }, reduce ? 0 : 700);
     $('#qbtns').classList.add('hidden'); $('#nbtns').classList.remove('hidden'); $('#fnext').classList.remove('hidden'); $('#wq').style.display = 'none'; $('#clues').innerHTML = ''; showTiles(true);
-    const where = c.eraName ? theName(c.eraName) : andList(cs.map((x) => countryThe(x.name))), verb = c.eraName ? `was ${madeIn(c)} in` : c.cat === 'peak' || (game.mode === 'peak' && HPN.has(c.id)) ? 'is the highest point of' : c.cat === 'fest' ? (c.pl ? 'are held in' : 'is held in') : c.cat === 'animal' ? 'lives wild only in' : c.cat === 'plant' ? 'grows wild only in' : c.cat === 'art' ? `${artPl(c) ? 'were' : 'was'} made in` : c.sent ? (c.pl ? 'come from' : 'comes from') : 'is in';
+    const where = c.eraName ? theName(c.eraName) : andList(cs.map((x) => countryThe(x.name))), verb = c.eraName ? `was ${madeIn(c)} in` : c.cat === 'peak' || (game.mode === 'peak' && HPN.has(c.id)) ? 'is the highest point of' : c.cat === 'fest' ? (c.pl ? 'are held in' : 'is held in') : c.cat === 'gi' ? (c.pl ? 'come from' : 'comes from') : c.cat === 'animal' ? 'lives wild only in' : c.cat === 'plant' ? 'grows wild only in' : c.cat === 'art' ? `${artPl(c) ? 'were' : 'was'} made in` : c.sent ? (c.pl ? 'come from' : 'comes from') : 'is in';
     const who = c.sent ? capFirst(sentName(c)) : c.name;
     if (c.cat === 'prod') { const t = `${capFirst(where)} produces the most ${c.name.toLowerCase()}`; setFb(gotIt ? `Yes! ${t}. +${pts}${extra ? ' · ' + extra : ''}` : `${t}. It will come back later in this round.`, gotIt ? 'good' : 'bad'); $('#next').focus({ preventScroll: true }); game.i++; return; }
     setFb(gotIt ? `Yes! ${who} ${verb} ${where}. +${pts}${extra ? ' · ' + extra : ''}` : `${who} ${verb} ${where}. It will come back later in this round.`, gotIt ? 'good' : 'bad');
@@ -3523,7 +3526,7 @@ function histHints(u) {
 function findHints(c, q) {
   const H = [], rnd = (a) => a[(Math.random() * a.length) | 0];
   if (q === 'findw' && c.eraName) return eraWonderHints(c, true);
-  if (q === 'findw') {
+  if (q === 'findw' || q === 'findg') {
     const cs = wCountries(c);
     H.push({ cost: 1, label: 'Part of the world', text: `It is in ${andList(hintRegs(cs))}.` });
     H.push({ cost: 2, label: 'Where on the globe', text: 'The globe has turned towards it.', act: () => { const j = () => (Math.random() - 0.5) * 14; flyTo(c.at[0] + j(), c.at[1] + j() * 0.5, 3.0, { ms: 1600 }); } });
@@ -3560,13 +3563,13 @@ function nearCoast(lon, lat, id, km = 50) {
 }
 function findClick(lon, lat, id) {
   const c = game.cur, q = game.q, P = [lon, lat]; let hit = null;
-  if (q === 'findw') { if (id && c.c.includes(id)) hit = id; else if (gc(P, c.at) < 0.03) hit = c.c[0]; } // 0.03 rad ≈ 190 km
+  if (q === 'findw' || q === 'findg') { if (id && c.c.includes(id)) hit = id; else if (gc(P, c.at) < 0.03) hit = c.c[0]; } // 0.03 rad ≈ 190 km
   else {
     if (id === c.id) hit = id;
     else if (q === 'findcap') { const cp = capOf(c); if (cp && gc(P, cp.at) < 0.016) hit = c.id; } // ≈ 100 km
     if (!hit && (c.area < 30000 || c.span < 1.5) && gc(P, c.label) < 0.025) hit = c.id; // ≈ 160 km
   }
-  if (!hit && !id) hit = (q === 'findw' ? c.c : [c.id]).find((k) => nearCoast(lon, lat, k)) || null; // a sea click just off the right coast counts
+  if (!hit && !id) hit = (q === 'findw' || q === 'findg' ? c.c : [c.id]).find((k) => nearCoast(lon, lat, k)) || null; // a sea click just off the right coast counts
   if (hit) { game.hit = hit; return reveal(true); }
   const u = id && byId[id];
   if (!u) return setFb(`${ERA ? 'There is nothing on this map there.' : "That's the sea."} It doesn't count against you. Zoom in to pick a small island.`); // a click on the sea is free: small islands are easy to miss
@@ -3721,7 +3724,7 @@ async function setMode(m) {
   clearNbrs(); clearShapes(); lbClear(); stEnd(); $('#sbtns').classList.toggle('hidden', m !== 'size');
   $('#dnbox').classList.toggle('hidden', m !== 'dn'); $('#wdbox').classList.toggle('hidden', m !== 'wdata'); $('#pjbox').classList.toggle('hidden', m !== 'proj'); $('#pjCv').classList.toggle('hidden', m !== 'proj'); document.body.classList.toggle('pj', m === 'proj'); $('#hoverTip').classList.add('hidden'); dnTarget = m === 'dn' ? 1 : 0; DN.play = false; DN.live = true;
   if (ERA && QUIZ.has(m) && (!ERA_OK.has(m) || $('#quiz').querySelector(`[value="${m}"]`).disabled)) m = 'globe';
-  if (WTYPES.has(m) || m in WHAT || m === 'findw' || m === 'review' || m === 'progress' || m === 'daily') { try { await loadWonders(); } catch (e) { setFb('Could not load the famous places: ' + e.message, 'bad'); m = 'globe'; } }
+  if (WTYPES.has(m) || m in WHAT || m === 'findw' || m === 'findg' || m === 'review' || m === 'progress' || m === 'daily') { try { await loadWonders(); } catch (e) { setFb('Could not load the famous places: ' + e.message, 'bad'); m = 'globe'; } }
   if (m === 'script' || m === 'daily' || ((m === 'review' || m === 'progress') && !ERA)) { try { await loadScripts(); } catch (e) { setFb('Could not load the writing systems: ' + e.message, 'bad'); if (m === 'script') m = 'globe'; } }
   else loadScripts().catch(() => {});
   if (m === 'curq' || m === 'curc' || ((m === 'review' || m === 'progress') && !ERA)) { try { await loadCurr(); } catch (e) { setFb('Could not load the currencies: ' + e.message, 'bad'); if (m === 'curq' || m === 'curc') m = 'globe'; } }
@@ -3777,7 +3780,7 @@ function record(q, id, ok, perfect) {
   store.set('prog', PROG);
 }
 const level = (box) => (box === 0 ? 'miss' : box >= 3 ? 'known' : 'learn');
-const itemFor = (q, id) => (q === 'wonder' || q === 'findw' || q === 'whatis' ? wItem(id) : q === 'phys' ? PBY[id] : q === 'langq' ? LBY[id] : q === 'higher' ? hiItem(id) : HIST.has(q) ? histItem(id) : byId[id]);
+const itemFor = (q, id) => (q === 'wonder' || q === 'findw' || q === 'findg' || q === 'whatis' ? wItem(id) : q === 'phys' ? PBY[id] : q === 'langq' ? LBY[id] : q === 'higher' ? hiItem(id) : HIST.has(q) ? histItem(id) : byId[id]);
 const inRegion = (it, reg) => reg === 'all' || (it.regions ? it.regions.includes(reg) : it.lg ? (NOW.byId[it.main] || {}).region === reg : it.hi ? it.a.region === reg || it.b.region === reg : it.cat ? wCountries(it).some((x) => x.region === reg) : it.region === reg);
 function eraRecords() { const pre = eraKey() + '|', out = []; for (const [k, r] of Object.entries(PROG)) if (k.startsWith(pre)) { const [, q, id] = k.split('|'); const it = itemFor(q, id); if (it) out.push({ q, id, it, r }); } return out; }
 function dueList() {
@@ -3799,7 +3802,7 @@ function showProgress() {
   const n = { known: 0, learn: 0, miss: 0, none: 0 }; const missed = [];
   for (const u of pool) { const s = statusOf(u.id); n[s || 'none']++; if (s === 'miss') missed.push(u); }
   const word = ERA ? 'states' : terr ? 'countries and territories' : 'countries';
-  const NAME = { globe: ERA ? 'Name the highlighted state' : 'Name the highlighted country', flags: 'Flags', script: 'Writing systems', endo: 'What it calls itself', bigc: 'Biggest cities', curq: 'Currencies', curc: 'Currency of each country', shape: 'Shapes alone', nbrs: 'Neighbours', capq: 'Name the capital', tz: 'Time zones', higher: 'Which is higher?', climq: 'Climate zones', langq: 'Languages', thennow: 'Then and now', whoruled: 'Who ruled here?', whatis: 'What is this?', volcanoes: 'Volcanoes', plates: 'Tectonic plates', journey: 'Border journeys', phys: 'Physical geography', findc: ERA ? 'Find states' : 'Find countries', findcap: 'Find capitals', findw: 'Find famous places' };
+  const NAME = { globe: ERA ? 'Name the highlighted state' : 'Name the highlighted country', flags: 'Flags', script: 'Writing systems', endo: 'What it calls itself', bigc: 'Biggest cities', curq: 'Currencies', curc: 'Currency of each country', shape: 'Shapes alone', nbrs: 'Neighbours', capq: 'Name the capital', tz: 'Time zones', higher: 'Which is higher?', climq: 'Climate zones', langq: 'Languages', thennow: 'Then and now', whoruled: 'Who ruled here?', whatis: 'What is this?', volcanoes: 'Volcanoes', plates: 'Tectonic plates', journey: 'Border journeys', phys: 'Physical geography', findc: ERA ? 'Find states' : 'Find countries', findcap: 'Find capitals', findw: 'Find famous places', findg: 'Protected products' };
   const rows = {};
   for (const { q, it, r } of eraRecords()) { if (!inRegion(it, reg)) continue; const name = q === 'wonder' ? WCAT[it.cat] : NAME[q]; const t = (rows[name] ||= { known: 0, learn: 0, miss: 0 }); t[level(r[0])]++; }
   const due = dueList().length, tot = pool.length || 1, seg = (k) => `<i style="width:${(n[k] / tot) * 100}%;background:${PCOL[k]}"></i>`;
