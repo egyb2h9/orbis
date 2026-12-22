@@ -229,18 +229,26 @@ body.pj header .score{display:none}
   .fcols.solo dl{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) minmax(0,7.5em) minmax(0,1fr)}
 }
 @media (min-width:900px){body.fo #dock{left:calc((100% - var(--fw,400px) - 24px) / 2);width:min(560px,calc(100% - var(--fw,400px) - 48px))}}
-/* "Move to the side": the question sits at the left and the globe is centred in the space beside it (wide screens; not on flat maps, which fill the width) */
-@media (min-width:1000px){
+/* "Move to the side": the question sits at the left and the globe is centred in the space beside it (all but phones; not on flat maps, which fill the width) */
+@media (min-width:680px) and (min-height:440px){
   body:not(.flat) #dockTop #sideBtn{display:block}
-  body.side:not(.flat) #dock{left:12px;bottom:12px;transform:none;width:min(400px,34vw);padding:12px 14px;max-height:calc(100vh - var(--hb,185px) - 22px);overflow-y:auto;scrollbar-width:thin}
+  body.side:not(.flat) #dock{left:12px;bottom:12px;transform:none;width:clamp(290px,34vw,400px);padding:12px 14px;max-height:max(230px,calc(100vh - var(--hb,185px) - 22px));overflow-y:auto;scrollbar-width:thin}
   body.side:not(.flat) #prompt{flex-wrap:wrap;gap:2px 10px}body.side:not(.flat) #prompt span{white-space:normal}
+  body.side:not(.flat) #form{flex-wrap:nowrap}body.side:not(.flat) #answer{min-width:0;flex:1}
   body.side:not(.flat) #dockTop{position:static;justify-content:flex-end;margin:0 0 10px}
   body.side:not(.flat) #dockTop button{padding:5px 12px;font-size:13px;backdrop-filter:none}
   body.side:not(.flat) #qbtns button{padding-left:6px;padding-right:6px;font-size:14px;white-space:nowrap}
   body.side:not(.flat) #shq canvas{width:min(100%,clamp(170px,calc((100vh - 590px) * 1.4),300px))}
-  body.side.fo:not(.flat) #dock{width:min(400px,34vw,calc(100% - var(--fw,400px) - 36px))}
   body.side:not(.flat) #dock.shake{animation-name:shakeSide}
   body.side:not(.flat) #wq img{max-height:clamp(100px,calc(100vh - 670px),320px)}
+}
+@media (min-width:900px) and (min-height:440px){body.side.fo:not(.flat) #dock{width:min(clamp(290px,34vw,400px),calc(100% - var(--fw,400px) - 36px))}}
+/* small windows (browser zoom, scaled laptop screens): the box may use the full height, and the menus sit beside it */
+@media (min-width:680px) and (min-height:440px) and (max-width:1250px),(min-width:680px) and (min-height:440px) and (max-height:700px){
+  body.side:not(.flat) header{left:calc(clamp(290px,34vw,400px) + 22px);gap:6px}
+  body.side:not(.flat) header .brand{display:none}
+  body.side:not(.flat) #dock{max-height:calc(100vh - 24px)}
+  body.side:not(.flat) #wq img{max-height:clamp(100px,calc(100vh - 480px),320px)}
 }
 @keyframes shakeSide{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 #grip{position:absolute;left:0;top:0;bottom:0;width:12px;cursor:ew-resize;touch-action:none;z-index:2}
@@ -475,7 +483,7 @@ body.touring .score{display:none}
     <li><b>True size:</b> a country you pick up is redrawn on a patch of the sphere and moved by turning that patch around the globe's centre, so its size and shape stay exactly as they are; north stays up. Only the main land and what lies near it is picked up: far-off islands and overseas regions (Hawaii, French Guiana) stay behind, and the text says so. Areas are the ones in the facts panel; for a part of a country, the area is in proportion to the land picked up, measured on the sphere.</li>
     <li><b>Easy level:</b> for younger players. Every question shows four names to pick from (typing still works), and the country quizzes (the globe, flags, find countries and find capitals) use only the better-known countries: in each region, the quarter of its countries that are largest by area and the quarter with the most people. That makes 66 countries, from every part of the world. Writing systems, famous places, animals, plants, instruments, textiles, boats and past periods keep all their items, since the picture and the four names already make them easier.</li>
     <li><b>Multiple choice:</b> the four names to pick from, without the easier questions. It is on when you first play; turn it off to type the answers. Typing still works, and the “find it on the globe” questions stay as they are. A Daily score made with it says so when you share it.</li>
-    <li><b>Seeing more of the globe:</b> on a computer, press "Move to the side" above the question to park it at the left, with the globe beside it; Orbis remembers your choice. On any screen, "See the map" shrinks the question until you press it again.</li>
+    <li><b>Seeing more of the globe:</b> on a computer or tablet, press "Move to the side" above the question to park it at the left, with the globe beside it; Orbis remembers your choice. On any screen, "See the map" shrinks the question until you press it again.</li>
     <li><b>Find it and capitals:</b> in Find it, the game names a place and you click it on the globe. Very small countries, capitals by the sea and places offshore (such as the Great Barrier Reef) also count from a click close by. A click on the sea within about 50 km of the right country counts too, which helps with small islands, and any other click on the sea costs nothing. Capital locations are the coordinates given in each capital's English Wikipedia article, December 2026, each checked to fall inside its own country. Where a country has more than one capital, the quiz asks about the first one listed.</li>
     <li><b>Challenge links</b> (on orbisglobe.com): after any quiz, the Daily included, press "Challenge someone with these questions" to get a link. Everyone who opens it gets the same questions (up to 50), on the same map and the same Easy setting, with your score to beat. The link holds only the questions and the score: no names.</li>
     <li><b>Daily challenge:</b> ten questions a day, worked out from the date alone, so everyone who plays on the same date gets the same ones, in the same order. They mix the globe, flags, capitals, finding places, famous places, rivers, mountains and deserts, and writing systems, and since 19 December 2026 a "What is this?" photo; the first three use better-known countries, and the countries are spread across the regions. It always uses today's map and every country, whatever the settings; Easy adds answer buttons and is shown in your result. Only your first try each day is kept, in this browser. Sharing copies a short text with your score and a coloured square for each question; on orbisglobe.com its link opens straight into the Daily, so whoever plays it that day gets the same questions. Nothing is sent anywhere unless you paste it.</li>
@@ -1008,8 +1016,9 @@ function pick(e) {
 }
 
 let offX = 0, offY = 0;
-const sideOn = () => innerWidth >= 1000 && document.body.classList.contains('side') && !document.body.classList.contains('flat'); // the question box is at the left
-function factsShift() { const open = $('#facts').classList.contains('open'); const wide = innerWidth >= 900; if (sideOn()) return [((open ? $('#facts').offsetWidth : 0) - $('#dock').offsetWidth) / 2 - (open ? 0 : 6), 0]; const dockY = $('#dock').offsetHeight * 0.45; return open ? (wide ? [($('#facts').offsetWidth + 12) / 2, dockY] : [0, Math.min(innerHeight * 0.9, $('#facts').offsetHeight) / 2]) : [0, dockY]; }
+const sideMQ = matchMedia('(min-width:680px) and (min-height:440px)'); // same as in the styles
+const sideOn = () => sideMQ.matches && document.body.classList.contains('side') && !document.body.classList.contains('flat'); // the question box is at the left
+function factsShift() { const open = $('#facts').classList.contains('open'); const wide = innerWidth >= 900; if (sideOn() && (wide || !open)) return [((open ? $('#facts').offsetWidth : 0) - $('#dock').offsetWidth) / 2 - (open ? 0 : 6), 0]; const dockY = $('#dock').offsetHeight * 0.45; return open ? (wide ? [($('#facts').offsetWidth + 12) / 2, dockY] : [0, Math.min(innerHeight * 0.9, $('#facts').offsetHeight) / 2]) : [0, dockY]; }
 function resize() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 new ResizeObserver(resize).observe(stage); resize();
 
