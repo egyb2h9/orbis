@@ -123,6 +123,8 @@ export const UI = {
   'Skip': ['Saltar', 'Passer', 'Pular', 'Ruka', 'Tsallake', 'छोड़ें', '跳过', 'スキップ', 'تخطَّ'],
   'Study first': ['Estudiar antes', "Réviser d'abord", 'Estudar antes', 'Soma kwanza', 'Fara karatu', 'पहले पढ़ें', '先学习', '先に学ぶ', 'ادرس أولًا'],
   '▾ See the map': ['▾ Ver el mapa', '▾ Voir la carte', '▾ Ver o mapa', '▾ Ona ramani', '▾ Duba taswira', '▾ नक्शा देखें', '▾ 查看地图', '▾ 地図を見る', '▾ اعرض الخريطة'],
+  '◂ Move to the side': ['◂ Mover a un lado', '◂ Mettre sur le côté', '◂ Mover para o lado', '◂ Sogeza kando', '◂ Matsar gefe', '◂ किनारे ले जाएँ', '◂ 移到旁边', '◂ 横に移動', '◂ انقل إلى الجانب'],
+  '▸ Move to the middle': ['▸ Mover al centro', '▸ Remettre au centre', '▸ Mover para o centro', '▸ Sogeza katikati', '▸ Matsar tsakiya', '▸ बीच में ले जाएँ', '▸ 移到中间', '▸ 中央に移動', '▸ انقل إلى الوسط'],
   '▴ Show the question': ['▴ Ver la pregunta', '▴ Voir la question', '▴ Ver a pergunta', '▴ Onyesha swali', '▴ Nuna tambayar', '▴ प्रश्न दिखाएँ', '▴ 显示题目', '▴ 問題を表示', '▴ اعرض السؤال'],
   'Hint · −{0}': ['Pista · −{0}', 'Indice · −{0}', 'Dica · −{0}', 'Kidokezo · −{0}', 'Alama · −{0}', 'संकेत · −{0}', '提示 · −{0}', 'ヒント · −{0}', 'تلميح · −{0}'],
   'No more hints': ['No hay más pistas', "Plus d'indices", 'Sem mais dicas', 'Hakuna vidokezo zaidi', 'Babu sauran alamu', 'और संकेत नहीं', '没有更多提示', 'ヒントはもうありません', 'لا مزيد من التلميحات'],
