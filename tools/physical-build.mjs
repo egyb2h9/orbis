@@ -2,7 +2,9 @@
 // Shapes: Natural Earth 1:10m rivers_lake_centerlines, geography_regions_polys, geography_marine_polys and lakes (public domain).
 // Facts: Wikidata (length, area, highest point, countries), plus the opening of each English Wikipedia article.
 // Usage: node tools/physical-build.mjs <dir with the Natural Earth geojson> <cache.json>
+// Entries already in data/physical.json are kept exactly as they are; only new ones are built. To rebuild one, delete it from the file first.
 import fs from 'node:fs';
+import { RIVERS2, RANGES2, DESERTS2, STRAITS2, LAKES2, ISLANDS2, FIX2 } from './physical-more.mjs';
 const [NE, CACHE] = process.argv.slice(2);
 const UA = { 'User-Agent': 'OrbisGeographyQuiz/1.0 (educational globe game)' };
 const cache = fs.existsSync(CACHE) ? JSON.parse(fs.readFileSync(CACHE, 'utf8')) : {};
@@ -204,17 +206,21 @@ function pack(ls) { return ls.map((l) => { const o = []; let px, py; for (const 
 
 const RV = JSON.parse(fs.readFileSync(NE + '/ne_10m_rivers_lake_centerlines.geojson'));
 const RG = JSON.parse(fs.readFileSync(NE + '/ne_10m_geography_regions_polys.geojson'));
-const out = [];
+RIVERS.push(...RIVERS2); RANGES.push(...RANGES2); DESERTS.push(...DESERTS2); STRAITS.push(...STRAITS2); LAKES.push(...LAKES2); ISLANDS.push(...ISLANDS2);
+const PJ = new URL('../data/physical.json', import.meta.url), OLD = Object.fromEntries((fs.existsSync(PJ) ? JSON.parse(fs.readFileSync(PJ)) : []).map((x) => [x.id, x]));
+const DAILY_FROM = '2026-12-28'; // the Daily uses the December additions only from this date, so dates already set keep their questions
+const NEW2 = new Set([RIVERS2, RANGES2, DESERTS2, STRAITS2, LAKES2, ISLANDS2].flat().map((x) => x[0]));
+const all = [], out = [], put = (x) => { if (OLD[x.id]) return all.push(OLD[x.id]); if (NEW2.has(x.id)) x.add = DAILY_FROM; all.push(x); out.push(x); };
 for (const [id, name, wiki, region, alt, pieces] of RIVERS) {
   const ls = [];
-  for (const [n, b] of pieces) for (const f of RV.features) { const p = f.properties; if ((p.name_en || p.name) !== n) continue; const L = lines(f.geometry).filter((l) => l.some((c) => inB(c, b))); ls.push(...L); }
+  for (const [n, b, not] of pieces) for (const f of RV.features) { const p = f.properties; if ((p.name_en || p.name) !== n) continue; const L = lines(f.geometry).filter((l) => l.some((c) => inB(c, b)) && !(not && l.some((c) => inB(c, not)))); ls.push(...L); }
   if (!ls.length) throw new Error('no shape: ' + id);
-  out.push({ id, kind: 'river', name, wiki, region, alt, line: pack(ls) });
+  put({ id, kind: 'river', name, wiki, region, alt, line: pack(ls) });
 }
-for (const [list, kind] of [[RANGES, 'range'], [DESERTS, 'desert']]) for (const [id, name, wiki, region, alt, ne] of list) {
-  const fs_ = RG.features.filter((f) => f.properties.NAME_EN === ne && f.properties.REGION !== 'Antarctica');
+for (const [list, kind] of [[RANGES, 'range'], [DESERTS, 'desert']]) for (const [id, name, wiki, region, alt, ne, where] of list) {
+  const fs_ = RG.features.filter((f) => f.properties.NAME_EN === ne && f.properties.REGION !== 'Antarctica' && (!where || f.properties.REGION === where));
   if (!fs_.length) throw new Error('no shape: ' + id);
-  out.push({ id, kind, name, wiki, region, alt, poly: pack(fs_.flatMap((f) => lines(f.geometry))), qid: fs_[0].properties.WIKIDATAID });
+  put({ id, kind, name, wiki, region, alt, poly: pack(fs_.flatMap((f) => lines(f.geometry))), qid: fs_[0].properties.WIKIDATAID });
 }
 
 const MP = JSON.parse(fs.readFileSync(NE + '/ne_10m_geography_marine_polys.geojson'));
@@ -225,7 +231,7 @@ const ctrOf = (ls) => { let sx = 0, sy = 0, sz = 0; for (const l of ls) for (con
 for (const [list, kind] of [[SEAS, 'sea'], [STRAITS, 'strait'], [LAKES, 'lake'], [ISLANDS, 'island']]) for (const [id, name, wiki, regions, alt, src, type] of list) {
   let ls = [];
   for (const n of src.m || []) { const f = MP.features.filter((f) => (f.properties.name_en || f.properties.name) === n); if (!f.length) throw new Error(`no marine shape: ${n} (${id})`); ls.push(...f.flatMap((x) => lines(x.geometry))); }
-  for (const n of src.l || []) { const f = LK.features.filter((f) => (f.properties.name_en || f.properties.name) === n); if (!f.length) throw new Error(`no lake shape: ${n} (${id})`); ls.push(...f.flatMap((x) => lines(x.geometry))); }
+  for (const n of src.l || []) { const f = LK.features.filter((f) => (f.properties.name_en || f.properties.name) === n && (!src.in || lines(f.geometry).some((l) => l.some((c) => inB(c, src.in))))); if (!f.length) throw new Error(`no lake shape: ${n} (${id})`); ls.push(...f.flatMap((x) => lines(x.geometry))); }
   for (const n of src.r || []) { const f = RG.features.filter((f) => f.properties.NAME_EN === n && /Island/.test(f.properties.FEATURECLA)); if (!f.length) throw new Error(`no island shape: ${n} (${id})`); ls.push(...f.flatMap((x) => lines(x.geometry))); }
   const x = { id, kind, name, wiki, region: regions[0], alt };
   if (regions.length > 1) x.regions = regions;
@@ -238,7 +244,7 @@ for (const [list, kind] of [[SEAS, 'sea'], [STRAITS, 'strait'], [LAKES, 'lake'],
     const size = Math.hypot(w * Math.cos((P[0][1] * Math.PI) / 180), h);
     if (size < 3) { x.at = ctrOf(ls); x.ring = pack([ringAt(x.at, Math.max(0.6, size * 0.75))]); }
   }
-  out.push(x);
+  put(x);
 }
 
 // ---- facts ----
@@ -262,6 +268,12 @@ for (const x of out) { if (!x.ent) throw new Error('no wikidata: ' + x.wiki); fo
 const ext = {}; const nl = [...need];
 for (let i = 0; i < nl.length; i += 45) { const j = await get(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${nl.slice(i, i + 45).join('|')}&props=claims|labels&languages=en&format=json`); Object.assign(ext, j.entities); }
 const iso3 = (q) => { const c = ext[q] && ext[q].claims.P298; return c && c[0].mainsnak.datavalue ? c[0].mainsnak.datavalue.value : null; };
+// the openings of the articles, 20 at a time (one request each is slow and gets throttled)
+const intro = {};
+for (let i = 0; i < out.length; i += 20) {
+  const j = await get('https://en.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&exlimit=20&redirects=1&format=json&formatversion=2&titles=' + encodeURIComponent(out.slice(i, i + 20).map((x) => x.title).join('|')));
+  for (const p of j.query.pages) intro[p.title] = p.extract || '';
+}
 for (const x of out) {
   const cl = x.ent.claims;
   x.c = [...new Set((['sea', 'strait', 'lake'].includes(x.kind) ? [...ids(cl.P205), ...ids(cl.P17)] : ids(cl.P17)).map(iso3).filter(Boolean))];
@@ -269,8 +281,7 @@ for (const x of out) {
   if (['desert', 'sea', 'lake', 'island'].includes(x.kind)) { const a = toKm2(amount(cl.P2046)); if (a) x.km2 = Math.round(a); }
   if (x.kind === 'lake') { const d = toM(amount(cl.P4511)); if (d) x.depth = Math.round(d); }
   if (x.kind === 'range' || x.kind === 'island') { const hp = ids(cl.P610)[0]; if (hp && ext[hp]) { const m = toM(amount(ext[hp].claims.P2044)); x.top = { name: ext[hp].labels.en && ext[hp].labels.en.value, m: m && Math.round(m) }; } }
-  const s = await get(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(x.title.replace(/ /g, '_'))}`);
-  x.about = (s.extract || '').split(/(?<=[a-z)]{2}\.)\s+(?=[A-Z])/)[0]; // first sentence only, so it cannot disagree with the figures
+  x.about = (intro[x.title] || '').replace(/\s*\((?:[^()]|\([^()]*\))*\)/, '').split(/(?<=[a-z)]{2}\.)\s+(?=[A-Z])/)[0].trim(); // first sentence only, without its opening brackets (sounds and other spellings), so it cannot disagree with the figures
   x.qid = x.ent.id; x.wiki = x.title; delete x.ent; delete x.q; delete x.title;
 }
 // Checked against the English Wikipedia infoboxes (Dec 2026). Where Wikidata is wrong or sources disagree, these win.
@@ -335,10 +346,11 @@ const FIX = {
   cuba: { about: 'Cuba is the largest island in the Caribbean.' },
   atacama: { km2: 105000 }, gobi: { km2: 1295000 }, rubalkhali: { km2: 650000 }, sonoran: { km2: 260000 },
 };
+Object.assign(FIX, FIX2);
 for (const x of out) { const F = FIX[x.id]; if (F) { Object.assign(x, F); if (F.top === null) delete x.top; } }
 const KNOWN = new Set(JSON.parse(fs.readFileSync(new URL('../data/countries.json', import.meta.url))).map((c) => c.id));
 const NEWK = new Set(['sea', 'strait', 'lake', 'island']);
 for (const x of out) if (NEWK.has(x.kind)) { const bad = x.c.filter((id) => !KNOWN.has(id)); if (bad.length) console.log('dropped', x.id, bad.join(' ')); x.c = x.c.filter((id) => KNOWN.has(id)); }
-fs.writeFileSync(new URL('../data/physical.json', import.meta.url), JSON.stringify(out));
+fs.writeFileSync(new URL('../data/physical.json', import.meta.url), JSON.stringify(all));
 for (const x of out) console.log(`${x.kind.padEnd(6)} ${x.name.padEnd(24)} ${x.region.padEnd(8)} ${(x.km ? x.km + ' km' : x.km2 ? x.km2 + ' km2' : x.top ? x.top.name + ' ' + x.top.m + ' m' : '-').padEnd(30)} [${x.c.join(' ')}] pts=${(x.line || x.poly || x.ring).reduce((t, l) => t + l.length / 2, 0)}`);
 console.log('bytes', fs.statSync(new URL('../data/physical.json', import.meta.url)).size);
