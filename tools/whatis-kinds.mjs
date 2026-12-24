@@ -42,18 +42,18 @@ export const KINDS = {
   needlework: ['khayamiya', 'mola', 'arpillera', 'tenango-embroidery', 'suzani', 'jogakbo', 'tivaevae', 'hawaiian-quilt', 'nanduti', 'suzhou-embroidery'],
   lace: ['brussels-lace', 'halas-lace', 'idrija-lace', 'pag-lace', 'mundillo'],
   // ---- traditional boats (added 2026-12-19, agreed with the user)
-  outrigger: ['ngalawa', 'lakana', 'jukung', 'paraw', 'drua', 'lakatoi', 'walap', 'baurua', 'tepukei'],
-  sail: ['felucca', 'mtepe', 'junk', 'skutsje', 'skipjack', 'jangada', 'rabelo-boat'],
-  rowed: ['gondola', 'trajinera', 'oselvar', 'chundan-vallam', 'waka', 'mokoro', 'mashoof', 'dalca'],
+  outrigger: ['ngalawa', 'lakana', 'jukung', 'paraw', 'drua', 'lakatoi', 'walap', 'baurua', 'tepukei', 'tongiaki'],
+  sail: ['felucca', 'mtepe', 'junk', 'skutsje', 'skipjack', 'jangada', 'rabelo-boat', 'norfolk-wherry', 'koch', 'turtle-ship'],
+  rowed: ['gondola', 'trajinera', 'oselvar', 'chundan-vallam', 'waka', 'mokoro', 'mashoof', 'dalca', 'khufu-ship', 'royal-barge-suphannahong', 'tomol', 'york-boat', 'fautasi'],
   reed: ['tankwa', 'caballito-de-totora', 'currach', 'tarai-bune'],
   workboat: ['luzzu', 'cape-islander'],
   // ---- traditional sports and games (added 2026-12-20, agreed with the user)
-  fighting: ['schwingen', 'glima', 'sumo', 'ssireum', 'mongolian-wrestling', 'oil-wrestling', 'pahlevani', 'dambe', 'senegalese-wrestling', 'nuba-wrestling', 'moraingy', 'tahtib', 'engolo', 'capoeira'],
+  fighting: ['schwingen', 'glima', 'sumo', 'ssireum', 'mongolian-wrestling', 'oil-wrestling', 'pahlevani', 'dambe', 'senegalese-wrestling', 'nuba-wrestling', 'moraingy', 'tahtib', 'engolo', 'capoeira', 'istunka'],
   teamball: ['hurling', 'shinty', 'lacrosse', 'calcio-storico', 'ki-o-rahi', 'australian-rules-football', 'kabaddi', 'kho-kho', 'ulama', 'basque-pelota'],
-  batball: ['pesapallo', 'lapta', 'kilikiti', 'hornussen'],
+  batball: ['pesapallo', 'lapta', 'kilikiti', 'hornussen', 'vigoro'],
   keepup: ['sepak-takraw', 'chinlone', 'jianzi', 'sipa', 'peteca'],
-  horse: ['buzkashi', 'yabusame', 'fantasia', 'pato', 'charreria', 'coleo'],
-  other: ['caber-toss', 'kubb', 'tejo', 'fierljeppen', 'land-diving', 'oware', 'bao'],
+  horse: ['buzkashi', 'yabusame', 'fantasia', 'pato', 'charreria', 'coleo', 'sinjska-alka', 'jineteada-gaucha', 'campdrafting'],
+  other: ['caber-toss', 'kubb', 'tejo', 'fierljeppen', 'land-diving', 'oware', 'bao', 'omweso', 'savika', 'ampe', 'bhutanese-archery', 'goat-racing', 'bolas-criollas', 'snow-snake'],
 };
 export const SKIP = [
   'sukur', 'solis-theatre', 'the-capitol-theatre-melbourne', // the name is on a sign, the front or a screen
@@ -73,5 +73,5 @@ export const LOOKALIKE = [
   ['kantele', 'kokle'], ['koto', 'gayageum'], ['balafon', 'gyil'], ['lali', 'garamut'], ['cimbalom', 'santur'],
   ['adire', 'shibori'], ['chamanto', 'ruana'], ['jamdani', 'thai-silk'], ['ie-toga', 'ta-ovala'], // textiles
   ['ngalawa', 'jukung', 'paraw'], ['felucca', 'jangada'], ['chundan-vallam', 'waka'], ['mokoro', 'mashoof'], ['walap', 'tepukei'], // boats
-  ['sumo', 'ssireum'], ['oware', 'bao'], ['hurling', 'shinty'], ['dambe', 'moraingy'], // sports
+  ['sumo', 'ssireum'], ['oware', 'bao', 'omweso'], ['hurling', 'shinty'], ['dambe', 'moraingy'], // sports
 ];
