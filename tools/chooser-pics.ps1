@@ -7,7 +7,8 @@ $root = Split-Path $PSScriptRoot -Parent
 $list = 'arch-alhambra','art-mask-of-tutankhamun','fest-barranquilla-carnival','instrument-balafon','textile-batik','boat-chundan-vallam','sport-buzkashi','lit-divine-comedy',
   'story-wayang','nature-angel-falls','animal-aldabra-giant-tortoise','plant-african-violet','peak-aconcagua','falls-gullfoss','nature-arenal-volcano','prod-almonds',
   'gi-canastra-cheese','20,5,70','-60,-12,60','110,20,60','31,28,24','31.5,24,18','33,-1,14','39,21,30',
-  '-5.5,36,8','-78,20,18','86,29,18','16,-22,18','-19,65,14','75,34,40','120,2,40','20,12,34'
+  '-5.5,36,8','-78,20,18','86,29,18','16,-22,18','-19,65,14','75,34,40','120,2,40','20,12,34',
+  'insect-malabar-banded-peacock'
 $n = 144; $cols = 8
 $out = New-Object System.Drawing.Bitmap(($cols * $n), ([int][Math]::Ceiling($list.Count / $cols) * $n))
 $g = [System.Drawing.Graphics]::FromImage($out)

@@ -72,7 +72,7 @@ const BY = { // fuller credits, from the Wikipedia articles
 // Animals: the IUCN Red List status from each article's infobox (animal-status.mjs). Not shown for subspecies and
 // local populations, whose infobox can give the whole species' status instead.
 const STATUS = fs.existsSync(new URL('animal-status.json', import.meta.url)) ? JSON.parse(fs.readFileSync(new URL('animal-status.json', import.meta.url), 'utf8')) : {};
-const SUBSP = new Set(['Cedrus brevifolia', 'Giant sable antelope', 'Asiatic lion', 'Asiatic cheetah', 'Gobi bear', 'Kri-kri', 'Cyprus mouflon', 'Marsican brown bear', 'Svalbard reindeer', 'Kiwi (bird)', 'Kafue lechwe', 'Hungarian meadow viper', 'Macrovipera lebetinus schweizeri', 'El Hierro giant lizard']);
+const SUBSP = new Set(['Cedrus brevifolia', 'Giant sable antelope', 'Asiatic lion', 'Asiatic cheetah', 'Gobi bear', 'Kri-kri', 'Cyprus mouflon', 'Marsican brown bear', 'Svalbard reindeer', 'Kiwi (bird)', 'Kafue lechwe', 'Hungarian meadow viper', 'Macrovipera lebetinus schweizeri', 'El Hierro giant lizard', 'Salt Creek tiger beetle']);
 const IUCN = { LC: 'Least concern', NT: 'Near threatened', VU: 'Vulnerable', EN: 'Endangered', CR: 'Critically endangered', EW: 'Extinct in the wild' };
 const NOTE = {
   'Asiatic lion': 'Lions once lived across south-west Asia. In Asia they now survive only in and around the Gir Forest in India.',
@@ -189,7 +189,7 @@ for (const w of src) {
   if (WI_CATS.includes(w.cat) && !kind) throw new Error('no kind for ' + id + ': add it to tools/whatis-kinds.mjs');
   out.push({
     id, cat: w.cat, kind, wi: kind && f && !SKIP.includes(id.slice(w.cat.length + 1)) ? 1 : undefined, near: NEAR_OF[id.slice(w.cat.length + 1)], name: w.work || w.name || NAME[w.wiki] || w.title, wiki: w.title, c: w.c, at: w.at, place: w.place,
-    by: BY[w.wiki] || w.by, pat: w.pat, kept: w.kept, note: w.note || NOTE[w.wiki], status: (w.cat === 'animal' || w.cat === 'plant') && !SUBSP.has(w.wiki) && STATUS[w.wiki] && STATUS[w.wiki].system === 'IUCN3.1' ? IUCN[STATUS[w.wiki].status] : undefined, date: w.date || DATE[w.wiki], about: clean(w.extract),
+    by: BY[w.wiki] || w.by, pat: w.pat, kept: w.kept, note: w.note || NOTE[w.wiki], ask: w.ask, status: ['animal', 'plant', 'insect'].includes(w.cat) && !SUBSP.has(w.wiki) && STATUS[w.wiki] && STATUS[w.wiki].system === 'IUCN3.1' ? IUCN[STATUS[w.wiki].status] : undefined, date: w.date || DATE[w.wiki], about: clean(w.extract),
     then: THEN[w.title], dims: w.dims || DIMS[w.title], sent: w.say || (['animal', 'plant', 'instrument', 'textile', 'boat', 'sport', 'lit', 'story'].includes(w.cat) ? inSentence(w) : undefined), pl: w.pl || PLURAL.has(w.wiki) || undefined, img: f ? `data/wonders/${id}.jpg` : null, add: w.add,
     credit: f && { artist: (w.photoBy || f.artist || '').replace(/\s+/g, ' ').replace(/(Unknown author)\1/g, '$1').slice(0, 120) || 'unknown', license: f.license, licenseUrl: f.licenseUrl, page: f.page },
   });

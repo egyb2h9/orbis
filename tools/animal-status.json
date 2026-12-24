@@ -822,5 +822,193 @@
  "Saint Vincent amazon": {
   "status": "VU",
   "system": "IUCN3.1"
+ },
+ "Madagascar hissing cockroach": {
+  "status": null,
+  "system": null
+ },
+ "Comet moth": {
+  "status": null,
+  "system": null
+ },
+ "Giraffe weevil": {
+  "status": "NT",
+  "system": "IUCN3.1"
+ },
+ "Chrysiridia rhipheus": {
+  "status": null,
+  "system": null
+ },
+ "Colophon (beetle)": {
+  "status": "CITES",
+  "system": "CITES"
+ },
+ "Trichostetha fascicularis": {
+  "status": null,
+  "system": null
+ },
+ "Mantophasma": {
+  "status": null,
+  "system": null
+ },
+ "Papilio manlius": {
+  "status": "LR",
+  "system": "IUCN2.3"
+ },
+ "Luehdorfia japonica": {
+  "status": "LR",
+  "system": "IUCN2.3"
+ },
+ "Nipponoluciola cruciata": {
+  "status": null,
+  "system": null
+ },
+ "Epiophlebia superstes": {
+  "status": null,
+  "system": null
+ },
+ "Papilio buddha": {
+  "status": null,
+  "system": null
+ },
+ "Troides minos": {
+  "status": null,
+  "system": null
+ },
+ "Ornithoptera croesus": {
+  "status": "NT",
+  "system": "IUCN3.1"
+ },
+ "Papilio blumei": {
+  "status": null,
+  "system": null
+ },
+ "Papilio chikae": {
+  "status": "EN",
+  "system": "IUCN2.3"
+ },
+ "Trogonoptera trojana": {
+  "status": "NT",
+  "system": "IUCN3.1"
+ },
+ "Pachliopta jophon": {
+  "status": "EN",
+  "system": "IUCN3.1"
+ },
+ "Luehdorfia chinensis": {
+  "status": "DD",
+  "system": "IUCN3.1"
+ },
+ "Polyommatus golgus": {
+  "status": "VU",
+  "system": "IUCN3.1"
+ },
+ "Canary Islands large white": {
+  "status": "EN",
+  "system": "IUCN3.1"
+ },
+ "Gonepteryx maderensis": {
+  "status": "EN",
+  "system": "IUCN3.1"
+ },
+ "Hipparchia azorina": {
+  "status": "NT",
+  "system": "IUCN3.1"
+ },
+ "Psylliodes luridipennis": {
+  "status": "CR",
+  "system": "IUCN3.1"
+ },
+ "Pseudochazara cingovskii": {
+  "status": "CR",
+  "system": "IUCN3.1"
+ },
+ "Piedmont anomalous blue": {
+  "status": "CR",
+  "system": "IUCN3.1"
+ },
+ "Kamehameha butterfly": {
+  "status": "VU",
+  "system": "IUCN3.1"
+ },
+ "Salt Creek tiger beetle": {
+  "status": "LE",
+  "system": "ESA"
+ },
+ "Dynastes tityus": {
+  "status": null,
+  "system": null
+ },
+ "Parides ascanius": {
+  "status": "VU",
+  "system": "IUCN3.1"
+ },
+ "Morpho anaxibia": {
+  "status": null,
+  "system": null
+ },
+ "Papilio homerus": {
+  "status": "EN",
+  "system": "IUCN3.1"
+ },
+ "Eurytides celadon": {
+  "status": "LC",
+  "system": "IUCN3.1"
+ },
+ "Atlantea tulita": {
+  "status": "LT",
+  "system": "ESA"
+ },
+ "Baronia": {
+  "status": "EN",
+  "system": "IUCN3.1"
+ },
+ "Dynastes satanas": {
+  "status": null,
+  "system": null
+ },
+ "Dryococelus": {
+  "status": "CR",
+  "system": "IUCN3.1"
+ },
+ "Giant burrowing cockroach": {
+  "status": null,
+  "system": null
+ },
+ "Nothomyrmecia": {
+  "status": "CR",
+  "system": "IUCN2.3"
+ },
+ "Ornithoptera richmondia": {
+  "status": "NT",
+  "system": "IUCN3.1"
+ },
+ "Chrysolopus spectabilis": {
+  "status": null,
+  "system": null
+ },
+ "Deinacrida heteracantha": {
+  "status": "VU",
+  "system": "IUCN2.3"
+ },
+ "Tree wētā": {
+  "status": null,
+  "system": null
+ },
+ "Arachnocampa luminosa": {
+  "status": null,
+  "system": null
+ },
+ "Huhu beetle": {
+  "status": null,
+  "system": null
+ },
+ "Giant Fijian long-horned beetle": {
+  "status": "EN",
+  "system": "IUCN3.1"
+ },
+ "Papilio schmeltzi": {
+  "status": "NT",
+  "system": "IUCN3.1"
  }
 }
