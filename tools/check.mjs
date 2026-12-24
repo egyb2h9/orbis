@@ -2,7 +2,8 @@
 //   1. the data: ids, photos, credits, pins, sentences, the quiz lists in index.html, translations
 //   2. the game itself, in a hidden browser: every quiz opens, shows its number of questions, accepts its right answers and logs no errors;
 //      wrong answers are fair; mix-ups and "From this country" work; the Daily for days already published has not changed; phone width in ten languages
-// --data runs only part 1. Needs Microsoft Edge or Chrome (set BROWSER to its path if it is somewhere else). Nothing is sent anywhere.
+//   3. the website build: a visitor who comes in the middle of an update gets a working page
+// --data runs only part 1, --game parts 1 and 2, --update parts 1 and 3. Needs Microsoft Edge or Chrome (set BROWSER to its path if it is somewhere else). Nothing is sent anywhere.
 import fs from 'fs'; import os from 'os'; import path from 'path'; import http from 'http'; import { spawn, execFileSync } from 'child_process'; import { fileURLToPath } from 'url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), T0 = Date.now(), bad = [], ok = [];
 const zz = (ms) => new Promise((r) => setTimeout(r, ms)), read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8'), json = (f) => JSON.parse(read(f));
@@ -58,6 +59,9 @@ const HELP = () => {
   window.next = async () => { (shown(S('#next')) ? S('#next') : S('#next2')).click(); await zz(40); };
 };
 const jobs = [];
+const all = async () => { for (const r of await Promise.allSettled(jobs)) { if (r.status === 'fulfilled') r.value(); else test('a check could not finish', String(r.reason)); } jobs.length = 0; };
+// --game runs only a to d, --update only e: each takes about half a minute, one after the other, because every tab draws a globe
+if (!process.argv.includes('--update')) {
 // a. every quiz, shared between two tabs
 const QUIZZES = opts.filter((o) => QZ.has(o)), seenLen = {};
 for (const part of [0, 1]) jobs.push((async () => {
@@ -137,7 +141,43 @@ jobs.push((async () => {
   }
   return () => { test('fits a phone in ten languages', wide); test('no errors on a phone', t.errors); };
 })());
-for (const r of await Promise.allSettled(jobs)) { if (r.status === 'fulfilled') r.value(); else test('a check could not finish', String(r.reason)); }
+await all();
+}
+if (!process.argv.includes('--game')) {
+// e. a mixed-up update (old page with new game, or new page with old game) puts itself right; nothing reloads otherwise, or for ever
+execFileSync(process.execPath, [path.join(ROOT, 'tools/build-site.mjs')], { stdio: 'ignore' });
+{
+  const SITE = path.join(ROOT, 'site'), page = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8'), app = fs.readFileSync(path.join(SITE, 'app.js'), 'utf8'), v = page.match(/app\.js\?v=(\w+)/)[1], OLD = '0123456789';
+  const oldPage = page.replace(v, OLD).replace('id="welX"', 'id="gone"'), oldApp = app.replace(`const mine = '${v}'`, `const mine = '${OLD}'`), early = app.replace("import * as THREE from './vendor/three.module.js';", "import * as THREE from './vendor/three.module.js'; null.x;");
+  if (oldPage === page || oldApp === app || early === app) throw new Error('check.mjs: the pretend update needs updating');
+  const site = async (what) => { // what(seconds since the first visit) -> [page, app]
+    const st = { pages: 0 }; let t0 = 0;
+    const s = http.createServer((q, r) => {
+      const u = q.url.split('?')[0], now = () => what(t0 ? (Date.now() - t0) / 1000 : 0); let body;
+      if (u === '/') { if (q.headers['sec-fetch-mode'] === 'navigate') { st.pages++; t0 ||= Date.now(); } body = now()[q.headers['sec-fetch-mode'] === 'navigate' ? 0 : 2] || now()[0]; } else if (u === '/app.js') body = now()[1];
+      else { const f = path.join(SITE, decodeURIComponent(u)); if (!f.startsWith(SITE + path.sep) || !fs.existsSync(f) || !fs.statSync(f).isFile()) { r.writeHead(404); return r.end(); } body = fs.readFileSync(f); }
+      r.writeHead(200, { 'Content-Type': TYPES[path.extname(u) || '.html'] || 'application/octet-stream', 'Cache-Control': 'public, max-age=0, must-revalidate' }); r.end(body);
+    });
+    await new Promise((r) => s.listen(0, '127.0.0.1', r)); return { st, s, url: `http://127.0.0.1:${s.address().port}/` };
+  };
+  const run = (name, what, secs, want) => jobs.push((async () => {
+    const w = await site(what), t = await tab(); await t.cmd('Page.navigate', { url: w.url + '#keep' });
+    const look = () => t.ev(() => ({ on: !!window.__orbis && !document.querySelector('#loading'), msg: document.querySelector('#loadmsg')?.textContent || '', hash: location.hash })).catch(() => ({}));
+    let r = {}, saw = new Set(); for (const end = Date.now() + secs * 1000; Date.now() < end; ) { await zz(250); r = await look(); if (r.msg) saw.add(r.msg); if (want.on && r.on && w.st.pages >= want.pages) break; }
+    await zz(1500); r = await look(); const out = [];
+    if (r.on !== want.on) out.push(want.on ? 'the game did not start: ' + r.msg : 'it should not have started'); if (w.st.pages !== want.pages) out.push(`${w.st.pages} page loads, not ${want.pages}`);
+    if (want.msg && ![...saw].some((x) => want.msg.test(x))) out.push('no message: ' + [...saw].join(' | ')); if (r.hash !== '#keep') out.push('the address changed');
+    if ('saved' in want) { const has = () => t.ev(async () => { for (const n of await caches.keys()) for (const k of await (await caches.open(n)).keys()) if (/index\.html/.test(k.url)) return true; return false; }); let h = false; for (let i = 0; i < 12 && !(h = await has()); i++) await zz(500); if (h !== want.saved) out.push(h ? 'the old page was saved' : 'nothing was saved'); }
+    w.s.closeAllConnections(); w.s.close(); return () => test(name, out);
+  })().catch((e) => () => test(name, 'could not finish: ' + e.message)));
+  run('an ordinary visit never reloads, and is saved for offline', () => [page, app], 25, { on: true, pages: 1, saved: true });
+  run('a mixed pair is never saved for offline', () => [page, app, oldPage], 25, { on: true, pages: 1, saved: false });
+  run('old page with new game: reloads itself', (s) => [s < 5 ? oldPage : page, app], 35, { on: true, pages: 2, msg: /just been updated/ });
+  run('new page with old game: reloads itself', (s) => [page, s < 5 ? oldApp : app], 35, { on: true, pages: 2, msg: /just been updated/ });
+  run('a crash while loading: 4 tries, then a message', () => [page, early], 40, { on: false, pages: 5, msg: /could not start/ });
+}
+await all();
+}
 br.kill(); srv.close(); await zz(600); try { fs.rmSync(prof, { recursive: true, force: true, maxRetries: 3 }); } catch {}
 finish();
 function finish() { console.log(`\n${bad.length ? `${bad.length} of ${bad.length + ok.length} checks found something wrong` : `All ${ok.length} checks passed`} (${Math.round((Date.now() - T0) / 1000)} s)`); process.exit(bad.length ? 1 : 0); }

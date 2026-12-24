@@ -37,7 +37,9 @@ js = js.replace(offLine, 'const OFFLINE = true;');
 const packLine = "const PHOTO_PACKS = true; // the website build turns this off: the claude.ai artifact can hold only 512 files, so there its quiz photos come bundled (tools/photo-packs.mjs)";
 if (!js.includes(packLine)) throw new Error('build-site: PHOTO_PACKS line not found');
 js = js.replace(packLine, 'const PHOTO_PACKS = false; // the website serves each photo as its own file');
-const ver = crypto.createHash('sha256').update(js).digest('hex').slice(0, 10); // changes whenever the script does, so browsers never mix old and new
+const guard = fs.readFileSync(path.join(root, 'tools/app-guard.js'), 'utf8'); if (guard.split('APP_VER').length !== 3) throw new Error('build-site: app-guard.js should name APP_VER once in its comment and once in its code');
+const ver = crypto.createHash('sha256').update(guard + js).digest('hex').slice(0, 10); // changes whenever the script does, so browsers never mix old and new
+js = guard.replace("'APP_VER'", `'${ver}'`) + js; // reloads by itself if the page and the script are from different updates
 html = html.replace(m[0], () => `<script type="module" src="app.js?v=${ver}"></script>`);
 
 // 2. About panel: who hosts it now

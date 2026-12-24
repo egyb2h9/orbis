@@ -68,7 +68,10 @@ const EXTRA = ${JSON.stringify(extraSize)};
 const CACHE = 'orbis-files';
 const key = (u) => u + (u.includes('?') ? '&' : '?') + 'h=' + FILES[u];
 const urlOf = (u) => (u.pathname === '/' ? '/index.html' : u.pathname === '/app.js' ? u.pathname + u.search : u.pathname);
-const fetchFresh = async (u) => { const r = await fetch(u === '/index.html' ? '/' : u, { cache: 'no-cache' }); if (!r.ok) throw new Error(u + ' ' + r.status); return new Response(await r.blob(), { status: 200, headers: { 'Content-Type': r.headers.get('Content-Type') || 'application/octet-stream' } }); };
+const fetchFresh = async (u) => { const r = await fetch(u === '/index.html' ? '/' : u, { cache: 'no-cache' }); if (!r.ok) throw new Error(u + ' ' + r.status); const b = await r.blob();
+  // just after an update the website can still hand out the old page or game for a moment: never save a mixed pair (saving is tried again on the next visit)
+  if (u === '/index.html' || u.startsWith('/app.js')) { const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', await b.arrayBuffer()))].map((x) => x.toString(16).padStart(2, '0')).join(''); if (!h.startsWith(FILES[u])) throw new Error('the website is still updating'); }
+  return new Response(b, { status: 200, headers: { 'Content-Type': r.headers.get('Content-Type') || 'application/octet-stream' } }); };
 async function saveAll(list, report) {
   const c = await caches.open(CACHE); let done = 0, i = 0;
   const one = async () => { while (i < list.length) { const u = list[i++]; if (!(await c.match(key(u)))) await c.put(key(u), await fetchFresh(u)); done++; if (report) report(done, list.length); } };
@@ -91,7 +94,7 @@ self.addEventListener('fetch', (e) => {
   const id = urlOf(u); if (!(id in FILES)) return; // not one of the game's files: leave it to the network
   // fresh when online (the browser's own cache still answers "not changed" cheaply), the saved copy when not
   e.respondWith(fetch(req).then((r) => {
-    if (r.status === 200 && id !== '/index.html') { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(key(id), copy)).catch(() => {}); }
+    if (r.status === 200 && id !== '/index.html' && !id.startsWith('/app.js')) { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(key(id), copy)).catch(() => {}); }
     return r;
   }, () => caches.open(CACHE).then((c) => c.match(key(id))).then((r) => r || Response.error())));
 });
