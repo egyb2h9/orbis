@@ -141,7 +141,7 @@ header>*{pointer-events:auto}
 #menuBtn{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 16px;font-weight:600}
 #menuBtn i{width:18px;height:12px;border-top:2px solid;border-bottom:2px solid;position:relative}#menuBtn i::after{content:"";position:absolute;left:0;right:0;top:3px;border-top:2px solid}
 #topBar{align-items:center;flex-wrap:nowrap}#topBar #modeName{padding:0 12px;white-space:nowrap}#topBar #quizBtn{color:var(--ink);background:rgba(143,211,255,.12)}
-body:not(.noquiz):not(.daily) #modeName,body:not(.noquiz):not(.daily) #quizBtn,body.noquiz #quiz,body.daily #quiz,body.noquiz #lenBtn,body.daily #lenBtn,body.noquiz #lenPop,body.daily #lenPop,body.noquiz .score{display:none}
+body:not(.noquiz):not(.daily) #modeName,body:not(.noquiz):not(.daily) #quizBtn,body.noquiz #pickBtn,body.daily #pickBtn,body.noquiz #lenBtn,body.daily #lenBtn,body.noquiz #lenPop,body.daily #lenPop,body.noquiz .score{display:none}
 #setChip{min-height:46px;padding:0 14px;font-size:14px;color:#ffd9a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:22em}
 body.menu header,body.lenon header{z-index:8}
 #menuScrim{position:fixed;inset:0}
@@ -157,6 +157,23 @@ body.menu header,body.lenon header{z-index:8}
 .tabs button[aria-pressed=true]{background:rgba(143,211,255,.18);color:var(--ink)}
 .tabs select{min-height:38px;border:0;background:rgba(143,211,255,.08);border-radius:10px;padding:0 8px;font-size:15px;max-width:12.5em}
 .tabs select:disabled{opacity:.5}#topBar{position:relative}
+#topBar #pickBtn{display:flex;align-items:center;gap:8px;min-width:0;max-width:17em;background:rgba(143,211,255,.08);color:var(--ink);font-size:15px;font-weight:600;padding:0 12px}#pickBtn::after{content:"▾";font-size:11px;color:var(--mute);margin-inline-start:auto}#pickName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#topBar:has(#modeName:not(:empty)) #pickBtn{display:none}
+/* the quiz chooser */
+#chooser{position:fixed;inset:0;z-index:8;background:var(--bg);display:flex;flex-direction:column}#chooser.hidden,#chooser .hidden{display:none}
+#qzTop{padding:14px clamp(12px,4vw,40px) 0;border-bottom:1px solid var(--line)}#qzRow,#qzNav,#qzIn{max-width:1240px;margin:0 auto}#qzRow{display:flex;gap:12px;align-items:center}
+#qzRow h2{flex:1;margin:0;font:700 22px/1.2 Sora}#qzRow h2:focus{outline:none}#qzFind{flex:0 1 320px;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:12px;background:rgba(143,211,255,.08);padding:0 14px;font:inherit;font-size:16px;color:inherit}#qzClose{flex:none;width:44px;padding:0}
+#qzNav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-top:8px}#qzNav button{flex:none;border:0;background:none;border-radius:0;color:var(--mute);padding:0 12px;border-bottom:3px solid transparent}#qzNav button[aria-current=true]{color:var(--ink);border-color:var(--gold)}
+#qzBody{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:18px clamp(12px,4vw,40px) 60px;scrollbar-width:thin}#qzIn{position:relative}
+#qzNow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}#qzNow button{text-align:start;padding:12px 16px;border-radius:16px;min-height:76px;line-height:1.35}#qzNow b{display:block;font:600 17px/1.3 Sora}#qzNow span{color:var(--mute);font-size:15px}#qzNow button:disabled{opacity:.55;cursor:default}#qzDaily:not(.done){background:var(--gold);color:#1a1200;border:0}#qzDaily:not(.done) span{color:#4a3700}
+#qzEra{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:14px 0 0;color:#ffd9a0}#qzNone{color:var(--mute);padding:24px 0}
+#qzIn h3{margin:26px 0 12px;font:600 18px/1.3 Sora}.qzs{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.qz{display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:rgba(143,211,255,.05)}.qz:hover{border-color:rgba(143,211,255,.5)}.qz.on{border-color:var(--gold)}
+.qz>button{flex:1;display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center;width:100%;padding:10px;border:0;border-radius:0;background:none;text-align:start}#chooser .qz button:focus-visible{outline-offset:-3px}
+.qzp{width:72px;height:72px;border-radius:10px;overflow:hidden;background:#10203f;color:var(--sky);display:grid;place-items:center}.qzp.j{background:url(data/chooser.jpg) 0 0/800% auto}.qzp svg{width:38px;height:38px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.qzp svg.m{width:58px;height:58px;stroke:#10203f;stroke-width:1}.qzp em{font:600 26px/1 system-ui,sans-serif;white-space:nowrap}.qzp.f{grid-template-columns:1fr 1fr;gap:4px;padding:7px;align-content:center}.qzp.f img{width:100%;display:block;border-radius:2px}
+.qz b{display:block;font:600 16px/1.25 Sora}.qzl{display:block;margin-top:3px;color:var(--mute);font-size:14.5px;line-height:1.3}.qzk{display:flex;align-items:center;gap:8px;min-height:19px;margin-top:5px;color:var(--mute);font-size:13px;line-height:1.45}.qzk i{flex:1;max-width:90px;height:5px;border-radius:9px;overflow:hidden;background:rgba(143,211,255,.16)}.qzk u{display:block;height:100%;background:#4fd18b}
+.qz2{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}.qz2 button{min-height:44px;padding:4px 6px;border:0;border-radius:0;background:rgba(143,211,255,.05);font-size:14.5px;line-height:1.2}.qz2 button+button{border-inline-start:1px solid var(--line)}.qz2 button:hover{background:rgba(143,211,255,.16)}
+@media (max-width:640px){#qzTop{padding-top:10px}#qzRow{flex-wrap:wrap;gap:8px}#qzRow h2{font-size:19px}#qzFind{order:3;flex:1 1 100%}#qzNav{margin-top:4px}#qzBody{padding-top:12px}#qzNow{grid-template-columns:1fr 1fr;gap:8px}#qzDaily{grid-column:1/-1}#qzNow button{padding:10px 12px;min-height:66px}#qzNow b{font-size:15.5px}#qzNow span{font-size:14px}#qzIn h3{margin:20px 0 8px}.qzs{grid-template-columns:1fr;gap:8px}.qz>button{grid-template-columns:60px 1fr;padding:8px}.qzp{width:60px;height:60px}.qzp em{font-size:22px}}
+@media (max-height:520px){#qzTop{padding-top:6px}#qzNav{margin-top:0}}
 #topBar #lenBtn{background:rgba(143,211,255,.08);color:var(--ink);padding:0 10px;font-size:15px}#lenBtn i{font-style:normal;color:var(--mute);font-size:13px}#lenBtn::after{content:"▾";margin-inline-start:6px;font-size:11px;color:var(--mute)}
 #lenPop{position:absolute;top:calc(100% + 8px);inset-inline-end:0;width:250px;max-width:calc(100vw - 16px);z-index:6;padding:12px 14px 14px;border-radius:16px;background:#0b1630;border:1px solid rgba(143,211,255,.25);box-shadow:0 14px 40px rgba(0,0,0,.5)}#lenPop.hidden,#lenBtn.hidden{display:none}
 #lenPop p{margin:0 0 8px;font:600 14px/1.3 Sora}#lenPop div{display:flex;gap:6px}#topBar #lenPop button{flex:1;min-height:42px;border:1px solid rgba(143,211,255,.2);color:var(--ink);padding:0 8px}#topBar #lenPop button[aria-pressed=true]{border-color:var(--gold,#ffc24d)}
@@ -264,7 +281,7 @@ body.pj header .score{display:none}
 /* short windows (browser zoom, scaled laptop screens): the box may use the full height, and the bar sits beside it */
 @media (min-width:680px) and (min-height:440px) and (max-height:700px){
   body.side:not(.flat) header{left:calc(clamp(290px,34vw,400px) + 22px);gap:6px}
-  body.side:not(.flat) .score{gap:9px;padding:5px 10px;font-size:12px}body.side:not(.flat) .score b{font-size:15px}body.side:not(.flat) #topBar #quiz{min-width:0;max-width:10.5em}
+  body.side:not(.flat) .score{gap:9px;padding:5px 10px;font-size:12px}body.side:not(.flat) .score b{font-size:15px}body.side:not(.flat) #topBar #pickBtn{max-width:10.5em}
   body.side:not(.flat) #dock{max-height:calc(100vh - 24px)}
   body.side:not(.flat) #wq img{max-height:clamp(100px,calc(100vh - 492px),320px)}
 }
@@ -343,7 +360,7 @@ body.touring .score{display:none}
 .hnote{margin:14px 0 0;padding:10px 12px;border-radius:12px;background:rgba(255,217,160,.08);border:1px solid rgba(255,217,160,.25);font-size:15px}
 @media (max-width:600px){
   #menuBtn{padding:0 13px}#menuBtn span{display:none}
-  #topBar{flex:1 1 180px;min-width:0}.score>div:nth-child(2){display:none}#topBar #quiz{flex:1 1 auto;min-width:0;max-width:none}#topBar #lenBtn{flex:none;padding:0 7px}
+  #topBar{flex:1 1 180px;min-width:0}.score>div:nth-child(2){display:none}#topBar #pickBtn{flex:1 1 0;max-width:none;padding:0 10px}#topBar #lenBtn{flex:none;padding:0 7px}
   .score{gap:9px;padding:5px 10px;font-size:12px}.score b{font-size:15px}
   #setChip{order:5;min-height:34px;padding:0 12px;font-size:13px}
   #prompt{font-size:16px;flex-wrap:wrap;gap:2px 10px}#prompt span{white-space:normal}
@@ -369,7 +386,8 @@ body.touring .score{display:none}
 <header>
   <button type="button" class="glass" id="menuBtn" aria-expanded="false" aria-controls="menu"><i aria-hidden="true"></i><span>Menu</span></button>
   <div class="tabs glass" id="topBar">
-    <select id="quiz" aria-label="What the quiz asks about">
+    <button type="button" id="pickBtn" aria-haspopup="dialog" aria-expanded="false" title="Choose a quiz"><span id="pickName"></span></button>
+    <select id="quiz" hidden aria-hidden="true">
       <optgroup label="Countries"><option value="globe">Globe</option><option value="flags">Flags</option><option value="mixed">Globe and flags</option><option value="script">Writing systems</option><option value="endo">What it calls itself</option><option value="bigc">Biggest cities</option><option value="curq">Currencies</option><option value="curc">Currency of each country</option><option value="prod">Top producers</option><option value="shape">Shapes alone</option><option value="nbrs">Neighbours</option><option value="capq">Capitals</option></optgroup>
       <optgroup label="Famous places"><option value="art">Famous art</option><option value="arch">Famous architecture</option><option value="nature">Famous nature</option><option value="fest">UNESCO festivals</option></optgroup>
       <optgroup label="What is this?"><option value="whatb">Buildings</option><option value="whatn">Nature</option><option value="whati">Instruments</option><option value="whatt">Textiles</option><option value="whatbo">Boats</option><option value="whatsp">Sports</option><option value="whatall">All</option></optgroup>
@@ -497,6 +515,7 @@ body.touring .score{display:none}
     <li><b>Volcanoes, tectonic plates and earthquakes:</b> volcanoes from the Smithsonian Institution's Global Volcanism Program, <i>Volcanoes of the World</i> (December 2026): the 1,209 volcanoes active in the last 12,000 years, with their heights, types and latest eruptions; the quiz's descriptions are the opening of each volcano's Smithsonian summary. Mount Kilimanjaro is not on that list, so it is not in the quiz. Plates and their edges from Peter Bird (2003), "An updated digital model of plate boundaries", <i>Geochemistry, Geophysics, Geosystems</i> 4(3), converted by Hugo Ahlenius (Open Data Commons Attribution License). Bird divides the Earth into 52 plates; the quiz asks for 17 of them, and some, such as the Somali and Sunda plates, are joined to their neighbours on simpler maps. Earthquakes of magnitude 7 or more since 1900 from the US Geological Survey (public domain).</li>
     <li><b>Climate zones:</b> the Köppen-Geiger climate map of Beck and others (2023), "High-resolution (1 km) Köppen-Geiger maps for 1901–2099 based on constrained CMIP6 projections", <i>Scientific Data</i> 10, 724, for the years 1991–2020 (CC BY 4.0). The map on the globe is the 0.1° version; each capital's climate is read from the 1 km version. The quiz asks only about the 205 capitals whose surroundings, for about 5 km around, share one climate, and leaves out the 38 that lie near a boundary (such as Beijing, Nairobi and Lisbon), where sources often disagree. Other sources, using other years or methods, may class a few places differently. The quiz asks for the five main groups: tropical, dry, temperate, continental and polar; the answer also gives the detailed type.</li>
     <li><b>World data and Which is higher?:</b> figures from the World Bank's World Development Indicators (CC BY 4.0), downloaded on <span id="wdWhen">12 December 2026</span>. Most are for 2024 or 2025, and the year is always shown beside a figure; anything older than 2015 is left out rather than shown as current. Countries are coloured in seven groups with roughly the same number of places in each, so the colours show rank more than size. Places the World Bank has no figure for, such as Taiwan, Vatican City and Western Sahara, are grey. In Which is higher?, the two places always differ clearly (for example by at least 3 years of life expectancy, or 15% for most figures), so small differences in how countries count don't decide the answer.</li>
+    <li><b>Choosing a quiz:</b> press the quiz's name at the top. Each card shows how many questions the quiz has or, once you have played it, how many you know, for the region and level you have set. The photos on the cards are cropped from the quizzes' own: <a href="https://commons.wikimedia.org/wiki/File:Granada_-_View_from_Mirador_de_San_Nicol%C3%A1s_-_02.jpg">Alhambra</a> (Diego Delso; <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>), <a href="https://commons.wikimedia.org/wiki/File:CairoEgMuseumTaaMaskMostlyPhotographed.jpg">Mask of Tutankhamun</a> (Roland Unger; <a href="https://commons.wikimedia.org/wiki/File:CairoEgMuseumTaaMaskMostlyPhotographed.jpg">Public domain</a>), <a href="https://commons.wikimedia.org/wiki/File:Carnaval_de_barranquilla.png">Barranquilla Carnival</a> (Alex22Ortega; <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>), <a href="https://commons.wikimedia.org/wiki/File:African_Balafon_in_Museu_Oscar_Niemeyer.jpg">Balafon</a> (Wilfredo Rodríguez (Wilfredor); <a href="http://creativecommons.org/publicdomain/zero/1.0/deed.en">CC0</a>), <a href="https://commons.wikimedia.org/wiki/File:Batik_Trusmi_Cirebon_(23).jpg">Batik</a> (Fpangestuphotographer; <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>), <a href="https://commons.wikimedia.org/wiki/File:Punnamada_Boat_Race_DSW.JPG">Chundan vallam</a> (Augustus Binu/ www.dreamsparrow.net/ facebook; <a href="https://creativecommons.org/licenses/by-sa/3.0">CC BY-SA 3.0</a>), <a href="https://commons.wikimedia.org/wiki/File:Afghan_Game_Buzkashi.jpg">Buzkashi</a> (US gov; <a href="https://commons.wikimedia.org/wiki/File:Afghan_Game_Buzkashi.jpg">Public domain</a>), <a href="https://commons.wikimedia.org/wiki/File:Dante_Domenico_di_Michelino.jpg">Divine Comedy</a> (Domenico di Michelino / After Alesso Baldovinetti; <a href="https://commons.wikimedia.org/wiki/File:Dante_Domenico_di_Michelino.jpg">Public domain</a>), <a href="https://commons.wikimedia.org/wiki/File:Wayang_sejarah.jpg">Wayang</a> (Nurmalinda Maharfar; <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>), <a href="https://commons.wikimedia.org/wiki/File:SaltoAngel1.jpg">Angel Falls</a> (Rich Childs; <a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a>), <a href="https://commons.wikimedia.org/wiki/File:Giant_Tortoise.JPG">Aldabra giant tortoise</a> (Yotcmdr; <a href="https://commons.wikimedia.org/wiki/File:Giant_Tortoise.JPG">Public domain</a>), <a href="https://commons.wikimedia.org/wiki/File:2007-04-20Saintpaulia_ionantha04.jpg">African violet</a> (Wildfeuer; <a href="https://creativecommons.org/licenses/by-sa/3.0">CC BY-SA 3.0</a>), <a href="https://commons.wikimedia.org/wiki/File:Aconcagua2016.jpg">Aconcagua</a> (Bjørn Christian Tørrissen; <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>), <a href="https://commons.wikimedia.org/wiki/File:Gullfoss_from_the_Air_(cropped).jpg">Gullfoss</a> (Nickspix; <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>), <a href="https://commons.wikimedia.org/wiki/File:Arenal_volcano_(70785p)_(cropped).jpg">Arenal Volcano</a> (Rhododendrites; <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>), <a href="https://commons.wikimedia.org/wiki/File:Almonds_-_in_shell,_shell_cracked_open,_shelled,_blanched.jpg">Almonds</a> (Ivar Leidus; <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>), <a href="https://commons.wikimedia.org/wiki/File:Queijo_canastra,_Minas_Gerais.jpg">Canastra cheese</a> ([https://www.flickr.com/people/8100764@N03 Marcelo Costa]; <a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a>). The satellite pictures are cut from the globe's.</li>
     <li><b>How long a round is:</b> 10 questions to begin with. Press the number beside the quiz's name to choose 20, all of them, or any number you like. Orbis remembers your choice. Short rounds don't repeat a question until you have been through the whole quiz, unless you close or refresh the page.</li>
     <li><b>Then and now, and Who ruled here?:</b> two quizzes on the maps from 1900 to 1990. Each old state records how much of its land lies in each of today's countries, worked out by laying its CShapes borders over today's map. Then and now asks for the countries of today that hold at least 5% of a state's land, or at least half of their own land inside it; smaller parts are named in the answer but don't count. Who ruled here? shows a country of today and asks what its land was part of, when one state held at least 60% of it; where the old name gives the answer away (such as Jamaica, a British colony), it asks which country it was under instead. Both are left out on the maps before 1900, whose borders are too approximate for this. A few places are left out on purpose: Mongolia in 1914 and 1920 (it had declared independence in 1911, though these maps show it in China), and Western Sahara, Palestine and the land Israel held after 1967, where who it belongs to is disputed.</li>
     <li><b>Border journeys:</b> get from one country to another by crossing land borders, one neighbour at a time, using the same border lists as the Neighbours quiz. The puzzle says how many countries the shortest route crosses in between, worked out by searching every route. Moving around inside a country is free, even by sea, so borders that only an outlying part of a country has also count: France borders Brazil through French Guiana, Spain borders Morocco at Ceuta and Melilla, and Russia borders Poland and Lithuania through Kaliningrad. The answer explains these whenever a route uses one. Each country more than the shortest costs 2 points.</li>
@@ -576,6 +595,14 @@ body.touring .score{display:none}
   <p class="src">Family games are not saved to anyone's progress. Names are kept only on this device.</p>
   <div class="row"><button class="primary" id="famGo" type="button">Start</button><button id="famCancel" type="button">Cancel</button></div>
 </div></div>
+<div id="chooser" class="hidden" role="dialog" aria-modal="true" aria-labelledby="qzTitle">
+  <div id="qzTop"><div id="qzRow"><h2 id="qzTitle" tabindex="-1">Choose a quiz</h2><input id="qzFind" type="search" placeholder="Search quizzes" aria-label="Search quizzes" autocomplete="off"><button type="button" id="qzClose" aria-label="Close">✕</button></div><div id="qzNav"></div></div>
+  <div id="qzBody"><div id="qzIn">
+    <div id="qzNow"><button type="button" id="qzDaily"><b>Daily</b><span id="qzDailyT"></span></button><button type="button" id="qzDue"><b>Review what's due</b><span id="qzDueT"></span></button><button type="button" id="qzAgain"><b>Play again</b><span id="qzAgainT"></span></button></div>
+    <div id="qzEra" class="hidden"><span>Only some quizzes work on an old map.</span><button type="button" id="qzToday">Back to today's map</button></div>
+    <div id="qzList"></div><p id="qzNone" class="hidden">No quiz matches that. Try a broader word.</p>
+  </div></div>
+</div>
 <div id="summary"><div class="glass"><button id="sumClose" class="mclose" type="button" aria-label="Close">✕</button><div id="sumBody"></div><div class="row"><button class="primary" id="again">Play again</button><button id="missedBtn">Practise the ones I missed</button><button id="chBtn" class="hidden" type="button">Challenge someone with these questions</button><button id="famChange" class="hidden" type="button">Change players</button></div></div></div>
 
 <canvas id="pjCv" class="hidden" aria-label="Flat map of the world"></canvas>
@@ -628,7 +655,7 @@ const TR = (() => {
     let re = '', last = 0; const order = [];
     k.replace(/\{(\d)\}/g, (m, d, i) => {
       const before = k.slice(0, i), after = k.slice(i + m.length);
-      const num = /(#|−|\+|up to |all |same |Studying |Stop |ever: |\} of )$/.test(before) || /^( of \{| names| points?\b| perfect| to practise| \(approx| BCE)/.test(after);
+      const num = /(#|−|\+|up to |all |same |Studying |Stop |ever: |\} of )$/.test(before) || /^( of \{| names| questions$| known$| due now$| points?\b| perfect| to practise| \(approx| BCE)/.test(after);
       re += escRe(k.slice(last, i)) + (num ? '(\\d+)' : '((?:(?![.!?] ).)+?)'); last = i + m.length; order.push(+d); return m;
     });
     pats.push({ re: new RegExp('^' + re + escRe(k.slice(last)) + '$'), order, v, len: k.length - order.length * 3 });
@@ -2450,32 +2477,32 @@ function dailyEnd() {
   $('#again').textContent = 'Play it again (just for fun)'; $('#missedBtn').classList.add('hidden'); $('#famChange').classList.add('hidden');
   $('#summary').classList.add('open');
 }
-function poolFor() {
+function poolFor(m = game.mode) {
   const reg = $('#region').value, terr = $('#terr').checked;
-  if (game.mode === 'review') return dueList();
-  if (game.mode === 'daily') return dailyDeck(DAILY.key);
-  if (HIST.has(game.mode)) return ERA ? histDeck(game.mode, reg, terr) : [];
-  if (game.mode in WHAT) return (WON || []).filter((w) => w.wi && WHAT[game.mode].includes(w.cat) && (reg === 'all' || wCountries(w).some((c) => c.region === reg))).map((w) => 'whatis~' + w.id);
-  if (game.mode === 'findw' && ERA) return eraItems().filter((w) => reg === 'all' || wCountries(w).some((c) => c.region === reg));
-  if (WTYPES.has(game.mode) && ERA) return eraItems().filter((w) => w.cat === game.mode && (reg === 'all' || wCountries(w).some((c) => c.region === reg)));
-  if (game.mode === 'findg') return (WON || []).filter((w) => w.cat === 'gi' && (reg === 'all' || wCountries(w).some((c) => c.region === reg))); // protected products
-  if (game.mode === 'findw') return (WON || []).filter((w) => PLACES(w) && (reg === 'all' || wCountries(w).some((c) => c.region === reg)));
-  if (game.mode === 'findcap') return DATA.filter((c) => (c.country || terr) && (reg === 'all' || c.region === reg) && c.shape && capOf(c) && (!easy() || EASY.has(c.id)));
-  if (game.mode === 'journey') return jrDeck(reg, terr);
-  if (game.mode === 'tz') return tzPool();
-  if (game.mode === 'higher') return hiDeck(reg, terr);
-  if (game.mode === 'climq') return clDeck(reg, terr);
-  if (game.mode === 'langq') return lgDeck(reg, terr);
-  if (game.mode in PHM) return (PHY || []).filter((x) => [].concat(PHM[game.mode]).includes(x.kind) && (reg === 'all' || (x.regions || [x.region]).includes(reg)) && (!easy() || x.easy));
-  if (game.mode === 'capq') return DATA.filter((c) => (c.country || terr) && (reg === 'all' || c.region === reg) && c.shape && c.capitals.length && (!easy() || EASY.has(c.id)));
-  if (game.mode === 'nbrs') return DATA.filter((c) => (c.country || terr) && (reg === 'all' || c.region === reg) && c.shape && nbrsOf(c).length && (!easy() || EASY.has(c.id)));
-  if (game.mode === 'script') return DATA.filter((c) => scrOf(c) && (c.country || terr) && (reg === 'all' || c.region === reg));
-  if (game.mode === 'endo') return DATA.filter((c) => endoOf(c) && (reg === 'all' || c.region === reg));
-  if (game.mode === 'bigc') return DATA.filter((c) => bigOf(c) && (reg === 'all' || c.region === reg));
-  if (game.mode === 'curq') return DATA.filter((c) => curQ(c) && (reg === 'all' || c.region === reg));
-  if (game.mode === 'curc') return DATA.filter((c) => c.country && curOf(c) && (reg === 'all' || c.region === reg) && (!easy() || EASY.has(c.id)));
-  if (game.mode === 'shape') return DATA.filter((c) => SHAPEQ.has(c.id) && (reg === 'all' || c.region === reg) && (!easy() || EASY.has(c.id)));
-  if (WTYPES.has(game.mode)) return (WON || []).filter((w) => inCat(w, game.mode) && (reg === 'all' || wCountries(w).some((c) => c.region === reg)));
+  if (m === 'review') return dueList();
+  if (m === 'daily') return dailyDeck(DAILY.key);
+  if (HIST.has(m)) return ERA ? histDeck(m, reg, terr) : [];
+  if (m in WHAT) return (WON || []).filter((w) => w.wi && WHAT[m].includes(w.cat) && (reg === 'all' || wCountries(w).some((c) => c.region === reg))).map((w) => 'whatis~' + w.id);
+  if (m === 'findw' && ERA) return eraItems().filter((w) => reg === 'all' || wCountries(w).some((c) => c.region === reg));
+  if (WTYPES.has(m) && ERA) return eraItems().filter((w) => w.cat === m && (reg === 'all' || wCountries(w).some((c) => c.region === reg)));
+  if (m === 'findg') return (WON || []).filter((w) => w.cat === 'gi' && (reg === 'all' || wCountries(w).some((c) => c.region === reg))); // protected products
+  if (m === 'findw') return (WON || []).filter((w) => PLACES(w) && (reg === 'all' || wCountries(w).some((c) => c.region === reg)));
+  if (m === 'findcap') return DATA.filter((c) => (c.country || terr) && (reg === 'all' || c.region === reg) && c.shape && capOf(c) && (!easy() || EASY.has(c.id)));
+  if (m === 'journey') return jrDeck(reg, terr);
+  if (m === 'tz') return tzPool();
+  if (m === 'higher') return hiDeck(reg, terr);
+  if (m === 'climq') return clDeck(reg, terr);
+  if (m === 'langq') return lgDeck(reg, terr);
+  if (m in PHM) return (PHY || []).filter((x) => [].concat(PHM[m]).includes(x.kind) && (reg === 'all' || (x.regions || [x.region]).includes(reg)) && (!easy() || x.easy));
+  if (m === 'capq') return DATA.filter((c) => (c.country || terr) && (reg === 'all' || c.region === reg) && c.shape && c.capitals.length && (!easy() || EASY.has(c.id)));
+  if (m === 'nbrs') return DATA.filter((c) => (c.country || terr) && (reg === 'all' || c.region === reg) && c.shape && nbrsOf(c).length && (!easy() || EASY.has(c.id)));
+  if (m === 'script') return DATA.filter((c) => scrOf(c) && (c.country || terr) && (reg === 'all' || c.region === reg));
+  if (m === 'endo') return DATA.filter((c) => endoOf(c) && (reg === 'all' || c.region === reg));
+  if (m === 'bigc') return DATA.filter((c) => bigOf(c) && (reg === 'all' || c.region === reg));
+  if (m === 'curq') return DATA.filter((c) => curQ(c) && (reg === 'all' || c.region === reg));
+  if (m === 'curc') return DATA.filter((c) => c.country && curOf(c) && (reg === 'all' || c.region === reg) && (!easy() || EASY.has(c.id)));
+  if (m === 'shape') return DATA.filter((c) => SHAPEQ.has(c.id) && (reg === 'all' || c.region === reg) && (!easy() || EASY.has(c.id)));
+  if (WTYPES.has(m)) return (WON || []).filter((w) => inCat(w, m) && (reg === 'all' || wCountries(w).some((c) => c.region === reg)));
   if (ERA) return DATA.filter((u) => u.quiz && (reg === 'all' || u.region === reg));
   return DATA.filter((c) => (c.country || terr) && (reg === 'all' || c.region === reg) && c.shape && (!easy() || EASY.has(c.id)));
 }
@@ -3309,7 +3336,7 @@ function setFb(msg, cls = '') { msg = String(msg).replace(/(?<!\.)\.\.(?!\.)/g, 
 // the bar names the current view when it is not a quiz, and shows any setting that changes which questions come up
 function barState() {
   const m = game.mode, quiz = QUIZ.has(m) && m !== 'daily'; document.body.classList.toggle('noquiz', !quiz && m !== 'daily'); document.body.classList.toggle('daily', m === 'daily');
-  const b = quiz ? null : $(`[data-mode="${m}"]`); $('#modeName').textContent = b ? b.textContent : '';
+  const b = quiz ? null : $(`[data-mode="${m}"]`); $('#modeName').textContent = b ? b.textContent : ''; pickLabel();
   const picked = (id) => $(id).selectedOptions[0]?.textContent, chips = [];
   if (ERA) chips.push(picked('#era')); if ($('#region').value !== 'all') chips.push(picked('#region')); if (!ERA && $('#terr').checked) chips.push($('#terr').parentElement.textContent.trim()); if ($('#easy').checked && !FAM.on) chips.push($('#easy').parentElement.textContent.trim());
   $('#setChip').textContent = chips.join(' · '); $('#setChip').classList.toggle('hidden', !chips.length);
@@ -4015,6 +4042,144 @@ for (const id of ['#famBtn', '#infoBtn', '#aboutBtn']) $(id).addEventListener('c
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#menu').classList.contains('hidden')) { menuOpen(false); $('#menuBtn').focus(); e.stopImmediatePropagation(); } }, true);
 for (const id of ['#era', '#region', '#terr', '#easy']) $(id).addEventListener('change', () => barState());
 $('#quiz').onchange = () => { setMode($('#quiz').value); };
+// ---------- the quiz chooser: a card for every quiz ----------
+// The hidden #quiz menu stays the record of which quiz is chosen and which ones the map allows; the cards set it.
+// Each card: quiz, name, one line, picture, extra words for the search, and, if the subject has a second quiz, [first one's button, second quiz, its button].
+// Pictures: a number is a place in data/chooser.jpg (tools/chooser-pics.ps1), "map:" draws countries, the rest are in QZI.
+const QZ = [
+  ['Countries', [
+    ['globe', 'Globe', 'Name the highlighted country', 17, 'map'],
+    ['findc', 'Find countries', 'Click it on the globe', 18, 'map where'],
+    ['flags', 'Flags', 'Whose flag is this?', 'flags', ''],
+    ['mixed', 'Globe and flags', 'A mix of both', 19, 'map'],
+    ['capq', 'Capitals', 'Name them or find them', 'star', 'city cities', ['Name it', 'findcap', 'Find it']],
+    ['bigc', 'Biggest cities', 'When the capital is not the biggest', 'city', 'capital population'],
+    ['nbrs', 'Neighbours', 'Name every country next door', 'map:nbrs', 'borders'],
+    ['shape', 'Shapes alone', 'Know it by its outline', 'map:shape', 'silhouette'],
+    ['endo', 'What it calls itself', "Countries' own names", 'talk', 'endonym language'],
+    ['script', 'Writing systems', 'Recognise the script', 'script', 'alphabet letters language'],
+    ['langq', 'Languages', 'Where is it spoken?', 'Aa', 'speak'],
+    ['curq', 'Currencies', 'Money around the world', 'coin', '', ['Whose money?', 'curc', 'Name the money']]]],
+  ['Places and culture', [
+    ['arch', 'Architecture', 'Famous buildings and monuments', 0, '', ['Which country?', 'whatb', 'What is it?']],
+    ['art', 'Art', 'Famous works of art', 1, 'paintings sculpture'],
+    ['fest', 'UNESCO festivals', 'Carnivals, processions and feasts', 2, 'celebrations'],
+    ['instrument', 'Musical instruments', 'Strings, drums and pipes', 3, 'music', ['Which country?', 'whati', 'What is it?']],
+    ['textile', 'Textiles', 'Cloth, rugs and lace', 4, 'clothes weaving', ['Which country?', 'whatt', 'What is it?']],
+    ['boat', 'Boats', 'Traditional boats', 5, 'ships sailing', ['Which country?', 'whatbo', 'What is it?']],
+    ['sport', 'Traditional sports', 'Sports and games', 6, '', ['Which country?', 'whatsp', 'What is it?']],
+    ['lit', 'Literature', 'Great books', 7, 'novels poems reading'],
+    ['story', 'Oral storytelling', 'Tales passed on by voice', 8, 'stories'],
+    ['findw', 'Find famous places', 'Click it on the globe', 20, 'map where'],
+    ['whatall', 'What is this?', 'Buildings, nature, instruments and more', 'ask', 'mix all']]],
+  ['Wildlife and nature', [
+    ['nature', 'Natural wonders', 'Famous landscapes', 9, '', ['Which country?', 'whatn', 'What is it?']],
+    ['animal', 'Animals', 'Found in only one country', 10, 'wildlife birds'],
+    ['plant', 'Plants', 'Found in only one country', 11, 'flowers trees']]],
+  ['Land and sea', [
+    ['rivers', 'Rivers', 'Name the river', 21, 'water'], ['lakes', 'Lakes', 'Name the lake', 22, 'water'],
+    ['seas', 'Seas and gulfs', 'Name the sea', 23, 'water ocean'], ['straits', 'Straits', 'Name the strait', 24, 'water'],
+    ['islands', 'Islands', 'Name the island', 25, ''], ['ranges', 'Mountain ranges', 'Name the range', 26, ''],
+    ['peak', 'Highest points', 'Which country is it in?', 12, 'mountains summit'], ['deserts', 'Deserts', 'Name the desert', 27, 'sand'],
+    ['falls', 'Waterfalls, canyons and caves', 'Which country is it in?', 13, 'water'],
+    ['volcanoes', 'Volcanoes', 'Name the volcano', 14, 'eruption'], ['plates', 'Tectonic plates', 'Name the plate', 28, 'earthquakes'],
+    ['phys', 'Land mix', 'Rivers, mountains and deserts', 29, ''], ['water', 'Water mix', 'Seas, straits, lakes and islands', 30, '']]],
+  ['How the world works', [
+    ['prod', 'Top producers', 'Who produces the most?', 15, 'food crops farming mining'],
+    ['findg', 'Protected products', 'Where does it come from?', 16, 'food origin'],
+    ['higher', 'Which is higher?', 'Compare two countries', 'bars', 'world data population'],
+    ['climq', 'Climate zones', 'Tropical, dry, cold or in between', 31, 'weather'],
+    ['tz', 'Time zones', 'What time is it there?', 'clock', 'day night']]],
+  ['History and puzzles', [
+    ['thennow', 'Then and now', "Old states, today's countries", 'map:thennow', 'old maps 1914'],
+    ['whoruled', 'Who ruled here?', 'Empires and colonies', 'crown', 'old maps 1914 history'],
+    ['journey', 'Border journeys', 'Cross the world one border at a time', 'path', 'puzzle route'],
+    ['labelm', 'Label the map', 'Put the names in place', 'tag', 'puzzle drag']]]];
+const QZI = { star: '<path d="m12 3 2.700 5.800 6.300.8-4.600 4.400 1.200 6.300L12 17.200l-5.600 3.100 1.200-6.300L3 9.600l6.300-.8z"/>', city: '<path d="M3 21h18M5 21V9l5-3v15M10 21V3h9v18M13 7h3M13 11h3M13 15h3"/>', talk: '<path d="M4 5h16v11H11l-5 4v-4H4zM8 9h8M8 12h5"/>', coin: '<circle cx="9" cy="9" r="6"/><path d="M14.500 6.500a6 6 0 1 1-6.500 9M9 6v6M7.500 7.500h3"/>', ask: '<circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.8.4-1 .9-1 1.700M12 16.800v.1"/>', bars: '<path d="M4 20h16M7 20v-7h4v7M13 20V5h4v15"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/>', crown: '<path d="M4 18h16M4 15 3 7l5 4 4-6 4 6 5-4-1 8z"/>', path: '<circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M7 18h7a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h7" stroke-dasharray="2 3"/>', tag: '<path d="M3 12V4h8l10 10-7 7zM7.500 8.500v.1"/>' };
+const QZM = { shape: [[5.5, 35.5, 19.5, 48], { ITA: '#ffcc4d' }], nbrs: [[4, 43.8, 12.5, 50], { FRA: '#28436e', ITA: '#28436e', LIE: '#28436e', DEU: '#2f5080', AUT: '#345a90', CHE: '#ffcc4d' }], thennow: [[9, 42, 23.5, 51.5], { AUT: '#ffcc4d', HUN: '#e0a94a', CZE: '#c9893f', SVK: '#d69a45', SVN: '#b87a38', HRV: '#c9893f' }] };
+function qzPic(p) {
+  if (typeof p === 'number') return `<span class="qzp j" style="background-position:${(p % 8) / 7 * 100}% ${Math.floor(p / 8) / 3 * 100}%"></span>`;
+  if (p === 'flags') return `<span class="qzp f">${['KEN', 'JPN', 'BRA', 'FRA'].map((k) => (flagURL[k] ? `<img alt="" src="${flagURL[k]}">` : '')).join('')}</span>`;
+  if (p === 'script' || p === 'Aa') return `<span class="qzp" aria-hidden="true" lang="en"><em>${p === 'Aa' ? 'Aa' : 'अ あ'}</em></span>`;
+  if (!p.startsWith('map:')) return `<span class="qzp"><svg viewBox="0 0 24 24" aria-hidden="true">${QZI[p]}</svg></span>`;
+  const [[x0, y0, x1, y1], fill] = QZM[p.slice(4)], k = Math.cos((y0 + y1) * Math.PI / 360), w = (x1 - x0) * k, h = y1 - y0, m = Math.max(w, h);
+  const d = (g) => { let o = ''; for (let i = 0; i < g.length; i += 2) o += (i ? 'L' : 'M') + (((g[i] - x0) * k + (m - w) / 2) / m * 100).toFixed(1) + ' ' + ((y1 - g[i + 1] + (m - h) / 2) / m * 100).toFixed(1); return o + 'Z'; };
+  return `<span class="qzp"><svg class="m" viewBox="0 0 100 100" aria-hidden="true">${Object.entries(fill).map(([id, f]) => `<path fill="${f}" d="${(NOW.ringsByOwner[id] || []).map(d).join('')}"/>`).join('')}</svg></span>`;
+}
+const QZBY = {}; // quiz -> its card's name, and the button's words where a card has two
+for (const [, L] of QZ) for (const [id, name, , , , two] of L) { QZBY[id] = [name, two && two[0]]; if (two) QZBY[two[1]] = [name, two[2]]; }
+QZBY.review = ["Review what's due"];
+const qzName = (id) => { const [a, b] = QZBY[id] || ['']; return `<span>${esc(id === 'findc' ? optOf('#quiz', 'findc').textContent : a)}</span>${b ? `: <span>${esc(b)}</span>` : ''}`; };
+function pickLabel() { if (QUIZ.has(game.mode) && game.mode !== 'daily') $('#pickName').innerHTML = qzName(game.mode); }
+let qzBuilt = false;
+function qzBuild() {
+  qzBuilt = true;
+  $('#qzNav').innerHTML = QZ.map(([g], i) => `<button type="button" data-g="${i}">${esc(g)}</button>`).join('');
+  $('#qzList').innerHTML = QZ.map(([g, L], i) => `<section data-g="${i}"><h3>${esc(g)}</h3><div class="qzs">${L.map(([id, n, l, p, , two]) => `<div class="qz" data-q="${id}"><button type="button" data-go="${id}">${qzPic(p)}<span><b>${esc(n)}</b><span class="qzl">${esc(l)}</span><span class="qzk"></span></span></button>${two ? `<div class="qz2"><button type="button" data-go="${id}">${esc(two[0])}</button><button type="button" data-go="${two[1]}">${esc(two[2])}</button></div>` : ''}</div>`).join('')}</div></section>`).join('');
+}
+const QZNEW = new Set(['journey', 'higher', 'labelm']); // these make up new questions every round, so there is no list to count
+function qzFill() {
+  if (!ERA || eraAuto !== 'now') return qzCount();
+  // the map was changed by a history quiz and goes back afterwards, so count today's world
+  const keep = [ERA, DATA, byId, feats, disp, ringsByOwner];
+  try { ERA = null; ({ DATA, byId, feats, disp, ringsByOwner } = NOW); qzCount(); } finally { [ERA, DATA, byId, feats, disp, ringsByOwner] = keep; }
+}
+function qzCount() { // the counts and what the player knows, for the region and level that are set
+  for (const [, L] of QZ) for (const [id] of L) {
+    const k = $(`#qzList [data-q="${id}"] .qzk`); if (optOf('#quiz', id).disabled) { k.textContent = ''; continue; }
+    if (QZNEW.has(id)) { k.textContent = 'New questions every time'; continue; }
+    if (HIST.has(id) && (!ERA || ERA.approx)) { k.textContent = ''; continue; }
+    const pool = poolFor(id).map((c) => { const x = typeof c === 'string' ? c : c.id; return x.slice(x.indexOf('~') + 1); }), n = pool.length;
+    const q = WTYPES.has(id) ? 'wonder' : id in WHAT ? 'whatis' : id in PHM ? 'phys' : id, rec = pool.map((x) => PROG[`${eraKey()}|${q}|${x}`]).filter(Boolean), known = rec.filter((x) => level(x[0]) === 'known').length;
+    k.innerHTML = !n ? '' : rec.length ? `<i><u style="width:${known / n * 100}%"></u></i><span>${known} of ${n} known</span>` : `<span>${n} questions</span>`;
+  }
+  const due = FAM.on ? 0 : dueList().length; $('#qzDue').disabled = !due; $('#qzDueT').textContent = due ? `${due} due now` : 'Nothing due for review';
+}
+function qzShow() { // which cards fit the search and the map
+  const t = plainText($('#qzFind').value).split(/\s+/).filter(Boolean); let any = false;
+  for (const [i, [g, L]] of QZ.entries()) {
+    const sec = $(`#qzList [data-g="${i}"]`), gt = g + ' ' + sec.firstChild.textContent; let left = 0;
+    for (const [id, n, l, , w, two] of L) {
+      const c = sec.querySelector(`[data-q="${id}"]`), ok = !optOf('#quiz', id).disabled, ok2 = two && !optOf('#quiz', two[1]).disabled;
+      if (two) c.lastChild.classList.toggle('hidden', !(ok && ok2));
+      const text = plainText([gt, n, l, w, two ? two.join(' ') : '', c.textContent].join(' ')), on = ok && t.every((x) => (/^[a-z]/.test(x) ? (' ' + text).search(new RegExp('[^\\p{L}]' + x.replace(/[^\p{L}\p{N}]/gu, '.'), 'u')) >= 0 : text.includes(x))); // finds the English words and the translated ones
+      c.classList.toggle('hidden', !on); c.classList.toggle('on', id === $('#quiz').value || !!two && two[1] === $('#quiz').value); if (on) left++;
+    }
+    sec.classList.toggle('hidden', !left); $(`#qzNav [data-g="${i}"]`).classList.toggle('hidden', !left); any ||= !!left;
+  }
+  $('#qzNone').classList.toggle('hidden', any); $('#qzNow').classList.toggle('hidden', !!t.length); qzMark();
+}
+const plainText = (x) => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+function qzMark() {
+  const B = $('#qzBody'), top = B.getBoundingClientRect().top + 60, secs = [...$('#qzList').children].filter((x) => !x.classList.contains('hidden')); let cur = secs.filter((x) => x.getBoundingClientRect().top < top).pop();
+  if (B.scrollTop > 0 && B.scrollTop + B.clientHeight >= B.scrollHeight - 4) cur = secs[secs.length - 1];
+  for (const b of $('#qzNav').children) { const on = !!cur && b.dataset.g === cur.dataset.g; if (on && b.getAttribute('aria-current') !== 'true') { const n = $('#qzNav').getBoundingClientRect(), x = b.getBoundingClientRect(); if (x.left < n.left || x.right > n.right) $('#qzNav').scrollBy({ left: x.left - n.left - 40 }); } b.setAttribute('aria-current', String(on)); }
+}
+const qzIsOpen = () => !$('#chooser').classList.contains('hidden');
+function qzOpen(on, focus = true) {
+  $('#chooser').classList.toggle('hidden', !on); $('header').inert = $('#dock').inert = $('#facts').inert = on; $('#pickBtn').setAttribute('aria-expanded', String(on));
+  if (!on) { if (focus) $('#pickBtn').focus(); return; }
+  if (!qzBuilt) qzBuild();
+  menuOpen(false); lenOpen(false); $('#qzFind').value = ''; $('#qzBody').scrollTop = 0;
+  const lock = optOf('#quiz', 'flags').disabled, r = dailyAll()[dayKey()], cur = $('#quiz').value;
+  $('#qzList [data-q="findc"] b').textContent = optOf('#quiz', 'findc').textContent;
+  $('#qzEra').classList.toggle('hidden', !lock); $('#qzDaily').disabled = lock; $('#qzDaily').classList.toggle('done', !!r || lock);
+  $('#qzDailyT').innerHTML = r ? `<span>Done for today</span>: ${r.score}/${r.max}` : 'The same 10 questions for everyone today';
+  $('#qzAgain').classList.toggle('hidden', cur === 'review'); $('#qzAgainT').innerHTML = qzName(cur); $('#qzAgain').dataset.go = cur; $('#qzDue').classList.toggle('hidden', FAM.on);
+  qzShow(); $('#qzTitle').focus({ preventScroll: true });
+  // the counts need every quiz's list; what is still missing is fetched now
+  Promise.allSettled([loadWonders(), ...(lock ? [] : [loadScripts(), loadCurr(), loadBigc(), loadEndo(), loadPhys(), loadTz(), loadLang(), loadCaps(), loadClim()])]).then(() => { if (qzIsOpen()) qzFill(); });
+}
+$('#pickBtn').onclick = () => qzOpen(true);
+$('#qzClose').onclick = () => qzOpen(false);
+$('#qzFind').oninput = () => { $('#qzBody').scrollTop = 0; qzShow(); };
+$('#qzBody').addEventListener('scroll', qzMark, { passive: true });
+$('#qzNav').onclick = (e) => { const b = e.target.closest('[data-g]'); if (b) $(`#qzList [data-g="${b.dataset.g}"]`).scrollIntoView(); };
+$('#qzIn').onclick = (e) => { const b = e.target.closest('[data-go]'); if (!b) return; qzOpen(false); $('#quiz').value = b.dataset.go; setMode(b.dataset.go); };
+$('#qzDaily').onclick = () => { qzOpen(false, false); setMode('daily'); };
+$('#qzDue').onclick = () => { qzOpen(false); $('#quiz').value = 'review'; setMode('review'); };
+$('#qzToday').onclick = async () => { CH.active = false; setAuto(null); await setEra('now'); qzOpen(true); };
+window.addEventListener('keydown', (e) => { if (!qzIsOpen()) return; e.stopImmediatePropagation(); if (e.key === 'Escape') { e.preventDefault(); if ($('#qzFind').value) { $('#qzFind').value = ''; qzShow(); } else qzOpen(false); } }, true);
 $('#lenBtn').onclick = () => lenOpen($('#lenPop').classList.contains('hidden'));
 document.querySelectorAll('[data-len]').forEach((b) => { b.onclick = () => { lenSet(b.dataset.len === 'all' ? 'all' : +b.dataset.len); $('#lenBtn').focus(); }; });
 $('#qcount').onchange = () => { const v = Math.round(+$('#qcount').value); if (v >= 1) lenSet(v >= QC.max ? 'all' : v); else qcSet(QC.max); };
