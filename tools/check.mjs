@@ -54,7 +54,7 @@ async function tab() { // a tab of its own, with its own storage
 const HELP = () => {
   window.S = (s) => document.querySelector(s); window.zz = (ms) => new Promise((r) => setTimeout(r, ms));
   window.play = async (m) => { const q = S('#quiz'); q.value = m; q.dispatchEvent(new Event('change', { bubbles: true })); for (let i = 0; i < 60; i++) { await zz(100); if (__orbis.game.mode === m && __orbis.game.cur && S('#ptext').textContent) break; } await zz(250); };
-  window.shown = (e) => !!e && !!e.offsetParent;
+  window.shown = (e) => !!e && !!e.offsetParent; window.seen = (e) => !!e && e.checkVisibility(); // seen: also for boxes that float (position: fixed)
   window.next = async () => { (shown(S('#next')) ? S('#next') : S('#next2')).click(); await zz(40); };
 };
 const jobs = [];
@@ -114,13 +114,26 @@ jobs.push((async () => {
   const hash = await t.ev(async (days) => { for (let k = 0; k < 20 && __orbis.game.mode !== 'daily'; k++) { S('#qzDaily').click(); await zz(500); } const D = days.map((k) => __orbis.dailyDeck(k).join(' ')).join('\n'); let a = 7; for (const ch of D) a = (a * 31 + ch.charCodeAt(0)) | 0; return a; }, DAILY.days).catch(own);
   return () => { test('wrong answers are fair', fair); test('mix-ups and "From this country"', mix); test('the Daily has not changed', hash === DAILY.hash ? '' : `${hash}, not ${DAILY.hash}`); test('no errors there', t.errors); };
 })());
+// d. the welcome line: on a first visit only, and gone for good once used
+jobs.push((async () => {
+  const t = await tab(), out = []; await t.open(); const seen = () => t.ev(() => window.seen(S('#wel')));
+  if (!(await seen())) out.push('not shown on a first visit');
+  await t.ev(() => S('#welX').click()); if (await seen()) out.push('closing it does nothing'); await t.open(); if (await seen()) out.push('back after it was closed');
+  await t.ev(() => localStorage.clear()); await t.open(); if (!(await seen())) out.push('not shown with nothing saved');
+  if (!(await t.ev(async () => { S('#welAll').click(); await zz(400); return window.seen(S('#chooser')) && !window.seen(S('#wel')); }))) out.push('its first button does not open the quizzes');
+  await t.ev(() => localStorage.clear()); await t.open(); if (!(await t.ev(async () => { S('#welEasy').click(); await zz(400); return S('#easy').checked && __orbis.game.mode === 'globe' && !window.seen(S('#wel')); }))) out.push('Easy level does not switch on');
+  await t.ev(() => localStorage.clear()); await t.open(); if (!(await t.ev(async () => { S('#welDay').click(); await zz(1200); return __orbis.game.mode === 'daily' && !window.seen(S('#wel')); }))) out.push('Daily does not open');
+  await t.ev(() => localStorage.clear()); await t.open(); if (!(await t.ev(async () => { const a = window.seen(S('#wel')); S('#skip').click(); await zz(400); return a && !window.seen(S('#wel')); }))) out.push('still there after the first question');
+  await t.ev(() => { localStorage.clear(); localStorage.setItem('orbis.prog', '{"globe":{}}'); }); await t.open(); if (await seen()) out.push('shown to someone who has played');
+  return () => test('the welcome line', out);
+})().catch((e) => () => test('the welcome line', 'could not finish: ' + e.message)));
 // c. phone width, in every language
 jobs.push((async () => {
   const t = await tab(), wide = []; await t.cmd('Emulation.setDeviceMetricsOverride', { width: 375, height: 740, deviceScaleFactor: 1, mobile: true }); await t.open();
   for (const l of ['en', ...names.map((f) => f.slice(0, -5))]) {
     await t.ev((l) => { localStorage.clear(); localStorage.setItem('orbis.lang', JSON.stringify(l)); }, l); await t.open();
-    const r = await t.ev(async () => { await play('animal'); return { w: document.documentElement.scrollWidth, over: [...document.querySelectorAll('#dock button, header button')].filter((b) => shown(b) && b.scrollWidth > b.clientWidth + 1).map((b) => b.textContent.trim()) }; });
-    if (r.w > 375) wide.push(`${l}: the page is ${r.w} wide`); if (r.over.length) wide.push(`${l}: too wide: ${r.over.join(', ')}`);
+    const r = await t.ev(async () => { const W = S('#wel'), wr = W.getBoundingClientRect(), hr = S('header').getBoundingClientRect(), wel = !window.seen(W) ? ['no welcome line'] : [...W.children].filter((b) => b.scrollWidth > b.clientWidth + 1 || b.getBoundingClientRect().right > innerWidth).map((b) => 'welcome: ' + b.textContent.trim()).concat(wr.top < hr.bottom - 1 ? ['welcome line over the top bar'] : []); await play('animal'); return { wel, w: document.documentElement.scrollWidth, over: [...document.querySelectorAll('#dock button, header button')].filter((b) => shown(b) && b.scrollWidth > b.clientWidth + 1).map((b) => b.textContent.trim()) }; });
+    if (r.w > 375) wide.push(`${l}: the page is ${r.w} wide`); if (r.over.length) wide.push(`${l}: too wide: ${r.over.join(', ')}`); if (r.wel.length) wide.push(`${l}: ${r.wel.join(', ')}`);
   }
   return () => { test('fits a phone in ten languages', wide); test('no errors on a phone', t.errors); };
 })());

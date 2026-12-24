@@ -159,6 +159,10 @@ body.menu header,body.lenon header{z-index:8}
 .tabs select{min-height:38px;border:0;background:rgba(143,211,255,.08);border-radius:10px;padding:0 8px;font-size:15px;max-width:12.5em}
 .tabs select:disabled{opacity:.5}#topBar{position:relative}
 #topBar #pickBtn{display:flex;align-items:center;gap:8px;min-width:0;max-width:17em;background:rgba(143,211,255,.08);color:var(--ink);font-size:15px;font-weight:600;padding:0 12px}#pickBtn::after{content:"▾";font-size:11px;color:var(--mute);margin-inline-start:auto}#pickName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#topBar:has(#modeName:not(:empty)) #pickBtn{display:none}
+/* the welcome line, for a first visit only */
+#wel{position:fixed;top:calc(var(--hb,70px) + 10px);left:50%;transform:translateX(-50%);z-index:3;display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 8px 6px 16px;font-size:15px;width:max-content;max-width:calc(100% - 16px)}#wel.hidden,body.fo #wel{display:none}
+#wel button{min-height:44px;padding:0 12px;font-size:14px;white-space:nowrap}#wel b{margin-inline-end:4px;white-space:nowrap}#wel #welX{padding:0;min-width:44px;background:none;border-color:transparent}
+@media (max-width:520px){#wel{flex-wrap:wrap;width:calc(100% - 16px);padding:4px 6px 8px;gap:4px 6px}#wel b{flex:1 0 calc(100% - 66px);margin:0;padding-inline-start:8px;box-sizing:border-box}#wel #welX{order:1}#wel #welAll,#wel #welDay,#wel #welEasy{order:2;flex:1 1 auto;padding:0 8px;white-space:normal}}
 /* the quiz chooser */
 #chooser{position:fixed;inset:0;z-index:8;background:var(--bg);display:flex;flex-direction:column}#chooser.hidden,#chooser .hidden{display:none}
 #qzTop{padding:14px clamp(12px,4vw,40px) 0;border-bottom:1px solid var(--line)}#qzRow,#qzNav,#qzIn{max-width:1240px;margin:0 auto}#qzRow{display:flex;gap:12px;align-items:center}
@@ -444,6 +448,7 @@ body.touring .score{display:none}
     <div class="mgrid"><button id="infoBtn" aria-label="About Orbis">About</button><button id="aboutBtn" aria-label="Where the facts come from">Data</button></div>
   </div>
 </header>
+<div id="wel" class="glass hidden" role="region" aria-label="Welcome"><b>New here?</b><button type="button" id="welAll"></button><button type="button" id="welDay">Daily</button><button type="button" id="welEasy">Easy level</button><button type="button" id="welX" aria-label="Close">✕</button></div>
 
 <section id="dock" class="glass" aria-live="polite">
   <div id="dockTop"><button type="button" id="sideBtn" class="glass">◂ Move to the side</button><button type="button" id="miniBtn" class="glass" aria-expanded="true">▾ See the map</button></div>
@@ -3563,6 +3568,7 @@ setSide(store.get('side', false));
 new ResizeObserver(() => document.documentElement.style.setProperty('--hb', $('header').getBoundingClientRect().bottom + 'px')).observe($('header')); // the box at the side stays below the menus
 $('#miniBtn').onclick = () => setMini(!$('#dock').classList.contains('mini'));
 function nextQ() {
+  welDone(); // the first question is behind them
   setMini(false); closeFacts(); clearNbrs(); dnTarget = 0; DN.live = true; DN.play = false;
   if (game.i >= game.deck.length) return endRound();
   const raw = game.deck[game.i], c = itemOf(raw);
@@ -4039,6 +4045,7 @@ document.addEventListener('keydown', (e) => {
   }
 });
 async function setMode(m) {
+  welDone(); // they have found their way
   if (!CH.starting) CH.active = false;
   if (m === 'quiz') m = $('#quiz').value;
   if ((!ERA || ERA.approx) && HIST.has(m)) { game.mode = m; setAuto(eraKey()); $('#era').value = '1914'; return setEra('1914'); } // the history quizzes need an old map: start at 1914
@@ -4430,11 +4437,19 @@ function qzMark() {
   if (B.scrollTop > 0 && B.scrollTop + B.clientHeight >= B.scrollHeight - 4) cur = secs[secs.length - 1];
   for (const b of $('#qzNav').children) { const on = !!cur && b.dataset.g === cur.dataset.g; if (on && b.getAttribute('aria-current') !== 'true') { const n = $('#qzNav').getBoundingClientRect(), x = b.getBoundingClientRect(); if (x.left < n.left || x.right > n.right) $('#qzNav').scrollBy({ left: x.left - n.left - 40 }); } b.setAttribute('aria-current', String(on)); }
 }
+// ---- The welcome line: shown on the very first visit, until it is used or closed, the first question is done, or another quiz is chosen ----
+let welOn = false;
+const welDone = () => { if (!welOn) return; welOn = false; store.set('wel', 1); $('#wel').classList.add('hidden'); };
+function welShow() { $('#welAll').textContent = `All ${QZ.reduce((n, g) => n + g[g.length - 1].length, 0)} quizzes`; $('#wel').classList.remove('hidden'); welOn = true; }
+$('#welAll').onclick = () => qzOpen(true); // opening the list, from here or from the top, ends the welcome
+$('#welDay').onclick = () => $('#qzDaily').onclick();
+$('#welEasy').onclick = () => { welDone(); $('#easy').checked = true; $('#easy').onchange(); };
+$('#welX').onclick = () => { welDone(); $('#answer').focus({ preventScroll: true }); };
 const qzIsOpen = () => !$('#chooser').classList.contains('hidden');
 function qzOpen(on, focus = true) {
   $('#chooser').classList.toggle('hidden', !on); $('header').inert = $('#dock').inert = $('#facts').inert = on; $('#pickBtn').setAttribute('aria-expanded', String(on));
   if (!on) { if (focus) $('#pickBtn').focus(); return; }
-  if (!qzBuilt) qzBuild();
+  welDone(); if (!qzBuilt) qzBuild();
   menuOpen(false); lenOpen(false); $('#qzFind').value = ''; $('#qzBody').scrollTop = 0;
   const lock = optOf('#quiz', 'flags').disabled, r = dailyAll()[dayKey()], cur = $('#quiz').value;
   $('#qzList [data-q="findc"] b').textContent = optOf('#quiz', 'findc').textContent;
@@ -4657,11 +4672,12 @@ const L = $('#loading'); L.style.opacity = 0; setTimeout(() => L.remove(), 700);
 if (!FLAGS) { $('header').inert = true; $('#dock').style.visibility = 'hidden'; await flagsReady; $('header').inert = false; $('#dock').style.visibility = ''; }
 // Before 23 December 2026 the history quizzes left the map at 1914 for good: put it back to today once for anyone still there.
 if (localStorage.getItem('orbis.eraAuto') == null) { if (store.get('era', 'now') === '1914') { if (HIST.has(store.get('mode', 'globe'))) eraAuto = 'now'; else store.set('era', 'now'); } setAuto(eraAuto); }
+const firstVisit = ['wel', 'prog', 'daily', 'round', 'roundDaily', 'best', 'bestStreak'].every((k) => store.get(k, null) == null) && !location.hash;
 const wantDaily = CHALLENGES && location.hash === '#daily'; // a shared daily result opens today's daily
 if (wantDaily) history.replaceState(null, '', location.pathname + location.search);
 game.mode = wantDaily ? 'daily' : store.get('mode', 'globe');
 if (!wantDaily && store.get('era', 'now') !== 'now' && ERAS.some((e) => e.key === store.get('era'))) await setEra(store.get('era')); else await setMode(game.mode);
-roundWait = false;
+roundWait = false; if (firstVisit && !ERA && QUIZ.has(game.mode)) welShow();
 if (!wantDaily && game.mode !== 'daily' && !location.hash.startsWith('#c=')) roundOffer();
 if (CHALLENGES && location.hash.startsWith('#c=')) chOpen(location.hash.slice(3));
 window.addEventListener('hashchange', () => { if (CHALLENGES && location.hash.startsWith('#c=')) chOpen(location.hash.slice(3)); else if (CHALLENGES && location.hash === '#daily') { history.replaceState(null, '', location.pathname + location.search); if (!ERA || eraAuto === 'now') setMode('daily'); } });
