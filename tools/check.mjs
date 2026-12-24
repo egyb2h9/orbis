@@ -1,0 +1,130 @@
+// Checks to run before every publish:  node tools/check.mjs   (about a minute; exits 1 if anything is wrong)
+//   1. the data: ids, photos, credits, pins, sentences, the quiz lists in index.html, translations
+//   2. the game itself, in a hidden browser: every quiz opens, shows its number of questions, accepts its right answers and logs no errors;
+//      wrong answers are fair; mix-ups and "From this country" work; the Daily for days already published has not changed; phone width in ten languages
+// --data runs only part 1. Needs Microsoft Edge or Chrome (set BROWSER to its path if it is somewhere else). Nothing is sent anywhere.
+import fs from 'fs'; import os from 'os'; import path from 'path'; import http from 'http'; import { spawn, execFileSync } from 'child_process'; import { fileURLToPath } from 'url';
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), T0 = Date.now(), bad = [], ok = [];
+const zz = (ms) => new Promise((r) => setTimeout(r, ms)), read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8'), json = (f) => JSON.parse(read(f));
+const test = (name, list) => { const L = [].concat(list || []).filter(Boolean); (L.length ? bad : ok).push(name); console.log(`${L.length ? 'WRONG' : 'ok   '} ${name}`); for (const x of L.slice(0, 12)) console.log('        ' + x); if (L.length > 12) console.log(`        … and ${L.length - 12} more`); };
+const DAILY = { days: ['2026-12-20', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27'], hash: 1422654225 }; // change only on purpose
+
+// ---------- 1. the data ----------
+const html = read('index.html'), W = json('data/wonders.json'), C = json('data/countries.json'), P = json('data/physical.json'), byC = Object.fromEntries(C.map((c) => [c.id, c]));
+const twice = (L) => [...new Set(L.filter((x, i) => L.indexOf(x) !== i))];
+test('every entry has its own id', twice(W.map((w) => w.id)));
+test('every entry names real countries', W.filter((w) => !w.c.length || w.c.some((id) => !byC[id])).map((w) => w.id));
+test('every photo is there, with its credit', W.filter((w) => w.img && (!fs.existsSync(path.join(ROOT, w.img)) || !w.credit?.license || !w.credit.page)).map((w) => w.id));
+test('every photo licence is a free one', W.filter((w) => w.img && !/^(CC0|CC BY|CC-BY|Public domain|No restrictions|PD|Attribution|KOGL|OGL|GODL|FAL|Copyrighted free use|GFDL|GPL)/i.test(w.credit?.license || '')).map((w) => `${w.id}: ${w.credit?.license}`));
+test('no photo is left over', fs.readdirSync(path.join(ROOT, 'data/wonders')).map((f) => 'data/wonders/' + f).filter((f) => !new Set(W.map((w) => w.img)).has(f)));
+test('every entry has a text about it', W.filter((w) => !w.about || w.about.length < 40).map((w) => w.id));
+test('sentences read well ("X comes from Y")', W.filter((w) => w.sent && (/\b(was|is|were|are)\b/.test(w.sent) || w.sent.length > 70)).map((w) => `${w.id}: ${w.sent}`));
+// protected products (gi) are asked only by "Find the product", which has its own name
+const cats = [...new Set(W.map((w) => w.cat))], set = (n) => new Set([...(html.match(new RegExp(`${n} = new Set\\(\\[([^\\]]*)\\]`)) || ['', ''])[1].matchAll(/'([^']+)'/g)].map((m) => m[1]));
+const WT = set('WTYPES'), QZ = set('QUIZ');
+test('every kind of entry is known to the game', cats.filter((k) => k !== 'gi' && !WT.has(k)).concat(cats.filter((k) => k !== 'gi' && !QZ.has(k)).map((k) => k + ' is not in QUIZ')));
+const opts = [...html.match(/<select id="quiz"[\s\S]*?<\/select>/)[0].matchAll(/<option value="([^"]+)"/g)].map((m) => m[1]);
+const cards = html.slice(html.indexOf('// ---------- the quiz chooser'), html.indexOf('const qzIsOpen'));
+test('every quiz is in the chooser', opts.filter((o) => QZ.has(o) && o !== 'review' && !cards.includes(`'${o}'`)));
+const names = fs.readdirSync(path.join(ROOT, 'data/i18n')).filter((f) => f.endsWith('.json')), keys = names.map((f) => [f, Object.keys(json('data/i18n/' + f).ui)]);
+test('every language has the same texts', keys.filter(([, k]) => k.length !== keys[0][1].length).map(([f, k]) => `${f}: ${k.length}, not ${keys[0][1].length}`));
+if (process.argv.includes('--data')) finish();
+
+// ---------- 2. the game, in hidden browsers side by side ----------
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.woff2': 'font/woff2' };
+const srv = http.createServer((q, s) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html')); if (!f.startsWith(ROOT + path.sep) || !fs.existsSync(f) || !fs.statSync(f).isFile()) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(s); });
+await new Promise((r) => srv.listen(0, '127.0.0.1', r)); const URL0 = `http://127.0.0.1:${srv.address().port}/`;
+const exe = [process.env.BROWSER, 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Google/Chrome/Application/chrome.exe', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium'].find((x) => x && fs.existsSync(x));
+if (!exe) { console.log('No Edge or Chrome found: set BROWSER to its path.'); process.exit(1); }
+const prof = fs.mkdtempSync(path.join(os.tmpdir(), 'orbis-check-'));
+const br = spawn(exe, ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=' + prof, '--no-first-run', '--mute-audio', '--window-size=1280,860', 'about:blank'], { stdio: 'ignore' });
+let port; for (let i = 0; i < 60 && !port; i++) { await zz(250); try { port = fs.readFileSync(path.join(prof, 'DevToolsActivePort'), 'utf8').split('\n')[0]; } catch {} }
+const base = `http://127.0.0.1:${port}`;
+async function tab() { // a tab of its own, with its own storage
+  const ver = await (await fetch(base + '/json/version')).json(), ws = new WebSocket(ver.webSocketDebuggerUrl); await new Promise((r) => (ws.onopen = r));
+  let n = 0, sid; const wait = {}, errors = [];
+  ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id) { wait[d.id]?.(d); delete wait[d.id]; } else if (d.method === 'Runtime.exceptionThrown') errors.push(d.params.exceptionDetails.exception?.description?.split('\n')[0] || d.params.exceptionDetails.text); else if (d.method === 'Runtime.consoleAPICalled' && d.params.type === 'error') errors.push(d.params.args.map((a) => a.value || a.description).join(' ')); };
+  const cmd = (method, params = {}) => new Promise((r) => { const id = ++n; wait[id] = (d) => r(d.result || { error: d.error }); ws.send(JSON.stringify({ id, method, params, ...(sid ? { sessionId: sid } : {}) })); });
+  const { browserContextId } = await cmd('Target.createBrowserContext'), { targetId } = await cmd('Target.createTarget', { url: 'about:blank', browserContextId, width: 1280, height: 860 });
+  sid = (await cmd('Target.attachToTarget', { targetId, flatten: true })).sessionId; await cmd('Runtime.enable'); await cmd('Page.enable');
+  const ev = async (f, ...a) => { const r = await cmd('Runtime.evaluate', { expression: `(${f})(...${JSON.stringify(a)})`, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result?.value; };
+  const open = async () => { await cmd('Page.navigate', { url: URL0 }); for (let i = 0; i < 120; i++) { await zz(200); if (await ev(() => !!(window.__orbis && document.querySelector('#qzDaily') && document.querySelector('#ptext').textContent)).catch(() => 0)) break; } await zz(700); await ev(HELP); };
+  return { cmd, ev, open, errors };
+}
+const HELP = () => {
+  window.S = (s) => document.querySelector(s); window.zz = (ms) => new Promise((r) => setTimeout(r, ms));
+  window.play = async (m) => { const q = S('#quiz'); q.value = m; q.dispatchEvent(new Event('change', { bubbles: true })); for (let i = 0; i < 60; i++) { await zz(100); if (__orbis.game.mode === m && __orbis.game.cur && S('#ptext').textContent) break; } await zz(250); };
+  window.shown = (e) => !!e && !!e.offsetParent;
+  window.next = async () => { (shown(S('#next')) ? S('#next') : S('#next2')).click(); await zz(40); };
+};
+const jobs = [];
+// a. every quiz, shared between two tabs
+const QUIZZES = opts.filter((o) => QZ.has(o)), seenLen = {};
+for (const part of [0, 1]) jobs.push((async () => {
+  const t = await tab(), L = QUIZZES.filter((_, i) => i % 2 === part), wrong = []; await t.open();
+  for (const m of L) {
+    const e0 = t.errors.length;
+    const r = await t.ev(async (m) => {
+      try {
+        await play(m); const g = __orbis.game; if (g.mode !== m) return { m, err: 'did not open (still ' + g.mode + ')' };
+        const n = parseInt((S('#lenBtn').textContent.match(/\d+\s*$/) || S('#lenBtn').textContent.match(/\d+/) || [0])[0], 10); if (!shown(S('#lenBtn')) || !n) if (m !== 'labelm') return { m, err: 'no number of questions' }; // "Label the map" is one map, not a list
+        if (m === 'labelm') return { m, n: 1 };
+        for (let i = 0; i < 4; i++) {
+          const c = g.cur; if (!c) return { m, err: 'no question' }; if (!S('#ptext').textContent.trim()) return { m, err: 'question without words' };
+          const a = !shown(S('#form')) ? null : g.q === 'capq' ? c.capitals[0][0] : c.ph ? c.name : c.cat ? __orbis.byId[c.c[0]]?.name : ['globe', 'flags', 'shape', 'script', 'endo', 'bigc', 'curq'].includes(g.q) ? c.name : null;
+          if (a) { S('#answer').value = a; S('#go').click(); await zz(60); if (!g.revealed || !/^Yes/.test(S('#fb').textContent)) return { m, err: `"${a}" was not accepted for ${c.id}: ${S('#fb').textContent}` }; }
+          else { const b = [...document.querySelectorAll('#qbtns button')].find((x) => /Reveal|Give up/.test(x.textContent) && shown(x)); if (!b) return { m, n }; b.click(); await zz(80); if (!g.revealed) return { m, err: 'Reveal did nothing' }; if (S('#fb').textContent.length < 5 || /undefined|NaN|null/.test(S('#fb').textContent)) return { m, err: 'odd answer text: ' + S('#fb').textContent }; }
+          await next();
+        }
+        return { m, n };
+      } catch (e) { return { m, err: String(e) }; }
+    }, m);
+    if (r.err) wrong.push(`${m}: ${r.err}`); seenLen[m] = r.n; for (const e of t.errors.slice(e0)) wrong.push(`${m}: error: ${e}`);
+  }
+  return () => test(`quizzes open, count and accept answers (${L.length} of ${QUIZZES.length})`, wrong);
+})());
+// b. fair wrong answers, mix-ups, "From this country", the Daily
+jobs.push((async () => {
+  const t = await tab(); await t.open();
+  const own = (e) => 'could not finish: ' + String(e.message || e).split('\n')[0]; // one broken check must not hide the others
+  const fair = await t.ev(async () => {
+    const out = []; if (!S('#mc').checked) S('#mc').click();
+    for (const m of ['globe', 'capq', 'shape', 'animal', 'arch', 'instrument']) {
+      await play(m); S('#lenBtn').click(); await zz(150); [...document.querySelectorAll('#lenPop button')].find((b) => /^All/.test(b.textContent))?.click(); await zz(250);
+      const wrong = new Set(), right = [], g = __orbis.game;
+      for (let i = 0; i < 100 && !g.over; i++) {
+        const c = g.cur, good = m === 'capq' ? c.capitals.map((x) => x[0]) : c.cat ? c.c.map((x) => __orbis.byId[x].name) : [c.name], ch = [...document.querySelectorAll('#choices button')].map((b) => b.textContent);
+        if (new Set(ch).size !== 4) out.push(`${m}, ${c.id}: ${ch.length} choices (${ch.join(', ')})`); if (ch.filter((x) => good.includes(x)).length !== 1) out.push(`${m}, ${c.id}: not exactly one right answer in ${ch.join(', ')}`);
+        ch.filter((x) => !good.includes(x)).forEach((x) => wrong.add(x)); right.push(ch.find((x) => good.includes(x)) || good[0]);
+        S('#answer').value = right.at(-1); S('#go').click(); await zz(4); (shown(S('#next')) ? S('#next') : S('#next2')).click(); await zz(4);
+      }
+      const never = right.filter((x) => !wrong.has(x)).length / right.length, max = m === 'instrument' ? 0.75 : 0.45; if (never > max) out.push(`${m}: ${Math.round(never * 100)}% of right answers never turn up as a wrong one, so they stand out`);
+    }
+    return out;
+  }).catch(own);
+  const mix = await t.ev(async () => {
+    const out = []; if (S('#mc').checked) S('#mc').click(); await play('globe'); const c = __orbis.game.cur, o = c.id === 'BRA' ? 'Kenya' : 'Brazil';
+    S('#answer').value = o; S('#go').click(); await zz(50); if (!S('#mix').classList.contains('hidden')) out.push('shown before the answer'); S('#answer').value = c.name; S('#go').click(); await zz(1800);
+    if (S('#mix').classList.contains('hidden') || !S('#mixT').textContent.includes(o)) out.push('the mix-up line is missing: ' + S('#mixT').textContent);
+    S('#mixB').click(); await zz(100); if (!S('#mixB').textContent.includes(c.name)) out.push('its button does not lead back'); await next(); if (!S('#mix').classList.contains('hidden')) out.push('it stays for the next question');
+    await play('animal'); const w = __orbis.game.cur; S('#answer').value = __orbis.byId[w.c[0]].name; S('#go').click(); await zz(1300); S('#factsBody [data-go]').click(); await zz(700);
+    const ids = [...document.querySelectorAll('.fromg [data-w]')].map((b) => b.dataset.w), ahead = __orbis.game.deck.slice(__orbis.game.i); if (!ids.length) out.push('"From this country" is empty'); if (ids.some((x) => ahead.includes(x))) out.push('"From this country" shows a question still to come');
+    return out;
+  }).catch(own);
+  const hash = await t.ev(async (days) => { for (let k = 0; k < 20 && __orbis.game.mode !== 'daily'; k++) { S('#qzDaily').click(); await zz(500); } const D = days.map((k) => __orbis.dailyDeck(k).join(' ')).join('\n'); let a = 7; for (const ch of D) a = (a * 31 + ch.charCodeAt(0)) | 0; return a; }, DAILY.days).catch(own);
+  return () => { test('wrong answers are fair', fair); test('mix-ups and "From this country"', mix); test('the Daily has not changed', hash === DAILY.hash ? '' : `${hash}, not ${DAILY.hash}`); test('no errors there', t.errors); };
+})());
+// c. phone width, in every language
+jobs.push((async () => {
+  const t = await tab(), wide = []; await t.cmd('Emulation.setDeviceMetricsOverride', { width: 375, height: 740, deviceScaleFactor: 1, mobile: true }); await t.open();
+  for (const l of ['en', ...names.map((f) => f.slice(0, -5))]) {
+    await t.ev((l) => { localStorage.clear(); localStorage.setItem('orbis.lang', JSON.stringify(l)); }, l); await t.open();
+    const r = await t.ev(async () => { await play('animal'); return { w: document.documentElement.scrollWidth, over: [...document.querySelectorAll('#dock button, header button')].filter((b) => shown(b) && b.scrollWidth > b.clientWidth + 1).map((b) => b.textContent.trim()) }; });
+    if (r.w > 375) wide.push(`${l}: the page is ${r.w} wide`); if (r.over.length) wide.push(`${l}: too wide: ${r.over.join(', ')}`);
+  }
+  return () => { test('fits a phone in ten languages', wide); test('no errors on a phone', t.errors); };
+})());
+for (const r of await Promise.allSettled(jobs)) { if (r.status === 'fulfilled') r.value(); else test('a check could not finish', String(r.reason)); }
+br.kill(); srv.close(); await zz(600); try { fs.rmSync(prof, { recursive: true, force: true, maxRetries: 3 }); } catch {}
+finish();
+function finish() { console.log(`\n${bad.length ? `${bad.length} of ${bad.length + ok.length} checks found something wrong` : `All ${ok.length} checks passed`} (${Math.round((Date.now() - T0) / 1000)} s)`); process.exit(bad.length ? 1 : 0); }

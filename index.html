@@ -298,6 +298,11 @@ dl{display:grid;grid-template-columns:minmax(0,7.5em) minmax(0,1fr);gap:10px 14p
 dt{color:var(--mute);font-size:14px;padding-top:1px}
 dd{margin:0}
 dd small{color:var(--mute);font-size:13px}
+@media (max-width:480px){#qbtns button{padding-inline:4px;font-size:14px;overflow-wrap:anywhere}}
+#mix{margin:6px 0 0;font-size:14px;color:var(--mute)}#mix i{display:inline-block;width:11px;height:11px;border-radius:3px;background:#ff6a2a;margin-inline-end:6px}#facts>#mix{margin:0 56px 12px 0}#mixB{min-height:36px;padding:0 12px;font-size:14px;margin-inline-start:6px}
+.fromc{margin:14px 0 6px}.fromc h3{font:600 16px/1.3 Sora;margin:0 0 8px}.fromg{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.fromg button{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;padding:0;overflow:hidden;text-align:start;font-size:13px;line-height:1.3;border-radius:10px;height:auto;min-height:44px}.fromg img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#10203f}
+.fromg span{display:block;padding:6px 8px 8px;overflow-wrap:anywhere}.fromg small{display:block;color:var(--mute);font-weight:400}.fromc>button{margin-top:8px;min-height:40px}.wback{margin:0 0 10px;min-height:36px;padding:0 12px;font-size:14px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{min-height:32px;padding:0 10px;font-size:14px;border-radius:99px}
 .fnote{display:block;margin-top:6px;font-size:13px;color:var(--mute)}
@@ -476,6 +481,7 @@ body.touring .score{display:none}
   </div>
   <div class="row hidden" id="nbtns"><button id="stBack" type="button" class="hidden">◀ Back</button><button class="primary" id="next" type="button">Next country ⏎</button><button id="stGo" type="button" class="hidden">Quiz me now</button></div>
   <div id="fb"></div>
+  <p id="mix" class="hidden"><i aria-hidden="true"></i><span id="mixT"></span> <button type="button" id="mixB"></button></p>
   <button type="button" id="fbReport" class="linkish hidden">Report a problem with this question</button>
 </section>
 
@@ -524,6 +530,9 @@ body.touring .score{display:none}
     <li><b>Capitals:</b> the capitals in the facts panel (mledoze/countries, with corrections in the build). Where a country has more than one capital, any of them counts, and the answer lists them all with their roles: South Africa's three, Bolivia's Sucre and La Paz, the Netherlands' Amsterdam and The Hague. Old or other spellings count too, with a note (Kiev, Peking, Nur-Sultan), as do local names such as Wien or Praha. Typing a famous city that is not the capital, such as Sydney or Istanbul, counts as a miss but says why; former capitals say when they stopped being the capital. Jerusalem, Bern, Nauru and Yemen's capitals come with a note on their status.</li>
     <li><b>Neighbours:</b> land borders come from mledoze/countries, checked against the borders drawn on the globe. Two corrections: France borders Brazil and Suriname through French Guiana, which is part of France; and Sri Lanka has no land border (the source listed India). Borders too small to draw are still counted, such as Botswana and Zambia's few hundred metres at Kazungula. Canada and Greenland's border on Hans Island, agreed in 2022, is mentioned in the answer but not asked, because the map is older than the agreement. Territories count only when "Territories too" is on.</li>
     <li><b>True size:</b> a country you pick up is redrawn on a patch of the sphere and moved by turning that patch around the globe's centre, so its size and shape stay exactly as they are; north stays up. Only the main land and what lies near it is picked up: far-off islands and overseas regions (Hawaii, French Guiana) stay behind, and the text says so. Areas are the ones in the facts panel; for a part of a country, the area is in proportion to the land picked up, measured on the sphere.</li>
+    <li><b>Answers to pick from:</b> outside Easy level, the wrong answers are mostly the right one's neighbours or countries near it, so every country turns up as a wrong answer too. For things that may also be known next door (instruments, textiles, boats, sports, festivals, books, stories, protected products and languages) they come from another part of the same region instead. A country named in the text about something is never offered as a wrong answer to it.</li>
+    <li><b>Mix-ups:</b> if you guess another country first, it is painted orange once the answer is shown, and a button takes you to see it.</li>
+    <li><b>From this country:</b> the facts about a country list what Orbis has from it, one of each kind first. During a round, anything still to be asked is left out.</li>
     <li><b>Easy level:</b> for younger players. Every question shows four names to pick from (typing still works), and the country quizzes (the globe, flags, find countries and find capitals) use only the better-known countries: in each region, the quarter of its countries that are largest by area and the quarter with the most people. That makes 66 countries, from every part of the world. Writing systems, famous places, animals, plants, insects, instruments, textiles, boats and past periods keep all their items, since the picture and the four names already make them easier.</li>
     <li><b>Multiple choice:</b> the four names to pick from, without the easier questions. It is on when you first play; turn it off to type the answers. Typing still works, and the “find it on the globe” questions stay as they are. A Daily score made with it says so when you share it.</li>
     <li><b>Seeing more of the globe:</b> on a computer or tablet, press "Move to the side" above the question to park it at the left, with the globe beside it; Orbis remembers your choice. On any screen, "See the map" shrinks the question until you press it again.</li>
@@ -1277,9 +1286,32 @@ function showFacts(c, focus) {
   $('#factsBody').innerHTML = `<div class="fhead${flagURL[c.id] ? ' hasflag' : ''}">${flagURL[c.id] ? `<div class="fimg"><img class="flag" src="${flagURL[c.id]}" alt="Flag of ${esc(c.name)}"></div>` : ''}
     <div><h2>${esc(c.name)}${sayBtn(c.name)}</h2>${c.en && c.en !== c.name ? `<p class="off" lang="en">${esc(c.en)}</p>` : ''}${pronHtml(pronOf('country', c.id))}<p class="off">${esc(c.official)}</p><span class="pill">${esc(c.status)}</span>${SUBJECT[c.id] || c.disputes.length ? `<span class="pill dpill">${FLAGICON} Disputed</span>` : ''}</div>${flagURL[c.id] && c.flagNote ? `<small class="fnote">${esc(c.flagNote)}</small>` : ''}</div>
     ${disputeBlock(c.disputes.concat(focus && !c.disputes.includes(focus) ? [focus] : []), focus, SUBJECT[c.id])}
-    ${colsHtml(`<dl>${rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`, side)}
+    ${colsHtml(`<dl>${rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`, side && side + '<section class="fromc hidden"></section>')}
+    ${side ? '' : '<section class="fromc hidden"></section>'}
     <p class="src">Population: ${c.pop ? esc(c.pop.s) + ', ' + c.pop.y : 'n/a'}. Other facts: mledoze/countries, reviewed December 2026. <a href="https://en.wikipedia.org/wiki/${encodeURIComponent(c.name.replace(/ /g, '_'))}">Read more on Wikipedia</a></p>`;
-  $('#facts').classList.add('open'); document.body.classList.add('fo'); $('#facts').scrollTop = 0;
+  $('#facts').classList.add('open'); document.body.classList.add('fo'); $('#facts').scrollTop = 0; fromFill(c);
+}
+// ---- "From this country": Orbis's own photos and books from the country, one of each kind first ----
+const FROM_K = { art: 'Art', arch: 'Building or site', nature: 'Nature', animal: 'Animal', plant: 'Plant', insect: 'Insect', instrument: 'Instrument', textile: 'Textile', boat: 'Boat', sport: 'Sport or game', falls: 'Waterfall, canyon or cave', peak: 'Highest point', prod: 'Top producer', fest: 'Festival', gi: 'Protected product', lit: 'Book', story: 'Storytelling' };
+async function fromFill(c, all = false) {
+  try { await loadWonders(); } catch { return; } // without the photos' list the panel is simply shorter
+  const box = $('#factsBody .fromc'); if (!box || game.shown !== c.id || c.hist) return;
+  // nothing that this round has still to ask
+  const ahead = new Set(BROWSE.has(game.mode) || game.mode === 'tour' || game.over ? [] : game.deck.slice(game.i).map((x) => String(x).slice(String(x).indexOf('~') + 1)));
+  const by = {}; for (const w of WON) if (w.c.includes(c.id) && !ahead.has(w.id)) (by[w.cat] ||= []).push(w);
+  const L = [], G = Object.keys(FROM_K).map((k) => by[k]).filter(Boolean); for (let i = 0; G.some((g) => g[i]); i++) for (const g of G) if (g[i]) L.push(g[i]);
+  if (!L.length) return;
+  const show = all || L.length <= 8 ? L : L.slice(0, 6);
+  box.innerHTML = `<h3>From ${esc(countryThe(c.en || c.name))}</h3><div class="fromg">${show.map((w) => `<button type="button" data-w="${esc(w.id)}">${w.img && fromPic(w.img) ? '<img alt="" loading="lazy">' : ''}<span>${esc(w.name)}<small>${FROM_K[w.cat]}</small></span></button>`).join('')}</div>${show.length < L.length ? `<button type="button" class="fromall">Show all ${L.length}</button>` : ''}`;
+  box.classList.remove('hidden');
+  box.querySelectorAll('[data-w]').forEach((b) => { const w = WBY[b.dataset.w], im = b.querySelector('img'); if (im) { if (PHOTO_PACKS) setPhoto(im, w.img); else im.src = w.img; } b.onclick = () => fromOpen(w, c); });
+  const more = box.querySelector('.fromall'); if (more) more.onclick = () => fromFill(c, true);
+}
+const fromPic = (img) => !PHOTO_PACKS || !PACKIX || !PACKIX[img] || !!PACKS[PACKIX[img]]; // photos that come bundled are shown only once their bundle (2 MB) is here
+function fromOpen(w, c) {
+  if (game.mode === 'tour') pauseTour('Paused. Press Play to carry on with the tour.');
+  highlight(c.id); if (w.cat !== 'prod') { pin(w.at); flyTo(w.at[0], w.at[1], Math.max(distFor(c), 1.9)); }
+  showWonder(w); $('#factsBody').insertAdjacentHTML('afterbegin', `<button type="button" class="wback" data-go="${esc(c.id)}">◂ Back to ${esc(countryThe(c.en || c.name))}</button>`);
 }
 function closeFacts() { $('#facts').classList.remove('open'); document.body.classList.remove('fo'); }
 const ordinal = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
@@ -1665,7 +1697,7 @@ function capAnswer(text) {
   const c = game.cur, r = capJudge(text, c); if (!r) return;
   if (r.kind === 'right') { game.hitCap = r.n; return reveal(true, [r.typo && 'watch the spelling', !CAP_NOTE[c.id] && r.note].filter(Boolean).join(' · ')); }
   if (r.free) return setFb(r.msg, '');
-  game.tries++;
+  game.tries++; { const k = norm(text), o = NOW.DATA.find((x) => x.id !== c.id && x.country && x.capitals.some(([n]) => norm(n) === k)); if (o) mixAdd(o.id, o.capitals.find(([n]) => norm(n) === k)[0]); }
   $('#dock').classList.remove('shake'); void $('#dock').offsetWidth; $('#dock').classList.add('shake');
   setFb(`${r.msg || "Not quite, that isn't the capital."} Worth up to ${ptsLeft()} now.`, 'bad');
   $('#answer').select();
@@ -1805,7 +1837,35 @@ function paintNbrs(done) {
   const show = done || g.outline ? g.all : [...g.found];
   if (show.length) { nbLines = new THREE.LineSegments(lineGeo(show.flatMap((id) => ringsByOwner[id] || []), 1.001), new THREE.LineBasicMaterial({ color: 0xc8ffd9 })); scene.add(nbLines); }
 }
+// ---- Mix-ups: once the answer is shown, the countries guessed by mistake are painted orange, with a button to look at each side ----
+let mixLines = null;
+const mixAdd = (id, cap) => { if (id && !game.wrong.some((x) => x.id === id)) game.wrong.push({ id, cap }); };
+function mixShow(main) {
+  const L = game.wrong.filter((x) => x.id !== main && byId[x.id] && ringsByOwner[x.id] && !(game.cur.c || []).includes(x.id)); if (!L.length) return;
+  const last = L[L.length - 1], W = pCanvas.width, H = pCanvas.height, rings = L.flatMap((x) => ringsByOwner[x.id]);
+  game.mix = { main, other: last.id, at: main };
+  pctx.clearRect(0, 0, W, H); pctx.fillStyle = '#ff6a2a'; for (const x of L) { eqPath(pctx, ringsByOwner[x.id], W, H); pctx.fill('evenodd'); }
+  pTex.needsUpdate = true; uni.pv.value = 1;
+  mixLines = new THREE.LineSegments(lineGeo(rings, 1.001), new THREE.LineBasicMaterial({ color: 0xffb27a })); scene.add(mixLines);
+  const nm = (x) => countryThe(byId[x.id].name), next = (byId[main].borders || []).includes(last.id);
+  $('#mixT').textContent = last.cap && L.length === 1 ? `${last.cap} is the capital of ${nm(last)}, shown in orange.` : L.length > 1 ? `Your guesses, ${andList(L.map(nm))}, are in orange.` : `Your guess, ${nm(last)}, is ${next ? 'next door, ' : ''}in orange.`;
+  $('#mixB').textContent = `Show ${nm(last)}`; $('#mix').classList.remove('hidden');
+}
+function mixClear() {
+  $('#mix').classList.add('hidden'); if (!game.mix) return; game.mix = null;
+  if (mixLines) { scene.remove(mixLines); mixLines.geometry.dispose(); mixLines = null; }
+  pctx.clearRect(0, 0, pCanvas.width, pCanvas.height); pTex.needsUpdate = true; uni.pv.value = 0;
+}
+// on a narrow screen the facts slide over the question, so the line moves to the top of the facts
+const mixPlace = () => { const m = $('#mix'); if (document.body.classList.contains('fo') && innerWidth < 900) { if (m.parentElement.id !== 'facts') $('#factsBody').before(m); } else if (m.parentElement.id === 'facts') $('#fb').after(m); };
+new MutationObserver(mixPlace).observe(document.body, { attributes: true, attributeFilter: ['class'] }); addEventListener('resize', mixPlace);
+$('#mixB').onclick = () => { // look at the guess, then back at the answer
+  const g = game.mix; if (!g) return; g.at = g.at === g.main ? g.other : g.main; const c = byId[g.at];
+  if (innerWidth < 900) closeFacts(); // on a phone the facts cover the globe
+  flyTo(c.label[0], c.label[1], distFor(c), { ms: 1300 }); $('#mixB').textContent = `Show ${countryThe(byId[g.at === g.main ? g.other : g.main].name)}`;
+};
 function clearNbrs() {
+  mixClear();
   if (histLines || game.tn || game.wr) { histClear(); game.tn = null; game.wr = null; pctx.clearRect(0, 0, pCanvas.width, pCanvas.height); pTex.needsUpdate = true; uni.pv.value = 0; }
   if (nbLines) { scene.remove(nbLines); nbLines.geometry.dispose(); nbLines = null; }
   if (phLines) { scene.remove(phLines); phLines.geometry.dispose(); phLines = null; }
@@ -2519,6 +2579,33 @@ function poolFor(m = game.mode) {
   if (ERA) return DATA.filter((u) => u.quiz && (reg === 'all' || u.region === reg));
   return DATA.filter((c) => (c.country || terr) && (reg === 'all' || c.region === reg) && c.shape && (!easy() || EASY.has(c.id)));
 }
+// ---- Wrong answers to pick from. They must be believable, and every country must turn up as a wrong answer too: if they came only from the
+// well-known ones, a less familiar name would always be the right one. ----
+const NEAR_C = {};
+function nearOf(id) { // its neighbours and the six other countries whose middles are closest
+  const c = NOW.byId[id]; if (!c || !c.label) return [];
+  return (NEAR_C[id] ||= [...new Set([...(c.borders || []).filter((b) => NOW.byId[b] && NOW.byId[b].country && NOW.byId[b].shape),
+    ...NOW.DATA.filter((x) => x.country && x.shape && x.id !== id).map((x) => [x.id, gc(x.label, c.label)]).sort((a, b) => a[1] - b[1]).slice(0, 6).map((x) => x[0])])]);
+}
+const SHARED = new Set(['instrument', 'textile', 'boat', 'sport', 'fest', 'lit', 'story', 'gi', 'lang']); // things that may also be known next door
+function fairWrong(main, right, { kind = '', text = '', ok = () => true } = {}) {
+  const c = NOW.byId[main], no = new Set(right), t = norm(text);
+  // a country named in the text about the thing may have a claim to it, so it is never offered as wrong
+  const told = (x) => t && [x.en || x.name, x.demonym].some((n) => n && n.length > 3 && t.includes(norm(n)));
+  const pool = NOW.DATA.filter((x) => x.country && x.shape && !no.has(x.id) && ok(x) && !told(x)), pick = [];
+  const add = (L, n) => { for (const x of shuffle(L.slice())) { if (n <= 0 || pick.length >= 3) break; if (!pick.includes(x)) { pick.push(x); n--; } } };
+  if (easy()) add(pool.filter((x) => EASY.has(x.id) === EASY.has(main)), 3); // Easy level: from anywhere, but as well known as the right one
+  else if (SHARED.has(kind)) { // from another part of the same region, never next door
+    const subs = new Set(right.map((id) => (NOW.byId[id] || {}).subregion)), nb = new Set(right.flatMap((id) => (NOW.byId[id] || {}).borders || []));
+    const away = pool.filter((x) => !subs.has(x.subregion) && !nb.has(x.id));
+    add(away.filter((x) => x.region === c.region), 3); add(away, 3);
+  } else {
+    const near = new Set(nearOf(main));
+    add(pool.filter((x) => near.has(x.id)), 2); add(pool.filter((x) => x.region === c.region), 1);
+  }
+  add(pool, 3);
+  return pick;
+}
 // easy level: four names to pick from (the right one and three others)
 function showChoices(c) {
   const box = $('#choices'); box.innerHTML = '';
@@ -2534,22 +2621,23 @@ function showChoices(c) {
   if (game.q === 'phys') return showPhysChoices(c);
   if (game.q === 'curc') return curChoices(c);
   if (game.q === 'capq') {
-    const mine = new Set(c.capitals.map((x) => x[0])), pool = NOW.DATA.filter((x) => x.country && EASY.has(x.id) && x.id !== c.id && x.capitals.length);
-    const same = shuffle(pool.filter((x) => x.region === c.region)).slice(0, 1), rest = shuffle(pool.filter((x) => !same.includes(x)));
-    return choiceButtons(shuffle([c.capitals[0][0], ...[...same, ...rest].map((x) => x.capitals[0][0]).filter((n) => !mine.has(n)).slice(0, 3)]));
+    const mine = new Set(c.capitals.map((x) => x[0]));
+    return choiceButtons(shuffle([c.capitals[0][0], ...fairWrong(c.id, [c.id], { ok: (x) => x.capitals.length && !mine.has(x.capitals[0][0]) }).map((x) => x.capitals[0][0])]));
   }
-  let right, others;
-  const known = (x) => x.country && x.shape;
-  if (c.cat && c.eraName) { right = c.eraName; others = DATA.filter((u) => u.quiz && !c.c.includes(u.id)); }
-  else if (c.cat) { const cs = wCountries(c); right = cs[(Math.random() * cs.length) | 0].name; others = NOW.DATA.filter((x) => known(x) && EASY.has(x.id) && !c.c.includes(x.id)); }
-  else if (ERA) { right = c.name; others = DATA.filter((u) => u.quiz && u.id !== c.id); }
-  else { right = c.name; others = DATA.filter((x) => x.id !== c.id && x.shape && (c.country ? x.country && (game.q === 'script' ? scrOf(x) : EASY.has(x.id)) : !x.country)); }
-  // half the time, make one of the wrong answers a neighbour, so it is not too easy
-  const nb = !c.cat && !ERA && c.borders ? c.borders.map((b) => byId[b]).filter((x) => x && others.includes(x)) : [];
-  const pick = shuffle(others.slice()).filter((x) => x.name !== right);
-  if (nb.length && (game.q === 'endo' || game.q === 'bigc' || game.q === 'curq')) for (const n of shuffle(nb.slice()).slice(0, 2)) { pick.splice(pick.indexOf(n), 1); pick.unshift(n); } // own names often look alike next door
-  else if (nb.length && Math.random() < 0.5) { const n = nb[(Math.random() * nb.length) | 0]; pick.splice(pick.indexOf(n), 1); pick.unshift(n); }
-  choiceButtons(shuffle([right, ...[...new Set(pick.map((x) => x.name))].slice(0, 3)]));
+  let right, wrong;
+  if (c.cat && c.eraName) { right = c.eraName; wrong = shuffle(DATA.filter((u) => u.quiz && !c.c.includes(u.id))); }
+  else if (c.cat) { const cs = wCountries(c), m = cs[(Math.random() * cs.length) | 0]; right = m.name; wrong = fairWrong(m.id, c.c, { kind: c.cat, text: [c.place, c.about, c.note].join(' ') }); }
+  else if (ERA) { // the old maps: two of the nearest states and one from anywhere
+    right = c.name; const L = DATA.filter((u) => u.quiz && u.id !== c.id), near = L.filter((u) => u.label).sort((x, y) => gc(x.label, c.label) - gc(y.label, c.label)).slice(0, 7);
+    wrong = [...shuffle(near).slice(0, 2), ...shuffle(L)];
+  } else if (!c.country) { // a territory: two of the nearest others and one from anywhere
+    right = c.name; const L = DATA.filter((x) => x.id !== c.id && x.shape && !x.country), near = L.slice().sort((x, y) => gc(x.label, c.label) - gc(y.label, c.label)).slice(0, 7);
+    wrong = [...shuffle(near).slice(0, 2), ...shuffle(L)];
+  } else {
+    right = c.name; const cur = game.q === 'curq' ? new Set(curOf(c) || []) : null;
+    wrong = fairWrong(c.id, [c.id], { ok: (x) => (game.q !== 'script' || scrOf(x)) && (!cur || ![...(curOf(x) || []), ...((CURR.also || {})[x.id] || [])].some((k) => cur.has(k))) });
+  }
+  choiceButtons(shuffle([right, ...[...new Set(wrong.map((x) => x.name))].filter((n) => n !== right).slice(0, 3)]));
 }
 function choiceButtons(names) {
   const box = $('#choices');
@@ -2918,9 +3006,8 @@ function lgAsk(x) {
   highlight(null); spin = true; fly = null; if (view.d < 2.6) flyTo(view.lon + 30, 15, 3.2, { ms: 1400 });
 }
 function lgChoices(x) {
-  const mine = new Set(x.c), main = NOW.byId[x.main], pool = NOW.DATA.filter((c) => c.country && EASY.has(c.id) && !mine.has(c.id));
-  const same = shuffle(pool.filter((c) => c.region === main.region)).slice(0, 1), rest = shuffle(pool.filter((c) => !same.includes(c)));
-  choiceButtons(shuffle([main.name, ...[...same, ...rest].slice(0, 3).map((c) => c.name)]));
+  const main = NOW.byId[x.main];
+  choiceButtons(shuffle([main.name, ...fairWrong(main.id, [main.id, ...x.c], { kind: 'lang' }).map((c) => c.name)]));
 }
 function lgHints(x) {
   const main = NOW.byId[x.main]; if (!main) return [];
@@ -3430,7 +3517,7 @@ function nextQ() {
   if (!c) { game.deck.splice(game.i, 1); if (game.turnOf) game.turnOf.splice(game.i, 1); return nextQ(); }
   FAM.cur = game.turnOf ? FAM.players[game.turnOf[game.i]] : null; famBar(); $('#skip').classList.toggle('hidden', !!game.turnOf || game.mode === 'daily' || CH.active); $('#studyBtn').classList.toggle('hidden', STUDY.on || game.i > 0 || game.done > 0 || !stOk()); updateScore(); // not on this map any more
   const fq = raw.includes('~') ? raw.slice(0, raw.indexOf('~')) : null;
-  game.cur = c; game.raw = raw; game.tries = 0; game.hints = 0; game.revealed = false; game.hit = null;
+  game.cur = c; game.raw = raw; game.wrong = []; game.tries = 0; game.hints = 0; game.revealed = false; game.hit = null;
   game.q = fq || (c.ph ? 'phys' : c.cat ? (game.mode === 'findw' || game.mode === 'findg' ? game.mode : 'wonder') : game.mode === 'mixed' ? (Math.random() < 0.5 ? 'globe' : 'flags') : game.mode);
   if (game.q === 'flags' && (c.flagNote || !flagURL[c.id])) game.q = 'globe'; // no undisputed flag to ask about
   $('#jback').classList.toggle('hidden', game.q !== 'journey'); $('#jback').disabled = true; { const lab = game.q === 'phys' || game.q === 'whatis' || game.q === 'tz' || game.q === 'higher' || game.q === 'climq' || game.q === 'langq' || HIST.has(game.q) ? 'Next' : 'Next country'; $('#next').textContent = lab + ' ⏎'; $('#next2').textContent = lab; }
@@ -3601,7 +3688,7 @@ function reveal(gotIt, extra = '') {
     const where = c.eraName ? theName(c.eraName) : andList((c.c[0] === 'PRI' ? cs.filter((x) => x.id !== 'USA') : cs).map((x) => countryThe(x.name))), verb = c.eraName ? `was ${madeIn(c)} in` : c.cat === 'peak' || (game.mode === 'peak' && HPN.has(c.id)) ? 'is the highest point of' : c.cat === 'fest' ? (c.pl ? 'are held in' : 'is held in') : c.cat === 'gi' ? (c.pl ? 'come from' : 'comes from') : c.cat === 'animal' || c.cat === 'insect' ? (c.pl ? 'live wild only in' : 'lives wild only in') : c.cat === 'plant' ? 'grows wild only in' : c.cat === 'art' ? `${artPl(c) ? 'were' : 'was'} made in` : c.sent ? (c.pl ? 'come from' : 'comes from') : 'is in';
     const who = c.sent ? capFirst(sentName(c)) : c.name;
     if (c.cat === 'prod') { const t = `${capFirst(where)} produces the most ${c.name.toLowerCase()}`; setFb(gotIt ? `Yes! ${t}. +${pts}${extra ? ' · ' + extra : ''}` : `${t}. It will come back later in this round.`, gotIt ? 'good' : 'bad'); $('#next').focus({ preventScroll: true }); game.i++; return; }
-    setFb(gotIt ? `Yes! ${who} ${verb} ${where}. +${pts}${extra ? ' · ' + extra : ''}` : `${who} ${verb} ${where}. It will come back later in this round.`, gotIt ? 'good' : 'bad');
+    setFb(gotIt ? `Yes! ${who} ${verb} ${where}. +${pts}${extra ? ' · ' + extra : ''}` : `${who} ${verb} ${where}. It will come back later in this round.`, gotIt ? 'good' : 'bad'); mixShow(main.id);
     $('#next').focus({ preventScroll: true }); game.i++; return;
   }
   highlight(c.id); flyTo(c.label[0], c.label[1], distFor(c), { ms: game.q === 'flags' ? 2200 : 900 });
@@ -3612,7 +3699,7 @@ function reveal(gotIt, extra = '') {
   const sq = game.q === 'script' && scrOf(c), eq = game.q === 'endo' && endoOf(c), cT = countryThe(c.name);
   const cq = game.q === 'curq' && curQ(c);
   const said = cq ? `The ${cq.unit} is the currency of ${cT}` : game.q === 'curc' ? curSaid(c) : bq ? `${bq.city} is the biggest city of ${cT}` : eq ? `${cT[0].toUpperCase() + cT.slice(1)} calls itself ${eq.show}` : sq ? `${sq.t} (${sq.rom}) is ${c.name}` : game.q === 'capq' ? capSaid(c) : cp ? `${cp.name} is the capital of ${countryThe(c.name)}` : game.q === 'findc' ? (gotIt ? `That's ${countryThe(c.name)}` : `Here is ${countryThe(c.name)}`) : null;
-  setFb(gotIt ? `Yes! ${said || c.name}. +${pts}${extra ? ' · ' + extra : ''}` : `${said ? said + '.' : `That was ${countryThe(c.name)}.`} It will come back later in this round.`, gotIt ? 'good' : 'bad');
+  setFb(gotIt ? `Yes! ${said || c.name}. +${pts}${extra ? ' · ' + extra : ''}` : `${said ? said + '.' : `That was ${countryThe(c.name)}.`} It will come back later in this round.`, gotIt ? 'good' : 'bad'); mixShow(c.id);
   $('#next').focus({ preventScroll: true });
   game.i++;
 }
@@ -3665,7 +3752,7 @@ $('#form').addEventListener('submit', (e) => {
   const r = game.cur.cat ? judgeWonder(text, game.cur) : judge(text, game.cur.id); if (!r) return;
   if (r.kind === 'right') return reveal(true, [r.typo && 'watch the spelling', r.note].filter(Boolean).join(' · '));
   if (r.kind === 'ambig' || r.kind === 'near') return setFb(r.msg, '');
-  game.tries++;
+  game.tries++; if (r.kind === 'wrong' && r.other) mixAdd(r.other.id);
   $('#dock').classList.remove('shake'); void $('#dock').offsetWidth; $('#dock').classList.add('shake');
   setFb((r.kind === 'wrong' ? `Not quite. The answer isn't ${r.other ? r.other.name : text.trim()}.` : ERA ? `Hmm, that isn't a name I know for ${ERA.label}.` : `Hmm, that isn't a country name I know.`) + ` Worth up to ${ptsLeft()} now.`, 'bad');
   $('#answer').select();
@@ -3757,7 +3844,7 @@ function findClick(lon, lat, id) {
   if (hit) { game.hit = hit; return reveal(true); }
   const u = id && byId[id];
   if (!u) return setFb(`${ERA ? 'There is nothing on this map there.' : "That's the sea."} It doesn't count against you. Zoom in to pick a small island.`); // a click on the sea is free: small islands are easy to miss
-  game.tries++; highlight(id);
+  game.tries++; mixAdd(id); highlight(id);
   $('#dock').classList.remove('shake'); void $('#dock').offsetWidth; $('#dock').classList.add('shake');
   setFb(`That's ${u.name}. Try again. Worth up to ${ptsLeft()} now.`, 'bad');
 }
