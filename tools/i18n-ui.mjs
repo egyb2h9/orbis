@@ -113,6 +113,7 @@ export const UI = {
   'Game mode': ['Modo de juego', 'Mode de jeu', 'Modo de jogo', 'Aina ya mchezo', 'Yanayin wasa', 'खेल का प्रकार', '游戏模式', 'ゲームモード', 'نمط اللعب'],
   'Region': ['Región', 'Région', 'Região', 'Kanda', 'Yanki', 'क्षेत्र', '地区', '地域', 'المنطقة'],
   'Time period': ['Época', 'Époque', 'Época', 'Kipindi', 'Zamani', 'काल', '时期', '時代', 'الحقبة'],
+  'Or type a number': ['O escribe un número', 'Ou tapez un nombre', 'Ou digite um número', 'Au andika nambari', 'Ko rubuta lamba', 'या संख्या लिखें', '或输入数字', 'または数を入力', 'أو اكتب عددًا'],
   'Number of questions': ['Número de preguntas', 'Nombre de questions', 'Número de perguntas', 'Idadi ya maswali', 'Yawan tambayoyi', 'प्रश्नों की संख्या', '题目数量', '問題数', 'عدد الأسئلة'],
   'Score': ['Puntos', 'Score', 'Pontos', 'Alama', 'Maki', 'अंक', '得分', '得点', 'النقاط'],
   'Streak': ['Racha', 'Série', 'Sequência', 'Mfululizo', 'Jere', 'लगातार', '连对', '連続', 'متتالية'],

@@ -141,9 +141,9 @@ header>*{pointer-events:auto}
 #menuBtn{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 16px;font-weight:600}
 #menuBtn i{width:18px;height:12px;border-top:2px solid;border-bottom:2px solid;position:relative}#menuBtn i::after{content:"";position:absolute;left:0;right:0;top:3px;border-top:2px solid}
 #topBar{align-items:center;flex-wrap:nowrap}#topBar #modeName{padding:0 12px;white-space:nowrap}#topBar #quizBtn{color:var(--ink);background:rgba(143,211,255,.12)}
-body:not(.noquiz):not(.daily) #modeName,body:not(.noquiz):not(.daily) #quizBtn,body.noquiz #quiz,body.daily #quiz,body.noquiz #qcount,body.daily #qcount,body.noquiz .score{display:none}
+body:not(.noquiz):not(.daily) #modeName,body:not(.noquiz):not(.daily) #quizBtn,body.noquiz #quiz,body.daily #quiz,body.noquiz #lenBtn,body.daily #lenBtn,body.noquiz #lenPop,body.daily #lenPop,body.noquiz .score{display:none}
 #setChip{min-height:46px;padding:0 14px;font-size:14px;color:#ffd9a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:22em}
-body.menu header{z-index:8}
+body.menu header,body.lenon header{z-index:8}
 #menuScrim{position:fixed;inset:0}
 #menu{position:absolute;top:calc(100% + 8px);inset-inline-start:0;width:min(400px,100%);max-height:calc(100dvh - 84px);overflow-y:auto;padding:4px 16px 16px;background:rgba(8,16,36,.96)}
 #menu h3{margin:14px 0 8px;font:600 14px/1.3 Sora;color:var(--sky)}
@@ -156,7 +156,11 @@ body.menu header{z-index:8}
 .tabs button{border:0;background:none;border-radius:10px;min-height:38px;padding:0 14px;color:var(--mute);white-space:nowrap}
 .tabs button[aria-pressed=true]{background:rgba(143,211,255,.18);color:var(--ink)}
 .tabs select{min-height:38px;border:0;background:rgba(143,211,255,.08);border-radius:10px;padding:0 8px;font-size:15px;max-width:12.5em}
-.tabs select:disabled{opacity:.5}#qcount{width:4.2em;min-height:38px;border:0;background:rgba(143,211,255,.08);border-radius:10px;padding:0 6px;font:inherit;font-size:15px;color:inherit;text-align:center}#qcount:disabled{opacity:.5}#qcount.hidden{display:none}
+.tabs select:disabled{opacity:.5}#topBar{position:relative}
+#topBar #lenBtn{background:rgba(143,211,255,.08);color:var(--ink);padding:0 10px;font-size:15px}#lenBtn i{font-style:normal;color:var(--mute);font-size:13px}#lenBtn::after{content:"▾";margin-inline-start:6px;font-size:11px;color:var(--mute)}
+#lenPop{position:absolute;top:calc(100% + 8px);inset-inline-end:0;width:250px;max-width:calc(100vw - 16px);z-index:6;padding:12px 14px 14px;border-radius:16px;background:#0b1630;border:1px solid rgba(143,211,255,.25);box-shadow:0 14px 40px rgba(0,0,0,.5)}#lenPop.hidden,#lenBtn.hidden{display:none}
+#lenPop p{margin:0 0 8px;font:600 14px/1.3 Sora}#lenPop div{display:flex;gap:6px}#topBar #lenPop button{flex:1;min-height:42px;border:1px solid rgba(143,211,255,.2);color:var(--ink);padding:0 8px}#topBar #lenPop button[aria-pressed=true]{border-color:var(--gold,#ffc24d)}
+#lenPop label{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font-size:14px;color:var(--mute)}#qcount{width:5em;min-height:40px;border:1px solid rgba(143,211,255,.2);background:rgba(143,211,255,.08);border-radius:10px;padding:0 6px;font:inherit;font-size:16px;color:var(--ink);text-align:center}
 #wq{display:none;margin:2px 0 12px;text-align:center}
 #wq img{display:block;margin:0 auto;max-height:min(240px,30vh);max-width:100%;border-radius:8px;box-shadow:0 8px 30px rgba(0,0,0,.5);background:#0a1428}
 #wq figcaption{margin-top:8px;font:600 16px/1.3 Sora;color:var(--ink)}
@@ -248,6 +252,7 @@ body.pj header .score{display:none}
   body.side:not(.flat) #dock{left:12px;bottom:12px;transform:none;width:clamp(290px,34vw,400px);padding:12px 14px;max-height:max(230px,calc(100vh - var(--hb,60px) - 22px));overflow-y:auto;scrollbar-width:thin}
   body.side:not(.flat) #prompt{flex-wrap:wrap;gap:2px 10px}body.side:not(.flat) #prompt span{white-space:normal}
   body.side:not(.flat) #form{flex-wrap:nowrap}body.side:not(.flat) #answer{min-width:0;flex:1}
+  body.side:not(.flat) #qbtns button{padding-left:4px;padding-right:4px}
   body.side:not(.flat) #dockTop{position:static;justify-content:flex-end;margin:0 0 10px}
   body.side:not(.flat) #dockTop button{padding:5px 12px;font-size:13px;backdrop-filter:none}
   body.side:not(.flat) #qbtns button{padding-left:6px;padding-right:6px;font-size:14px;white-space:nowrap}
@@ -338,7 +343,7 @@ body.touring .score{display:none}
 .hnote{margin:14px 0 0;padding:10px 12px;border-radius:12px;background:rgba(255,217,160,.08);border:1px solid rgba(255,217,160,.25);font-size:15px}
 @media (max-width:600px){
   #menuBtn{padding:0 13px}#menuBtn span{display:none}
-  #topBar{flex:1 1 180px;min-width:0}.score>div:nth-child(2){display:none}#topBar #quiz{flex:1 1 auto;min-width:0;max-width:none}#topBar #qcount{flex:none;width:3.4em;padding:0 2px}
+  #topBar{flex:1 1 180px;min-width:0}.score>div:nth-child(2){display:none}#topBar #quiz{flex:1 1 auto;min-width:0;max-width:none}#topBar #lenBtn{flex:none;padding:0 7px}
   .score{gap:9px;padding:5px 10px;font-size:12px}.score b{font-size:15px}
   #setChip{order:5;min-height:34px;padding:0 12px;font-size:13px}
   #prompt{font-size:16px;flex-wrap:wrap;gap:2px 10px}#prompt span{white-space:normal}
@@ -383,7 +388,8 @@ body.touring .score{display:none}
       <optgroup label="History, on the maps from 1900 on"><option value="thennow">Then and now</option><option value="whoruled">Who ruled here?</option></optgroup>
       <optgroup label="Practice"><option value="review">Review what's due</option></optgroup>
     </select>
-    <input id="qcount" type="number" min="1" step="1" inputmode="numeric" aria-label="Number of questions" title="How many questions: type a smaller number for a shorter quiz">
+    <button type="button" id="lenBtn" aria-expanded="false" aria-controls="lenPop" aria-label="Number of questions" title="Number of questions"></button>
+    <div id="lenPop" class="hidden" role="group" aria-label="Number of questions"><p>Number of questions</p><div><button type="button" data-len="10">10</button><button type="button" data-len="20">20</button><button type="button" data-len="all"><span>All</span> <span id="lenMax"></span></button></div><label><span>Or type a number</span><input id="qcount" type="number" min="1" step="1" inputmode="numeric"></label></div>
     <b id="modeName"></b>
     <button data-mode="quiz" aria-pressed="true" id="quizBtn">Back to the quiz</button>
   </div>
@@ -491,6 +497,7 @@ body.touring .score{display:none}
     <li><b>Volcanoes, tectonic plates and earthquakes:</b> volcanoes from the Smithsonian Institution's Global Volcanism Program, <i>Volcanoes of the World</i> (December 2026): the 1,209 volcanoes active in the last 12,000 years, with their heights, types and latest eruptions; the quiz's descriptions are the opening of each volcano's Smithsonian summary. Mount Kilimanjaro is not on that list, so it is not in the quiz. Plates and their edges from Peter Bird (2003), "An updated digital model of plate boundaries", <i>Geochemistry, Geophysics, Geosystems</i> 4(3), converted by Hugo Ahlenius (Open Data Commons Attribution License). Bird divides the Earth into 52 plates; the quiz asks for 17 of them, and some, such as the Somali and Sunda plates, are joined to their neighbours on simpler maps. Earthquakes of magnitude 7 or more since 1900 from the US Geological Survey (public domain).</li>
     <li><b>Climate zones:</b> the Köppen-Geiger climate map of Beck and others (2023), "High-resolution (1 km) Köppen-Geiger maps for 1901–2099 based on constrained CMIP6 projections", <i>Scientific Data</i> 10, 724, for the years 1991–2020 (CC BY 4.0). The map on the globe is the 0.1° version; each capital's climate is read from the 1 km version. The quiz asks only about the 205 capitals whose surroundings, for about 5 km around, share one climate, and leaves out the 38 that lie near a boundary (such as Beijing, Nairobi and Lisbon), where sources often disagree. Other sources, using other years or methods, may class a few places differently. The quiz asks for the five main groups: tropical, dry, temperate, continental and polar; the answer also gives the detailed type.</li>
     <li><b>World data and Which is higher?:</b> figures from the World Bank's World Development Indicators (CC BY 4.0), downloaded on <span id="wdWhen">12 December 2026</span>. Most are for 2024 or 2025, and the year is always shown beside a figure; anything older than 2015 is left out rather than shown as current. Countries are coloured in seven groups with roughly the same number of places in each, so the colours show rank more than size. Places the World Bank has no figure for, such as Taiwan, Vatican City and Western Sahara, are grey. In Which is higher?, the two places always differ clearly (for example by at least 3 years of life expectancy, or 15% for most figures), so small differences in how countries count don't decide the answer.</li>
+    <li><b>How long a round is:</b> 10 questions to begin with. Press the number beside the quiz's name to choose 20, all of them, or any number you like. Orbis remembers your choice. Short rounds don't repeat a question until you have been through the whole quiz, unless you close or refresh the page.</li>
     <li><b>Then and now, and Who ruled here?:</b> two quizzes on the maps from 1900 to 1990. Each old state records how much of its land lies in each of today's countries, worked out by laying its CShapes borders over today's map. Then and now asks for the countries of today that hold at least 5% of a state's land, or at least half of their own land inside it; smaller parts are named in the answer but don't count. Who ruled here? shows a country of today and asks what its land was part of, when one state held at least 60% of it; where the old name gives the answer away (such as Jamaica, a British colony), it asks which country it was under instead. Both are left out on the maps before 1900, whose borders are too approximate for this. A few places are left out on purpose: Mongolia in 1914 and 1920 (it had declared independence in 1911, though these maps show it in China), and Western Sahara, Palestine and the land Israel held after 1967, where who it belongs to is disputed.</li>
     <li><b>Border journeys:</b> get from one country to another by crossing land borders, one neighbour at a time, using the same border lists as the Neighbours quiz. The puzzle says how many countries the shortest route crosses in between, worked out by searching every route. Moving around inside a country is free, even by sea, so borders that only an outlying part of a country has also count: France borders Brazil through French Guiana, Spain borders Morocco at Ceuta and Melilla, and Russia borders Poland and Lithuania through Kaliningrad. The answer explains these whenever a route uses one. Each country more than the shortest costs 2 points.</li>
     <li><b>Capitals:</b> the capitals in the facts panel (mledoze/countries, with corrections in the build). Where a country has more than one capital, any of them counts, and the answer lists them all with their roles: South Africa's three, Bolivia's Sucre and La Paz, the Netherlands' Amsterdam and The Hague. Old or other spellings count too, with a note (Kiev, Peking, Nur-Sultan), as do local names such as Wien or Praha. Typing a famous city that is not the capital, such as Sydney or Istanbul, counts as a miss but says why; former capitals say when they stopped being the capital. Jerusalem, Bern, Nauru and Yemen's capitals come with a note on their status.</li>
@@ -3211,7 +3218,7 @@ async function chStart() {
   CH.starting = true;
   try {
     game.mode = o.m; if (o.m !== 'daily') $('#quiz').value = o.m;
-    if (eraKey() !== o.e) { $('#era').value = o.e; await setEra(o.e); }
+    if (eraKey() !== o.e) { setAuto(o.e === 'now' ? null : eraAuto || eraKey()); $('#era').value = o.e; await setEra(o.e); }
     // load what the questions need before checking them (a friend's page may not have it yet)
     const has = (re) => o.d.some((r) => re.test(r));
     await Promise.all([has(/^langq~/) && loadLang(), has(/^climq~/) && loadClim().then(loadCaps), has(/^higher~/) && loadWD(), has(/^phys~/) && loadPhys(), has(/^(wonder|findw|findg|whatis)~/) && loadWonders(), has(/^script~/) && loadScripts()].filter(Boolean)).catch(() => {});
@@ -3226,17 +3233,38 @@ $('#chGo').onclick = chStart;
 $('#chNo').onclick = $('#chClose').onclick = () => { chPending = null; $('#chIntro').classList.remove('open'); };
 $('#chIntro').addEventListener('click', (e) => { if (e.target.id === 'chIntro') $('#chNo').click(); });
 
-// The box beside the quiz menu: it shows how many questions the chosen quiz has, and a smaller number gives a shorter quiz.
-// Daily (always 10), family turns (questions for each player) and practice rounds don't use it.
-const QC = { custom: null, max: 0 };
+// How long a round is. The button beside the quiz menu shows "10 / 197": this round, out of all the quiz's questions.
+// The choice (10 to begin with, 20, any number typed, or all) is kept for every quiz. A review asks everything due unless told otherwise.
+// Daily (always 10), family turns (questions for each player), challenges and practice rounds don't use it.
+const LEN0 = 10, QC = { len: store.get('len', LEN0), review: 'all', max: 0 };
+if (QC.len !== 'all' && !(QC.len >= 1)) QC.len = LEN0;
+const lenNow = () => (game.mode === 'review' ? QC.review : QC.len);
 function qcSet(max) {
-  const box = $('#qcount'), off = !max;
-  QC.max = max; box.disabled = off; box.max = max || '';
-  box.value = off ? '' : QC.custom && QC.custom < max ? QC.custom : max;
-  box.title = off ? (CH.active ? 'A challenge keeps the questions it was sent with' : game.mode === 'daily' ? 'The daily challenge always has 10 questions' : FAM.on ? 'In family turns, choose questions for each player under Players' : '') : `How many questions: up to ${max}. Type a smaller number for a shorter quiz.`;
-  return off ? 0 : +box.value;
+  const n = lenNow() === 'all' ? max : Math.min(max, lenNow());
+  QC.max = max; $('#lenBtn').classList.toggle('hidden', !max); if (!max) lenOpen(false);
+  $('#lenBtn').innerHTML = n < max ? `${n} <i>/ ${max}</i>` : String(n);
+  $('#lenBtn').setAttribute('aria-label', `${LX && LX.ui['Number of questions'] || 'Number of questions'}: ${n} / ${max}`);
+  $('#qcount').max = max || 1; $('#qcount').value = n || ''; $('#lenMax').textContent = max;
+  document.querySelectorAll('[data-len]').forEach((b) => { const v = b.dataset.len === 'all' ? max : +b.dataset.len; b.disabled = v > max; b.setAttribute('aria-pressed', String(v === n)); });
+  return n;
+}
+function lenOpen(on) { document.body.classList.toggle('lenon', on); $('#lenPop').classList.toggle('hidden', !on); $('#lenBtn').setAttribute('aria-expanded', String(on)); }
+function lenSet(v) {
+  if (game.mode === 'review') QC.review = v; else { QC.len = v; store.set('len', v); }
+  lenOpen(false); if (QUIZ.has(game.mode) && game.mode !== 'daily') startRound();
+}
+// Short rounds work through the whole quiz: questions already asked since the page opened wait until the others have had their turn.
+const ASKED = {};
+let askedKey = null;
+function freshFirst(deck, n) {
+  askedKey = game.mode + '|' + eraKey(); const seen = (ASKED[askedKey] ||= new Set());
+  const fresh = deck.filter((id) => !seen.has(id)); if (fresh.length >= n) return fresh.slice(0, n);
+  const old = deck.filter((id) => seen.has(id)); for (const id of deck) seen.delete(id); // been through them all: begin again
+  return shuffle([...fresh, ...old.slice(0, n - fresh.length)]);
 }
 function startRound(list) {
+  if (askedKey && !STUDY.on) for (const id of game.deck.slice(0, game.i)) ASKED[askedKey].add(id);
+  askedKey = null;
   game.mcUsed = false;
   stEnd();
   if (game.mode === 'labelm' && !list) return lbStart();
@@ -3248,7 +3276,7 @@ function startRound(list) {
   const src = ch ? CH.deck : fam ? fam.deck : list || poolFor(), ids = src.map((c) => (typeof c === 'string' ? c : c.id));
   game.turnOf = fam ? fam.turn : null; FAM.cur = null;
   game.deck = ch || fam ? ids : (game.mode === 'review' || game.mode === 'daily' || game.mode === 'climq') && !list ? ids : shuffle(ids); // the climate quiz arrives already mixed, so short rounds cover every climate
-  if (!ch && !fam && !list && game.mode !== 'daily') game.deck = game.deck.slice(0, qcSet(game.deck.length)); else qcSet(0);
+  if (!ch && !fam && !list && game.mode !== 'daily') { const all = game.deck.length, n = qcSet(all); if (n < all) game.deck = freshFirst(game.deck, n); } else qcSet(0);
   game.i = 0; game.done = 0; game.score = 0; game.streak = 0; game.results = [];
   $('#summary').classList.remove('open'); updateScore();
   if (!game.deck.length) { closeFacts(); highlight(null); game.cur = null; $('#choices').classList.add('hidden'); $('#ptext').textContent = 'Nothing to ask here'; $('#pnote').textContent = ''; $('#flagq').style.display = 'none'; $('#qbtns').classList.add('hidden'); setFb(game.mode === 'review' ? 'Nothing is due for review here yet. Play any quiz: what you miss comes back here straight away, and what you know comes back after a few days, then weeks, to check it has stuck.' : `This region has no places in the quiz for ${ERA ? ERA.label : 'today'}. Pick "Whole world" or another region.`); return; }
@@ -3770,7 +3798,9 @@ document.addEventListener('keydown', (e) => {
 async function setMode(m) {
   if (!CH.starting) CH.active = false;
   if (m === 'quiz') m = $('#quiz').value;
-  if ((!ERA || ERA.approx) && HIST.has(m)) { game.mode = m; $('#era').value = '1914'; return setEra('1914'); } // the history quizzes need an old map: start at 1914
+  if ((!ERA || ERA.approx) && HIST.has(m)) { game.mode = m; setAuto(eraKey()); $('#era').value = '1914'; return setEra('1914'); } // the history quizzes need an old map: start at 1914
+  // ... and leaving them goes back to the map from before. Progress stays, to show the results for the old map, and so does a review started from there.
+  if (eraAuto && ERA && !CH.starting && !HIST.has(m) && m !== 'progress' && !(m === 'review' && game.mode === 'progress')) { const back = eraAuto; setAuto(null); game.mode = m; return setEra(back); }
   DAILY.replay = false;
   if (FAM.on && m === 'review') m = 'globe'; // review is personal: it follows one player's progress
   clearNbrs(); clearShapes(); lbClear(); stEnd(); $('#sbtns').classList.toggle('hidden', m !== 'size');
@@ -3984,13 +4014,13 @@ $('#menuScrim').onclick = () => menuOpen(false);
 for (const id of ['#famBtn', '#infoBtn', '#aboutBtn']) $(id).addEventListener('click', () => menuOpen(false));
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#menu').classList.contains('hidden')) { menuOpen(false); $('#menuBtn').focus(); e.stopImmediatePropagation(); } }, true);
 for (const id of ['#era', '#region', '#terr', '#easy']) $(id).addEventListener('change', () => barState());
-$('#quiz').onchange = () => { QC.custom = null; setMode($('#quiz').value); };
-$('#qcount').onchange = () => {
-  const v = Math.round(+$('#qcount').value), max = +$('#qcount').max || 1;
-  QC.custom = v >= 1 && v < max ? v : null; // a full-length quiz needs no custom number
-  if (QUIZ.has(game.mode) && game.mode !== 'daily') startRound(); else qcSet(QC.max);
-};
-$('#qcount').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); $('#qcount').blur(); } });
+$('#quiz').onchange = () => { setMode($('#quiz').value); };
+$('#lenBtn').onclick = () => lenOpen($('#lenPop').classList.contains('hidden'));
+document.querySelectorAll('[data-len]').forEach((b) => { b.onclick = () => { lenSet(b.dataset.len === 'all' ? 'all' : +b.dataset.len); $('#lenBtn').focus(); }; });
+$('#qcount').onchange = () => { const v = Math.round(+$('#qcount').value); if (v >= 1) lenSet(v >= QC.max ? 'all' : v); else qcSet(QC.max); };
+$('#qcount').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); $('#qcount').blur(); lenOpen(false); } });
+document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#lenPop, #lenBtn')) lenOpen(false); });
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#lenPop').classList.contains('hidden')) { lenOpen(false); $('#lenBtn').focus(); e.stopImmediatePropagation(); } }, true);
 $('#peopleChk').checked = showPeople;
 $('#peopleChk').onchange = () => {
   showPeople = $('#peopleChk').checked; store.set('people', showPeople);
@@ -4135,13 +4165,17 @@ async function fetchEra(e) {
   return (eraCache[e.key] = { DATA: j.u, byId: Object.fromEntries(j.u.map((u) => [u.id, u])), feats: decodeFeats(j.f.map((f) => ({ ...f, r: f.r }))) });
 }
 let eraBusy = false;
+// When a history quiz or a challenge changes the map by itself, eraAuto keeps the period to go back to afterwards.
+// It is null when the player picked the period, which then stays until they change it.
+let eraAuto = store.get('eraAuto', null);
+const setAuto = (k) => { eraAuto = k; store.set('eraAuto', k); };
 async function setEra(key) {
   if (eraBusy) return; eraBusy = true;
   const e = ERAS.find((x) => x.key === key) || null;
   let w = NOW;
   if (e) {
     setFb(`Loading the map of ${e.when}…`);
-    try { w = await fetchEra(e); } catch (err) { setFb(OFFLINE && err instanceof TypeError ? "That old map isn't saved on this device yet. Connect to the internet to see it, or save all the old maps from About." : 'Could not load that map: ' + err.message, 'bad'); $('#era').value = ERA ? ERA.key : 'now'; eraBusy = false; return; }
+    try { w = await fetchEra(e); } catch (err) { setFb(OFFLINE && err instanceof TypeError ? "That old map isn't saved on this device yet. Connect to the internet to see it, or save all the old maps from About." : 'Could not load that map: ' + err.message, 'bad'); $('#era').value = ERA ? ERA.key : 'now'; setAuto(null); eraBusy = false; return; }
   }
   ERA = e; store.set('era', e ? e.key : 'now'); $('#era').value = e ? e.key : 'now';
   DATA = w.DATA; byId = w.byId; feats = w.feats; disp = e ? [] : NOW.disp; ringsByOwner = e ? ownerIndex(feats) : NOW.ringsByOwner;
@@ -4157,12 +4191,13 @@ async function setEra(key) {
   dispLines.visible = !e;
   buildNames(); highlight(null); closeFacts();
   if (e) { try { await loadWonders(); } catch {} }
+  const lock = !!e && eraAuto !== 'now'; // a map that was changed by itself goes back to today, so nothing needs switching off
   const EI = eraItems(); // famous places asked on this map, if any
-  $('#quiz').querySelectorAll('option').forEach((o) => { const v = o.value; o.disabled = !!e && ((HIST.has(v) && e.approx) || !ERA_OK.has(v) || (v === 'findw' && !EI.length) || (WTYPES.has(v) && !EI.some((w) => inCat(w, v)))); });
-  $('[data-mode=wdata]').disabled = !!e; $('[data-mode=wdata]').title = e ? 'World data is for today: pick Today to see it' : 'Colour the countries by population, life expectancy, forest cover and more';
-  $('[data-mode=daily]').disabled = !!e; $('[data-mode=daily]').title = e ? 'The daily challenge uses today\'s map: pick Today to play it' : 'The same 10 questions for everyone today';
-  $('#quiz').title = e ? 'In past periods: name or find the state, famous art and buildings made at the time, or review' : '';
-  const fo = $('#quiz').querySelector('[value=findc]'); fo.textContent = e ? 'Find states' : 'Find countries';
+  $('#quiz').querySelectorAll('option').forEach((o) => { const v = o.value; o.disabled = lock && ((HIST.has(v) && e.approx) || !ERA_OK.has(v) || (v === 'findw' && !EI.length) || (WTYPES.has(v) && !EI.some((w) => inCat(w, v)))); });
+  $('[data-mode=wdata]').disabled = lock; $('[data-mode=wdata]').title = lock ? 'World data is for today: pick Today to see it' : 'Colour the countries by population, life expectancy, forest cover and more';
+  $('[data-mode=daily]').disabled = lock; $('[data-mode=daily]').title = lock ? 'The daily challenge uses today\'s map: pick Today to play it' : 'The same 10 questions for everyone today';
+  $('#quiz').title = lock ? 'In past periods: name or find the state, famous art and buildings made at the time, or review' : '';
+  const fo = $('#quiz').querySelector('[value=findc]'); fo.textContent = lock ? 'Find states' : 'Find countries';
   $('#terr').closest('label').classList.toggle('hidden', !!e);
   const note = $('#eraNote');
   note.classList.toggle('hidden', !e);
@@ -4172,20 +4207,22 @@ async function setEra(key) {
   eraBusy = false;
   setFb('');
   const qo = $('#quiz').querySelector(`[value="${game.mode}"]`);
-  setMode((e && QUIZ.has(game.mode) && (!ERA_OK.has(game.mode) || (qo && qo.disabled))) || (!e && HIST.has(game.mode)) ? 'globe' : game.mode);
+  setMode((lock && QUIZ.has(game.mode) && (!ERA_OK.has(game.mode) || (qo && qo.disabled))) || (!e && HIST.has(game.mode)) ? 'globe' : game.mode);
 }
-$('#era').onchange = () => { CH.active = false; setEra($('#era').value); };
+$('#era').onchange = () => { CH.active = false; setAuto(null); setEra($('#era').value); };
 
 $('#region').value = store.get('region', 'all'); $('#terr').checked = store.get('terr', false); $('#easy').checked = store.get('easy', false); $('#mc').checked = store.get('mc', store.get('prog', null) == null && store.get('daily', null) == null); store.set('mc', $('#mc').checked); // multiple choice is on for new players; returning players who never touched the switch keep typing (saved now, so a new player keeps it after they have progress)
 const L = $('#loading'); L.style.opacity = 0; setTimeout(() => L.remove(), 700);
 // the globe is up; the buttons wait for the flags, so every quiz (and the daily challenge) is built from the same full set
 if (!FLAGS) { $('header').inert = true; $('#dock').style.visibility = 'hidden'; await flagsReady; $('header').inert = false; $('#dock').style.visibility = ''; }
+// Before 23 December 2026 the history quizzes left the map at 1914 for good: put it back to today once for anyone still there.
+if (localStorage.getItem('orbis.eraAuto') == null) { if (store.get('era', 'now') === '1914') { if (HIST.has(store.get('mode', 'globe'))) eraAuto = 'now'; else store.set('era', 'now'); } setAuto(eraAuto); }
 const wantDaily = CHALLENGES && location.hash === '#daily'; // a shared daily result opens today's daily
 if (wantDaily) history.replaceState(null, '', location.pathname + location.search);
 game.mode = wantDaily ? 'daily' : store.get('mode', 'globe');
 if (!wantDaily && store.get('era', 'now') !== 'now' && ERAS.some((e) => e.key === store.get('era'))) await setEra(store.get('era')); else setMode(game.mode);
 if (CHALLENGES && location.hash.startsWith('#c=')) chOpen(location.hash.slice(3));
-window.addEventListener('hashchange', () => { if (CHALLENGES && location.hash.startsWith('#c=')) chOpen(location.hash.slice(3)); else if (CHALLENGES && location.hash === '#daily') { history.replaceState(null, '', location.pathname + location.search); if (!ERA) setMode('daily'); } });
+window.addEventListener('hashchange', () => { if (CHALLENGES && location.hash.startsWith('#c=')) chOpen(location.hash.slice(3)); else if (CHALLENGES && location.hash === '#daily') { history.replaceState(null, '', location.pathname + location.search); if (!ERA || eraAuto === 'now') setMode('daily'); } });
 window.__orbis = { dailyDeck, drawShapeQ, SHAPEQ, hist: () => { histBuild(); return { TN, WR }; }, tour, stopOf, hints: (c, q = 'globe') => buildHints(c, q), norm, itemOf, game, get byId() { return byId; }, judge, countryAt, view, setEra, showFacts: (id) => showFacts(byId[id]), showHist: (id) => showHistFacts(byId[id]), findClick, capOf, get PROG() { return PROG; }, get ERA() { return ERA; } };
 }
 </script>
