@@ -51,12 +51,20 @@ swap('<title>Orbis: a globe geography quiz</title>', `<title>Orbis: a globe geog
 <meta property="og:title" content="Orbis: a globe geography quiz">
 <meta property="og:description" content="${desc}">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://orbisglobe.com/">
+<meta property="og:site_name" content="Orbis">
+<meta property="og:image" content="https://orbisglobe.com/data/share.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A globe showing Africa with Madagascar highlighted, and the question: Which country is highlighted?">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#06101f">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Orbis">`, 'the title');
-html = html.replace(/<meta name="claude:search"[^>]*>\n?/, '');
+html = html.replace(/<meta name="claude:search"[^>]*>\n?/, '').replace(/<link rel="artifact-thumbnail"[^>]*>\n?/, '');
 
 // 4. write it all
 fs.rmSync(out, { recursive: true, force: true });

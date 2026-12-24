@@ -51,7 +51,7 @@ export function writePwa(out) {
     for (const f of fs.readdirSync(d)) {
       const p = path.join(d, f); if (fs.statSync(p).isDirectory()) { walk(p); continue; }
       let url = '/' + path.relative(out, p).split(path.sep).join('/');
-      if (['/_headers', '/robots.txt', '/sw.js'].includes(url)) continue;
+      if (['/_headers', '/robots.txt', '/sw.js', '/data/share.jpg' /* only for link previews */].includes(url)) continue;
       const buf = fs.readFileSync(p), h = crypto.createHash('sha256').update(buf).digest('hex').slice(0, 12);
       if (url === '/app.js') url = '/app.js?v=' + (fs.readFileSync(path.join(out, 'index.html'), 'utf8').match(/app\.js\?v=([0-9a-f]+)/) || [])[1];
       files[url] = h; sizes[url] = buf.length;

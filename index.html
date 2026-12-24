@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Orbis: a globe geography quiz</title>
+<link rel="artifact-thumbnail" href="data/share.jpg">
 <meta name="claude:search" content="A geography learning game on a detailed 3D globe. The globe spins to a highlighted country, or shows a flag, and the player types the country's name; a right answer reveals the country and a panel of facts such as capital, population, languages and currency. An explore mode lets the player click any country to learn about it. Similar to a flag quiz or a world map quiz.">
 <style>/* Sora and Figtree (SIL Open Font License), bundled so the page loads nothing from other sites */
 /* latin-ext */
@@ -190,7 +191,7 @@ select{background:var(--glass);border:1px solid var(--line);border-radius:12px;m
 .lg{display:inline-flex;align-items:center;gap:5px;margin-right:12px;white-space:nowrap}.lg i{width:11px;height:11px;border-radius:50%;display:inline-block}
 .pbar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:rgba(143,211,255,.12);margin:10px 0 4px}.pbar i{display:block;height:100%}
 .ptab{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0}.ptab th,.ptab td{padding:5px 6px;text-align:right;border-bottom:1px solid var(--line)}.ptab th:first-child,.ptab td:first-child{text-align:left}.ptab th{color:var(--mute);font-weight:600}
-.pacts{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.pacts button{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:rgba(143,211,255,.1);cursor:pointer}.pacts button.main{background:var(--gold);color:#1a1200;border:0;font-weight:700}
+#pLoad{margin:12px 0}#pLoad textarea{width:100%;min-height:84px;box-sizing:border-box;border-radius:10px;border:1px solid var(--line);background:rgba(2,6,14,.5);color:inherit;padding:8px;font:16px/1.4 inherit}#pMsg{min-height:1.2em}.pacts{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.pacts button{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:rgba(143,211,255,.1);cursor:pointer}.pacts button.main{background:var(--gold);color:#1a1200;border:0;font-weight:700}
 select option,select optgroup{background:#0d1a33;color:var(--ink)}select option{font-weight:400}select optgroup{color:var(--sky);font-weight:600}select option:disabled{color:#6b7c99}
 .chk{display:flex;align-items:center;gap:8px;padding:0 12px;min-height:44px;color:var(--mute);font-size:15px}
 .chk input{width:18px;height:18px;accent-color:var(--gold)}
@@ -529,7 +530,7 @@ body.touring .score{display:none}
     <li><b>Challenge links</b> (on orbisglobe.com): after any quiz, the Daily included, press "Challenge someone with these questions" to get a link. Everyone who opens it gets the same questions (up to 50), on the same map and the same Easy setting, with your score to beat. The link holds only the questions and the score: no names.</li>
     <li><b>Daily challenge:</b> ten questions a day, worked out from the date alone, so everyone who plays on the same date gets the same ones, in the same order. They mix the globe, flags, capitals, finding places, famous places, rivers, mountains and deserts, and writing systems, and since 19 December 2026 a "What is this?" photo; the first three use better-known countries, and the countries are spread across the regions. It always uses today's map and every country, whatever the settings; Easy adds answer buttons and is shown in your result. Only your first try each day is kept, in this browser. Sharing copies a short text with your score and a coloured square for each question; on orbisglobe.com its link opens straight into the Daily, so whoever plays it that day gets the same questions. Nothing is sent anywhere unless you paste it.</li>
     <li><b>Family turns:</b> open the Menu and press Players to take turns with 2 to 6 people on one device, in any quiz except Review. Each player gets the same number of questions, and anyone can be on Easy, which picks their questions from the easier list and gives them four answers to choose from. A missed question does not come back, so every player gets fresh ones. Family games are not saved to the progress on the device, and names are kept only in this browser.</li>
-    <li><b>Your progress:</b> your results are saved only in this browser on this device, and never sent anywhere. Clearing your browser's site data, or "Clear my progress", removes them.</li>
+    <li><b>Your progress:</b> your results are saved only in this browser on this device, and never sent anywhere. Clearing your browser's site data, or "Clear my progress", removes them. At the bottom of the Progress page you can save a copy and load it in another browser or on another device. The copy holds your quiz results, Daily scores and best streak, and no names. It is made on your device and goes only where you put it. Loading one adds to what is there: the newer result for each question is kept, and a Daily you have already played on that device keeps its score.</li>
     <li><b>Famous places:</b> 309 works of art, buildings and natural sites, chosen by hand to cover every part of the world. Africa, Asia, Europe and the Americas have 23 to 25 each in every list; Oceania, with far fewer countries, has 5 to 10. (The moai of Rapa Nui and Hawaiian feather cloaks count under the Americas, because Chile and the United States govern those islands today.) Of the 93 named makers of art and buildings, 45 are women; for buildings, a woman who commissioned or paid for it (such as Fatima al-Fihri, who founded al-Qarawiyyin) counts. Art is placed where it was made, not where it is kept now; the facts panel says where it is kept, and notes where return is being asked for. So artists who made most of their work abroad were left out (such as Olga Boznańska, who worked in Munich and Paris, Lola Mora and Rebeca Matte, who worked in Rome and Paris, and Pedro Figari, who painted mostly in Buenos Aires and Paris), and for others a work made at home was chosen. Works were also left out where Wikipedia has no article of their own (such as Senegalese glass paintings, Fang reliquary guardians and the Chokwe Mwana Pwo mask), or where a country already had two (such as the Ife Head) or the art is still under copyright (most 20th-century art, such as Frida Kahlo's). Recent buildings were left out where the country does not allow free photos of them (such as Uruguay's Palacio Salvo and Côte d'Ivoire's Basilica of Our Lady of Peace), and the Dome of the Rock because of the dispute over Jerusalem. For the same reason the nature list leaves out K2 (in disputed Kashmir), the Dead Sea (whose shore includes occupied Palestinian territory) and Taroko Gorge (Taiwan). The short descriptions are from the English Wikipedia articles (CC BY-SA 4.0), December 2026. Photos are from Wikimedia Commons, reduced in size; each one's author and licence are shown under it, with a link to its Commons page.</li>
     <li><b>What is this?</b> a photo of a famous building, natural place, musical instrument, textile, traditional boat or traditional sport, and four names to pick from (always multiple choice, since few people could type them). The four names are all the same kind of place, such as four waterfalls or four mosques, so a word like "Falls" in a name gives nothing away, and one of them is from another part of the world when there is one. It uses 193 of the 209 buildings and natural places; 16 are left out because their photo shows the name (Sukur, the Solís Theatre and the Capitol in Melbourne) or shows too little to tell apart (mist, haze, or something far away). Instruments: 54 of the 55, grouped as lutes, harps and lyres, zithers, bowed strings, wind, drums and tuned percussion. The tres cubano is left out because in every photo it looks like an ordinary guitar, and instruments that look almost the same, such as the two cuatros and the ukulele, the kantele and kokle, or the koto and gayageum, are never offered together. Textiles: 40 of the 48, grouped as clothing, dyed and printed cloth, woven cloth, rugs and tapestries, and appliqué, embroidery and quilts. Left out: Suzhou embroidery, piña and the kikoi, whose photos show too little to tell, and the five white laces (Brussels, Halas, Idrija, Pag and mundillo), since four of them together would be a guess and one among other kinds would be given away by the word "lace". Adire and shibori, the chamanto and ruana, jamdani and Thai silk, and the ʻie tōga and taʻovala are never offered together. Boats: 29 of the 30, grouped as outrigger and double-hulled canoes, sailing boats, rowed, paddled and poled boats, reed, canvas and tub boats, and working boats. The baurua is left out because its photo is a close-up of a man leaning on a hull. The ngalawa, jukung and paraw, the felucca and jangada, the chundan vallam and waka, the mokoro and mashoof, and the walap and tepukei (photographed in the same museum hall) are never offered together. Sports: 44 of the 46, grouped as wrestling and fighting, team ball games, bat-and-ball games, keep-it-up games, sports on horseback, and other games. Kī-o-rahi and kilikiti are left out because their photos show only the ball and a pile of bats. Sumo and ssireum, oware and bao, hurling and shinty, and dambe and moraingy are never offered together. The Daily's "What is this?" question uses only buildings and natural places. The list of kinds is in tools/whatis-kinds.mjs.</li>
     <li><b>Time periods, 1900–1990:</b> borders from <a href="https://icr.ethz.ch/data/cshapes/">CShapes 2.0</a> (Schvitz, Girardin, Rüegger, Weidmann, Cederman and Gleditsch, ETH Zürich; CC BY-NC-SA 4.0), a research dataset of states and colonies since 1886. Each map shows one day, given under the period picker. Which places were independent follows the Gleditsch and Ward list of states. Colonial status, names and capitals at the time were checked by hand. CShapes often gives a colony its present-day capital, so those were corrected (Lagos, not Abuja, for Nigeria in 1914). Gaps in CShapes were filled: the Comoro islands, missing from the 1900 map, and Mayotte, missing from every map, are drawn from today's map; so are the small colonies CShapes leaves out of every map: Portuguese India (Goa, Daman, Diu, and Dadra and Nagar Haveli until 1954), French India (until 1954), Macau, Hong Kong, Gibraltar, and Spain's Ceuta and Melilla. Aden, governed as part of British India until 1937, was added to it. The leased ports of China (German Kiautschou, British Weihaiwei and French Kwangchowan), Spanish Ifni (from 1934) and Walvis Bay (with the Cape and South Africa, except from 1922 to 1977, when it was run as part of South West Africa) come from OpenHistoricalMap (public domain), cut to today's coastline. Kwangchowan's land border, which OpenHistoricalMap draws across its north-east corner, is traced instead from two French maps on Wikimedia Commons (a 1908 survey and a 1933 road map, both public domain), tied together through 17 villages and guard posts named on both. Ifni's border, which OpenHistoricalMap takes from a small overview map and starts 16 km too far north, is traced instead from a 1954 US Army Map Service 1:250,000 sheet (public domain); its land area comes to 1,445 km², against 1,502 km² in the records. The outlines of Kiautschou, Weihaiwei and Walvis Bay were checked against a 1910 German colonial atlas, British and Chinese maps of 1906 and 1935, and the 1911 Walvis Bay boundary award, and agree to within about 2 km. Basutoland (Lesotho), which CShapes draws under South Africa from 1914, now answers a click. Portuguese India (Goa, Daman, Diu, and Dadra and Nagar Haveli) is traced from 1955 US Army Map Service 1:250,000 sheets (public domain), as Natural Earth's modern outlines leave out most of Diu Island, draw Goa about 280 km² too small and move Dadra and Nagar Haveli's eastern border by up to 5 km; its four parts come to about 4,250 km², against 4,305 km² in the records. French India's Pondicherry, Karaikal, Yanam and Mahé keep their old borders as the four districts of today's Puducherry, so their outlines come from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> (© OpenStreetMap contributors, Open Database License; the outline file, tools/french-india-osm.json, is under the same licence), as Natural Earth draws Pondicherry as one block, leaving out Bahour and its other scattered pieces, and puts Mahé 45 km too far north. Chandernagore, which is no longer a district of its own and has no border on the 1955 sheets, is the town on the west bank of the Hooghly; the French zone of occupied Togoland, with Lomé, is drawn from the 1938 map on the 1920 map; and 17 coastal capitals that the 1 km outlines left just offshore (Stockholm, Copenhagen, Conakry and others) are put on land by a small notch in the coast. On these maps the quiz asks about every state and colony.</li>
@@ -680,13 +681,14 @@ const TR = (() => {
   };
   const SPLIT = '#fb, #ptext, #pnote, #sumBody';
   const done = new WeakMap();
+  const skip = (e) => e.closest('[lang="en"], #factsBody, #about') && !e.closest('#pCopy'); // #pCopy: the buttons at the end of the Progress page
   const doText = (n) => {
-    const p = n.parentElement; if (!p || p.closest('script, style, svg, [lang="en"], #factsBody, #about')) return;
+    const p = n.parentElement; if (!p || p.closest('script, style, svg') || skip(p)) return;
     const t = n.nodeValue, k = t.trim(); if (!k || done.get(n) === t || !/[A-Za-z]/.test(k)) return;
     const r = tr(k, !!p.closest(SPLIT)); if (r != null && r !== k) { const nv = t.replace(k, r); done.set(n, nv); n.nodeValue = nv; }
   };
   const ATTRS = ['placeholder', 'title', 'aria-label', 'label'];
-  const doAttr = (e, a) => { const v = e.getAttribute(a); if (!v || e.closest('[lang="en"], #factsBody, #about')) return; const r = one(v.trim()); if (r != null && r !== v) e.setAttribute(a, r); };
+  const doAttr = (e, a) => { const v = e.getAttribute(a); if (!v || skip(e)) return; const r = one(v.trim()); if (r != null && r !== v) e.setAttribute(a, r); };
   const walk = (root) => {
     if (root.nodeType === 3) return doText(root);
     if (root.nodeType !== 1) return;
@@ -3983,7 +3985,7 @@ function showProgress() {
   const word = ERA ? 'states' : terr ? 'countries and territories' : 'countries';
   const NAME = { globe: ERA ? 'Name the highlighted state' : 'Name the highlighted country', flags: 'Flags', script: 'Writing systems', endo: 'What it calls itself', bigc: 'Biggest cities', curq: 'Currencies', curc: 'Currency of each country', shape: 'Shapes alone', nbrs: 'Neighbours', capq: 'Name the capital', tz: 'Time zones', higher: 'Which is higher?', climq: 'Climate zones', langq: 'Languages', thennow: 'Then and now', whoruled: 'Who ruled here?', whatis: 'What is this?', volcanoes: 'Volcanoes', plates: 'Tectonic plates', journey: 'Border journeys', phys: 'Physical geography', findc: ERA ? 'Find states' : 'Find countries', findcap: 'Find capitals', findw: 'Find famous places', findg: 'Protected products' };
   const rows = {};
-  for (const { q, it, r } of eraRecords()) { if (!inRegion(it, reg)) continue; const name = q === 'wonder' ? WCAT[it.cat] : NAME[q]; const t = (rows[name] ||= { known: 0, learn: 0, miss: 0 }); t[level(r[0])]++; }
+  for (const { q, it, r } of eraRecords()) { if (!inRegion(it, reg)) continue; const name = q === 'wonder' ? WCAT[it.cat] : NAME[q]; if (!name) continue; const t = (rows[name] ||= { known: 0, learn: 0, miss: 0 }); t[level(r[0])]++; }
   const due = dueList().length, tot = pool.length || 1, seg = (k) => `<i style="width:${(n[k] / tot) * 100}%;background:${PCOL[k]}"></i>`;
   $('#factsBody').innerHTML = `<div class="ov"><p class="kicker">${esc(ERA ? ERA.when : 'Today')}</p><h2>Your progress</h2>
     <p class="big">${n.known} of ${pool.length} ${word}${esc(where)} known, ${n.learn} still being learned, ${n.miss} missed last time. ${n.none ? `${n.none} not tried yet.` : 'You have tried them all.'}</p>
@@ -3992,12 +3994,70 @@ function showProgress() {
     ${Object.keys(rows).length ? `<table class="ptab"><tr><th>Quiz</th><th>Known</th><th>Learning</th><th>Missed</th></tr>${Object.entries(rows).map(([k, t]) => `<tr><td>${esc(k)}</td><td>${t.known}</td><td>${t.learn}</td><td>${t.miss}</td></tr>`).join('')}</table>` : '<p>Play any quiz and your results will show here, and on the globe.</p>'}
     ${missed.length ? `<p><b>Missed last time:</b></p><div class="chips">${missed.map((u) => `<button data-go="${esc(u.id)}">${esc(u.name)}</button>`).join('')}</div>` : ''}
     <p class="src">On the globe, ${ERA ? "a state" : "a country"} takes the colour of its weakest result across Name it, Flags, Find it and Capitals. A place counts as known once you get it with no hints and no misses. Review brings back what you missed straight away, and what you know after 1, 3, 7, 21 and then 60 days, so it sticks. Progress is kept only in this browser on this device, separately for each time period.</p>
-    <p class="pacts"><button data-act="reset">Clear my progress</button></p></div>`;
+    <div id="pCopy" dir="${LX ? LX.dir : 'ltr'}"><h3>Keep a copy of your progress</h3>
+    <p class="src"><span>Save it as a backup, or to carry on in another browser or on another device.</span> <span>Loading a copy adds to what is here: for each question, the newer result is kept.</span></p>
+    <p class="pacts"><button data-act="save">${OFFLINE ? 'Save to a file' : 'Copy my progress'}</button><button data-act="load">${OFFLINE ? 'Load from a file' : 'Load a copy'}</button></p>
+    <div id="pLoad" hidden></div><p id="pMsg" role="status" tabindex="-1"></p><input type="file" id="pFile" accept=".json,application/json" hidden>
+    <p class="pacts"><button data-act="reset">Clear my progress</button></p></div></div>`;
   $('#facts').classList.add('open'); document.body.classList.add('fo'); $('#facts').scrollTop = 0;
+}
+// ---- a copy of the progress, as a file (website) or as text (inside claude.ai, where a page can't start a download) ----
+function progText() { return JSON.stringify({ app: 'orbis-progress', v: 1, saved: dayKey(), prog: PROG, daily: dailyAll(), bestStreak: best.streak }); }
+const isNum = (n, lo, hi) => Number.isInteger(n) && n >= lo && n <= hi;
+function progRead(txt) { // checks everything in a copy before any of it is used; null if it isn't one
+  let o; try { o = JSON.parse(txt); } catch { return null; }
+  if (!o || o.app !== 'orbis-progress' || o.v !== 1 || !o.prog || typeof o.prog !== 'object') return null;
+  const prog = {}, daily = {}, eras = new Set(['now', ...ERAS.map((e) => e.key)]);
+  for (const [k, r] of Object.entries(o.prog)) {
+    const p = k.split('|');
+    if (k.length > 120 || /[<>"&]/.test(k) || p.length !== 3 || !eras.has(p[0]) || !/^[a-z]+$/i.test(p[1]) || !p[2] || p[1] in {} || p[2] in {}) continue;
+    if (Array.isArray(r) && isNum(r[0], 0, 5) && isNum(r[1], 0, dayNo() + 1) && isNum(r[2], 1, 1e6) && isNum(r[3], 0, r[2])) prog[k] = r.slice(0, 4);
+  }
+  for (const [k, d] of Object.entries(o.daily && typeof o.daily === 'object' ? o.daily : {})) {
+    if (/^\d{4}-\d\d?-\d\d?$/.test(k) && d && /^[phx]{1,20}$/.test(d.marks) && isNum(d.max, 1, 1000) && isNum(d.score, 0, d.max)) daily[k] = { score: d.score, max: d.max, marks: String(d.marks), easy: !!d.easy, mc: !!d.mc };
+  }
+  return { prog, daily, streak: isNum(o.bestStreak, 0, 1e6) ? o.bestStreak : 0 };
+}
+function progLoad(txt) {
+  const o = progRead(txt); if (!o) return progMsg("That isn't a copy of Orbis progress. Nothing was changed.");
+  let n = 0;
+  for (const [k, r] of Object.entries(o.prog)) { const h = PROG[k]; if (!h || r[1] > h[1] || (r[1] === h[1] && r[2] > h[2])) { PROG[k] = r; n++; } }
+  const all = dailyAll(); for (const [k, d] of Object.entries(o.daily)) if (!all[k]) { all[k] = d; n++; } // a Daily already played here still counts
+  if (o.streak > best.streak) { best.streak = o.streak; store.set('bestStreak', best.streak); n++; }
+  store.set('prog', PROG); store.set('daily', all); drawProgress(); showProgress();
+  progMsg(n ? `Loaded: ${n} results added or updated.` : 'Everything in that copy is already here.');
+}
+function progMsg(t) { const m = $('#pMsg'); if (!m) return; m.textContent = t; m.scrollIntoView({ block: 'center' }); m.focus({ preventScroll: true }); }
+async function progSave() {
+  if (!Object.keys(PROG).length && !Object.keys(dailyAll()).length) return progMsg('There is no progress to save yet. Play a quiz first.');
+  if (OFFLINE) {
+    const u = URL.createObjectURL(new Blob([progText()], { type: 'application/json' })), a = document.createElement('a');
+    a.href = u; a.download = `orbis-progress-${dayKey()}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 6e4);
+    return progMsg('Saved. Look for the file in your downloads.');
+  }
+  const box = $('#pLoad'); box.hidden = false; box.innerHTML = '<textarea id="pTxt" readonly aria-label="Your progress, to copy"></textarea>'; $('#pTxt').value = progText(); $('#pTxt').select();
+  try { await navigator.clipboard.writeText($('#pTxt').value); progMsg('Copied. Paste it into a note or an email to yourself to keep it.'); }
+  catch { progMsg('Select the text above and copy it, then keep it in a note or an email to yourself.'); }
+}
+async function progFile(f) { if (!f) return; if (f.size > 5e6) return progMsg("That isn't a copy of Orbis progress. Nothing was changed."); progLoad(await f.text()); }
+function progPick() {
+  const inp = $('#pFile'); inp.onchange = () => { progFile(inp.files[0]); inp.value = ''; };
+  if (OFFLINE) return inp.click();
+  const box = $('#pLoad'); box.hidden = false;
+  box.innerHTML = '<textarea id="pTxt" aria-label="Paste your copy here" placeholder="Paste your copy here"></textarea><p class="pacts"><button class="main" id="pUse" type="button">Load this copy</button><button id="pPick" type="button">Choose a file</button></p>';
+  $('#pUse').onclick = () => progLoad($('#pTxt').value.trim()); $('#pPick').onclick = () => inp.click(); $('#pTxt').focus();
+}
+function progReset() { // asked in the page, because a page inside claude.ai can't open the browser's own question box
+  const box = $('#pLoad'); $('#pMsg').textContent = ''; box.hidden = false;
+  box.innerHTML = '<p>Clear all your saved progress in this browser, for every time period? This cannot be undone.</p><p class="pacts"><button id="pYes" type="button">Yes, clear it</button><button class="main" id="pNo" type="button">Keep it</button></p>';
+  $('#pYes').onclick = () => { PROG = {}; store.set('prog', PROG); drawProgress(); showProgress(); };
+  $('#pNo').onclick = () => { box.hidden = true; box.innerHTML = ''; }; box.scrollIntoView({ block: 'center' }); $('#pNo').focus({ preventScroll: true });
 }
 function progressAct(a) {
   if (a === 'review') { $('#quiz').value = 'review'; setMode('review'); }
-  else if (a === 'reset' && confirm('Clear all your saved progress in this browser, for every time period? This cannot be undone.')) { PROG = {}; store.set('prog', PROG); drawProgress(); showProgress(); }
+  else if (a === 'save') progSave();
+  else if (a === 'load') progPick();
+  else if (a === 'reset') progReset();
 }
 // ---------- guided tour: no questions, no score ----------
 const gc = (a, b) => { const r = Math.PI / 180, s = Math.sin((b[1] - a[1]) * r / 2) ** 2 + Math.cos(a[1] * r) * Math.cos(b[1] * r) * Math.sin((b[0] - a[0]) * r / 2) ** 2; return 2 * Math.asin(Math.min(1, Math.sqrt(s))); };
