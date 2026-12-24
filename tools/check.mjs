@@ -29,6 +29,8 @@ const cards = html.slice(html.indexOf('// ---------- the quiz chooser'), html.in
 test('every quiz is in the chooser', opts.filter((o) => QZ.has(o) && o !== 'review' && !cards.includes(`'${o}'`)));
 const names = fs.readdirSync(path.join(ROOT, 'data/i18n')).filter((f) => f.endsWith('.json')), keys = names.map((f) => [f, Object.keys(json('data/i18n/' + f).ui)]);
 test('every language has the same texts', keys.filter(([, k]) => k.length !== keys[0][1].length).map(([f, k]) => `${f}: ${k.length}, not ${keys[0][1].length}`));
+const about = html.slice(html.indexOf('<div id="about"'), html.indexOf('<div id="info"')), folded = [...about.matchAll(/<details>[\s\S]*?<\/details>/g)].map((m) => m[0]), n197 = C.filter((c) => c.country).length;
+test('the Data panel: a short summary, then the details', [folded.length < 8 && 'groups are missing', !about.includes(`${n197} in all`) && `the summary should say ${n197} countries`, about.split('<h4>The details</h4>')[0].replace(/<[^>]+>/g, ' ').trim().split(/\s+/).length > 260 && 'the summary has grown too long', about.split('<li>').length !== folded.join('').split('<li>').length + about.split('<h4>The details</h4>')[0].split('<li>').length - 1 && 'an entry is outside the groups']);
 if (process.argv.includes('--data')) finish();
 
 // ---------- 2. the game, in hidden browsers side by side ----------
