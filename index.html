@@ -774,19 +774,25 @@ const [imgDay, imgWater, imgTopo] = await Promise.all(['data/earth.jpg', 'data/w
 const tex = (img, srgb) => { const t = new THREE.Texture(img); t.needsUpdate = true; t.wrapS = THREE.RepeatWrapping; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
 const maskCanvas = document.createElement('canvas'); maskCanvas.width = 4096; maskCanvas.height = 2048;
 const mctx = maskCanvas.getContext('2d');
-const maskTex = new THREE.CanvasTexture(maskCanvas); maskTex.generateMipmaps = false; maskTex.minFilter = THREE.LinearFilter;
+const maskTex = new THREE.CanvasTexture(maskCanvas); maskTex.generateMipmaps = false; maskTex.minFilter = THREE.LinearFilter; maskTex.premultiplyAlpha = true; // so that .r is how much of the pixel is covered: soft edges
 
 const dCanvas = document.createElement('canvas'); dCanvas.width = 4096; dCanvas.height = 2048; const dctx = dCanvas.getContext('2d');
-const dTex = new THREE.CanvasTexture(dCanvas); dTex.generateMipmaps = false; dTex.minFilter = THREE.LinearFilter;
+const dTex = new THREE.CanvasTexture(dCanvas); dTex.generateMipmaps = false; dTex.minFilter = THREE.LinearFilter; dTex.premultiplyAlpha = true;
 const pCanvas = document.createElement('canvas'); pCanvas.width = 2048; pCanvas.height = 1024; const pctx = pCanvas.getContext('2d');
 const pTex = new THREE.CanvasTexture(pCanvas); pTex.generateMipmaps = false; pTex.minFilter = THREE.LinearFilter;
 const blackTex = new THREE.DataTexture(new Uint8Array([4, 6, 18, 255]), 1, 1); blackTex.needsUpdate = true;
-const uni = { pm: { value: pTex }, pv: { value: 0 }, dmask: { value: dTex }, hd: { value: 0 }, day: { value: tex(imgDay, true) }, water: { value: tex(imgWater) }, topo: { value: tex(imgTopo) }, mask: { value: maskTex }, L: { value: new THREE.Vector3(1, 1, 1) }, camPos: { value: new THREE.Vector3() }, hl: { value: 0 }, t: { value: 0 }, night: { value: blackTex }, S: { value: new THREE.Vector3(1, 0, 0) }, dn: { value: 0 } };
+// The highlight and the painted answers also have a detailed picture, of only the part of the world they cover (see detFit); box: its place on the globe's picture
+const DET = 2048, mkDet = () => { const cv = document.createElement('canvas'); cv.width = cv.height = DET; const tx = new THREE.CanvasTexture(cv); tx.premultiplyAlpha = true; tx.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy()); return { cv, ctx: cv.getContext('2d'), tx, box: { value: new THREE.Vector4(0, 0, 0, 0) }, job: null, key: '' }; };
+const detM = mkDet(), detP = mkDet();
+const uni = { maskD: { value: detM.tx }, boxM: detM.box, pmD: { value: detP.tx }, boxP: detP.box, pm: { value: pTex }, pv: { value: 0 }, dmask: { value: dTex }, hd: { value: 0 }, day: { value: tex(imgDay, true) }, water: { value: tex(imgWater) }, topo: { value: tex(imgTopo) }, mask: { value: maskTex }, L: { value: new THREE.Vector3(1, 1, 1) }, camPos: { value: new THREE.Vector3() }, hl: { value: 0 }, t: { value: 0 }, night: { value: blackTex }, S: { value: new THREE.Vector3(1, 0, 0) }, dn: { value: 0 } };
 loadImg('data/night.jpg').then((im) => { uni.night.value = tex(im, true); }).catch(() => {});
 const earth = new THREE.Mesh(new THREE.SphereGeometry(1, 256, 128), new THREE.ShaderMaterial({
   uniforms: uni,
   vertexShader: `varying vec2 vUv; varying vec3 vP; void main(){ vUv=uv; vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-  fragmentShader: `uniform sampler2D day,water,topo,mask,dmask,pm,night; uniform vec3 L,camPos,S; uniform float hl,t,hd,pv,dn; varying vec2 vUv; varying vec3 vP;
+  fragmentShader: `uniform sampler2D day,water,topo,mask,dmask,pm,night; uniform vec3 L,camPos,S; uniform float hl,t,hd,pv,dn; uniform sampler2D maskD,pmD; uniform vec4 boxM,boxP; varying vec2 vUv; varying vec3 vP;
+  vec2 inBox(vec4 b){ return b.z>0.?vec2(fract(vUv.x-b.x)/b.z,(vUv.y-b.y)/b.w):vec2(2.); }
+  vec4 fine(sampler2D s,vec2 q,vec4 b){ vec2 k=1./max(b.zw,vec2(1e-6)); return textureGrad(s,clamp(q,0.,1.),dFdx(vUv)*k,dFdy(vUv)*k); } // smooth steps, or the wrap at the box's side would show as a line
+  bool within(vec2 q){ return q.x<1.&&q.y>0.&&q.y<1.; }
   void main(){
     vec3 N=normalize(vP);
     vec3 E=cross(vec3(0.,1.,0.),N); E=length(E)<1e-4?vec3(1.,0.,0.):normalize(E);
@@ -813,8 +819,8 @@ const earth = new THREE.Mesh(new THREE.SphereGeometry(1, 256, 128), new THREE.Sh
     }
     float fr=pow(1.-max(dot(N,V),0.),3.);
     col+=vec3(.28,.55,1.)*fr*.45;
-    vec4 pc=texture2D(pm,vUv); col=mix(col,pc.rgb*(.62+.5*dif),pc.a*.78*pv);
-    float m=texture2D(mask,vUv).r;
+    vec4 pc=texture2D(pm,vUv); vec2 qp=inBox(boxP); vec4 pd=fine(pmD,qp,boxP); if(within(qp)) pc=vec4(pd.rgb/max(pd.a,.001),pd.a); col=mix(col,pc.rgb*(.62+.5*dif),pc.a*.78*pv);
+    float m=texture2D(mask,vUv).r; vec2 qm=inBox(boxM); float md=fine(maskD,qm,boxM).r; if(within(qm)) m=md;
     if(hl>0.){
       float g=dot(col,vec3(.3,.59,.11));
       vec3 dim=mix(col,vec3(g),.45)*.72;
@@ -872,7 +878,51 @@ function drawDisputes(keys) {
   let any = false; for (const d of disp) if (d.k && keys.has(d.k)) { eqPath(dctx, d.rings, W, H); dctx.fill('evenodd'); dctx.stroke(); any = true; }
   dTex.needsUpdate = true; hdTarget = any ? 1 : 0;
 }
+// ---- Sharp edges: a detailed picture of just the highlighted (or painted) countries. It covers all of them if that is sharp enough for the
+// screen, or only the part in view once the player has zoomed in further. Outside it the picture of the whole world is used. ----
+function lonBox(rings) { // the smallest box around them, also across the 180° line; pad: a little room for the edge
+  const L = []; let s = 90, n = -90; for (const a of rings) { let w = 180, e = -180; for (let i = 0; i < a.length; i += 2) { if (a[i] < w) w = a[i]; if (a[i] > e) e = a[i]; if (a[i + 1] < s) s = a[i + 1]; if (a[i + 1] > n) n = a[i + 1]; } L.push([w, e]); }
+  L.sort((a, b) => a[0] - b[0]); let end = L[0][1], gap = L[0][0] + 360 - Math.max(...L.map((x) => x[1])), w0 = L[0][0];
+  for (const [w, e] of L) { if (w - end > gap) { gap = w - end; w0 = w; } end = Math.max(end, e); }
+  let dw = 360 - gap; const px = Math.max(0.1, dw * 0.03), py = Math.max(0.1, (n - s) * 0.03);
+  if (dw + 2 * px >= 359) { w0 = -180; dw = 360; } else { w0 -= px; dw += 2 * px; }
+  s = Math.max(-90, s - py); n = Math.min(90, n + py); return { w: w0, dw, s, dh: n - s };
+}
+const rayC = new THREE.Raycaster(), ndc = new THREE.Vector2(), unit = new THREE.Sphere(new THREE.Vector3(), 1), hitP = new THREE.Vector3();
+function seenBox() { // the part of the globe in view, measured from the middle of the view
+  let a = 0, b = 0, s = 90, n = -90; camera.updateMatrixWorld();
+  for (let i = -5; i <= 5; i++) for (let j = -5; j <= 5; j++) { ndc.set(i / 5, j / 5); rayC.setFromCamera(ndc, camera); if (!rayC.ray.intersectSphere(unit, hitP)) continue; const la = (Math.asin(hitP.y) * 180) / Math.PI, d = (((Math.atan2(-hitP.z, hitP.x) * 180) / Math.PI - view.lon + 540) % 360) - 180; a = Math.min(a, d); b = Math.max(b, d); s = Math.min(s, la); n = Math.max(n, la); }
+  const px = (b - a) * 0.08, py = (n - s) * 0.08; return { a: a - px, b: b + px, s: s - py, n: n + py };
+}
+function detFit(D, zoomed) {
+  const J = D.job; if (!J) return; let { w, dw, s, dh } = J.box;
+  if (zoomed) {
+    const need = (stage.clientHeight * renderer.getPixelRatio() * Math.PI) / 180 / (2 * Math.tan((camera.fov * Math.PI) / 360) * Math.max(0.02, view.d - 1)); // screen dots in a degree
+    if (DET / dh < need || DET / dw < need * Math.cos((view.lat * Math.PI) / 180)) {
+      const v = seenBox(), c = view.lon + 360 * Math.round((w + dw / 2 - view.lon) / 360), lo = Math.max(w, c + v.a), hi = Math.min(w + dw, c + v.b), so = Math.max(s, v.s), no = Math.min(s + dh, v.n);
+      if (hi - lo > 0.01 && no - so > 0.01) { w = lo; dw = hi - lo; s = so; dh = no - so; }
+    }
+  }
+  const key = [w, dw, s, dh].map((x) => x.toFixed(4)).join(); if (key === D.key) return; D.key = key;
+  const g = D.ctx, W0 = J.box.w; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, DET, DET);
+  for (const { rings, col, cut } of J.items) {
+    g.globalCompositeOperation = cut ? 'destination-out' : 'source-over'; g.fillStyle = col || '#fff'; g.beginPath();
+    for (const a of rings) { const m = J.box.dw < 360 && a[0] < W0 - 1e-6 ? 360 : 0; for (let i = 0; i < a.length; i += 2) { const x = ((a[i] + m - w) / dw) * DET, y = ((s + dh - a[i + 1]) / dh) * DET; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.closePath(); }
+    g.fill('evenodd');
+  }
+  D.tx.needsUpdate = true; D.box.value.set((((w + 180) / 360) % 1 + 1) % 1, (s + 90) / 180, dw / 360, dh / 180);
+}
+function detSet(D, items) { const R = items.filter((x) => !x.cut).flatMap((x) => x.rings); D.key = ''; D.job = R.length ? { items, box: lonBox(R) } : null; if (D.job) detFit(D); else D.box.value.z = 0; det.sig = ''; }
+const paintSharp = (items) => { detSet(detP, items); if (detP.job) detP.job.v = pTex.version; }; // call it after pTex.needsUpdate: anything painted later switches it off
+const det = { sig: '', t: 0, done: false };
+function detTick(now) { // once the view has come to rest, make sure the picture is sharp enough for it
+  if (detP.job && detP.job.v !== pTex.version) { detP.job = null; detP.box.value.z = 0; }
+  if (!detM.job && !detP.job) return;
+  const sig = [view.lon * 100, view.lat * 100, view.d * 100, offX / 8, offY / 8, stage.clientHeight].map(Math.round).join();
+  if (sig !== det.sig) { det.sig = sig; det.t = now; det.done = false; } else if (!det.done && now - det.t > 120) { det.done = true; detFit(detM, true); detFit(detP, true); }
+}
 function drawMask(id) {
+  detSet(detM, [{ rings: ringsByOwner[id] || [] }, ...disp.filter((d) => d.o && d.o !== id).map((d) => ({ rings: d.rings, cut: true })), ...disp.filter((d) => d.o === id).map((d) => ({ rings: d.rings }))]);
   const W = maskCanvas.width, H = maskCanvas.height;
   mctx.clearRect(0, 0, W, H); mctx.fillStyle = '#fff';
   const path = (rings) => { mctx.beginPath(); for (const a of rings) { for (let i = 0; i < a.length; i += 2) { const x = ((a[i] + 180) / 360) * W, y = ((90 - a[i + 1]) / 180) * H; i ? mctx.lineTo(x, y) : mctx.moveTo(x, y); } mctx.closePath(); } };
@@ -1116,7 +1166,8 @@ renderer.setAnimationLoop(() => {
   { const [tx, ty] = factsShift(); offX += (tx - offX) * Math.min(1, dt * 4); offY += (ty - offY) * Math.min(1, dt * 4); const w = stage.clientWidth, h = stage.clientHeight; if (Math.abs(offX) + Math.abs(offY) > 0.5) camera.setViewOffset(w, h, offX, offY, w, h); else camera.clearViewOffset(); }
   borderMat.opacity = 0.25 + 0.25 * Math.min(1, (4 - view.d) / 2.5); peopleMat.opacity = borderMat.opacity * 0.5;
   if (marker.visible) { const s = (view.d - 1) * 0.035 * (1 + 0.15 * Math.sin(now / 250)); marker.scale.setScalar(s); }
-  lbTick(); renderer.render(scene, camera);
+  { const k = Math.min(1, Math.max(0.35, (view.d - 1) / 0.6)); for (const [L, r0] of [[hlLines, 0.0012], [borderLines, 0.0006], [mixLines, 0.001], [nbLines, 0.001]]) if (L) L.scale.setScalar((1 + r0 * k) / (1 + r0)); } // close up, lines sit nearer the ground, so that they meet the edge of the colour
+  detTick(now); lbTick(); renderer.render(scene, camera);
 });
 
 // ---------- answers ----------
@@ -1774,11 +1825,11 @@ function jrNotes(L) { const out = new Set(); for (let i = 1; i < L.length; i++) 
 function jrNote() { const g = game.jr; $('#pnote').textContent = `${game.i + 1} of ${game.deck.length} · best ${g.best} · you ${g.path.length - 1}`; }
 function jrPaint(route) {
   const g = game.jr, W = pCanvas.width, H = pCanvas.height; pctx.clearRect(0, 0, W, H);
-  const fill = (id, col) => { pctx.fillStyle = col; eqPath(pctx, ringsByOwner[id] || [], W, H); pctx.fill('evenodd'); };
+  const L = [], fill = (id, col) => { L.push({ rings: ringsByOwner[id] || [], col }); pctx.fillStyle = col; eqPath(pctx, ringsByOwner[id] || [], W, H); pctx.fill('evenodd'); };
   for (const id of route || []) fill(id, '#ff6a2a');
   for (const id of g.path.slice(1)) fill(id, '#4fe08a');
   fill(g.a, '#ffcf4d'); fill(g.t, '#ff7ab8');
-  pTex.needsUpdate = true; uni.pv.value = 1;
+  pTex.needsUpdate = true; uni.pv.value = 1; paintSharp(L);
   if (nbLines) { scene.remove(nbLines); nbLines.geometry.dispose(); nbLines = null; }
   const cur = g.path[g.path.length - 1], ids = [cur, g.t, ...(g.outline && !route ? jrN(cur) : [])];
   nbLines = new THREE.LineSegments(lineGeo(ids.flatMap((id) => ringsByOwner[id] || []), 1.001), new THREE.LineBasicMaterial({ color: 0xfff2c4 })); scene.add(nbLines);
@@ -1832,8 +1883,9 @@ function paintNbrs(done) {
   const g = game.nb, W = pCanvas.width, H = pCanvas.height; pctx.clearRect(0, 0, W, H);
   if (nbLines) { scene.remove(nbLines); nbLines.geometry.dispose(); nbLines = null; }
   if (!g) { pTex.needsUpdate = true; return; }
-  for (const id of g.all) { const f = g.found.has(id); if (!f && !done) continue; pctx.fillStyle = f ? '#4fe08a' : '#ff6a2a'; eqPath(pctx, ringsByOwner[id] || [], W, H); pctx.fill('evenodd'); }
-  pTex.needsUpdate = true; uni.pv.value = 1;
+  const L = g.all.filter((id) => done || g.found.has(id)).map((id) => ({ rings: ringsByOwner[id] || [], col: g.found.has(id) ? '#4fe08a' : '#ff6a2a' }));
+  for (const x of L) { pctx.fillStyle = x.col; eqPath(pctx, x.rings, W, H); pctx.fill('evenodd'); }
+  pTex.needsUpdate = true; uni.pv.value = 1; paintSharp(L);
   const show = done || g.outline ? g.all : [...g.found];
   if (show.length) { nbLines = new THREE.LineSegments(lineGeo(show.flatMap((id) => ringsByOwner[id] || []), 1.001), new THREE.LineBasicMaterial({ color: 0xc8ffd9 })); scene.add(nbLines); }
 }
@@ -1845,7 +1897,7 @@ function mixShow(main) {
   const last = L[L.length - 1], W = pCanvas.width, H = pCanvas.height, rings = L.flatMap((x) => ringsByOwner[x.id]);
   game.mix = { main, other: last.id, at: main };
   pctx.clearRect(0, 0, W, H); pctx.fillStyle = '#ff6a2a'; for (const x of L) { eqPath(pctx, ringsByOwner[x.id], W, H); pctx.fill('evenodd'); }
-  pTex.needsUpdate = true; uni.pv.value = 1;
+  pTex.needsUpdate = true; uni.pv.value = 1; paintSharp([{ rings, col: '#ff6a2a' }]);
   mixLines = new THREE.LineSegments(lineGeo(rings, 1.001), new THREE.LineBasicMaterial({ color: 0xffb27a })); scene.add(mixLines);
   const nm = (x) => countryThe(byId[x.id].name), next = (byId[main].borders || []).includes(last.id);
   $('#mixT').textContent = last.cap && L.length === 1 ? `${last.cap} is the capital of ${nm(last)}, shown in orange.` : L.length > 1 ? `Your guesses, ${andList(L.map(nm))}, are in orange.` : `Your guess, ${nm(last)}, is ${next ? 'next door, ' : ''}in orange.`;
@@ -4613,7 +4665,7 @@ roundWait = false;
 if (!wantDaily && game.mode !== 'daily' && !location.hash.startsWith('#c=')) roundOffer();
 if (CHALLENGES && location.hash.startsWith('#c=')) chOpen(location.hash.slice(3));
 window.addEventListener('hashchange', () => { if (CHALLENGES && location.hash.startsWith('#c=')) chOpen(location.hash.slice(3)); else if (CHALLENGES && location.hash === '#daily') { history.replaceState(null, '', location.pathname + location.search); if (!ERA || eraAuto === 'now') setMode('daily'); } });
-window.__orbis = { dailyDeck, drawShapeQ, SHAPEQ, hist: () => { histBuild(); return { TN, WR }; }, tour, stopOf, hints: (c, q = 'globe') => buildHints(c, q), norm, itemOf, game, get byId() { return byId; }, judge, countryAt, view, setEra, showFacts: (id) => showFacts(byId[id]), showHist: (id) => showHistFacts(byId[id]), findClick, capOf, get PROG() { return PROG; }, get ERA() { return ERA; } };
+window.__orbis = { flyTo, highlight, dailyDeck, drawShapeQ, SHAPEQ, hist: () => { histBuild(); return { TN, WR }; }, tour, stopOf, hints: (c, q = 'globe') => buildHints(c, q), norm, itemOf, game, get byId() { return byId; }, judge, countryAt, view, setEra, showFacts: (id) => showFacts(byId[id]), showHist: (id) => showHistFacts(byId[id]), findClick, capOf, get PROG() { return PROG; }, get ERA() { return ERA; } };
 }
 </script>
 </body>
