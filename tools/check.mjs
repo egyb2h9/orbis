@@ -143,6 +143,18 @@ jobs.push((async () => {
   }));
   return () => { test('nature choices, small map, first round, no keyboard after a tap', out); test('no errors there either', t.errors); };
 })().catch((e) => () => test('nature choices, small map, first round, no keyboard after a tap', 'could not finish: ' + e.message)));
+// g. a quick start: playable before the flags and the sharp pictures, which follow; and it still works if some of them never come
+{ const three = read('vendor/three.min.js'), has = new Set([...three.matchAll(/(?:\bas |[{,])([A-Za-z]\w*)(?=[,}])/g)].map((m) => m[1])); test('the small three.js has every part the game uses', [...new Set([...html.matchAll(/\bTHREE\.([A-Za-z]\w*)/g)].map((m) => m[1]))].filter((n) => !has.has(n)).map((n) => n + ': run node tools/three-min.mjs')); }
+jobs.push((async () => {
+  const out = [], start = async (block, mode, slow) => { const t = await tab(); await t.cmd('Network.enable'); await t.open(); await t.ev((m) => { localStorage.clear(); if (m) localStorage.setItem('orbis.mode', JSON.stringify(m)); }, mode); if (block) await t.cmd('Network.setBlockedURLs', { urls: block }); await t.cmd('Network.setCacheDisabled', { cacheDisabled: true }); if (slow) await t.cmd('Network.emulateNetworkConditions', { offline: false, latency: 20, downloadThroughput: 1e6, uploadThroughput: 1e6 }); await t.open(); return t; };
+  let t = await start(null, null, true);
+  const early = await t.ev(async () => { const a = !__orbis.FLAGS && __orbis.sharp === 0 && !!__orbis.game.cur; await play('flags'); const im = S('#flagq img'), q = __orbis.game.cur, wait = !__orbis.FLAGS && !im.getAttribute('src') && im.dataset.fl === q.id && __orbis.game.q === 'flags'; for (let i = 0; i < 100 && !im.getAttribute('src'); i++) await zz(100); const filled = /^blob:/.test(im.src) && __orbis.game.cur === q; for (let i = 0; i < 150 && __orbis.sharp < 4; i++) await zz(100); return { a, wait, filled, sharp: __orbis.sharp }; });
+  if (!early.a) out.push('it waits for the flags or the sharp pictures'); if (!early.wait) out.push('a flag question before the flags are there goes wrong'); if (!early.filled) out.push('a flag that comes late is not filled in'); if (early.sharp !== 4) out.push(`only ${early.sharp} of 4 sharp pictures arrived`); out.push(...t.errors);
+  t = await start(['*flags.json*'], 'flags'); if (!(await t.ev(async () => { await zz(800); return __orbis.game.q === 'globe' && !!__orbis.game.cur && !shown(S('#flagq')); }))) out.push('without flags, the flag quiz does not fall back to the globe');
+  t = await start(['*light-*'], null); if (!(await t.ev(() => !!__orbis.game.cur))) out.push('without the small pictures it does not start');
+  t = await start(['*earth.jpg*', '*night.jpg*', '*water.png*', '*topo.png*'].map((x) => x.replace('*earth', '*/earth')), null); if (!(await t.ev(async () => { await zz(1500); return !!__orbis.game.cur && __orbis.sharp === 0; }))) out.push('without the sharp pictures it does not work');
+  return () => test('a quick start, with the rest following', out);
+})().catch((e) => () => test('a quick start, with the rest following', 'could not finish: ' + e.message)));
 // d. the welcome line: on a first visit only, and gone for good once used
 jobs.push((async () => {
   const t = await tab(), out = []; await t.open(); const seen = () => t.ev(() => window.seen(S('#wel')));
@@ -173,7 +185,7 @@ if (!process.argv.includes('--game')) {
 execFileSync(process.execPath, [path.join(ROOT, 'tools/build-site.mjs')], { stdio: 'ignore' });
 {
   const SITE = path.join(ROOT, 'site'), page = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8'), app = fs.readFileSync(path.join(SITE, 'app.js'), 'utf8'), v = page.match(/app\.js\?v=(\w+)/)[1], OLD = '0123456789';
-  const oldPage = page.replace(v, OLD).replace('id="welX"', 'id="gone"'), oldApp = app.replace(`const mine = '${v}'`, `const mine = '${OLD}'`), early = app.replace("import * as THREE from './vendor/three.module.js';", "import * as THREE from './vendor/three.module.js'; null.x;");
+  const oldPage = page.replace(v, OLD).replace('id="welX"', 'id="gone"'), oldApp = app.replace(`const mine = '${v}'`, `const mine = '${OLD}'`), early = app.replace("import * as THREE from './vendor/three.min.js';", "import * as THREE from './vendor/three.min.js'; null.x;");
   if (oldPage === page || oldApp === app || early === app) throw new Error('check.mjs: the pretend update needs updating');
   const site = async (what) => { // what(seconds since the first visit) -> [page, app]
     const st = { pages: 0 }; let t0 = 0;

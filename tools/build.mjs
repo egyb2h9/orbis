@@ -158,7 +158,7 @@ console.log('generic disputes:', Object.values(dinfo).filter((d) => d.generic &&
 fs.copyFileSync(path.join(IMG, 'earth-blue-marble.jpg'), path.join(OUT, 'earth.jpg'));
 fs.copyFileSync(path.join(IMG, 'earth-water.png'), path.join(OUT, 'water.png'));
 fs.copyFileSync(path.join(IMG, 'earth-topology.png'), path.join(OUT, 'topo.png'));
-for (const f of ['three.module.js', 'three.core.js']) fs.copyFileSync(`node_modules/three/build/${f}`, path.join(VEN, f));
+// then run tools/three-min.mjs (vendor/three.min.js) and tools/light-maps.ps1 (the small first pictures of the globe)
 
 const pool = countries.filter((c) => c.country);
 console.log('records', countries.length, 'game countries', pool.length, 'territories', countries.length - pool.length);

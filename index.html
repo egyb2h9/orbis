@@ -677,7 +677,7 @@ body.touring .score{display:none}
 <div id="hoverTip" class="hidden" role="tooltip"></div>
 <div id="lbLabels" aria-hidden="true"></div>
 <script type="module">
-import * as THREE from './vendor/three.module.js';
+import * as THREE from './vendor/three.min.js'; // only the parts used here: after using another part of three.js, run node tools/three-min.mjs
 const FEEDBACK_URL = null; // the website build sets this to '/api/feedback'; the claude.ai version has no feedback service
 const CHALLENGES = false; // the website build turns this on (a page inside claude.ai can't read the link it was opened with)
 const OFFLINE = false; // the website build turns this on: sw.js saves the game in the browser so it works without internet
@@ -704,10 +704,13 @@ async function load(key, quiet = false) {
 const loadImg = (src) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
 
 let DATA, SHAPES, FLAGS, DISP, ERAS, PRON;
-const flagsP = load('flags', true); // 1.2 MB: it downloads alongside the rest, but the globe does not wait for it
+// The first question needs only the borders and small pictures of the globe. The flags (1.2 MB), the sharp pictures and the offline copy follow, in that order,
+// so on a slow connection they don't hold up the start. If a small picture is missing, the full one is used.
+const lightP = Promise.all([['light-earth.jpg', 'earth.jpg'], ['light-water.jpg', 'water.png'], ['light-topo.jpg', 'topo.png']].map(([a, b]) => loadImg('data/' + a).catch(() => loadImg('data/' + b)))); lightP.catch(() => {});
 try {
   [DATA, SHAPES, DISP, ERAS, PRON] = await Promise.all([load('countries'), load('shapes'), load('disputes'), load('eras'), load('pron')]);
 } catch (e) { $('#loadmsg').textContent = 'Could not load the map data: ' + e.message; throw e; }
+const flagsP = (['flags', 'mixed', 'daily', 'review'].includes(store.get('mode', 'globe')) ? Promise.resolve() : lightP.catch(() => {})).then(() => load('flags', true));
 let byId = Object.fromEntries(DATA.map((c) => [c.id, c]));
 // ---------- other interface languages: country names from Unicode CLDR, menus and questions translated (see tools/i18n-ui.mjs) ----------
 const LX = await (async () => { const l = store.get('lang', 'en'); if (!/^(es|fr|pt|sw|ha|hi|zh|ja|ar)$/.test(l)) return null; try { const r = await fetch(`data/i18n/${l}.json`); return r.ok ? await r.json() : null; } catch { return null; } })();
@@ -771,8 +774,10 @@ const NOW = { DATA, byId }; // today's world: kept while a past period is shown
 let ERA = null; // the period being shown, or null for today
 let showPeople = store.get('people', true); // older eras: show the lands of peoples and nations
 const tour = { route: [], i: -1, playing: false, timer: 0, hl: 0, withW: store.get('tourw', true) };
-const flagURL = {};
+const flagURL = {}, hasFlag = (id) => !FLAGS || !!flagURL[id]; // while the flags are on their way, all are expected: every place has one, so quizzes come out the same
+const setFlag = (im, id) => { im.dataset.fl = id; if (flagURL[id]) im.src = flagURL[id]; else im.removeAttribute('src'); }; // a flag that isn't here yet is filled in when it is
 const flagsReady = flagsP.then((F) => { FLAGS = F; for (const [k, svg] of Object.entries(F)) flagURL[k] = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })); }, (e) => { FLAGS = {}; console.warn('Flags could not load:', e.message); }); // without them, flag questions are simply left out
+flagsReady.then(() => { document.querySelectorAll('img[data-fl]').forEach((im) => { if (flagURL[im.dataset.fl]) im.src = flagURL[im.dataset.fl]; else im.removeAttribute('data-fl'); }); if (!Object.keys(flagURL).length && game.q === 'flags' && game.cur && !game.revealed) nextQ(); });
 
 // ranks among the 197 countries
 const ranked = DATA.filter((c) => c.country);
@@ -822,7 +827,7 @@ const camera = new THREE.PerspectiveCamera(35, 1, 0.01, 100);
 const toVec = (lon, lat, r = 1) => { const a = (lon * Math.PI) / 180, b = (lat * Math.PI) / 180; return new THREE.Vector3(r * Math.cos(b) * Math.cos(a), r * Math.sin(b), -r * Math.cos(b) * Math.sin(a)); };
 
 $('#loadmsg').textContent = 'Painting the oceans…';
-const [imgDay, imgWater, imgTopo] = await Promise.all(['data/earth.jpg', 'data/water.png', 'data/topo.png'].map(loadImg));
+const [imgDay, imgWater, imgTopo] = await lightP;
 const tex = (img, srgb) => { const t = new THREE.Texture(img); t.needsUpdate = true; t.wrapS = THREE.RepeatWrapping; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
 const maskCanvas = document.createElement('canvas'); maskCanvas.width = 4096; maskCanvas.height = 2048;
 const mctx = maskCanvas.getContext('2d');
@@ -837,7 +842,15 @@ const blackTex = new THREE.DataTexture(new Uint8Array([4, 6, 18, 255]), 1, 1); b
 const DET = 2048, mkDet = () => { const cv = document.createElement('canvas'); cv.width = cv.height = DET; const tx = new THREE.CanvasTexture(cv); tx.premultiplyAlpha = true; tx.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy()); return { cv, ctx: cv.getContext('2d'), tx, box: { value: new THREE.Vector4(0, 0, 0, 0) }, job: null, key: '' }; };
 const detM = mkDet(), detP = mkDet();
 const uni = { maskD: { value: detM.tx }, boxM: detM.box, pmD: { value: detP.tx }, boxP: detP.box, pm: { value: pTex }, pv: { value: 0 }, dmask: { value: dTex }, hd: { value: 0 }, day: { value: tex(imgDay, true) }, water: { value: tex(imgWater) }, topo: { value: tex(imgTopo) }, mask: { value: maskTex }, L: { value: new THREE.Vector3(1, 1, 1) }, camPos: { value: new THREE.Vector3() }, hl: { value: 0 }, t: { value: 0 }, night: { value: blackTex }, S: { value: new THREE.Vector3(1, 0, 0) }, dn: { value: 0 } };
-loadImg('data/night.jpg').then((im) => { uni.night.value = tex(im, true); }).catch(() => {});
+// then the sharp pictures, one after the other, each put on the globe between movements so nothing stutters
+let sharp = 0; const calm = async () => { for (let i = 0; i < 40 && (fly || pts.size); i++) await new Promise((r) => setTimeout(r, 150)); };
+const sharpen = (async () => {
+  await flagsReady;
+  for (const [k, f, srgb] of [['day', 'earth.jpg', true], ['water', 'water.png'], ['topo', 'topo.png'], ['night', 'night.jpg', true]]) try {
+    const im = await loadImg('data/' + f); if (im.decode) await im.decode().catch(() => {}); await calm();
+    const old = uni[k].value, t = tex(im, srgb); renderer.initTexture(t); uni[k].value = t; if (old && old !== blackTex) old.dispose(); sharp++;
+  } catch { /* the small picture stays */ }
+})();
 const earth = new THREE.Mesh(new THREE.SphereGeometry(1, 256, 128), new THREE.ShaderMaterial({
   uniforms: uni,
   vertexShader: `varying vec2 vUv; varying vec3 vP; void main(){ vUv=uv; vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
@@ -1401,8 +1414,8 @@ function showFacts(c, focus) {
   ].filter(Boolean);
   const sw = game.mode === 'script' && scrOf(c), SW = sw && SCR.scripts[sw.sc], ew = (game.mode === 'endo' || game.q === 'endo') && endoOf(c), bw = (game.mode === 'bigc' || game.q === 'bigc') && bigOf(c), cw = ['curq', 'curc'].includes(game.q) && curOf(c);
   const side = (cw ? `<section class="dyk"><h3>${cw.length > 1 ? 'Currencies' : 'Currency'}</h3><ul>${cw.map((k) => `<li><b>${esc(curName(k))}</b> (${esc(k)}${CURR.codes[k].sym ? ', ' + esc(CURR.codes[k].sym) : ''})${CURR.codes[k].n > 1 ? `, used in ${CURR.codes[k].n} countries` : ''}</li>`).join('')}</ul>${CURR.notes[c.id] ? `<p>${esc(CURR.notes[c.id])}</p>` : ''}<p><small>From Wikipedia's List of circulating currencies. <a href="https://en.wikipedia.org/wiki/${encodeURIComponent(CURR.codes[cw[0]].wiki.replace(/ /g, '_'))}">Read about ${esc(curName(cw[0]))}</a></small></p></section>` : '') + (bw ? `<section class="dyk"><h3>Biggest city: ${esc(bw.city)}</h3><p>${esc(bw.pop)}</p>${bw.note ? `<p>${esc(bw.note)}</p>` : ''}<p><small>From Wikipedia. <a href="https://en.wikipedia.org/wiki/${encodeURIComponent(bw.wiki.replace(/ /g, '_'))}">Read about ${esc(bw.city)}</a></small></p></section>` : '') + (ew ? `<section class="dyk"><h3>What it calls itself</h3><ul>${ew.forms.map((f) => `<li><b class="nat">${esc(f.t)}</b>${f.rom ? ` (${esc(f.rom)})` : ''}, in ${esc(f.lang)}</li>`).join('')}</ul>${ew.mean ? `<p>${esc(ew.mean)}</p>` : ''}${ew.note ? `<p>${esc(ew.note)}</p>` : ''}</section>` : '') + (sw ? `<section class="dyk"><h3>Its writing: ${esc(SW.name)}</h3><p>${esc(SW.about)}</p>${sw.note ? `<p>${esc(sw.note)}</p>` : ''}</section>` : '') + (c.facts && c.facts.length ? `<section class="dyk"><h3>Did you know?</h3><ul>${c.facts.map((f) => `<li>${esc(f)}</li>`).join('')}</ul></section>` : '');
-  $('#factsBody').innerHTML = `<div class="fhead${flagURL[c.id] ? ' hasflag' : ''}">${flagURL[c.id] ? `<div class="fimg"><img class="flag" src="${flagURL[c.id]}" alt="Flag of ${esc(c.name)}"></div>` : ''}
-    <div><h2>${esc(c.name)}${sayBtn(c.name)}</h2>${c.en && c.en !== c.name ? `<p class="off" lang="en">${esc(c.en)}</p>` : ''}${pronHtml(pronOf('country', c.id))}<p class="off">${esc(c.official)}</p><span class="pill">${esc(c.status)}</span>${SUBJECT[c.id] || c.disputes.length ? `<span class="pill dpill">${FLAGICON} Disputed</span>` : ''}</div>${flagURL[c.id] && c.flagNote ? `<small class="fnote">${esc(c.flagNote)}</small>` : ''}</div>
+  $('#factsBody').innerHTML = `<div class="fhead${hasFlag(c.id) ? ' hasflag' : ''}">${hasFlag(c.id) ? `<div class="fimg"><img class="flag" ${flagURL[c.id] ? `src="${flagURL[c.id]}"` : `data-fl="${esc(c.id)}"`} alt="Flag of ${esc(c.name)}"></div>` : ''}
+    <div><h2>${esc(c.name)}${sayBtn(c.name)}</h2>${c.en && c.en !== c.name ? `<p class="off" lang="en">${esc(c.en)}</p>` : ''}${pronHtml(pronOf('country', c.id))}<p class="off">${esc(c.official)}</p><span class="pill">${esc(c.status)}</span>${SUBJECT[c.id] || c.disputes.length ? `<span class="pill dpill">${FLAGICON} Disputed</span>` : ''}</div>${hasFlag(c.id) && c.flagNote ? `<small class="fnote">${esc(c.flagNote)}</small>` : ''}</div>
     ${disputeBlock(c.disputes.concat(focus && !c.disputes.includes(focus) ? [focus] : []), focus, SUBJECT[c.id])}
     ${colsHtml(`<dl>${rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`, side && side + '<section class="fromc hidden"></section>')}
     ${side ? '' : '<section class="fromc hidden"></section>'}
@@ -2614,7 +2627,7 @@ function dailyDeck(key) {
     // the daily picks stay as they were before the seas were added; later additions (add) join on their own date, so dates already set keep their questions
     if (slot === 'phys') { const x = pick(byIdSort((PHY || []).filter((p) => !used.has(p.id) && PH_OLD.has(p.kind) && !(p.add && key < p.add)))); if (x) { used.add(x.id); out.push('phys~' + x.id); } continue; }
     let [q, lvl] = slot.split(':'); if (q.includes('|')) q = pick(q.split('|'));
-    const ok = (c) => !used.has(c.id) && (lvl !== 'easy' || EASY.has(c.id)) && (q !== 'flags' || (flagURL[c.id] && !c.flagNote)) && (q !== 'script' || scrOf(c)) && (q !== 'findcap' || capOf(c)) && (q !== 'capq' || c.capitals.length);
+    const ok = (c) => !used.has(c.id) && (lvl !== 'easy' || EASY.has(c.id)) && (q !== 'flags' || (hasFlag(c.id) && !c.flagNote)) && (q !== 'script' || scrOf(c)) && (q !== 'findcap' || capOf(c)) && (q !== 'capq' || c.capitals.length);
     const reg = regs[ri++ % regs.length], L = countries.filter((c) => c.region === reg && ok(c));
     const c = pick(L.length ? L : countries.filter(ok)); if (!c) continue;
     used.add(c.id); out.push(q + '~' + c.id);
@@ -3651,7 +3664,7 @@ function nextQ() {
   const fq = raw.includes('~') ? raw.slice(0, raw.indexOf('~')) : null;
   game.cur = c; game.raw = raw; game.wrong = []; game.tries = 0; game.hints = 0; game.revealed = false; game.hit = null;
   game.q = fq || (c.ph ? 'phys' : c.cat ? (game.mode === 'findw' || game.mode === 'findg' ? game.mode : 'wonder') : game.mode === 'mixed' ? (Math.random() < 0.5 ? 'globe' : 'flags') : game.mode);
-  if (game.q === 'flags' && (c.flagNote || !flagURL[c.id])) game.q = 'globe'; // no undisputed flag to ask about
+  if (game.q === 'flags' && (c.flagNote || !hasFlag(c.id))) game.q = 'globe'; // no undisputed flag to ask about
   $('#jback').classList.toggle('hidden', game.q !== 'journey'); $('#jback').disabled = true; { const lab = game.q === 'phys' || game.q === 'whatis' || game.q === 'tz' || game.q === 'higher' || game.q === 'climq' || game.q === 'langq' || HIST.has(game.q) ? 'Next' : 'Next country'; $('#next').textContent = lab + ' ⏎'; $('#next2').textContent = lab; }
   $('#qbtns').classList.remove('hidden'); $('#nbtns').classList.add('hidden'); $('#fnext').classList.add('hidden'); $('#form').classList.toggle('hidden', FIND.has(game.q) || game.q === 'tz' || game.q === 'higher' || game.q === 'climq' || game.q === 'whoruled' || game.q === 'whatis');
   $('#answer').value = ''; setFb(''); setupHints(c); showChoices(c);
@@ -3760,7 +3773,7 @@ function nextQ() {
   } else if (game.q === 'flags') {
     highlight(null); spin = true; fly = null; if (view.d < 2.6) flyTo(view.lon + 30, 15, 3.2, { ms: 1400 });
     $('#ptext').textContent = 'Which country flies this flag?';
-    $('#flagq').style.display = 'flex'; $('#flagq img').src = flagURL[c.id]; $('#flagq img').style.filter = ''; $('#flagq img').alt = 'Flag to identify';
+    $('#flagq').style.display = 'flex'; setFlag($('#flagq img'), c.id); $('#flagq img').style.filter = ''; $('#flagq img').alt = 'Flag to identify';
   } else {
     $('#flagq').style.display = 'none';
     $('#ptext').textContent = c.hist ? (ERA.approx ? `Which state is this, around ${ERA.label}?` : `What was this called in ${ERA.label}?`) : c.country ? 'Which country is highlighted?' : 'Which territory is highlighted?';
@@ -4064,7 +4077,7 @@ function buildHints(c, q) {
   const popTxt = c.pop ? `About ${people(c.pop.v)} people${popRank[c.id] ? ` (${ordinal(popRank[c.id])} most populous)` : ''}.` : '';
   const pm = maskAns([popTxt, langs && `Language${L.length > 1 ? 's' : ''}: ${langs}.`, money && `Money: ${money}.`].filter(Boolean).join(' '), [c]);
   if (pm) H.push({ cost: 2, label: 'People and money', text: pm }); // Antarctica has none of these
-  if (q === 'globe' && flagURL[c.id] && !c.flagNote) H.push({ cost: 2, label: 'Flag', text: 'Here is its flag, blurred. Every hint after this sharpens it.', act: () => { const im = $('#flagq img'); im.src = flagURL[c.id]; im.alt = 'Blurred flag hint'; im.classList.add('blur'); $('#flagq').style.display = 'flex'; game.h.flagAt = game.h.idx; blurFlag(); } });
+  if (q === 'globe' && hasFlag(c.id) && !c.flagNote) H.push({ cost: 2, label: 'Flag', text: 'Here is its flag, blurred. Every hint after this sharpens it.', act: () => { const im = $('#flagq img'); setFlag(im, c.id); im.alt = 'Blurred flag hint'; im.classList.add('blur'); $('#flagq').style.display = 'flex'; game.h.flagAt = game.h.idx; blurFlag(); } });
   if (f[1]) H.push({ cost: 1, label: 'Another clue', text: f[1] });
   const nb = c.borders.filter((b) => byId[b]);
   H.push({ cost: 2, label: 'Neighbour', text: nb.length ? `It borders ${byId[nb[(Math.random() * nb.length) | 0]].name}${nb.length > 1 ? ` and ${nb.length - 1} other countr${nb.length > 2 ? 'ies' : 'y'}` : ''}.` : 'It has no land border with any other country.' });
@@ -4191,7 +4204,7 @@ const inRegion = (it, reg) => reg === 'all' || (it.regions ? it.regions.includes
 function eraRecords() { const pre = eraKey() + '|', out = []; for (const [k, r] of Object.entries(PROG)) if (k.startsWith(pre)) { const [, q, id] = k.split('|'); const it = itemFor(q, id); if (it) out.push({ q, id, it, r }); } return out; }
 function dueList() {
   const reg = $('#region').value;
-  const L = eraRecords().filter(({ q, it, r }) => isDue(r) && inRegion(it, reg) && !(q === 'flags' && (!flagURL[it.id] || it.flagNote)) && !(q === 'script' && !scrOf(it)) && !(q === 'endo' && !endoOf(it)) && !(q === 'bigc' && !bigOf(it)) && !(q === 'curq' && !curQ(it)) && !(q === 'curc' && !curOf(it)) && !(q === 'shape' && !SHAPEQ.has(it.id)) && !(q === 'findcap' && !capOf(it)) && q !== 'journey');
+  const L = eraRecords().filter(({ q, it, r }) => isDue(r) && inRegion(it, reg) && !(q === 'flags' && (!hasFlag(it.id) || it.flagNote)) && !(q === 'script' && !scrOf(it)) && !(q === 'endo' && !endoOf(it)) && !(q === 'bigc' && !bigOf(it)) && !(q === 'curq' && !curQ(it)) && !(q === 'curc' && !curOf(it)) && !(q === 'shape' && !SHAPEQ.has(it.id)) && !(q === 'findcap' && !capOf(it)) && q !== 'journey');
   L.sort((a, b) => a.r[0] - b.r[0] || a.r[1] - b.r[1]); // missed first, then the longest ago
   return L.slice(0, 25).map(({ q, id }) => q + '~' + id);
 }
@@ -4455,7 +4468,7 @@ const QZI = { star: '<path d="m12 3 2.700 5.800 6.300.8-4.600 4.400 1.200 6.300L
 const QZM = { shape: [[5.5, 35.5, 19.5, 48], { ITA: '#ffcc4d' }], nbrs: [[4, 43.8, 12.5, 50], { FRA: '#28436e', ITA: '#28436e', LIE: '#28436e', DEU: '#2f5080', AUT: '#345a90', CHE: '#ffcc4d' }], thennow: [[9, 42, 23.5, 51.5], { AUT: '#ffcc4d', HUN: '#e0a94a', CZE: '#c9893f', SVK: '#d69a45', SVN: '#b87a38', HRV: '#c9893f' }] };
 function qzPic(p) {
   if (typeof p === 'number') return `<span class="qzp j" style="background-position:${(p % 8) / 7 * 100}% ${Math.floor(p / 8) / 4 * 100}%"></span>`;
-  if (p === 'flags') return `<span class="qzp f">${['KEN', 'JPN', 'BRA', 'FRA'].map((k) => (flagURL[k] ? `<img alt="" src="${flagURL[k]}">` : '')).join('')}</span>`;
+  if (p === 'flags') return `<span class="qzp f">${['KEN', 'JPN', 'BRA', 'FRA'].map((k) => `<img alt="" ${flagURL[k] ? `src="${flagURL[k]}"` : `data-fl="${k}"`}>`).join('')}</span>`;
   if (p === 'script' || p === 'Aa') return `<span class="qzp" aria-hidden="true" lang="en"><em>${p === 'Aa' ? 'Aa' : 'अ あ'}</em></span>`;
   if (!p.startsWith('map:')) return `<span class="qzp"><svg viewBox="0 0 24 24" aria-hidden="true">${QZI[p]}</svg></span>`;
   const [[x0, y0, x1, y1], fill] = QZM[p.slice(4)], k = Math.cos((y0 + y1) * Math.PI / 360), w = (x1 - x0) * k, h = y1 - y0, m = Math.max(w, h);
@@ -4577,7 +4590,7 @@ if (OFFLINE && 'serviceWorker' in navigator) {
   const reloadIfStale = () => { if (legacy && swapped && !reloaded) { reloaded = true; location.reload(); } };
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (oldCtl) { swapped = true; reloadIfStale(); } });
   if (oldCtl) oldCtl.postMessage({ t: 'status' });
-  navigator.serviceWorker.register('sw.js').then(offAsk).catch((e) => say('This browser could not save Orbis for offline use (' + e.message + ').'));
+  sharpen.then(() => navigator.serviceWorker.register('sw.js')).then(offAsk).catch((e) => say('This browser could not save Orbis for offline use (' + e.message + ').'));
   navigator.serviceWorker.addEventListener('message', (e) => {
     const d = e.data || {};
     if (d.t === 'status') {
@@ -4743,8 +4756,6 @@ $('#era').onchange = () => { CH.active = false; setAuto(null); setEra($('#era').
 
 $('#region').value = store.get('region', 'all'); $('#terr').checked = store.get('terr', false); $('#easy').checked = store.get('easy', false); $('#mc').checked = store.get('mc', store.get('prog', null) == null && store.get('daily', null) == null); store.set('mc', $('#mc').checked); // multiple choice is on for new players; returning players who never touched the switch keep typing (saved now, so a new player keeps it after they have progress)
 const L = $('#loading'); L.style.opacity = 0; setTimeout(() => L.remove(), 700);
-// the globe is up; the buttons wait for the flags, so every quiz (and the daily challenge) is built from the same full set
-if (!FLAGS) { $('header').inert = true; $('#dock').style.visibility = 'hidden'; await flagsReady; $('header').inert = false; $('#dock').style.visibility = ''; }
 // Before 23 December 2026 the history quizzes left the map at 1914 for good: put it back to today once for anyone still there.
 if (localStorage.getItem('orbis.eraAuto') == null) { if (store.get('era', 'now') === '1914') { if (HIST.has(store.get('mode', 'globe'))) eraAuto = 'now'; else store.set('era', 'now'); } setAuto(eraAuto); }
 const firstVisit = ['wel', 'prog', 'daily', 'round', 'roundDaily', 'best', 'bestStreak'].every((k) => store.get(k, null) == null) && !location.hash;
@@ -4756,7 +4767,7 @@ roundWait = false; if (firstVisit && !ERA && QUIZ.has(game.mode)) welShow();
 if (!wantDaily && game.mode !== 'daily' && !location.hash.startsWith('#c=')) roundOffer();
 if (CHALLENGES && location.hash.startsWith('#c=')) chOpen(location.hash.slice(3));
 window.addEventListener('hashchange', () => { if (CHALLENGES && location.hash.startsWith('#c=')) chOpen(location.hash.slice(3)); else if (CHALLENGES && location.hash === '#daily') { history.replaceState(null, '', location.pathname + location.search); if (!ERA || eraAuto === 'now') setMode('daily'); } });
-window.__orbis = { physWrong, EASY, get PHY() { return PHY; }, flyTo, highlight, dailyDeck, drawShapeQ, SHAPEQ, hist: () => { histBuild(); return { TN, WR }; }, tour, stopOf, hints: (c, q = 'globe') => buildHints(c, q), norm, itemOf, game, get byId() { return byId; }, judge, countryAt, view, setEra, showFacts: (id) => showFacts(byId[id]), showHist: (id) => showHistFacts(byId[id]), findClick, capOf, get PROG() { return PROG; }, get ERA() { return ERA; } };
+window.__orbis = { get sharp() { return sharp; }, get FLAGS() { return FLAGS; }, physWrong, EASY, get PHY() { return PHY; }, flyTo, highlight, dailyDeck, drawShapeQ, SHAPEQ, hist: () => { histBuild(); return { TN, WR }; }, tour, stopOf, hints: (c, q = 'globe') => buildHints(c, q), norm, itemOf, game, get byId() { return byId; }, judge, countryAt, view, setEra, showFacts: (id) => showFacts(byId[id]), showHist: (id) => showHistFacts(byId[id]), findClick, capOf, get PROG() { return PROG; }, get ERA() { return ERA; } };
 }
 </script>
 </body>

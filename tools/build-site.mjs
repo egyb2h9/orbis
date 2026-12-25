@@ -62,6 +62,8 @@ swap('<title>Orbis: a globe geography quiz</title>', `<title>Orbis: a globe geog
 <meta property="og:image:alt" content="A globe showing Africa with Madagascar highlighted, and the question: Which country is highlighted?">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#06101f">
+<link rel="modulepreload" href="vendor/three.min.js">
+<link rel="preload" href="data/shapes.json" as="fetch" crossorigin>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
