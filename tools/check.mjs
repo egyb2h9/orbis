@@ -120,6 +120,29 @@ jobs.push((async () => {
   const hash = await t.ev(async (days) => { for (let k = 0; k < 20 && __orbis.game.mode !== 'daily'; k++) { S('#qzDaily').click(); await zz(500); } const D = days.map((k) => __orbis.dailyDeck(k).join(' ')).join('\n'); let a = 7; for (const ch of D) a = (a * 31 + ch.charCodeAt(0)) | 0; return a; }, DAILY.days).catch(own);
   return () => { test('wrong answers are fair', fair); test('mix-ups and "From this country"', mix); test('the Daily has not changed', hash === DAILY.hash ? '' : `${hash}, not ${DAILY.hash}`); test('no errors there', t.errors); };
 })());
+// f. natural features' wrong answers, the small world map, a newcomer's first round, and no keyboard after a tap on a phone
+jobs.push((async () => {
+  const t = await tab(), out = []; await t.open();
+  const first = await t.ev(() => __orbis.game.deck.filter((id) => !__orbis.EASY.has(id))); if (first.length) out.push('a first round has little-known countries: ' + first.join(', '));
+  out.push(...await t.ev(async () => {
+    const out = [], K = ['river', 'range', 'desert', 'sea', 'strait', 'lake', 'island', 'volcano', 'plate']; await play('lakes');
+    for (const k of K) {
+      const L = __orbis.PHY.filter((x) => x.kind === k), wrong = new Set(); let same = 0, all = 0;
+      for (let i = 0; i < 12; i++) for (const x of L) { const w = __orbis.physWrong(x); if (new Set([x, ...w]).size !== 4 || w.some((y) => y.kind !== k)) out.push(x.name + ': not three different wrong answers'); for (const y of w) { wrong.add(y); all++; const R = x.regions || [x.region]; if ((y.regions || [y.region]).some((r) => R.includes(r))) same++; } }
+      if (same / all < (['river', 'range', 'lake', 'island'].includes(k) ? 0.65 : 0.4)) out.push(`${k}: only ${Math.round(same / all * 100)}% of wrong answers are from the same region`);
+      const never = L.filter((x) => !wrong.has(x)); if (never.length > L.length * 0.1) out.push(`${k}: never offered as a wrong answer: ${never.map((x) => x.name).join(', ')}`);
+    }
+    return out;
+  }));
+  out.push(...await t.ev(async () => { const out = []; for (const [d, want] of [[1.32, true], [3, false]]) { __orbis.flyTo(-61.2, 13.2, d, { ms: 50 }); await zz(1200); if (S('#loc').classList.contains('on') !== want) out.push(want ? 'no small map close up' : 'the small map stays when zoomed out'); } return out; }));
+  await t.cmd('Emulation.setDeviceMetricsOverride', { width: 375, height: 740, deviceScaleFactor: 1, mobile: true }); await t.cmd('Emulation.setTouchEmulationEnabled', { enabled: true }); await t.ev(() => localStorage.clear()); await t.open();
+  out.push(...await t.ev(async () => {
+    const out = [], A = S('#answer'), at = () => document.activeElement === A; if (!matchMedia('(pointer:coarse)').matches) return ['the pretend phone has no touch screen'];
+    for (const m of ['globe', 'lakes', 'capq']) { await play(m); A.blur(); const g = __orbis.game, c = g.cur, good = m === 'capq' ? c.capitals[0][0] : c.name; [...document.querySelectorAll('#choices button')].find((b) => b.textContent !== good).click(); await zz(120); if (at() || A.value) out.push(m + ': a wrong tap goes to the typing box'); S('#hint').click(); await zz(120); if (at()) out.push(m + ': a hint goes to the typing box'); }
+    A.focus(); A.value = 'Atlantis'; S('#go').click(); await zz(100); if (A.value !== 'Atlantis') out.push('a typed answer is wiped'); return out;
+  }));
+  return () => { test('nature choices, small map, first round, no keyboard after a tap', out); test('no errors there either', t.errors); };
+})().catch((e) => () => test('nature choices, small map, first round, no keyboard after a tap', 'could not finish: ' + e.message)));
 // d. the welcome line: on a first visit only, and gone for good once used
 jobs.push((async () => {
   const t = await tab(), out = []; await t.open(); const seen = () => t.ev(() => window.seen(S('#wel')));

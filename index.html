@@ -279,6 +279,7 @@ body.pj header .score{display:none}
   body.side:not(.flat) #dockTop button{padding:5px 12px;font-size:13px;backdrop-filter:none}
   body.side:not(.flat) #qbtns button{padding-left:6px;padding-right:6px;font-size:14px;white-space:nowrap;min-width:max-content}
   body.side:not(.flat) #shq canvas{width:min(100%,clamp(170px,calc((100vh - 470px) * 1.4),300px))}
+  body.side:not(.flat) #loc{left:calc(clamp(290px,34vw,400px) + 24px)}
   body.side:not(.flat) #dock.shake{animation-name:shakeSide}
   body.side:not(.flat) #wq img{max-height:clamp(100px,calc(100vh - 560px),320px)}
 }
@@ -303,6 +304,8 @@ dt{color:var(--mute);font-size:14px;padding-top:1px}
 dd{margin:0}
 dd small{color:var(--mute);font-size:13px}
 @media (max-width:480px){#qbtns button{padding-inline:4px;font-size:14px;overflow-wrap:anywhere}}
+#loc{position:fixed;z-index:2;top:calc(var(--hb,70px) + 10px);left:12px;width:160px;height:auto;border-radius:10px;border:1px solid var(--line);background:#0a1730;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}#loc.on{opacity:.95;visibility:visible}body.pj #loc{display:none}
+@media (max-width:899px){#loc{width:116px}body:has(#wel:not(.hidden)):not(.fo) #loc{display:none}}
 #mix{margin:6px 0 0;font-size:14px;color:var(--mute)}#mix i{display:inline-block;width:11px;height:11px;border-radius:3px;background:#ff6a2a;margin-inline-end:6px}#facts>#mix{margin:0 56px 12px 0}#mixB{min-height:36px;padding:0 12px;font-size:14px;margin-inline-start:6px}
 .fromc{margin:14px 0 6px}.fromc h3{font:600 16px/1.3 Sora;margin:0 0 8px}.fromg{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
 .fromg button{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;padding:0;overflow:hidden;text-align:start;font-size:13px;line-height:1.3;border-radius:10px;height:auto;min-height:44px}.fromg img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#10203f}
@@ -393,6 +396,7 @@ body.touring .score{display:none}
 <body>
 <div id="loading"><div><h1>Orbis</h1><p id="loadmsg">Charting the world…</p><div id="bar"><i></i></div></div></div>
 <div id="stage"></div>
+<canvas id="loc" width="320" height="160" aria-hidden="true"></canvas>
 
 <header>
   <button type="button" class="glass" id="menuBtn" aria-expanded="false" aria-controls="menu"><i aria-hidden="true"></i><span>Menu</span></button>
@@ -513,7 +517,7 @@ body.touring .score{display:none}
     <li><b>How long a round is:</b> 10 questions to begin with. Press the number beside the quiz's name to choose 20, all of them, or any number you like. Orbis remembers your choice. Short rounds don't repeat a question until you have been through the whole quiz, unless you close or refresh the page. An unfinished round is kept in this browser: Orbis offers to carry on with it when you come back, for up to 30 days, and an unfinished Daily carries on until the end of the day.</li>
     <li><b>Multiple choice:</b> the four names to pick from, without the easier questions. It is on when you first play; turn it off to type the answers. Typing still works, and the “find it on the globe” questions stay as they are. A Daily score made with it says so when you share it.</li>
     <li><b>Easy level:</b> for younger players. Every question shows four names to pick from (typing still works), and the country quizzes (the globe, flags, find countries and find capitals) use only the better-known countries: in each region, the quarter of its countries that are largest by area and the quarter with the most people. That makes 66 countries, from every part of the world. Writing systems, famous places, animals, plants, insects, instruments, textiles, boats and past periods keep all their items, since the picture and the four names already make them easier.</li>
-    <li><b>Answers to pick from:</b> outside Easy level, the wrong answers are mostly the right one's neighbours or countries near it, so every country turns up as a wrong answer too. For things that may also be known next door (instruments, textiles, boats, sports, festivals, books, stories, protected products and languages) they come from another part of the same region instead. A country named in the text about something is never offered as a wrong answer to it.</li>
+    <li><b>Answers to pick from:</b> outside Easy level, the wrong answers are mostly the right one's neighbours or countries near it, so every country turns up as a wrong answer too. For things that may also be known next door (instruments, textiles, boats, sports, festivals, books, stories, protected products and languages) they come from another part of the same region instead. A country named in the text about something is never offered as a wrong answer to it. For rivers, mountains, seas, lakes and other natural features, the wrong answers are the nearest others of the same kind.</li>
     <li><b>Mix-ups:</b> if you guess another country first, it is painted orange once the answer is shown, and a button takes you to see it.</li>
     <li><b>From this country:</b> the facts about a country list what Orbis has from it, one of each kind first. During a round, anything still to be asked is left out.</li>
     <li><b>Seeing more of the globe:</b> on a computer or tablet, press "Move to the side" above the question to park it at the left, with the globe beside it; Orbis remembers your choice. On any screen, "See the map" shrinks the question until you press it again.</li>
@@ -1186,6 +1190,21 @@ function factsShift() { const open = $('#facts').classList.contains('open'); con
 function resize() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 new ResizeObserver(resize).observe(stage); resize();
 
+// ---------- "where is this?": a small map of the world with a dot, only while the globe is so close that little else can be seen ----------
+let locBase = null, locOn = false, locAt = '';
+function locTick() {
+  const cv = $('#loc'), near = (view.d - 1) * Math.min(1, camera.aspect); // how much of the world fits across the screen's shorter side
+  const on = locOn ? near < 0.5 : !fly && near < 0.42; // 0.42: about 1,700 km
+  if (on !== locOn) { locOn = on; cv.classList.toggle('on', on); }
+  if (!on) return;
+  const at = view.lon.toFixed(1) + ',' + view.lat.toFixed(1); if (at === locAt) return; locAt = at;
+  const W = cv.width, H = cv.height, g = cv.getContext('2d');
+  if (!locBase) { locBase = document.createElement('canvas'); locBase.width = W; locBase.height = H; const b = locBase.getContext('2d'); b.fillStyle = '#7f95b8'; for (const r of Object.values(NOW.ringsByOwner)) { eqPath(b, r, W, H); b.fill('evenodd'); } }
+  g.clearRect(0, 0, W, H); g.drawImage(locBase, 0, 0);
+  const x = ((view.lon + 180) / 360) * W, y = ((90 - view.lat) / 180) * H;
+  g.lineWidth = 4; for (const X of [x - W, x, x + W]) { g.beginPath(); g.arc(X, y, 13, 0, 7); g.strokeStyle = '#ffcf4d'; g.stroke(); g.beginPath(); g.arc(X, y, 5, 0, 7); g.fillStyle = '#ffcf4d'; g.fill(); } // near the edge, the ring carries on at the other side
+}
+
 const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.05), now = performance.now();
@@ -1215,7 +1234,7 @@ renderer.setAnimationLoop(() => {
   borderMat.opacity = 0.25 + 0.25 * Math.min(1, (4 - view.d) / 2.5); peopleMat.opacity = borderMat.opacity * 0.5;
   if (marker.visible) { const s = (view.d - 1) * 0.035 * (1 + 0.15 * Math.sin(now / 250)); marker.scale.setScalar(s); }
   { const k = Math.min(1, Math.max(0.35, (view.d - 1) / 0.6)); for (const [L, r0] of [[hlLines, 0.0012], [borderLines, 0.0006], [mixLines, 0.001], [nbLines, 0.001]]) if (L) L.scale.setScalar((1 + r0 * k) / (1 + r0)); } // close up, lines sit nearer the ground, so that they meet the edge of the colour
-  detTick(now); lbTick(); renderer.render(scene, camera);
+  detTick(now); lbTick(); locTick(); renderer.render(scene, camera);
 });
 
 // ---------- answers ----------
@@ -1467,7 +1486,7 @@ function curAnswer(text) {
   game.tries++;
   $('#dock').classList.remove('shake'); void $('#dock').offsetWidth; $('#dock').classList.add('shake');
   setFb(`${r.msg} Worth up to ${ptsLeft()} now.`, 'bad');
-  $('#answer').select();
+  ansAgain();
 }
 function curChoices(c) {
   const ok = new Set([...curOf(c), ...((CURR.also || {})[c.id] || [])]), right = curOf(c)[(Math.random() * curOf(c).length) | 0];
@@ -1593,12 +1612,18 @@ function physAnswer(text) {
   game.tries++; $('#dock').classList.remove('shake'); void $('#dock').offsetWidth; $('#dock').classList.add('shake');
   const o = r.other;
   setFb((!o ? `Hmm, that isn't one of the ${PH_PL[x.kind]} in this quiz.` : o.kind !== x.kind ? `${capFirst(physThe(o))} ${physIs(o) === 'are' ? 'are mountains' : 'is ' + aWord(physWord(o))}, not ${aWord(PH_WORD[x.kind])}.` : `Not quite. The answer isn't ${physThe(o)}.`) + ` Worth up to ${ptsLeft()} now.`, 'bad');
-  $('#answer').select();
+  ansAgain();
 }
-function showPhysChoices(x) {
-  const pool = PHY.filter((y) => y.kind === x.kind && y !== x && (!easy() || y.easy)), same = shuffle(pool.filter((y) => y.region === x.region)).slice(0, 1);
-  choiceButtons(shuffle([x.name, ...[...same, ...shuffle(pool.filter((y) => !same.includes(y)))].slice(0, 3).map((y) => y.name)]));
+// one is part of the other, or often counted as part of it: never offered as a wrong answer to each other
+const PH_PART = [['nile', 'bluenile'], ['english', 'dover'], ['med', 'sidra'], ['arabian', 'aden'], ['arafura', 'carpentaria'], ['zanzibar', 'pemba'], ['alps', 'dinaric']];
+const physMid = (x) => (x.mid ||= physView(x).ctr);
+function physWrong(x) { // three wrong answers: two from the four nearest of its kind and one from the next four, so the part of the world doesn't give it away
+  const part = new Set(PH_PART.filter((p) => p.includes(x.key)).flat()), pool = PHY.filter((y) => y.kind === x.kind && y !== x && !part.has(y.key));
+  if (easy()) { const E = pool.filter((y) => y.easy), same = shuffle(E.filter((y) => y.region === x.region)).slice(0, 1); return [...same, ...shuffle(E.filter((y) => !same.includes(y)))].slice(0, 3); } // Easy level: well-known ones, mostly from elsewhere
+  const L = pool.map((y) => [gc(physMid(x), physMid(y)), y]).sort((a, b) => a[0] - b[0]).map((p) => p[1]);
+  return [...shuffle(L.slice(0, 4)).slice(0, 2), ...shuffle(L.slice(4, 8)).slice(0, 1)];
 }
+function showPhysChoices(x) { choiceButtons(shuffle([x, ...physWrong(x)].map((y) => y.name))); }
 function showPhys(x) {
   game.shown = x.id;
   const sig = (n) => fmt(+n.toPrecision(3)), cs = phCountries(x);
@@ -1799,7 +1824,7 @@ function capAnswer(text) {
   game.tries++; { const k = norm(text), o = NOW.DATA.find((x) => x.id !== c.id && x.country && x.capitals.some(([n]) => norm(n) === k)); if (o) mixAdd(o.id, o.capitals.find(([n]) => norm(n) === k)[0]); }
   $('#dock').classList.remove('shake'); void $('#dock').offsetWidth; $('#dock').classList.add('shake');
   setFb(`${r.msg || "Not quite, that isn't the capital."} Worth up to ${ptsLeft()} now.`, 'bad');
-  $('#answer').select();
+  ansAgain();
 }
 function capSaid(c) {
   const L = c.capitals, n = L.length, who = countryThe(c.name);
@@ -2005,7 +2030,7 @@ function nbrAnswer(text) {
   game.tries++;
   $('#dock').classList.remove('shake'); void $('#dock').offsetWidth; $('#dock').classList.add('shake');
   setFb((r.kind === 'wrong' && r.other ? `Not quite: ${r.other.name} doesn't border ${c.name}.` : "Hmm, that isn't a country name I know.") + ` Worth up to ${ptsLeft()} now.`, 'bad');
-  $('#answer').select();
+  ansAgain();
 }
 function nbrFound(id, typo) {
   const g = game.nb; g.found.add(id); paintNbrs(false); nbrNote(); $('#answer').value = '';
@@ -2146,7 +2171,7 @@ function tnAnswer(text) {
   }
   if (r && t.minor.includes(r.id)) return setFb(`Only a small part of ${uThe(u.name)}'s land is in ${countryThe(NOW.byId[r.id].name)} today, so it doesn't count here. ${left} to go.`, '');
   game.tries++; $('#dock').classList.remove('shake'); void $('#dock').offsetWidth; $('#dock').classList.add('shake');
-  setFb((r ? `Not ${countryThe(NOW.byId[r.id].name)}.` : "Hmm, that isn't a country name I know.") + ` Worth up to ${ptsLeft()} now.`, 'bad'); $('#answer').select();
+  setFb((r ? `Not ${countryThe(NOW.byId[r.id].name)}.` : "Hmm, that isn't a country name I know.") + ` Worth up to ${ptsLeft()} now.`, 'bad'); ansAgain();
 }
 function tnReveal(gotIt, pts) {
   const t = game.cur, g = game.tn, u = t.u, nm = (L) => lxList(L.map((id) => countryThe(NOW.byId[id].name)));
@@ -3124,7 +3149,7 @@ function lgAnswer(text) {
   if (first && (first.kind === 'near' || first.kind === 'ambig')) return setFb(first.msg, '');
   game.tries++; $('#dock').classList.remove('shake'); void $('#dock').offsetWidth; $('#dock').classList.add('shake');
   const o = judgeAny(text);
-  setFb((o ? `Not ${countryThe(o.name)}.` : "Hmm, that isn't a country name I know.") + ` Worth up to ${ptsLeft()} now.`, 'bad'); $('#answer').select();
+  setFb((o ? `Not ${countryThe(o.name)}.` : "Hmm, that isn't a country name I know.") + ` Worth up to ${ptsLeft()} now.`, 'bad'); ansAgain();
 }
 function lgPaint(x) {
   const W = pCanvas.width, H = pCanvas.height; pctx.clearRect(0, 0, W, H);
@@ -3549,6 +3574,7 @@ function roundOffer() {
 }
 for (const ev of ['click', 'submit']) document.addEventListener(ev, () => setTimeout(roundSave, 0));
 addEventListener('pagehide', roundSave); document.addEventListener('visibilitychange', () => { if (document.hidden) roundSave(); });
+const newcomer = () => !ERA && CQ.includes(game.mode === 'mixed' ? 'globe' : game.mode) && !Object.keys(PROG).length; // nothing answered yet: the first round starts with big, well-known countries
 function startRound(list) {
   if (game.resume && !list) return roundRestore(game.resume);
   if (!roundWait) roundClear();
@@ -3566,7 +3592,7 @@ function startRound(list) {
   const src = ch ? CH.deck : fam ? fam.deck : list || poolFor(), ids = src.map((c) => (typeof c === 'string' ? c : c.id));
   game.turnOf = fam ? fam.turn : null; FAM.cur = null;
   game.deck = ch || fam ? ids : (game.mode === 'review' || game.mode === 'daily' || game.mode === 'climq') && !list ? ids : shuffle(ids); // the climate quiz arrives already mixed, so short rounds cover every climate
-  if (!ch && !fam && !list && game.mode !== 'daily') { const all = game.deck.length, n = qcSet(all); if (n < all) game.deck = freshFirst(game.deck, n); } else qcSet(0);
+  if (!ch && !fam && !list && game.mode !== 'daily') { const all = game.deck.length, n = qcSet(all); if (newcomer()) game.deck.sort((a, b) => EASY.has(b) - EASY.has(a)); if (n < all) game.deck = freshFirst(game.deck, n); } else qcSet(0);
   game.i = 0; game.done = 0; game.score = 0; game.streak = 0; game.results = [];
   $('#summary').classList.remove('open'); updateScore();
   if (!game.deck.length) { closeFacts(); highlight(null); game.cur = null; $('#choices').classList.add('hidden'); $('#ptext').textContent = 'Nothing to ask here'; $('#pnote').textContent = ''; $('#flagq').style.display = 'none'; $('#qbtns').classList.add('hidden'); setFb(game.mode === 'review' ? 'Nothing is due for review here yet. Play any quiz: what you miss comes back here straight away, and what you know comes back after a few days, then weeks, to check it has stuck.' : `This region has no places in the quiz for ${ERA ? ERA.label : 'today'}. Pick "Whole world" or another region.`); return; }
@@ -3604,6 +3630,11 @@ function barState() {
   if (ERA) chips.push(picked('#era')); if ($('#region').value !== 'all') chips.push(picked('#region')); if (!ERA && $('#terr').checked) chips.push($('#terr').parentElement.textContent.trim()); if ($('#easy').checked && !FAM.on) chips.push($('#easy').parentElement.textContent.trim());
   $('#setChip').textContent = chips.join(' · '); $('#setChip').classList.toggle('hidden', !chips.length);
 }
+// On a phone, putting the cursor in the answer box opens the keyboard over the globe. So someone who taps their answers is left alone.
+const tapping = () => choicesOn() && matchMedia('(pointer:coarse)').matches;
+let ansTap = false; // was the last answer picked with a button or on the globe, not typed?
+const ansFocus = () => { if (!tapping() || document.activeElement === $('#answer')) $('#answer').focus({ preventScroll: true }); };
+const ansAgain = () => { if (ansTap && matchMedia('(pointer:coarse)').matches) $('#answer').value = ''; else $('#answer').select(); }; // after a wrong answer
 function setMini(on) { $('#dock').classList.toggle('mini', on); const b = $('#miniBtn'); b.textContent = on ? '▴ Show the question' : '▾ See the map'; b.setAttribute('aria-expanded', String(!on)); }
 function setSide(on) { document.body.classList.toggle('side', on); $('#sideBtn').textContent = on ? '▸ Move to the middle' : '◂ Move to the side'; }
 $('#sideBtn').onclick = () => { const on = !document.body.classList.contains('side'); setSide(on); store.set('side', on); };
@@ -3737,7 +3768,7 @@ function nextQ() {
     flyTo(c.label[0], c.label[1], distFor(c), { turns: 1, ms: 2600 });
     setTimeout(() => { if (game.cur === c && byId[c.id] === c) highlight(c.id); }, reduce ? 0 : 1700);
   }
-  if (!(choicesOn() && matchMedia('(pointer:coarse)').matches)) setTimeout(() => $('#answer').focus({ preventScroll: true }), 50);
+  if (!tapping()) setTimeout(ansFocus, 50);
 }
 function reveal(gotIt, extra = '') {
   const c = game.cur; game.revealed = true;
@@ -3831,11 +3862,11 @@ $('#summary').addEventListener('click', (e) => { if (e.target.id === 'summary') 
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSummary(); });
 $('#again').onclick = () => { if (game.mode === 'daily') DAILY.replay = true; startRound(); };
 $('#form').addEventListener('submit', (e) => {
-  e.preventDefault();
+  e.preventDefault(); ansTap = !e.submitter; // typed answers come from the Check button or the Enter key
   const text = $('#answer').value;
   if (game.mode === 'size') { const r = judgeAny(text); if (r && byId[r.id]) { addShape(r); $('#answer').value = ''; } else setFb(ERA ? `Nothing by that name on the ${ERA.label} map.` : 'No country by that name.', 'bad'); return; }
   if (game.mode === 'dn') { const r = judgeAny(text); if (r && byId[r.id]) { DN.sel = r; highlight(r.id); flyTo(r.label[0], r.label[1], Math.max(2.4, distFor(r))); dnSay(r); $('#answer').value = ''; } else setFb(ERA ? `Nothing by that name on the ${ERA.label} map.` : 'No country by that name.', 'bad'); return; }
-  if (game.mode === 'proj') { const r = judgeAny(text); if (r && byId[r.id] && pjBuild(PJS.key).ctry[r.id]) { PJS.sel = r.id; pjDraw(); pjSay(r.id); } else setFb(r ? `${countryThe(r.name)} is too small to show on this map.` : "Hmm, that isn't a country name I know.", 'bad'); $('#answer').select(); return; }
+  if (game.mode === 'proj') { const r = judgeAny(text); if (r && byId[r.id] && pjBuild(PJS.key).ctry[r.id]) { PJS.sel = r.id; pjDraw(); pjSay(r.id); } else setFb(r ? `${countryThe(r.name)} is too small to show on this map.` : "Hmm, that isn't a country name I know.", 'bad'); ansAgain(); return; }
   if (game.mode === 'wdata') { const r = judgeAny(text); if (r && byId[r.id]) { highlight(r.id); flyTo(r.label[0], r.label[1], distFor(r)); if (wdKey === 'lang') { const n = lgIn(r.id); setFb(n ? `Glottolog places ${fmt(n)} language${n > 1 ? 's' : ''} inside ${countryThe(r.name)} (each dot marks where a language is centred).` : `Glottolog places no language's centre inside ${countryThe(r.name)}, though languages from nearby are spoken there.`); } else if (ER_KEYS.has(wdKey)) { const cp = capOf(r), p = cp && erPlate(cp.at[0], cp.at[1]); setFb(p ? `${countryThe(r.name)}: its capital, ${cp.name}, sits on the ${p.name} Plate${p.part ? `, which many maps count as part of the ${p.part} Plate` : ''}. Hover over the map, or click it, to read more.` : `Hover over the map, or click it, to read more.`); if (ER_KEYS.has(wdKey)) setFb(erTouch($('#fb').textContent)); } else if (wdKey.startsWith('clim')) { const cp = capOf(r); cp ? clSay(cp.at[0], cp.at[1], r, cp) : setFb(`No capital is listed for ${countryThe(r.name)}.`); } else wdSay(r); $('#answer').value = ''; } else setFb(`Nothing called “${text}” on this map.`); return; }
   if (BROWSE.has(game.mode)) { const r = judgeAny(text); if (r) { highlight(r.id); flyTo(r.label[0], r.label[1], distFor(r)); showFacts(r); setFb(''); } else setFb(ERA ? `Nothing by that name on the ${ERA.label} map.` : 'No country by that name.', 'bad'); return; }
   if (game.revealed) return nextQ();
@@ -3856,7 +3887,7 @@ $('#form').addEventListener('submit', (e) => {
   game.tries++; if (r.kind === 'wrong' && r.other) mixAdd(r.other.id);
   $('#dock').classList.remove('shake'); void $('#dock').offsetWidth; $('#dock').classList.add('shake');
   setFb((r.kind === 'wrong' ? `Not quite. The answer isn't ${r.other ? r.other.name : text.trim()}.` : ERA ? `Hmm, that isn't a name I know for ${ERA.label}.` : `Hmm, that isn't a country name I know.`) + ` Worth up to ${ptsLeft()} now.`, 'bad');
-  $('#answer').select();
+  ansAgain();
 });
 function judgeWonder(text, w) {
   if (w.eraName) { const k = norm(text); if (k && [w.eraName, ...w.alt].some((a) => norm(a) === k)) { game.hit = w.c[0]; return { kind: 'right' }; } }
@@ -4071,7 +4102,7 @@ $('#hint').onclick = () => {
   }
   if (h.idx >= h.list.length && !h.tiles && !h.noTiles) { h.tiles = true; }
   blurFlag(); showTiles(false); updateHintBtn(); setFb(`Worth up to ${ptsLeft()} now.`);
-  $('#answer').focus({ preventScroll: true });
+  ansFocus();
 };
 $('#reveal').onclick = () => reveal(false);
 $('#wq img').addEventListener('error', () => $('#wq').classList.add('nopic')); // offline, with this photo not saved yet
@@ -4487,7 +4518,7 @@ function welShow() { $('#welAll').textContent = `All ${QZ.reduce((n, g) => n + g
 $('#welAll').onclick = () => qzOpen(true); // opening the list, from here or from the top, ends the welcome
 $('#welDay').onclick = () => $('#qzDaily').onclick();
 $('#welEasy').onclick = () => { welDone(); $('#easy').checked = true; $('#easy').onchange(); };
-$('#welX').onclick = () => { welDone(); $('#answer').focus({ preventScroll: true }); };
+$('#welX').onclick = () => { welDone(); ansFocus(); };
 const qzIsOpen = () => !$('#chooser').classList.contains('hidden');
 function qzOpen(on, focus = true) {
   $('#chooser').classList.toggle('hidden', !on); $('header').inert = $('#dock').inert = $('#facts').inert = on; $('#pickBtn').setAttribute('aria-expanded', String(on));
@@ -4725,7 +4756,7 @@ roundWait = false; if (firstVisit && !ERA && QUIZ.has(game.mode)) welShow();
 if (!wantDaily && game.mode !== 'daily' && !location.hash.startsWith('#c=')) roundOffer();
 if (CHALLENGES && location.hash.startsWith('#c=')) chOpen(location.hash.slice(3));
 window.addEventListener('hashchange', () => { if (CHALLENGES && location.hash.startsWith('#c=')) chOpen(location.hash.slice(3)); else if (CHALLENGES && location.hash === '#daily') { history.replaceState(null, '', location.pathname + location.search); if (!ERA || eraAuto === 'now') setMode('daily'); } });
-window.__orbis = { flyTo, highlight, dailyDeck, drawShapeQ, SHAPEQ, hist: () => { histBuild(); return { TN, WR }; }, tour, stopOf, hints: (c, q = 'globe') => buildHints(c, q), norm, itemOf, game, get byId() { return byId; }, judge, countryAt, view, setEra, showFacts: (id) => showFacts(byId[id]), showHist: (id) => showHistFacts(byId[id]), findClick, capOf, get PROG() { return PROG; }, get ERA() { return ERA; } };
+window.__orbis = { physWrong, EASY, get PHY() { return PHY; }, flyTo, highlight, dailyDeck, drawShapeQ, SHAPEQ, hist: () => { histBuild(); return { TN, WR }; }, tour, stopOf, hints: (c, q = 'globe') => buildHints(c, q), norm, itemOf, game, get byId() { return byId; }, judge, countryAt, view, setEra, showFacts: (id) => showFacts(byId[id]), showHist: (id) => showHistFacts(byId[id]), findClick, capOf, get PROG() { return PROG; }, get ERA() { return ERA; } };
 }
 </script>
 </body>
