@@ -500,7 +500,7 @@ body.touring .score{display:none}
 
 <aside id="facts" class="glass" aria-label="Country facts"><div id="grip" role="separator" aria-label="Drag to resize the facts panel" title="Drag to resize"></div><button id="close" aria-label="Close facts">✕</button><div id="factsBody"></div><button type="button" id="factsReport" class="linkish hidden">Report a problem with these facts</button><div class="fnext hidden" id="fnext"><button class="primary" id="next2" type="button">Next country</button></div></aside>
 
-<div id="about" role="dialog" aria-label="Where the facts come from"><div class="glass"><button id="aboutX" class="mclose" type="button" aria-label="Close">✕</button>
+<div id="about" role="dialog" aria-label="Where the facts come from"><div class="glass"><button id="aboutX" class="mclose" type="button" aria-label="Close">✕</button><div id="aboutBody">
   <h3>Where the facts come from</h3>
   <h4>In short</h4>
   <ul>
@@ -605,7 +605,7 @@ body.touring .score{display:none}
     <li><b>Day and night:</b> the sun's position is worked out for the exact moment with the formulas of the US National Oceanic and Atmospheric Administration's solar calculator (after Jean Meeus), accurate to within about a minute. Twilight bands are drawn where the sun is 0–6° (civil), 6–12° (nautical) and 12–18° (astronomical) below the horizon. Sunrise and sunset are when the top of the sun meets a flat horizon, allowing for the usual bending of light by the air, so real times can differ by a minute or two, more near the poles or among mountains. The night side shows the Earth's lights from space: NASA Earth Observatory's Black Marble 2016 (Joshua Stevens, using Suomi NPP VIIRS data from Miguel Román, NASA Goddard; public domain).</li>
   </ul>
   </details>
-  <button class="primary" id="aboutClose">Close</button>
+  </div><button class="primary" id="aboutClose">Close</button>
 </div></div>
 
 <div id="info" role="dialog" aria-label="About Orbis"><div class="glass"><button id="infoClose" class="mclose" type="button" aria-label="Close">✕</button>
@@ -822,6 +822,7 @@ function disputeAt(lon, lat) { for (const d of disp) if (d.k && inRings(d.rings,
 
 // ---------- three.js scene ----------
 const stage = $('#stage');
+let redraw = true, frames = 0; // the globe is drawn again only when something in the picture has changed (see looks); redraw: do it anyway
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 stage.appendChild(renderer.domElement);
@@ -836,7 +837,7 @@ const maskCanvas = document.createElement('canvas'); maskCanvas.width = 4096; ma
 const mctx = maskCanvas.getContext('2d');
 const maskTex = new THREE.CanvasTexture(maskCanvas); maskTex.generateMipmaps = false; maskTex.minFilter = THREE.LinearFilter; maskTex.premultiplyAlpha = true; // so that .r is how much of the pixel is covered: soft edges
 
-const dCanvas = document.createElement('canvas'); dCanvas.width = 4096; dCanvas.height = 2048; const dctx = dCanvas.getContext('2d');
+const dCanvas = document.createElement('canvas'); dCanvas.width = dCanvas.height = 1; const dctx = dCanvas.getContext('2d');
 const dTex = new THREE.CanvasTexture(dCanvas); dTex.generateMipmaps = false; dTex.minFilter = THREE.LinearFilter; dTex.premultiplyAlpha = true;
 const pCanvas = document.createElement('canvas'); pCanvas.width = 2048; pCanvas.height = 1024; const pctx = pCanvas.getContext('2d');
 const pTex = new THREE.CanvasTexture(pCanvas); pTex.generateMipmaps = false; pTex.minFilter = THREE.LinearFilter;
@@ -849,11 +850,13 @@ const uni = { maskD: { value: detM.tx }, boxM: detM.box, pmD: { value: detP.tx }
 let sharp = 0; const calm = async () => { for (let i = 0; i < 40 && (fly || pts.size); i++) await new Promise((r) => setTimeout(r, 150)); };
 const sharpen = (async () => {
   await flagsReady;
-  for (const [k, f, srgb] of [['day', 'earth.jpg', true], ['water', 'water.png'], ['topo', 'topo.png'], ['night', 'night.jpg', true]]) try {
+  for (const [k, f, srgb] of [['day', 'earth.jpg', true], ['water', 'water.png'], ['topo', 'topo.png']]) try {
     const im = await loadImg('data/' + f); if (im.decode) await im.decode().catch(() => {}); await calm();
     const old = uni[k].value, t = tex(im, srgb); renderer.initTexture(t); uni[k].value = t; if (old && old !== blackTex) old.dispose(); sharp++;
   } catch { /* the small picture stays */ }
 })();
+let nightP = null; // the lights at night: only Day and night, and the time zone questions, show them
+function nightLoad() { nightP ||= loadImg('data/night.jpg').then(async (im) => { if (im.decode) await im.decode().catch(() => {}); uni.night.value = tex(im, true); }).catch(() => setTimeout(() => { nightP = null; }, 5000)); }
 const earth = new THREE.Mesh(new THREE.SphereGeometry(1, 256, 128), new THREE.ShaderMaterial({
   uniforms: uni,
   vertexShader: `varying vec2 vUv; varying vec3 vP; void main(){ vUv=uv; vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
@@ -922,13 +925,44 @@ scene.add(new THREE.Mesh(new THREE.SphereGeometry(1.07, 96, 48), new THREE.Shade
 function lineGeo(ringsList, r) {
   let n = 0; for (const a of ringsList) n += a.length / 2;
   const pos = new Float32Array(n * 3), idx = new Uint32Array(n * 2); let v = 0, e = 0;
-  for (const a of ringsList) { const s = v; for (let i = 0; i < a.length; i += 2) { const p = toVec(a[i], a[i + 1], r); pos[v * 3] = p.x; pos[v * 3 + 1] = p.y; pos[v * 3 + 2] = p.z; if (i) { idx[e++] = v - 1; idx[e++] = v; } v++; } idx[e++] = v - 1; idx[e++] = s; }
+  for (const a of ringsList) { const s = v; for (let i = 0; i < a.length; i += 2) { const lo = (a[i] * Math.PI) / 180, la = (a[i + 1] * Math.PI) / 180, c = r * Math.cos(la); pos[v * 3] = c * Math.cos(lo); pos[v * 3 + 1] = r * Math.sin(la); pos[v * 3 + 2] = -c * Math.sin(lo); if (i) { idx[e++] = v - 1; idx[e++] = v; } v++; } idx[e++] = v - 1; idx[e++] = s; }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(new THREE.BufferAttribute(idx.subarray(0, e), 1)); return g;
 }
 const borderMat = new THREE.LineBasicMaterial({ color: 0xdde8ff, transparent: true, opacity: 0.42 });
-let borderLines = new THREE.LineSegments(lineGeo(feats.flatMap((f) => f.rings), 1.0006), borderMat);
-scene.add(borderLines);
-const nowBorders = borderLines;
+// The borders are kept in three versions, only for drawing: two with the points left out that make no visible difference (tol: how far a line may be off, in
+// degrees: 2 km and 1 km), and close up every point, in tiles so that only those near the view are drawn. Everything else uses the full borders.
+const BORDER_TOL = [0.02, 0.008];
+function thin(r, tol) { // a ring with the points left out that lie within tol of the line (Douglas-Peucker), but no piece longer than about 1.5 degrees, or it would cut through the globe
+  const n = r.length / 2; if (n < 5) return r;
+  const keep = new Uint8Array(n); keep[0] = keep[n - 1] = 1; let far = 0, fd = -1;
+  for (let i = 1; i < n; i++) { const d = (r[2 * i] - r[0]) ** 2 + (r[2 * i + 1] - r[1]) ** 2; if (d > fd) { fd = d; far = i; } }
+  keep[far] = 1; const todo = [0, far, far, n - 1];
+  while (todo.length) {
+    const b = todo.pop(), a = todo.pop(); if (b - a < 2) continue;
+    const x = r[2 * a], y = r[2 * a + 1], c = Math.cos((y * Math.PI) / 180), dx = (r[2 * b] - x) * c, dy = r[2 * b + 1] - y, L = dx * dx + dy * dy; let m = -1, w = a + 1;
+    for (let i = a + 1; i < b; i++) { const px = (r[2 * i] - x) * c, py = r[2 * i + 1] - y, u = L ? Math.max(0, Math.min(1, (px * dx + py * dy) / L)) : 0, d = (px - u * dx) ** 2 + (py - u * dy) ** 2; if (d > m) { m = d; w = i; } }
+    if (m <= tol * tol) { if (L < 2.25) continue; w = (a + b) >> 1; }
+    keep[w] = 1; todo.push(a, w, w, b);
+  }
+  let k = 0; for (let i = 0; i < n; i++) k += keep[i]; const o = new Float32Array(k * 2); let j = 0;
+  for (let i = 0; i < n; i++) if (keep[i]) { o[j++] = r[2 * i]; o[j++] = r[2 * i + 1]; }
+  return o;
+}
+const borderSet = (rings) => ({ rings, lv: [], shown: [], busy: false, gone: false });
+const borderMesh = (rings) => new THREE.LineSegments(lineGeo(rings, 1.0006), borderMat);
+async function borderMake(B, i) { // the finer versions are made the first time they are needed, a little at a time between two pictures, so that nothing stutters
+  B.busy = true; let t = performance.now(); const rest = async () => { if (performance.now() - t > 5) { await new Promise((r) => setTimeout(r, 12)); t = performance.now(); } };
+  const T = {}, out = []; for (const r of B.rings) { const [x0, y0, x1, y1] = bboxOf(r), q = i < BORDER_TOL.length ? thin(r, BORDER_TOL[i]) : r; (T[[Math.floor((x0 + x1) / 60), Math.floor((y0 + y1) / 60)]] ||= []).push(q); await rest(); }
+  for (const L of Object.values(T)) for (let a = 0; a < L.length; ) { let b = a, n = 0; while (b < L.length && (n += L[b].length) < 30000) b++; out.push(borderMesh(L.slice(a, (b = Math.max(b, a + 1))))); a = b; await rest(); }
+  B.busy = false; if (B.gone) for (const L of out) L.geometry.dispose(); else B.lv[i] = out;
+}
+function borderShow(B, i) { scene.remove(...B.shown); B.shown = B.lv[i] ||= [borderMesh(B.rings.map((r) => thin(r, BORDER_TOL[i])))]; B.i = i; scene.add(...B.shown); }
+function borderDrop(B) { scene.remove(...B.shown); B.shown = []; if (B !== nowBorders) { B.gone = true; for (const L of B.lv.flat()) if (L) L.geometry.dispose(); } }
+function borderTick() { // which version: the lightest that is no more than about half a dot of the screen off
+  const km = (4017 * (view.d - 1)) / cv.height, i = km > 3.5 ? 0 : km > 1.4 ? 1 : 2; if (i === borders.i) return;
+  if (borders.lv[i]) borderShow(borders, i); else if (!borders.busy) borderMake(borders, i);
+}
+const nowBorders = borderSet(feats.flatMap((f) => f.rings)); let borders = nowBorders; borderShow(borders, 0);
 const peopleMat = new THREE.LineBasicMaterial({ color: 0xa6f0d8, transparent: true, opacity: 0.2 });
 let peopleLines = null;
 const dispLines = new THREE.LineSegments(lineGeo(disp.flatMap((d) => d.rings), 1.0008), new THREE.LineDashedMaterial({ color: 0xffd27a, dashSize: 0.004, gapSize: 0.004, transparent: true, opacity: 0.55 }));
@@ -940,11 +974,14 @@ const marker = new THREE.Mesh(new THREE.RingGeometry(0.8, 1, 64), new THREE.Mesh
 marker.visible = false; scene.add(marker);
 
 const eqPath = (ctx, rings, W, H) => { ctx.beginPath(); for (const a of rings) { for (let i = 0; i < a.length; i += 2) { const x = ((a[i] + 180) / 360) * W, y = ((90 - a[i + 1]) / 180) * H; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.closePath(); } };
-let hdTarget = 0;
+let hdTarget = 0, dDrawn = false;
 function drawDisputes(keys) {
+  const L = disp.filter((d) => d.k && keys.has(d.k)); hdTarget = L.length ? 1 : 0;
+  if (!L.length && !dDrawn) return; // most countries have none: the picture for them is made the first time one does
+  if (dCanvas.width === 1) { dCanvas.width = 4096; dCanvas.height = 2048; dTex.dispose(); }
   const W = dCanvas.width, H = dCanvas.height; dctx.clearRect(0, 0, W, H); dctx.fillStyle = '#fff'; dctx.strokeStyle = '#fff'; dctx.lineWidth = 3;
-  let any = false; for (const d of disp) if (d.k && keys.has(d.k)) { eqPath(dctx, d.rings, W, H); dctx.fill('evenodd'); dctx.stroke(); any = true; }
-  dTex.needsUpdate = true; hdTarget = any ? 1 : 0;
+  for (const d of L) { eqPath(dctx, d.rings, W, H); dctx.fill('evenodd'); dctx.stroke(); }
+  dTex.needsUpdate = true; dDrawn = L.length > 0;
 }
 // ---- Sharp edges: a detailed picture of just the highlighted (or painted) countries. It covers all of them if that is sharp enough for the
 // screen, or only the part in view once the player has zoomed in further. Outside it the picture of the whole world is used. ----
@@ -1201,7 +1238,7 @@ let offX = 0, offY = 0;
 const sideMQ = matchMedia('(min-width:680px) and (min-height:440px)'); // same as in the styles
 const sideOn = () => sideMQ.matches && document.body.classList.contains('side') && !document.body.classList.contains('flat'); // the question box is at the left
 function factsShift() { const open = $('#facts').classList.contains('open'); const wide = innerWidth >= 900; if (sideOn() && (wide || !open)) return [((open ? $('#facts').offsetWidth : 0) - $('#dock').offsetWidth) / 2 - (open ? 0 : 6), 0]; const dockY = $('#dock').offsetHeight * 0.45; return open ? (wide ? [($('#facts').offsetWidth + 12) / 2, dockY] : [0, Math.min(innerHeight * 0.9, $('#facts').offsetHeight) / 2]) : [0, dockY]; }
-function resize() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+function resize() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); redraw = true; camera.aspect = w / h; camera.updateProjectionMatrix(); }
 new ResizeObserver(resize).observe(stage); resize();
 
 // ---------- "where is this?": a small map of the world with a dot, only while the globe is so close that little else can be seen ----------
@@ -1260,10 +1297,32 @@ function aimAskNow() { // a new question to answer on the globe: ready for the k
   setTimeout(() => { if (!aimAsk() || !aimFree()) return; cv.focus({ preventScroll: true }); aimSet(AIM.used || (AIM.key && game.i === 0)); }, 60);
 }
 
+// ---------- drawing only when needed: everything that decides how the picture looks is compared with the last time it was drawn ----------
+const LOOK = []; let lookN = 0;
+const look = (v) => { if (LOOK[lookN] !== v) { LOOK[lookN] = v; redraw = true; } lookN++; };
+function looks() {
+  lookN = 0; look(cv.width); look(cv.height); look(camera.fov); look(view.lon); look(view.lat); look(view.d); look(offX); look(offY);
+  for (const k in uni) {
+    const v = uni[k].value; if (k === 't' || k === 'L' || k === 'camPos') continue; // t: the pulse, below; the other two follow the camera
+    if (k === 'S') { if (uni.dn.value) { look(Math.round(v.x * 2e4)); look(Math.round(v.y * 2e4)); look(Math.round(v.z * 2e4)); } } // the sun: a third of a pixel at most
+    else if (typeof v === 'number') look(v); else if (v.isTexture) { look(v.id); look(v.version); } else { look(v.x); look(v.y); look(v.z); look(v.w); }
+  }
+  for (const o of scene.children) {
+    look(o.id); look(o.visible); if (!o.visible) continue; const m = o.material, p = o.position, q = o.quaternion;
+    look(o.geometry.id); look(m.id); look(m.opacity); if (m.color) { look(m.color.r); look(m.color.g); look(m.color.b); } if (m.map) look(m.map.version);
+    look(p.x); look(p.y); look(p.z); look(q.x); look(q.y); look(q.z); look(q.w); if (o !== marker) look(o.scale.x); // the marker's size only pulses
+  }
+  if (LOOK.length !== lookN) { LOOK.length = lookN; redraw = true; }
+}
+const toward = (a, b, k, eps) => (Math.abs(b - a) < eps ? b : a + (b - a) * k); // eases to b, and really gets there
+for (const e of ['webglcontextrestored', 'webglcontextlost']) cv.addEventListener(e, () => { redraw = true; });
+document.addEventListener('visibilitychange', () => { redraw = true; });
+let drawnAt = 0, drawnT = 0, drawnS = 1, held = false; // held: only for tools/check.mjs, to compare two pictures
+
 const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.05), now = performance.now();
-  if (game.mode === 'proj') return; // the flat map covers the globe completely: don't draw it underneath
+  if (held || game.mode === 'proj') return; // the flat map covers the globe completely: don't draw it underneath
   if (fly) {
     const t = Math.min(1, (now - fly.t0) / fly.ms), k = ease(t);
     view.lon = fly.from.lon + fly.dl * k; view.lat = fly.from.lat + (fly.lat - fly.from.lat) * k;
@@ -1271,25 +1330,27 @@ renderer.setAnimationLoop(() => {
     if (t >= 1) fly = null;
   } else if (!pts.size) {
     if (spin && !reduce) view.lon += dt * 6;
-    view.lon += vel.lon; view.lat = Math.max(-85, Math.min(85, view.lat + vel.lat)); vel.lon *= 0.92; vel.lat *= 0.92;
+    view.lon += vel.lon; view.lat = Math.max(-85, Math.min(85, view.lat + vel.lat)); vel.lon *= 0.92; vel.lat *= 0.92; if (Math.abs(vel.lon) + Math.abs(vel.lat) < 1e-4) vel.lon = vel.lat = 0;
   }
   view.lon = ((view.lon + 540) % 360) - 180;
   place();
   const right = new THREE.Vector3().crossVectors(camera.up, camera.position).normalize();
   uni.L.value.copy(camera.position).normalize().addScaledVector(camera.up, 0.55).addScaledVector(right, -0.7).normalize();
   uni.camPos.value.copy(camera.position); uni.t.value = now / 1000;
-  uni.hl.value += (hlTarget - uni.hl.value) * Math.min(1, dt * 5); uni.hd.value += (hdTarget - uni.hd.value) * Math.min(1, dt * 4);
-  uni.dn.value += (dnTarget - uni.dn.value) * Math.min(1, dt * 3);
+  uni.hl.value = toward(uni.hl.value, hlTarget, Math.min(1, dt * 5), 0.002); uni.hd.value = toward(uni.hd.value, hdTarget, Math.min(1, dt * 4), 0.002);
+  uni.dn.value = toward(uni.dn.value, dnTarget, Math.min(1, dt * 3), 0.002); if (dnTarget) nightLoad();
   if (dnTarget || uni.dn.value > 0.002) {
     if (DN.play) DN.t += dt * 3600e3; // an hour a second
     const s = sunPos(dnTime()); uni.S.value.copy(toVec(s.lon, s.lat));
     if (game.mode === 'dn' && now - DN.lab > (DN.play ? 120 : 1000)) { DN.lab = now; dnSync(); if (DN.play && DN.sel) dnSay(DN.sel); }
   }
-  { const [tx, ty] = factsShift(); offX += (tx - offX) * Math.min(1, dt * 4); offY += (ty - offY) * Math.min(1, dt * 4); const w = stage.clientWidth, h = stage.clientHeight; if (Math.abs(offX) + Math.abs(offY) > 0.5) camera.setViewOffset(w, h, offX, offY, w, h); else camera.clearViewOffset(); }
+  { const [tx, ty] = factsShift(); offX = toward(offX, tx, Math.min(1, dt * 4), 0.2); offY = toward(offY, ty, Math.min(1, dt * 4), 0.2); const w = stage.clientWidth, h = stage.clientHeight; if (Math.abs(offX) + Math.abs(offY) > 0.5) camera.setViewOffset(w, h, offX, offY, w, h); else camera.clearViewOffset(); }
   borderMat.opacity = 0.25 + 0.25 * Math.min(1, (4 - view.d) / 2.5); peopleMat.opacity = borderMat.opacity * 0.5;
   if (marker.visible) { const s = (view.d - 1) * 0.035 * (1 + 0.15 * Math.sin(now / 250)); marker.scale.setScalar(s); }
-  { const k = Math.min(1, Math.max(0.35, (view.d - 1) / 0.6)); for (const [L, r0] of [[hlLines, 0.0012], [borderLines, 0.0006], [mixLines, 0.001], [nbLines, 0.001]]) if (L) L.scale.setScalar((1 + r0 * k) / (1 + r0)); } // close up, lines sit nearer the ground, so that they meet the edge of the colour
-  detTick(now); lbTick(); locTick(); aimTick(dt); renderer.render(scene, camera);
+  { const k = Math.min(1, Math.max(0.35, (view.d - 1) / 0.6)); for (const [L, r0] of [[hlLines, 0.0012], ...borders.shown.map((L) => [L, 0.0006]), [mixLines, 0.001], [nbLines, 0.001]]) if (L) L.scale.setScalar((1 + r0 * k) / (1 + r0)); } // close up, lines sit nearer the ground, so that they meet the edge of the colour
+  detTick(now); lbTick(); locTick(); aimTick(dt); borderTick(); looks();
+  if (!redraw && (marker.visible || uni.hl.value > 0) && now - drawnAt > 48) redraw = true; // the gold edge and the ring round a small place pulse slowly: 20 pictures a second are plenty
+  if (redraw) { redraw = false; drawnAt = now; drawnT = uni.t.value; drawnS = marker.scale.x; frames++; renderer.render(scene, camera); }
 });
 
 // ---------- answers ----------
@@ -4639,7 +4700,12 @@ $('#region').onchange = () => { CH.active = false; store.set('region', $('#regio
 $('#terr').onchange = () => { CH.active = false; store.set('terr', $('#terr').checked); if (game.mode === 'tour') startTour(); else if (game.mode === 'progress') showProgress(); else if (!BROWSE.has(game.mode)) startRound(); };
 $('#mc').onchange = () => { store.set('mc', $('#mc').checked); if (QUIZ.has(game.mode) && game.cur && !game.revealed) { showChoices(game.cur); if (!$('#mc').checked && !easy()) $('#choices').classList.add('hidden'); } };
 $('#easy').onchange = () => { CH.active = false; store.set('easy', $('#easy').checked); if (QUIZ.has(game.mode)) startRound(); };
-const dataOpen = () => { $('#about').classList.add('open'); $('#about>div').scrollTop = 0; };
+const dataOpen = () => { $('#about').classList.add('open'); $('#about>div').scrollTop = 0; dataLoad(); };
+async function dataLoad() { // on the website the panel's long text is a file of its own (tools/build-site.mjs), fetched the first time it is opened
+  const b = $('#aboutBody'), src = b.dataset.src; if (!src || b.dataset.busy) return; b.dataset.busy = 1; b.innerHTML = '<h3>Where the facts come from</h3><p>Loading…</p>';
+  try { const r = await fetch(src); if (!r.ok) throw new Error(r.status); b.innerHTML = (await r.json()).html; delete b.dataset.src; } catch { b.innerHTML = '<h3>Where the facts come from</h3><p>This text could not be loaded. Check the connection, then close this and open it again.</p>'; }
+  delete b.dataset.busy;
+}
 $('#aboutBtn').onclick = dataOpen; $('#aboutX').onclick = () => $('#aboutClose').onclick();
 $('#about').addEventListener('click', (e) => { if (e.target.id === 'about') $('#about').classList.remove('open'); });
 $('#infoBtn').onclick = () => { $('#info').classList.add('open'); offAsk(); };
@@ -4720,7 +4786,7 @@ async function fbkSend() {
   } catch { say('Sorry, that didn\'t send. Please check your connection and try again.'); }
   finally { FBK.sending = false; if (!$('#fbkStatus').textContent.startsWith('Thank')) $('#fbkSend').disabled = false; }
 }
-if (FEEDBACK_URL) { for (const id of ['#infoFb', '#infoFbPriv', '#factsReport', '#aboutFb']) $(id).classList.remove('hidden'); }
+if (FEEDBACK_URL) { for (const id of ['#infoFb', '#infoFbPriv', '#factsReport', '#aboutFb']) $(id)?.classList.remove('hidden'); /* #aboutFb: the website build shows it itself */ }
 $('#infoFbBtn').onclick = () => fbkOpen('general');
 $('#fbReport').onclick = () => fbkOpen('question');
 $('#factsReport').onclick = () => fbkOpen('facts');
@@ -4787,10 +4853,7 @@ async function setEra(key) {
   }
   ERA = e; store.set('era', e ? e.key : 'now'); $('#era').value = e ? e.key : 'now';
   DATA = w.DATA; byId = w.byId; feats = w.feats; disp = e ? [] : NOW.disp; ringsByOwner = e ? ownerIndex(feats) : NOW.ringsByOwner;
-  scene.remove(borderLines);
-  if (borderLines !== nowBorders) borderLines.geometry.dispose();
-  borderLines = e ? new THREE.LineSegments(lineGeo(feats.filter((f) => !f.p).flatMap((f) => f.rings), 1.0006), borderMat) : nowBorders;
-  scene.add(borderLines);
+  borderDrop(borders); borders = e ? borderSet(feats.filter((f) => !f.p).flatMap((f) => f.rings)) : nowBorders; borderShow(borders, 0);
   if (peopleLines) { scene.remove(peopleLines); peopleLines.geometry.dispose(); peopleLines = null; }
   const pf = e ? feats.filter((f) => f.p) : [];
   if (pf.length) { peopleLines = new THREE.LineSegments(lineGeo(pf.flatMap((f) => f.rings), 1.0005), peopleMat); peopleLines.visible = showPeople; scene.add(peopleLines); }
@@ -4832,7 +4895,7 @@ roundWait = false; if (firstVisit && !ERA && QUIZ.has(game.mode)) welShow();
 if (!wantDaily && game.mode !== 'daily' && !location.hash.startsWith('#c=')) roundOffer();
 if (CHALLENGES && location.hash.startsWith('#c=')) chOpen(location.hash.slice(3));
 window.addEventListener('hashchange', () => { if (CHALLENGES && location.hash.startsWith('#c=')) chOpen(location.hash.slice(3)); else if (CHALLENGES && location.hash === '#daily') { history.replaceState(null, '', location.pathname + location.search); if (!ERA || eraAuto === 'now') setMode('daily'); } });
-window.__orbis = { get sharp() { return sharp; }, get FLAGS() { return FLAGS; }, physWrong, EASY, get PHY() { return PHY; }, flyTo, highlight, dailyDeck, drawShapeQ, SHAPEQ, hist: () => { histBuild(); return { TN, WR }; }, tour, stopOf, hints: (c, q = 'globe') => buildHints(c, q), norm, itemOf, game, get byId() { return byId; }, judge, countryAt, view, setEra, showFacts: (id) => showFacts(byId[id]), showHist: (id) => showHistFacts(byId[id]), findClick, capOf, get PROG() { return PROG; }, get ERA() { return ERA; } };
+window.__orbis = { get frames() { return frames; }, hold(on) { held = on; }, again() { uni.t.value = drawnT; marker.scale.setScalar(drawnS); renderer.render(scene, camera); }, get borders() { return borders; }, uni, get sharp() { return sharp; }, get FLAGS() { return FLAGS; }, physWrong, EASY, get PHY() { return PHY; }, flyTo, highlight, dailyDeck, drawShapeQ, SHAPEQ, hist: () => { histBuild(); return { TN, WR }; }, tour, stopOf, hints: (c, q = 'globe') => buildHints(c, q), norm, itemOf, game, get byId() { return byId; }, judge, countryAt, view, setEra, showFacts: (id) => showFacts(byId[id]), showHist: (id) => showHistFacts(byId[id]), findClick, capOf, get PROG() { return PROG; }, get ERA() { return ERA; } };
 }
 </script>
 </body>

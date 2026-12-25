@@ -148,8 +148,8 @@ jobs.push((async () => {
 jobs.push((async () => {
   const out = [], start = async (block, mode, slow) => { const t = await tab(); await t.cmd('Network.enable'); await t.open(); await t.ev((m) => { localStorage.clear(); if (m) localStorage.setItem('orbis.mode', JSON.stringify(m)); }, mode); if (block) await t.cmd('Network.setBlockedURLs', { urls: block }); await t.cmd('Network.setCacheDisabled', { cacheDisabled: true }); if (slow) await t.cmd('Network.emulateNetworkConditions', { offline: false, latency: 20, downloadThroughput: 1e6, uploadThroughput: 1e6 }); await t.open(); return t; };
   let t = await start(null, null, true);
-  const early = await t.ev(async () => { const a = !__orbis.FLAGS && __orbis.sharp === 0 && !!__orbis.game.cur; await play('flags'); const im = S('#flagq img'), q = __orbis.game.cur, wait = !__orbis.FLAGS && !im.getAttribute('src') && im.dataset.fl === q.id && __orbis.game.q === 'flags'; for (let i = 0; i < 100 && !im.getAttribute('src'); i++) await zz(100); const filled = /^blob:/.test(im.src) && __orbis.game.cur === q; for (let i = 0; i < 150 && __orbis.sharp < 4; i++) await zz(100); return { a, wait, filled, sharp: __orbis.sharp }; });
-  if (!early.a) out.push('it waits for the flags or the sharp pictures'); if (!early.wait) out.push('a flag question before the flags are there goes wrong'); if (!early.filled) out.push('a flag that comes late is not filled in'); if (early.sharp !== 4) out.push(`only ${early.sharp} of 4 sharp pictures arrived`); out.push(...t.errors);
+  const early = await t.ev(async () => { const a = !__orbis.FLAGS && __orbis.sharp === 0 && !!__orbis.game.cur; await play('flags'); const im = S('#flagq img'), q = __orbis.game.cur, wait = !__orbis.FLAGS && !im.getAttribute('src') && im.dataset.fl === q.id && __orbis.game.q === 'flags'; for (let i = 0; i < 100 && !im.getAttribute('src'); i++) await zz(100); const filled = /^blob:/.test(im.src) && __orbis.game.cur === q; for (let i = 0; i < 150 && __orbis.sharp < 3; i++) await zz(100); return { a, wait, filled, sharp: __orbis.sharp }; });
+  if (!early.a) out.push('it waits for the flags or the sharp pictures'); if (!early.wait) out.push('a flag question before the flags are there goes wrong'); if (!early.filled) out.push('a flag that comes late is not filled in'); if (early.sharp !== 3) out.push(`only ${early.sharp} of 3 sharp pictures arrived`); out.push(...t.errors);
   t = await start(['*flags.json*'], 'flags'); if (!(await t.ev(async () => { await zz(800); return __orbis.game.q === 'globe' && !!__orbis.game.cur && !shown(S('#flagq')); }))) out.push('without flags, the flag quiz does not fall back to the globe');
   t = await start(['*light-*'], null); if (!(await t.ev(() => !!__orbis.game.cur))) out.push('without the small pictures it does not start');
   t = await start(['*earth.jpg*', '*night.jpg*', '*water.png*', '*topo.png*'].map((x) => x.replace('*earth', '*/earth')), null); if (!(await t.ev(async () => { await zz(1500); return !!__orbis.game.cur && __orbis.sharp === 0; }))) out.push('without the sharp pictures it does not work');
@@ -176,14 +176,17 @@ jobs.push((async () => {
   const down = (key, mod = 0) => t.cmd('Input.dispatchKeyEvent', { type: 'keyDown', key, code: key, windowsVirtualKeyCode: CODE[key], modifiers: mod, ...(key === 'Enter' ? { text: '\r' } : key.length === 1 ? { text: key } : {}) }), up = (key) => t.cmd('Input.dispatchKeyEvent', { type: 'keyUp', key, code: key, windowsVirtualKeyCode: CODE[key] });
   const tap = async (key, mod) => { await down(key, mod); await up(key); };
   const st = () => t.ev(() => ({ lon: __orbis.view.lon, lat: __orbis.view.lat, d: __orbis.view.d, aim: seen(S('#aim')), on: document.activeElement === S('#stage canvas'), rev: __orbis.game.revealed, i: __orbis.game.i, score: __orbis.game.score, set: S('#lbox .lbchip.sel')?.dataset.id, chips: document.querySelectorAll('#lbox .lbchip').length }));
+  const calm = () => t.ev(async () => { const v = __orbis.view, k = () => [v.lat, v.d].join(); let a = k(), n = 0; for (let i = 0; i < 80 && n < 4; i++) { await zz(150); const b = k(); n = a === b ? n + 1 : 0; a = b; } }); // until no flight is left
   const steer = async (id) => { // press arrows until the crosshair is on the country
+    await tap('ArrowUp', 8); // stops the slow turning
     for (let k = 0; k < 400; k++) {
+      if (k % 50 === 49) await tap('+'); // very small countries need a closer look
       const g = await t.ev((id) => { const v = __orbis.view, c = __orbis.byId[id]; const w = (x) => ((x + 540) % 360 + 360) % 360 - 180; return { at: __orbis.countryAt(w(v.lon), v.lat), x: w(c.label[0] - v.lon), y: c.label[1] - v.lat, d: v.d }; }, id);
-      if (g.at === id) return true;
+      if (g.at === id || Math.hypot(g.x, g.y) < 0.12) return true; // the middle of an island group can be in the sea, which counts too
       const s = 1.6 * (g.d - 1), big = Math.max(Math.abs(g.x), Math.abs(g.y)); await tap(Math.abs(g.x) > Math.abs(g.y) ? (g.x > 0 ? 'ArrowRight' : 'ArrowLeft') : g.y > 0 ? 'ArrowUp' : 'ArrowDown', big < s ? 8 : 0);
     } return false;
   };
-  await t.ev(() => play('findc')); await zz(1700);
+  await t.ev(() => play('findc')); await calm();
   let a = await st(); if (!a.on) out.push('Find countries: the globe is not ready for the keyboard'); if (a.aim) out.push('the crosshair shows before any key is pressed');
   await down('ArrowRight'); await zz(700); await up('ArrowRight'); let b = await st(); if (!b.aim) out.push('no crosshair after an arrow key'); if (b.lon - a.lon < 5) out.push('holding an arrow moved the globe only ' + (b.lon - a.lon).toFixed(1) + ' degrees');
   await zz(300); const c = await st(); if (Math.abs(c.lon - b.lon) > 0.01) out.push('the globe keeps moving after the key is let go');
@@ -191,10 +194,10 @@ jobs.push((async () => {
   await tap('+'); await zz(200); const z = await st(); if (!(z.d < c.d)) out.push('+ does not zoom in');
   for (let q = 0; q < 2; q++) {
     const id = await t.ev(() => __orbis.game.cur.id); if (!(await steer(id))) { out.push('could not reach ' + id); break; }
-    await tap('Enter'); await zz(300); let r = await st(); if (!r.rev || !r.score) { out.push('Enter on ' + id + ' was not taken as the answer'); break; }
+    await tap('Enter'); await zz(300); let r = await st(); if (!r.rev || !r.score) { out.push('Enter on ' + id + ' was not taken as the answer: ' + (await t.ev(() => S('#fb').textContent))); break; }
     await tap('Enter'); await zz(1700); r = await st(); if (r.rev || r.i !== q + 1) out.push('a second Enter did not bring the next question'); if (!r.aim) out.push('the crosshair is gone on the next question');
   }
-  await t.ev(() => play('globe')); await t.ev(() => { S('#answer').focus(); }); await zz(2500); const g0 = await st(); await tap('ArrowRight'); await zz(200); const g1 = await st(); if (g1.aim || Math.abs(g1.lon - g0.lon) > 0.5) out.push('arrow keys in the answer box move the globe (' + (g1.lon - g0.lon).toFixed(2) + (g1.aim ? ', crosshair)' : ')'));
+  await t.ev(() => play('globe')); await t.ev(() => { S('#answer').focus(); }); await calm(); const g0 = await st(); await tap('ArrowRight'); await zz(200); const g1 = await st(); if (g1.aim || Math.abs(g1.lon - g0.lon) > 0.5) out.push('arrow keys in the answer box move the globe (' + (g1.lon - g0.lon).toFixed(2) + (g1.aim ? ', crosshair)' : ')'));
   await t.ev(() => { const q = S('#quiz'); q.value = 'labelm'; q.dispatchEvent(new Event('change', { bubbles: true })); }); await zz(2600);
   await t.ev(() => S('#lbox .lbchip').focus()); await tap('Enter'); await zz(200); const l = await st();
   if (!l.set || !l.on || !l.aim) out.push('Label the map: a name chosen with Enter does not go to the globe'); else if (!(await steer(l.set))) out.push('Label the map: could not reach ' + l.set); else { await tap('Enter'); await zz(200); const l2 = await st(); if (l2.chips !== l.chips - 1) out.push('Label the map: Enter did not place the name'); if (!(await t.ev(() => document.activeElement.classList.contains('lbchip')))) out.push('Label the map: the next name is not ready'); }
@@ -224,6 +227,24 @@ jobs.push((async () => {
   }
   return () => { test('fits a phone in ten languages', wide); test('no errors on a phone', t.errors); };
 })());
+await all();
+// j. (on its own, since it compares pictures) the globe rests when nothing changes, and what is on the screen is always what a new drawing would show
+jobs.push((async () => {
+  const t = await tab(), out = []; await t.open(); await t.ev(async () => { document.head.insertAdjacentHTML('beforeend', '<style>*{caret-color:transparent!important}</style>'); for (let i = 0; i < 100 && __orbis.sharp < 3; i++) await zz(100); });
+  const cmp = async (name) => { // the picture now, and after drawing it again from everything as it is, with the pulse held still
+    const shot = async () => (await t.cmd('Page.captureScreenshot', { format: 'png' })).data; await t.ev(async () => { __orbis.hold(true); await zz(120); }); const a = await shot(); await t.ev(async () => { __orbis.again(); await zz(120); }); const b = await shot(); await t.ev(() => __orbis.hold(false));
+    const n = await t.ev(async (a, b) => { const px = async (d) => { const im = new Image(); im.src = 'data:image/png;base64,' + d; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); return g.getImageData(0, 0, c.width, c.height).data; }; const x = await px(a), y = await px(b); let n = 0; for (let i = 0; i < x.length; i += 4) if (Math.abs(x[i] - y[i]) + Math.abs(x[i + 1] - y[i + 1]) + Math.abs(x[i + 2] - y[i + 2]) > 60) n++; return n; }, a, b);
+    if (n > 150) out.push(`${name}: the picture is out of date (${n} dots)`);
+  };
+  const rate = () => t.ev(async () => { const v = __orbis.view, a = [v.lon, v.lat, v.d].join(), f = __orbis.frames; await zz(1500); return { n: (__orbis.frames - f) / 1.5, moved: a !== [v.lon, v.lat, v.d].join() }; });
+  for (const m of ['findc', 'globe', 'lakes', 'nbrs', 'tz', 'langq', 'thennow']) {
+    await t.ev((m) => play(m), m); await zz(3400); let r = await rate(); if (!r.moved && r.n > 26) out.push(`${m}: ${r.n} drawings a second at rest`); if (m === 'findc' && !r.moved && r.n > 3) out.push(`${m}: ${r.n} drawings a second with nothing highlighted`); if (r.moved && r.n < 8) out.push(m + ': it moves in jumps'); if (!r.moved) await cmp(m);
+    await t.ev(() => { const b = [...document.querySelectorAll('#reveal')].find(shown); if (b) b.click(); }); await zz(3400); r = await rate(); if (!r.moved && r.n > 26) out.push(`${m}, answered: ${r.n} drawings a second at rest`); if (!r.moved) await cmp(m + ', answered');
+  }
+  const lv = await t.ev(async () => { await play('findc'); const o = []; for (const d of [5, 1.5, 1.2]) { __orbis.flyTo(5, 52, d, { ms: 300 }); await zz(1800); o.push(__orbis.borders.i); } return o; }); if (lv.join() !== '0,1,2') out.push('border versions far to near: ' + lv);
+  await cmp('close up'); await t.ev(async () => { await __orbis.setEra('1914'); await zz(1500); }); await cmp('1914'); await t.ev(async () => { await __orbis.setEra(null); await zz(1500); }); await cmp('back to now');
+  return () => { test('the globe rests when nothing changes', out); test('no errors while it rests', t.errors); };
+})().catch((e) => () => test('the globe rests when nothing changes', 'could not finish: ' + e.message)));
 await all();
 }
 if (!process.argv.includes('--game')) {
@@ -258,6 +279,14 @@ execFileSync(process.execPath, [path.join(ROOT, 'tools/build-site.mjs')], { stdi
   run('old page with new game: reloads itself', (s) => [s < 5 ? oldPage : page, app], 35, { on: true, pages: 2, msg: /just been updated/ });
   run('new page with old game: reloads itself', (s) => [page, s < 5 ? oldApp : app], 35, { on: true, pages: 2, msg: /just been updated/ });
   run('a crash while loading: 4 tries, then a message', () => [page, early], 40, { on: false, pages: 5, msg: /could not start/ });
+  { // the Data panel's text comes from its own file on the website
+  jobs.push((async () => {
+    const w = await site(() => [page, app]), t = await tab(), out = []; await t.cmd('Page.navigate', { url: w.url }); for (let i = 0; i < 80 && !(await t.ev(() => !!window.__orbis).catch(() => 0)); i++) await zz(250);
+    const r = await t.ev(async () => { const S = (s) => document.querySelector(s), before = S('#aboutBody').textContent.length; S('#aboutBtn').click(); for (let i = 0; i < 50 && !S('#aboutBody details'); i++) await new Promise((r) => setTimeout(r, 100)); const o = { before, n: document.querySelectorAll('#aboutBody details').length, len: S('#aboutBody').textContent.length, fb: S('#aboutFb')?.checkVisibility() }; S('#aboutX').click(); o.shut = !S('#about').classList.contains('open'); return o; });
+    if (r.before) out.push('the text is in the page already'); if (r.n < 8 || r.len < 30000) out.push('the text is not all there: ' + JSON.stringify(r)); if (!r.fb) out.push('the line about mistakes is missing'); if (!r.shut) out.push('it does not close'); if (page.length > 80000) out.push('the page is heavy again: ' + page.length);
+    w.s.closeAllConnections(); w.s.close(); return () => { test("the Data panel's text loads when opened", out); test('no errors in it', t.errors); };
+  })().catch((e) => () => test("the Data panel's text loads when opened", 'could not finish: ' + e.message)));
+  }
 }
 await all();
 }

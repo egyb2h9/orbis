@@ -46,6 +46,12 @@ html = html.replace(m[0], () => `<script type="module" src="app.js?v=${ver}"></s
 swap('<li>The page is hosted on claude.ai, by Anthropic, whose own privacy policy covers the hosting.</li>',
   "<li>To work offline, Orbis also saves its own files (the game, maps and photos) in this browser. They hold nothing about you, and clearing this site's data removes them.</li>\n    <li>The website is delivered by Cloudflare, which handles visitors' IP addresses to send the pages and to block attacks, under its own privacy policy. Orbis itself never sees or keeps them.</li>", 'the hosting line in the About panel');
 
+// 2b. the Data panel's long text, almost half of the page, in a file of its own: the game fetches it when the panel is opened (and sw.js saves it for offline)
+const ab = html.match(/<div id="aboutBody">([\s\S]*?)<\/div><button class="primary" id="aboutClose">/);
+if (!ab || /<div|<script/.test(ab[1])) throw new Error('build-site: could not find the text of the Data panel');
+const aboutText = ab[1].replace('<p id="aboutFb" class="hidden">', '<p id="aboutFb">'); if (aboutText === ab[1]) throw new Error('build-site: #aboutFb not found');
+html = html.replace(ab[0], () => '<div id="aboutBody" data-src="data/about.json"></div><button class="primary" id="aboutClose">');
+
 // 3. favicon and share previews (shown when someone pastes the link into a message)
 const desc = 'A free geography game on a 3D globe: name countries, flags, capitals, rivers and famous places, explore old maps, and play the daily challenge. No ads, no tracking.';
 swap('<title>Orbis: a globe geography quiz</title>', `<title>Orbis: a globe geography quiz</title>
@@ -76,6 +82,7 @@ fs.mkdirSync(out);
 fs.writeFileSync(path.join(out, 'index.html'), html);
 fs.writeFileSync(path.join(out, 'app.js'), js);
 for (const d of ['data', 'vendor']) fs.cpSync(path.join(root, d), path.join(out, d), { recursive: true });
+fs.writeFileSync(path.join(out, 'data/about.json'), JSON.stringify({ html: aboutText }));
 fs.writeFileSync(path.join(out, 'favicon.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#0d2a52" stroke="#8fd3ff" stroke-width="3"/><ellipse cx="32" cy="32" rx="13" ry="29" fill="none" stroke="#8fd3ff" stroke-width="2.5"/><path d="M4 32h56M9 18h46M9 46h46" stroke="#8fd3ff" stroke-width="2.5"/><circle cx="41" cy="24" r="5" fill="#ffc24d"/></svg>\n`);
 fs.writeFileSync(path.join(out, 'robots.txt'), 'User-agent: *\nAllow: /\n');
 const offNote = writePwa(out); // icons, manifest and sw.js; after every other file is written, since sw.js lists them
