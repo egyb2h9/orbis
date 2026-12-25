@@ -31,6 +31,14 @@ const names = fs.readdirSync(path.join(ROOT, 'data/i18n')).filter((f) => f.endsW
 test('every language has the same texts', keys.filter(([, k]) => k.length !== keys[0][1].length).map(([f, k]) => `${f}: ${k.length}, not ${keys[0][1].length}`));
 const about = html.slice(html.indexOf('<div id="about"'), html.indexOf('<div id="info"')), folded = [...about.matchAll(/<details>[\s\S]*?<\/details>/g)].map((m) => m[0]), n197 = C.filter((c) => c.country).length;
 test('the Data panel: a short summary, then the details', [folded.length < 8 && 'groups are missing', !about.includes(`${n197} in all`) && `the summary should say ${n197} countries`, about.split('<h4>The details</h4>')[0].replace(/<[^>]+>/g, ' ').trim().split(/\s+/).length > 260 && 'the summary has grown too long', about.split('<li>').length !== folded.join('').split('<li>').length + about.split('<h4>The details</h4>')[0].split('<li>').length - 1 && 'an entry is outside the groups']);
+// small places on the old maps: a click at each point must find the right one, and its outline must have about its recorded area (km²)
+const ringsOf = (r) => { const o = []; let x = 0, y = 0; for (let i = 0; i < r.length; i += 2) { x += r[i]; y += r[i + 1]; o.push([x / 100, y / 100]); } return o; };
+const within = (p, x, y) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if (p[i][1] > y !== p[j][1] > y && x < ((p[j][0] - p[i][0]) * (y - p[i][1])) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; };
+const SMALL = [['1938 1946 1960', 45.02, 12.785, 'Aden Colony', 170, 215], ['1938 1946 1960', 44.9, 13.1, 'Western Aden Protectorate', 4e4, 6e4], ['1880', 45.02, 12.785, 'British Raj'], ['1900 1914 1920', 45.02, 12.785, 'British India'],
+  ['1880', 114.2, 22.25, 'Hong Kong', 80, 105], ['1880', 114.1, 22.42, 'Manchu Empire'], ['1900 1914 1920 1938 1946 1960 1975 1990', 114.1, 22.42, 'Hong Kong', 950, 1100], ['1815', 113.545, 22.195, 'Macau', 3, 6], ['1880 1900 1914 1920 1938 1946 1960 1975 1990', 113.558, 22.158, 'Macau', 11, 17],
+  ['1815 1880 1900 1914 1920 1938 1946 1960 1975 1990', -5.35, 36.13, 'Gibraltar', 4, 8], ['1815 1880 1900 1914 1920 1938 1946 1960 1975 1990', -5.36, 35.89, 'Spain'], ['1900 1914 1920 1938 1946 1960 1975 1990', -2.945, 35.29, 'Spain']];
+const eraOf = {}; test('small places on the old maps are where they belong', SMALL.flatMap(([ys, x, y, name, lo, hi]) => ys.split(' ').map((e) => { const j = (eraOf[e] ||= json(`data/eras/${e}.json`)), f = j.f.filter((g) => !g.p).find((g) => g.r.reduce((c, r) => c !== within(ringsOf(r), x, y), false)), u = f && j.u.find((z) => z.id === f.k);
+  return !u || u.name !== name ? `${e}: ${u ? u.name : 'nothing'} where ${name} should be` : lo && (u.area < lo || u.area > hi) ? `${e}: ${name} is ${u.area} km²` : ''; })));
 if (process.argv.includes('--data')) finish();
 
 // ---------- 2. the game, in hidden browsers side by side ----------

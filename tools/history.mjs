@@ -938,11 +938,17 @@ fixMore('1715', { set: { 'Île Bourbon (Réunion)': { life: '1642 to 1793 (as Î
 //   Its capital moved from Old Goa to Nova Goa (Panaji) in 1843.
 // - French India: Pondicherry, Karaikal, Mahé, Yanam and Chandernagore; held by Britain from 1793 and returned in 1816
 //   (so not on the 1815 map); Chandernagore passed to India in 1950, the rest in 1954.
-// - Aden: British from 1839, governed as part of British India until 1937 (Aden Colony is already on the later maps).
+// - Aden: British from 1839, governed as part of British India until 1 April 1937, then a colony of its own (192 km²) beside the
+//   Western and Eastern Aden Protectorates. The outline CShapes calls "Aden" (46,000 km²) is the Western Protectorate, so it is renamed.
+// - Hong Kong before 1898 is the island, Kowloon and Stonecutters Island only. Macau until 1960 leaves out the land reclaimed since,
+//   and before 1851 the islands of Taipa and Coloane. These outlines come from colonies-build.mjs.
+// - Hong Kong (until 1997), Macau (until 1999), Gibraltar, Ceuta and Melilla are missing from CShapes in 1975 and 1990 too.
 // Each new outline goes first, so a click finds it rather than the state drawn around it.
 const PI_ALL = [{ unit: 'Goa' }, { unit: 'Daman' }, { unit: 'Diu' }, { unit: 'Dadra and Nagar Haveli' }];
 const FI_ALL = [{ unit: 'Pondicherry' }, { unit: 'Karaikal' }, { unit: 'Mahé' }, { unit: 'Yanam' }, { unit: 'Chandernagore' }];
 const SPAIN_PLAZAS = { from: 'now', parts: [{ unit: 'ESP', box: [-5.45, 35.8, -5.2, 35.95] }, { unit: 'ESP', box: [-3.0, 35.25, -2.88, 35.35] }], into: 'Spain' };
+const WAP = { name: 'Western Aden Protectorate', status: 'British protectorate', note: 'The states under British protection around Aden, such as Lahej, each with its own sultan, emir or sheikh. The British agent was based at Lahej. The port of Aden itself was a separate colony.' };
+const ADEN_LINE = ' No map found shows its land border, so that part is drawn from written descriptions and its recorded area.';
 const dated = (o) => ({ kind: 'dep', region: 'Asia', quiz: true, today: [['IND', 1]], ...o });
 const PI_NOTE = 'Goa, Daman and Diu on the west coast of India, Portuguese from the 1500s until India took them in December 1961.';
 const FI_NOTE = 'Five small French territories: Pondicherry, Karaikal and Yanam on the east coast, Mahé on the west coast and Chandernagore in Bengal.';
@@ -950,7 +956,7 @@ for (const y of ['1900', '1914', '1920', '1938', '1946', '1960']) {
   const add = {
     'Portuguese India': dated({ from: 'enclaves', parts: y === '1960' ? PI_ALL.slice(0, 3) : PI_ALL, status: 'Portuguese colony', capital: 'Nova Goa (Panaji)', label: [74.0, 15.35], wiki: 'Portuguese_India', aliases: ['Goa', 'Estado da Índia'],
       note: PI_NOTE + (y === '1960' ? ' Dadra and Nagar Haveli, inland from Daman, broke away in 1954 and is shown with India.' : ' Dadra and Nagar Haveli, inland from Daman, was also Portuguese until 1954.') }),
-    Macau: { from: 'now', parts: [{ unit: 'MAC' }], kind: 'dep', status: 'Portuguese colony', capital: 'Macau', label: [113.55, 22.17], today: [['MAC', 1]], region: 'Asia', quiz: true, wiki: 'Portuguese_Macau', aliases: ['Macao'] },
+    Macau: { from: 'enclaves', parts: [{ unit: 'Macau' }], kind: 'dep', status: 'Portuguese colony', capital: 'Macau', label: [113.55, 22.17], today: [['MAC', 1]], region: 'Asia', quiz: true, wiki: 'Portuguese_Macau', aliases: ['Macao'] },
     'Hong Kong': { from: 'now', parts: [{ unit: 'HKG' }], kind: 'dep', status: 'British colony', capital: 'Victoria', label: [114.15, 22.38], today: [['HKG', 1]], region: 'Asia', quiz: true, wiki: 'British_Hong_Kong' },
     Gibraltar: { from: 'now', parts: [{ unit: 'GIB' }], kind: 'dep', status: 'British colony', capital: 'Gibraltar', label: [-5.35, 36.13], today: [['GIB', 1]], region: 'Europe', quiz: true, wiki: 'Gibraltar' },
     'Ceuta and Melilla': SPAIN_PLAZAS,
@@ -958,24 +964,40 @@ for (const y of ['1900', '1914', '1920', '1938', '1946', '1960']) {
   if (y !== '1960') add['French India'] = dated({ from: 'enclaves', parts: FI_ALL, status: 'French colony', capital: 'Pondichéry', label: [79.81, 11.93], wiki: 'French_India', aliases: ['Pondicherry', 'Établissements français de l\'Inde'],
     note: FI_NOTE + ' They passed to India in 1950 (Chandernagore) and 1954.' });
   if (['1900', '1914', '1920'].includes(y)) add.Aden = { from: 'enclaves', parts: [{ unit: 'Aden' }], into: 'British India', today: [['YEM', 1]] };
+  else { fixMore(y, { give: { 'Aden Colony': WAP } });
+    add['Aden Colony'] = { from: 'enclaves', parts: [{ unit: 'Aden' }], kind: 'dep', status: 'British colony', capital: 'Aden', label: [45.0, 12.83], today: [['YEM', 1]], region: 'Asia', quiz: true, wiki: 'Aden_Colony', aliases: ['Aden'],
+      note: 'The port of Aden with Little Aden and Sheikh Othman, about 192 km². It was part of British India until 1 April 1937.' + ADEN_LINE }; }
   fixMore(y, { add, front: [...Object.keys(add).filter((n) => !add[n].into), 'Spain'] });
 }
+for (const y of ['1975', '1990']) {
+  const uk = (o) => ({ from: 'now', kind: 'dep', quiz: true, ...o });
+  const add = {
+    'Hong Kong': uk({ parts: [{ unit: 'HKG' }], status: y === '1975' ? 'British colony' : 'British Dependent Territory', label: [114.15, 22.38], today: [['HKG', 1]], region: 'Asia', wiki: 'British_Hong_Kong', note: 'Governed by the United Kingdom until it returned to China on 1 July 1997.' }),
+    Macau: { from: 'enclaves', parts: [{ unit: 'Macau' }], kind: 'dep', quiz: true, status: y === '1975' ? 'Portuguese overseas province' : 'Chinese territory under Portuguese administration', label: [113.55, 22.17], today: [['MAC', 1]], region: 'Asia', wiki: 'Portuguese_Macau', aliases: ['Macao'], note: 'Governed by Portugal until it returned to China on 20 December 1999.' },
+    Gibraltar: uk({ parts: [{ unit: 'GIB' }], status: y === '1975' ? 'British colony' : 'British Dependent Territory', capital: 'Gibraltar', label: [-5.35, 36.13], today: [['GIB', 1]], region: 'Europe', wiki: 'Gibraltar' }),
+    'Ceuta and Melilla': SPAIN_PLAZAS,
+  };
+  fixMore(y, { add, front: ['Hong Kong', 'Macau', 'Gibraltar', 'Spain'] });
+}
+// Ceuta is smaller than the hole CShapes leaves for it, so Morocco's edge moves in under it
+for (const y of ['1900', '1914', '1920', '1938', '1946', '1960', '1975', '1990']) { const n = ['1900', '1960', '1975', '1990'].includes(y) ? 'Morocco' : 'Spanish Morocco'; ((eraFix[y].move ||= {})[n]) = [...(eraFix[y].move[n] || []), [-5.39, 35.9, -5.37, 35.9], [-5.38, 35.87, -5.35, 35.88]]; }
 // the approximate maps: 1815 drew "Goa" 80 km too far south, in today's Karnataka
 const approx = (o) => ({ kind: 'dep', region: 'Asia', quiz: false, src: 'ne1', ...o });
 fixMore('1815', { drop: ['Goa'], add: {
   'Portuguese India': approx({ from: 'enclaves', parts: PI_ALL, ruler: 'Portugal', status: 'Ruled by Portugal', label: [74.0, 15.35], today: [['IND', 1]], wiki: 'Portuguese_India', aliases: ['Goa'], note: PI_NOTE.replace(' until India took them in December 1961', '') + ' Dadra and Nagar Haveli, inland from Daman, was Portuguese from the 1780s.' }),
-  Macau: approx({ from: 'now', parts: [{ unit: 'MAC' }], ruler: 'Portugal', status: 'Ruled by Portugal', label: [113.55, 22.17], today: [['MAC', 1]], wiki: 'Portuguese_Macau', aliases: ['Macao'] }),
+  Macau: approx({ src: 'macau36', from: 'enclaves', parts: [{ unit: 'Macau peninsula' }], ruler: 'Portugal', status: 'Ruled by Portugal', label: [113.55, 22.17], today: [['MAC', 1]], wiki: 'Portuguese_Macau', aliases: ['Macao'] }),
   Gibraltar: approx({ from: 'now', parts: [{ unit: 'GIB' }], ruler: 'the United Kingdom', status: 'Ruled by the United Kingdom', label: [-5.35, 36.13], today: [['GIB', 1]], region: 'Europe', wiki: 'Gibraltar' }),
   'Ceuta and Melilla': SPAIN_PLAZAS,
 }, front: ['Portuguese India', 'Macau', 'Gibraltar', 'Spain'] });
-fixMore('1880', { add: {
+fixMore('1880', { give: { 'Hong Kong': { into: 'Manchu Empire' } }, add: {
   'Portuguese India': approx({ from: 'enclaves', parts: PI_ALL, ruler: 'Portugal', status: 'Ruled by Portugal', label: [74.0, 15.35], today: [['IND', 1]], wiki: 'Portuguese_India', aliases: ['Goa'], note: PI_NOTE.replace(' until India took them in December 1961', '') + ' Dadra and Nagar Haveli, inland from Daman, was also Portuguese.' }),
   'French India': approx({ from: 'enclaves', parts: FI_ALL, ruler: 'France', status: 'Ruled by France', label: [79.81, 11.93], today: [['IND', 1]], wiki: 'French_India', aliases: ['Pondicherry'], note: FI_NOTE }),
-  Macau: approx({ from: 'now', parts: [{ unit: 'MAC' }], ruler: 'Portugal', status: 'Ruled by Portugal', label: [113.55, 22.17], today: [['MAC', 1]], wiki: 'Portuguese_Macau', aliases: ['Macao'] }),
+  'Hong Kong': approx({ src: 'hk80', from: 'enclaves', parts: [{ unit: 'Hong Kong 1880' }], ruler: 'the United Kingdom', status: 'Ruled by the United Kingdom', label: [114.17, 22.27], today: [['HKG', 1]], wiki: 'British_Hong_Kong', note: 'Hong Kong Island, Kowloon and Stonecutters Island. The much larger New Territories were leased from China only in 1898.' }),
+  Macau: approx({ src: 'macau36', from: 'enclaves', parts: [{ unit: 'Macau' }], ruler: 'Portugal', status: 'Ruled by Portugal', label: [113.55, 22.17], today: [['MAC', 1]], wiki: 'Portuguese_Macau', aliases: ['Macao'] }),
   Gibraltar: approx({ from: 'now', parts: [{ unit: 'GIB' }], ruler: 'the United Kingdom', status: 'Ruled by the United Kingdom', label: [-5.35, 36.13], today: [['GIB', 1]], region: 'Europe', wiki: 'Gibraltar' }),
   'Ceuta and Melilla': SPAIN_PLAZAS,
-  Aden: { from: 'enclaves', parts: [{ unit: 'Aden' }], into: 'British Raj', today: [['YEM', 1]] },
-}, front: ['Portuguese India', 'French India', 'Macau', 'Gibraltar', 'Spain'] });
+  Aden: { from: 'enclaves', parts: [{ unit: 'Aden 1880' }], into: 'British Raj', today: [['YEM', 1]] },
+}, front: ['Portuguese India', 'French India', 'Hong Kong', 'Macau', 'Gibraltar', 'Spain'] });
 
 // Leased territories and exclaves, outlines from OpenHistoricalMap (public domain; ohm-enclaves.json) cut to today's
 // coastline by enclaves-build.mjs. Checked on Wikipedia (British Weihaiwei, Kiautschou Bay Leased Territory, Guangzhouwan,

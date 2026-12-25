@@ -134,6 +134,14 @@ export function applyEraFix(key, units, feats, problems = []) {
     u.area = Math.round(tot);
   };
   const remove = (u) => { units.splice(units.indexOf(u), 1); for (let i = feats.length - 1; i >= 0; i--) if (feats[i].k === u.id) feats.splice(i, 1); };
+  // give: a source outline (never one added below) joins another outline, or gets its right name, before anything is added under the old name
+  for (const [name, v] of Object.entries(fx.give || {})) {
+    const u = units.find((x) => x.name === name && !x.borrowed); if (!u) continue; // done on an earlier run
+    if (v.name) { u.name = v.name; u.status = v.status; u.note = v.note; u.capital = v.capital; u.wiki = v.name.replace(/ /g, '_'); continue; }
+    const t = pick(v.into); if (!t) { problems.push(`${key} eraFix give: no ${v.into}`); continue; }
+    for (const f of feats) if (f.k === u.id) f.k = t.id;
+    absorb(t, u.area, u.today); units.splice(units.indexOf(u), 1);
+  }
   for (const sel of fx.drop || []) { const u = pick(sel); if (u) remove(u); }
   for (const [name, v] of Object.entries(fx.add || {})) {
     const into = v.into ? units.find((u) => u.name === v.into || u.name === (fx.set || {})[v.into]?.name) : null;

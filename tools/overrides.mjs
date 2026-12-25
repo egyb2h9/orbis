@@ -206,6 +206,14 @@ export const borders = {
 // leaves it just offshore (each checked with the game's own country-at-a-point test), and Gibraltar's land border with Spain,
 // which the outline drew through the town (it runs at about 36.15°N)
 const GIB_BORDER = [[-5.36, 36.14, -5.36, 36.15], [-5.34, 36.14, -5.34, 36.15]];
+// Ceuta and Melilla: Natural Earth draws Ceuta at 42 km², more than twice its real 18.5, and Melilla at 17 against 12.3. These come from
+// OpenStreetMap's boundaries (© OpenStreetMap contributors, Open Database License; relations 1154756 and 1154757), simplified to about 100 m
+// and without the harbour walls. Morocco's outline follows the same land border.
+const CEUTA_LAND = [[-5.379, 35.917], [-5.382, 35.913], [-5.377, 35.905], [-5.378, 35.896], [-5.375, 35.889], [-5.368, 35.88], [-5.36, 35.878], [-5.356, 35.873], [-5.35, 35.875], [-5.343, 35.871]];
+const CEUTA = [...CEUTA_LAND, [-5.338, 35.878], [-5.328, 35.879], [-5.319, 35.887], [-5.307, 35.884], [-5.297, 35.89], [-5.287, 35.891], [-5.278, 35.9], [-5.284, 35.901], [-5.288, 35.906], [-5.299, 35.9], [-5.301, 35.895], [-5.308, 35.893], [-5.319, 35.892], [-5.325, 35.897], [-5.336, 35.895], [-5.345, 35.902], [-5.348, 35.908], [-5.367, 35.918]];
+const MELILLA_LAND = [[-2.952, 35.32], [-2.961, 35.315], [-2.968, 35.301], [-2.97, 35.289], [-2.965, 35.289], [-2.968, 35.282], [-2.954, 35.273], [-2.951, 35.266], [-2.939, 35.267], [-2.928, 35.273]];
+const MELILLA = [...MELILLA_LAND, [-2.937, 35.281], [-2.933, 35.287], [-2.925, 35.291], [-2.938, 35.302], [-2.947, 35.309], [-2.945, 35.315]];
+const PLAZAS = [[-5.38, 35.85, -5.27, 35.95, CEUTA], [-3, 35.25, -2.9, 35.35, MELILLA]];
 export const shapeFix = {
   ABW: { insert: [[-70.03, 12.52, -70.05, 12.53, -70.03, 12.51]] }, // Oranjestad
   DNK: { insert: [[12.58, 55.69, 12.54, 55.65, 12.57, 55.67]] }, // Copenhagen
@@ -217,7 +225,8 @@ export const shapeFix = {
   JEY: { insert: [[-2.1, 49.18, -2.12, 49.2, -2.11, 49.18]] }, // Saint Helier
   KIR: { insert: [[173.01, 1.34, 173.06, 1.36, 173.05, 1.36]] }, // South Tarawa
   LKA: { insert: [[79.85, 6.89, 79.85, 6.96, 79.84, 6.93]] }, // Colombo
-  MAR: { insert: [[-6.93, 33.94, -6.82, 34.04, -6.87, 34]] }, // Rabat
+  MAR: { insert: [[-6.93, 33.94, -6.82, 34.04, -6.87, 34]], // Rabat
+    trace: [[-5.4, 35.92, -5.34, 35.85, CEUTA_LAND], [-2.95, 35.33, -2.9, 35.26, MELILLA_LAND]] },
   MCO: { move: [[7.42, 43.73, 7.43, 43.73]] }, // Monaco
   MHL: { insert: [[171.39, 7.11, 171.37, 7.09, 171.39, 7.07]] }, // Majuro
   SGS: { insert: [[-36.5, -54.28, -36.5, -54.29, -36.48, -54.28]] }, // King Edward Point
@@ -227,5 +236,5 @@ export const shapeFix = {
   'd:falklands': { insert: [[-36.5, -54.28, -36.5, -54.29, -36.48, -54.28]] }, // the same notch on the disputed-area outline over South Georgia
   FRA: { insert: [[45.22, -12.78, 45.2, -12.81, 45.24, -12.77]] }, // Mamoudzou, Mayotte
   'd:mayotte': { insert: [[45.22, -12.78, 45.2, -12.81, 45.24, -12.77]] }, // the same notch on the disputed-area outline
-  GIB: { move: GIB_BORDER }, ESP: { move: GIB_BORDER }, 'd:gibraltar': { move: GIB_BORDER },
+  GIB: { move: GIB_BORDER }, ESP: { move: GIB_BORDER, ring: PLAZAS }, 'd:ceuta': { ring: PLAZAS }, 'd:gibraltar': { move: GIB_BORDER },
 };
