@@ -169,6 +169,38 @@ jobs.push((async () => {
   }
   return () => { test("the Progress page", out); test("no errors on it", t.errors); };
 })().catch((e) => () => test("the Progress page", "could not finish: " + e.message)));
+// i. the globe with only a keyboard, using real key presses
+jobs.push((async () => {
+  const t = await tab(), out = []; await t.open();
+  const CODE = { ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, Enter: 13, Tab: 9, '+': 187, '-': 189 };
+  const down = (key, mod = 0) => t.cmd('Input.dispatchKeyEvent', { type: 'keyDown', key, code: key, windowsVirtualKeyCode: CODE[key], modifiers: mod, ...(key === 'Enter' ? { text: '\r' } : key.length === 1 ? { text: key } : {}) }), up = (key) => t.cmd('Input.dispatchKeyEvent', { type: 'keyUp', key, code: key, windowsVirtualKeyCode: CODE[key] });
+  const tap = async (key, mod) => { await down(key, mod); await up(key); };
+  const st = () => t.ev(() => ({ lon: __orbis.view.lon, lat: __orbis.view.lat, d: __orbis.view.d, aim: seen(S('#aim')), on: document.activeElement === S('#stage canvas'), rev: __orbis.game.revealed, i: __orbis.game.i, score: __orbis.game.score, set: S('#lbox .lbchip.sel')?.dataset.id, chips: document.querySelectorAll('#lbox .lbchip').length }));
+  const steer = async (id) => { // press arrows until the crosshair is on the country
+    for (let k = 0; k < 400; k++) {
+      const g = await t.ev((id) => { const v = __orbis.view, c = __orbis.byId[id]; const w = (x) => ((x + 540) % 360 + 360) % 360 - 180; return { at: __orbis.countryAt(w(v.lon), v.lat), x: w(c.label[0] - v.lon), y: c.label[1] - v.lat, d: v.d }; }, id);
+      if (g.at === id) return true;
+      const s = 1.6 * (g.d - 1), big = Math.max(Math.abs(g.x), Math.abs(g.y)); await tap(Math.abs(g.x) > Math.abs(g.y) ? (g.x > 0 ? 'ArrowRight' : 'ArrowLeft') : g.y > 0 ? 'ArrowUp' : 'ArrowDown', big < s ? 8 : 0);
+    } return false;
+  };
+  await t.ev(() => play('findc')); await zz(1700);
+  let a = await st(); if (!a.on) out.push('Find countries: the globe is not ready for the keyboard'); if (a.aim) out.push('the crosshair shows before any key is pressed');
+  await down('ArrowRight'); await zz(700); await up('ArrowRight'); let b = await st(); if (!b.aim) out.push('no crosshair after an arrow key'); if (b.lon - a.lon < 5) out.push('holding an arrow moved the globe only ' + (b.lon - a.lon).toFixed(1) + ' degrees');
+  await zz(300); const c = await st(); if (Math.abs(c.lon - b.lon) > 0.01) out.push('the globe keeps moving after the key is let go');
+  const mid = await t.ev(() => { const r = S('#aim').getBoundingClientRect(), cv = S('#stage canvas').getBoundingClientRect(); return [r.x, r.y, cv.width, cv.height]; }); if (mid[0] < 0 || mid[1] < 0 || mid[0] > mid[2] || mid[1] > mid[3]) out.push('the crosshair is off the screen');
+  await tap('+'); await zz(200); const z = await st(); if (!(z.d < c.d)) out.push('+ does not zoom in');
+  for (let q = 0; q < 2; q++) {
+    const id = await t.ev(() => __orbis.game.cur.id); if (!(await steer(id))) { out.push('could not reach ' + id); break; }
+    await tap('Enter'); await zz(300); let r = await st(); if (!r.rev || !r.score) { out.push('Enter on ' + id + ' was not taken as the answer'); break; }
+    await tap('Enter'); await zz(1700); r = await st(); if (r.rev || r.i !== q + 1) out.push('a second Enter did not bring the next question'); if (!r.aim) out.push('the crosshair is gone on the next question');
+  }
+  await t.ev(() => play('globe')); await t.ev(() => { S('#answer').focus(); }); await zz(2500); const g0 = await st(); await tap('ArrowRight'); await zz(200); const g1 = await st(); if (g1.aim || Math.abs(g1.lon - g0.lon) > 0.5) out.push('arrow keys in the answer box move the globe (' + (g1.lon - g0.lon).toFixed(2) + (g1.aim ? ', crosshair)' : ')'));
+  await t.ev(() => { const q = S('#quiz'); q.value = 'labelm'; q.dispatchEvent(new Event('change', { bubbles: true })); }); await zz(2600);
+  await t.ev(() => S('#lbox .lbchip').focus()); await tap('Enter'); await zz(200); const l = await st();
+  if (!l.set || !l.on || !l.aim) out.push('Label the map: a name chosen with Enter does not go to the globe'); else if (!(await steer(l.set))) out.push('Label the map: could not reach ' + l.set); else { await tap('Enter'); await zz(200); const l2 = await st(); if (l2.chips !== l.chips - 1) out.push('Label the map: Enter did not place the name'); if (!(await t.ev(() => document.activeElement.classList.contains('lbchip')))) out.push('Label the map: the next name is not ready'); }
+  await t.cmd('Input.dispatchMouseEvent', { type: 'mousePressed', x: 640, y: 200, button: 'left', clickCount: 1 }); await t.cmd('Input.dispatchMouseEvent', { type: 'mouseReleased', x: 640, y: 200, button: 'left', clickCount: 1 }); if ((await st()).aim) out.push('the crosshair stays after a click');
+  return () => { test('the globe with only a keyboard', out); test('no errors with it', t.errors); };
+})().catch((e) => () => test('the globe with only a keyboard', 'could not finish: ' + e.message)));
 // d. the welcome line: on a first visit only, and gone for good once used
 jobs.push((async () => {
   const t = await tab(), out = []; await t.open(); const seen = () => t.ev(() => window.seen(S('#wel')));

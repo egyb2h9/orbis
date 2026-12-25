@@ -305,6 +305,7 @@ dt{color:var(--mute);font-size:14px;padding-top:1px}
 dd{margin:0}
 dd small{color:var(--mute);font-size:13px}
 @media (max-width:480px){#qbtns button{padding-inline:4px;font-size:14px;overflow-wrap:anywhere}}
+#aim{position:fixed;left:0;top:0;width:0;height:0;z-index:2;pointer-events:none}#aim svg{position:absolute;width:64px;height:64px;left:-32px;top:-32px}#aim.hidden{display:none}#stage canvas:focus{outline:none}
 #loc{position:fixed;z-index:2;top:calc(var(--hb,70px) + 10px);left:12px;width:160px;height:auto;border-radius:10px;border:1px solid var(--line);background:#0a1730;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}#loc.on{opacity:.95;visibility:visible}body.pj #loc{display:none}
 @media (max-width:899px){#loc{width:116px}body:has(#wel:not(.hidden)):not(.fo) #loc{display:none}}
 #mix{margin:6px 0 0;font-size:14px;color:var(--mute)}#mix i{display:inline-block;width:11px;height:11px;border-radius:3px;background:#ff6a2a;margin-inline-end:6px}#facts>#mix{margin:0 56px 12px 0}#mixB{min-height:36px;padding:0 12px;font-size:14px;margin-inline-start:6px}
@@ -397,6 +398,7 @@ body.touring .score{display:none}
 <body>
 <div id="loading"><div><h1>Orbis</h1><p id="loadmsg">Charting the world…</p><div id="bar"><i></i></div></div></div>
 <div id="stage"></div>
+<div id="aim" class="hidden" aria-hidden="true"><svg viewBox="-32 -32 64 64"><g fill="none" stroke="#06101f" stroke-width="6" stroke-linecap="round"><circle r="17"/><path d="M0-28V-9M0 28V9M-28 0H-9M28 0H9"/></g><g fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><circle r="17"/><path d="M0-28V-9M0 28V9M-28 0H-9M28 0H9"/></g><circle r="2.5" fill="#fff" stroke="#06101f"/></svg></div>
 <canvas id="loc" width="320" height="160" aria-hidden="true"></canvas>
 
 <header>
@@ -522,7 +524,7 @@ body.touring .score{display:none}
     <li><b>Mix-ups:</b> if you guess another country first, it is painted orange once the answer is shown, and a button takes you to see it.</li>
     <li><b>From this country:</b> the facts about a country list what Orbis has from it, one of each kind first. During a round, anything still to be asked is left out.</li>
     <li><b>Seeing more of the globe:</b> on a computer or tablet, press "Move to the side" above the question to park it at the left, with the globe beside it; Orbis remembers your choice. On any screen, "See the map" shrinks the question until you press it again.</li>
-    <li><b>Find it and capitals:</b> in Find it, the game names a place and you click it on the globe. Very small countries, capitals by the sea and places offshore (such as the Great Barrier Reef) also count from a click close by. A click on the sea within about 50 km of the right country counts too, which helps with small islands, and any other click on the sea costs nothing. Capital locations are the coordinates given in each capital's English Wikipedia article, December 2026, each checked to fall inside its own country. Where a country has more than one capital, the quiz asks about the first one listed.</li>
+    <li><b>Find it and capitals:</b> in Find it, the game names a place and you click it on the globe. With only a keyboard, the arrow keys move the globe under a crosshair (more slowly with Shift), + and − zoom, and Enter chooses; if nothing happens, press Tab until the crosshair shows. Very small countries, capitals by the sea and places offshore (such as the Great Barrier Reef) also count from a click close by. A click on the sea within about 50 km of the right country counts too, which helps with small islands, and any other click on the sea costs nothing. Capital locations are the coordinates given in each capital's English Wikipedia article, December 2026, each checked to fall inside its own country. Where a country has more than one capital, the quiz asks about the first one listed.</li>
     <li><b>Border journeys:</b> get from one country to another by crossing land borders, one neighbour at a time, using the same border lists as the Neighbours quiz. The puzzle says how many countries the shortest route crosses in between, worked out by searching every route. Moving around inside a country is free, even by sea, so borders that only an outlying part of a country has also count: France borders Brazil through French Guiana, Spain borders Morocco at Ceuta and Melilla, and Russia borders Poland and Lithuania through Kaliningrad. The answer explains these whenever a route uses one. Each country more than the shortest costs 2 points.</li>
     <li><b>What is this?</b> a photo of a famous building, natural place, musical instrument, textile, traditional boat or traditional sport, and four names to pick from (always multiple choice, since few people could type them). The four names are all the same kind of place, such as four waterfalls or four mosques, so a word like "Falls" in a name gives nothing away, and one of them is from another part of the world when there is one. It uses 213 of the 229 buildings and natural places; 16 are left out because their photo shows the name (Sukur, the Solís Theatre and the Capitol in Melbourne) or shows too little to tell apart (mist, haze, or something far away). Instruments: 54 of the 55, grouped as lutes, harps and lyres, zithers, bowed strings, wind, drums and tuned percussion. The tres cubano is left out because in every photo it looks like an ordinary guitar, and instruments that look almost the same, such as the two cuatros and the ukulele, the kantele and kokle, or the koto and gayageum, are never offered together. Textiles: 40 of the 48, grouped as clothing, dyed and printed cloth, woven cloth, rugs and tapestries, and appliqué, embroidery and quilts. Left out: Suzhou embroidery, piña and the kikoi, whose photos show too little to tell, and the five white laces (Brussels, Halas, Idrija, Pag and mundillo), since four of them together would be a guess and one among other kinds would be given away by the word "lace". Adire and shibori, the chamanto and ruana, jamdani and Thai silk, and the ʻie tōga and taʻovala are never offered together. Boats: 38 of the 39, grouped as outrigger and double-hulled canoes, sailing boats, rowed, paddled and poled boats, reed, canvas and tub boats, and working boats. The baurua is left out because its photo is a close-up of a man leaning on a hull. The ngalawa, jukung and paraw, the felucca and jangada, the chundan vallam and waka, the mokoro and mashoof, and the walap and tepukei (photographed in the same museum hall) are never offered together. Sports: 56 of the 58, grouped as wrestling and fighting, team ball games, bat-and-ball games, keep-it-up games, sports on horseback, and other games. Kī-o-rahi and kilikiti are left out because their photos show only the ball and a pile of bats. Sumo and ssireum, oware and bao, hurling and shinty, and dambe and moraingy are never offered together. The Daily's "What is this?" question uses only buildings and natural places. The list of kinds is in tools/whatis-kinds.mjs.</li>
     <li><b>True size:</b> a country you pick up is redrawn on a patch of the sphere and moved by turning that patch around the globe's centre, so its size and shape stay exactly as they are; north stays up. Only the main land and what lies near it is picked up: far-off islands and overseas regions (Hawaii, French Guiana) stay behind, and the text says so. Areas are the ones in the facts panel; for a part of a country, the area is in proportion to the land picked up, measured on the sphere.</li>
@@ -1026,7 +1028,7 @@ function flyTo(lon, lat, d, { turns = 0, ms = 1800 } = {}) {
 const closeDist = (c) => (c.span < 0.5 ? 1.32 : Math.max(1.55, Math.min(4.6, 1.45 + c.span * 0.07)));
 let zoomFar = store.get('zoomFar', false); // the player's choice: stay zoomed out to see a place among its neighbours
 const distFor = (c) => (zoomFar ? Math.max(2.7, Math.min(5, closeDist(c) * 1.5)) : closeDist(c));
-const cv = renderer.domElement;
+const cv = renderer.domElement; cv.tabIndex = 0; cv.setAttribute('role', 'application'); cv.setAttribute('aria-label', 'Globe. Arrow keys move it, plus and minus zoom, Enter chooses the place in the middle.');
 const pts = new Map();
 cv.addEventListener('pointerdown', (e) => { if (tour.playing) pauseTour('Paused while you look around. Press Play to carry on.'); cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); drag = { x: e.clientX, y: e.clientY, moved: 0, t: performance.now() }; fly = null; spin = false; });
 cv.addEventListener('pointermove', (e) => {
@@ -1173,10 +1175,8 @@ cv.addEventListener('pointermove', (e) => {
 }, { capture: true });
 const sizeUp = (e) => { if (!sizeDrag || e.pointerId !== sizeDrag.id) return; e.stopImmediatePropagation(); const sh = sizeDrag.sh; sizeDrag = null; cv.style.cursor = 'grab'; sizeSay(sh); };
 cv.addEventListener('pointerup', sizeUp, { capture: true }); cv.addEventListener('pointercancel', sizeUp, { capture: true });
-function pick(e) {
-  const r = cv.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
-  const hit = ray.intersectObject(earth)[0]; if (!hit) return;
-  const p = hit.point; const lat = (Math.asin(p.y) * 180) / Math.PI, lon = (Math.atan2(-p.z, p.x) * 180) / Math.PI;
+function pick(e) { const h = globeAt(e); if (h) pickAt(h.lon, h.lat); }
+function pickAt(lon, lat) { // a click on the globe, or Enter with the crosshair there
   const id = countryAt(lon, lat), dk = disputeAt(lon, lat);
   if (game.mode === 'labelm') { lbTap(lon, lat); return; }
   const quizzing = !BROWSE.has(game.mode);
@@ -1219,6 +1219,47 @@ function locTick() {
   g.lineWidth = 4; for (const X of [x - W, x, x + W]) { g.beginPath(); g.arc(X, y, 13, 0, 7); g.strokeStyle = '#ffcf4d'; g.stroke(); g.beginPath(); g.arc(X, y, 5, 0, 7); g.fillStyle = '#ffcf4d'; g.fill(); } // near the edge, the ring carries on at the other side
 }
 
+// ---------- the globe with only a keyboard: arrow keys move it under a crosshair, + and - zoom, Enter chooses what is in the crosshair ----------
+const AIM = { on: false, used: false, keys: new Set(), t: 0, slow: false }; // used: the last place was chosen from the keyboard
+const AIM_DIR = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
+const aimAsk = () => !BROWSE.has(game.mode) && !game.revealed && !game.over && (game.mode === 'labelm' || (!!game.cur && FIND.has(game.q))); // a question that is answered on the globe
+const aimFree = () => game.mode !== 'proj' && game.mode !== 'tour' && !document.querySelector('#loading, #menu:not(.hidden), #chooser:not(.hidden), #lenPop:not(.hidden), #summary.open, [role="dialog"].open');
+function aimSet(on) {
+  if (AIM.on !== on) { AIM.on = on; $('#aim').classList.toggle('hidden', !on); if (on) aimTick(0); }
+  if (on && aimAsk() && !$('#fb').textContent) setFb('Arrow keys move the globe, + and − zoom, Enter chooses.');
+}
+function aimMove(dt) { // degrees for this long a press: less when close up, a quarter with Shift
+  let x = 0, y = 0; for (const k of AIM.keys) { x += AIM_DIR[k][0]; y += AIM_DIR[k][1]; }
+  const s = 28 * (view.d - 1) * dt * (AIM.slow ? 0.25 : 1); view.lat = Math.max(-85, Math.min(85, view.lat + y * s)); view.lon += (x * s) / Math.max(0.3, Math.cos((view.lat * Math.PI) / 180));
+}
+function aimTick(dt) {
+  if (AIM.keys.size && performance.now() - AIM.t > 180) aimMove(dt); // the first press has already moved it one step
+  if (AIM.on) $('#aim').style.transform = `translate(${stage.clientWidth / 2 - offX}px,${stage.clientHeight / 2 - offY}px)`;
+}
+window.addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.altKey || e.metaKey || !aimFree()) return;
+  const a = document.activeElement, home = !a || a === document.body || a === cv, dir = AIM_DIR[e.key], z = { '+': 0.8, '=': 0.8, '-': 1.25, _: 1.25 }[e.key];
+  if (!home && !(dir && aimAsk() && a.tagName === 'BUTTON' && a.closest('#dock') && !a.closest('#lbox'))) return;
+  if (dir || z) {
+    e.preventDefault(); if (a !== cv) cv.focus({ preventScroll: true }); fly = null; spin = false; vel.lon = vel.lat = 0; AIM.slow = e.shiftKey; aimSet(true);
+    if (z) zoom(z); else if (!AIM.keys.has(e.key)) { AIM.keys.add(e.key); AIM.t = performance.now(); aimMove(0.057); }
+  } else if (e.key === 'Enter' && AIM.on && !game.revealed && (BROWSE.has(game.mode) || aimAsk() || game.cur)) {
+    e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat || AIM.keys.size) return;
+    AIM.used = true; AIM.enter = true; pickAt(view.lon, view.lat);
+    if (game.mode === 'labelm' && !LB.sel) { const b = $('#lbox .lbchip') || $('#lbNew'); if (b) b.focus({ preventScroll: true }); }
+  }
+}, true);
+window.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.repeat && AIM.enter) { e.preventDefault(); e.stopImmediatePropagation(); } }, true); // holding Enter doesn't also press Next
+window.addEventListener('keyup', (e) => { AIM.keys.delete(e.key); AIM.slow = e.shiftKey; if (e.key === 'Enter') AIM.enter = false; }, true);
+window.addEventListener('blur', () => { AIM.keys.clear(); AIM.enter = false; });
+window.addEventListener('pointerdown', () => { AIM.used = AIM.key = false; AIM.keys.clear(); aimSet(false); }, true);
+window.addEventListener('keydown', (e) => { AIM.key = true; if (e.key === 'Tab') AIM.tab = true; }, true); window.addEventListener('keyup', () => { AIM.tab = false; }, true);
+cv.addEventListener('focus', () => { if (AIM.tab && aimFree()) aimSet(true); }); cv.addEventListener('blur', () => { AIM.keys.clear(); aimSet(false); });
+function aimAskNow() { // a new question to answer on the globe: ready for the keyboard, with the crosshair if that is what the player uses
+  if (matchMedia('(pointer:coarse)').matches && !AIM.key) return;
+  setTimeout(() => { if (!aimAsk() || !aimFree()) return; cv.focus({ preventScroll: true }); aimSet(AIM.used || (AIM.key && game.i === 0)); }, 60);
+}
+
 const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.05), now = performance.now();
@@ -1248,7 +1289,7 @@ renderer.setAnimationLoop(() => {
   borderMat.opacity = 0.25 + 0.25 * Math.min(1, (4 - view.d) / 2.5); peopleMat.opacity = borderMat.opacity * 0.5;
   if (marker.visible) { const s = (view.d - 1) * 0.035 * (1 + 0.15 * Math.sin(now / 250)); marker.scale.setScalar(s); }
   { const k = Math.min(1, Math.max(0.35, (view.d - 1) / 0.6)); for (const [L, r0] of [[hlLines, 0.0012], [borderLines, 0.0006], [mixLines, 0.001], [nbLines, 0.001]]) if (L) L.scale.setScalar((1 + r0 * k) / (1 + r0)); } // close up, lines sit nearer the ground, so that they meet the edge of the colour
-  detTick(now); lbTick(); locTick(); renderer.render(scene, camera);
+  detTick(now); lbTick(); locTick(); aimTick(dt); renderer.render(scene, camera);
 });
 
 // ---------- answers ----------
@@ -3064,7 +3105,7 @@ function lbRender() {
   const left = LB.order.filter((c) => !LB.placed.has(c.id));
   box.innerHTML = `<div class="lbchips">${left.map((c) => `<button type="button" class="lbchip${LB.sel === c.id ? ' sel' : ''}" data-id="${esc(c.id)}" aria-pressed="${LB.sel === c.id}">${esc(c.name)}</button>`).join('')}</div>
     <div class="row">${left.length ? '<button type="button" id="lbShow">Show me</button>' : ''}<button type="button" id="lbNew"${left.length ? '' : ' class="primary"'}>New set</button></div>`;
-  box.querySelectorAll('.lbchip').forEach((b) => b.addEventListener('pointerdown', lbDown));
+  box.querySelectorAll('.lbchip').forEach((b) => { b.addEventListener('pointerdown', lbDown); b.addEventListener('click', (e) => { if (e.detail) return; LB.sel = b.dataset.id; lbRender(); setFb(''); cv.focus({ preventScroll: true }); aimSet(true); }); }); // from the keyboard: choose a name, then its place with the crosshair
   $('#lbNew').onclick = lbStart; if ($('#lbShow')) $('#lbShow').onclick = lbShowAll;
 }
 function lbDown(e) {
@@ -3782,7 +3823,7 @@ function nextQ() {
     flyTo(c.label[0], c.label[1], distFor(c), { turns: 1, ms: 2600 });
     setTimeout(() => { if (game.cur === c && byId[c.id] === c) highlight(c.id); }, reduce ? 0 : 1700);
   }
-  if (!tapping()) setTimeout(ansFocus, 50);
+  if (FIND.has(game.q)) aimAskNow(); else if (!tapping()) setTimeout(ansFocus, 50);
 }
 function reveal(gotIt, extra = '') {
   const c = game.cur; game.revealed = true;
