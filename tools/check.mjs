@@ -155,6 +155,20 @@ jobs.push((async () => {
   t = await start(['*earth.jpg*', '*night.jpg*', '*water.png*', '*topo.png*'].map((x) => x.replace('*earth', '*/earth')), null); if (!(await t.ev(async () => { await zz(1500); return !!__orbis.game.cur && __orbis.sharp === 0; }))) out.push('without the sharp pictures it does not work');
   return () => test('a quick start, with the rest following', out);
 })().catch((e) => () => test('a quick start, with the rest following', 'could not finish: ' + e.message)));
+// h. the Progress page: totals that agree with the quizzes, and the whole globe in view
+jobs.push((async () => {
+  const t = await tab(), out = []; await t.open();
+  for (const [w, h] of [[1280, 860], [375, 740]]) {
+    await t.cmd("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: w < 500 });
+    out.push(...await t.ev(async (w) => {
+      const out = [], P = __orbis.PROG, day = Math.floor(Date.now() / 864e5); for (const [k, b] of [["globe|KEN", 3], ["globe|TZA", 1], ["globe|UGA", 0], ["capq|KEN", 3], ["phys|ph-victoria", 3], ["phys|ph-nile", 0]]) P["now|" + k] = [b, day, 1, b ? 1 : 0];
+      const easy = S("#easy").checked; S("#easy").checked = true; await play("globe"); document.querySelector("[data-mode=progress]").click(); for (let i = 0; i < 80 && !S(".plist"); i++) await zz(100); await zz(1900);
+      const L = [...document.querySelectorAll(".plist li")].map((x) => x.querySelector("span").textContent + "=" + x.querySelector("b").textContent), want = ["Globe=1 of 197 known", "Capitals: Name it=1 of 197 known", "Rivers=0 of 55 known", "Lakes=1 of 49 known"];
+      if (L.join("; ") !== want.join("; ")) out.push("the quizzes read: " + L.join("; ")); if (!S("#easy").checked) out.push("Easy level was switched off"); S("#easy").checked = easy; if (__orbis.view.d < 2.8) out.push(w + " wide: the globe is still close"); if (S("#facts").scrollWidth > S("#facts").clientWidth + 1) out.push(w + " wide: the page is too wide"); return out;
+    }, w));
+  }
+  return () => { test("the Progress page", out); test("no errors on it", t.errors); };
+})().catch((e) => () => test("the Progress page", "could not finish: " + e.message)));
 // d. the welcome line: on a first visit only, and gone for good once used
 jobs.push((async () => {
   const t = await tab(), out = []; await t.open(); const seen = () => t.ev(() => window.seen(S('#wel')));

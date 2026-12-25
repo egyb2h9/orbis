@@ -195,6 +195,7 @@ select{background:var(--glass);border:1px solid var(--line);border-radius:12px;m
 .lg{display:inline-flex;align-items:center;gap:5px;margin-right:12px;white-space:nowrap}.lg i{width:11px;height:11px;border-radius:50%;display:inline-block}
 .pbar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:rgba(143,211,255,.12);margin:10px 0 4px}.pbar i{display:block;height:100%}
 .ptab{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0}.ptab th,.ptab td{padding:5px 6px;text-align:right;border-bottom:1px solid var(--line)}.ptab th:first-child,.ptab td:first-child{text-align:left}.ptab th{color:var(--mute);font-weight:600}
+.plist{list-style:none;margin:8px 0 12px;padding:0}.plist li{display:grid;grid-template-columns:1fr auto;gap:0 10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}.plist b{font-weight:600;white-space:nowrap}.plist .pbar{grid-column:1/-1;height:8px;margin:6px 0 2px}.plist small{grid-column:1/-1;color:var(--mute);font-size:13px}.plist small:empty{display:none}.plist li:last-child{border:0}
 #pLoad{margin:12px 0}#pLoad textarea{width:100%;min-height:84px;box-sizing:border-box;border-radius:10px;border:1px solid var(--line);background:rgba(2,6,14,.5);color:inherit;padding:8px;font:16px/1.4 inherit}#pMsg{min-height:1.2em}.pacts{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.pacts button{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:rgba(143,211,255,.1);cursor:pointer}.pacts button.main{background:var(--gold);color:#1a1200;border:0;font-weight:700}
 select option,select optgroup{background:#0d1a33;color:var(--ink)}select option{font-weight:400}select optgroup{color:var(--sky);font-weight:600}select option:disabled{color:#6b7c99}
 .chk{display:flex;align-items:center;gap:8px;padding:0 12px;min-height:44px;color:var(--mute);font-size:15px}
@@ -1038,7 +1039,7 @@ cv.addEventListener('pointermove', (e) => {
 });
 const up = (e) => { pts.delete(e.pointerId); if (drag && drag.moved < 6 && performance.now() - drag.t < 500) pick(e); drag = null; };
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', (e) => { pts.delete(e.pointerId); drag = null; });
-function zoom(f) { view.d = Math.max(MIN_D, Math.min(MAX_D, 1 + (view.d - 1) * f)); }
+function zoom(f) { view.d = Math.max(MIN_D, Math.min(Math.max(MAX_D, view.d), 1 + (view.d - 1) * f)); }
 cv.addEventListener('wheel', (e) => { e.preventDefault(); zoom(Math.exp(e.deltaY * 0.0012)); fly = null; }, { passive: false });
 const ray = new THREE.Raycaster();
 
@@ -4174,7 +4175,7 @@ async function setMode(m) {
   else if (m === 'dn') dnIntro();
   else if (m === 'wdata') wdIntro();
   else if (m === 'proj') { closeFacts(); highlight(null); pjIntro(); }
-  else if (m === 'progress') { highlight(null); $('#ptext').textContent = 'Your progress'; $('#pnote').textContent = ERA ? `on the map of ${ERA.label}` : ''; $('#go').textContent = 'Go'; $('#fb').className = ''; $('#fb').innerHTML = `<span class="lg"><i style="background:${PCOL.known}"></i>Known</span><span class="lg"><i style="background:${PCOL.learn}"></i>Learning</span><span class="lg"><i style="background:${PCOL.miss}"></i>Missed last time</span>`; spin = true; showProgress(); }
+  else if (m === 'progress') { highlight(null); $('#ptext').textContent = 'Your progress'; $('#pnote').textContent = ERA ? `on the map of ${ERA.label}` : ''; $('#go').textContent = 'Go'; $('#fb').className = ''; $('#fb').innerHTML = `<span class="lg"><i style="background:${PCOL.known}"></i>Known</span><span class="lg"><i style="background:${PCOL.learn}"></i>Learning</span><span class="lg"><i style="background:${PCOL.miss}"></i>Missed last time</span>`; showProgress(); progView(); }
   else if (ex) { highlight(null); $('#ptext').textContent = ERA ? 'Click anywhere on the map, or type a name' : 'Click any country, or type a name to fly there'; $('#pnote').textContent = ''; $('#go').textContent = 'Go'; setFb(''); spin = true; closeFacts(); }
   else if (tr) startTour();
   else if (m === 'daily') { $('#go').textContent = 'Check'; dailyIntro(); }
@@ -4215,21 +4216,40 @@ function drawProgress() {
   for (const u of DATA) { const s = statusOf(u.id); if (!s || !ringsByOwner[u.id]) continue; pctx.fillStyle = PCOL[s]; eqPath(pctx, ringsByOwner[u.id], W, H); pctx.fill('evenodd'); }
   pTex.needsUpdate = true;
 }
+function progRows() { // every quiz the player has tried here, in the chooser's order: what is known out of all it asks. The mixes are left out: their questions count under the quizzes they come from.
+  const ez = $('#easy').checked, rows = []; let none = 0; $('#easy').checked = false; // the totals are for the full quiz, not the Easy level
+  try {
+    for (const [, L] of QZ) for (const [a, , , , , two] of L) for (const id of two ? [a, two[1]] : [a]) {
+      if (['mixed', 'phys', 'water', 'whatall', 'labelm'].includes(id) || optOf('#quiz', id).disabled || (HIST.has(id) && (!ERA || ERA.approx))) continue;
+      const [name, part] = QZBY[id]; let t;
+      if (QZNEW.has(id)) { const rec = eraRecords().filter((x) => x.q === id && inRegion(x.it, $('#region').value)).map((x) => level(x.r[0])), of = (l) => rec.filter((x) => x === l).length; t = { n: rec.length, rec, known: of('known'), learn: of('learn'), miss: of('miss'), fresh: true }; }
+      else { t = qzKnown(id); if (!t.n) continue; }
+      if (t.rec.length) rows.push({ ...t, name: (id === 'findc' && ERA ? 'Find states' : name) + (part ? ': ' + part : '') }); else none++;
+    }
+  } finally { $('#easy').checked = ez; }
+  return { rows, none };
+}
+const REG_AT = { Africa: [18, 3], Americas: [-82, 12], Asia: [88, 30], Europe: [15, 50], Oceania: [150, -18] };
+function progView() { // the whole globe, fitted into the space that is free, turned to the region or to the countries with results
+  const reg = $('#region').value; let at = REG_AT[reg];
+  if (!at) { const v = new THREE.Vector3(); for (const u of DATA) if (statusOf(u.id) && u.label) v.add(toVec(u.label[0], u.label[1])); at = v.length() > 0.01 ? [(Math.atan2(-v.z, v.x) * 180) / Math.PI, 15] : [view.lon, 15]; }
+  const W = stage.clientWidth, H = stage.clientHeight, [sx, sy] = factsShift(), x = W / 2 - sx, y = H / 2 - sy, wide = innerWidth >= 900, top = $('header').getBoundingClientRect().bottom, low = wide || !$('#facts').classList.contains('open') ? H - $('#dock').offsetHeight * (sideOn() ? 0 : 0.5) : H - $('#facts').offsetHeight;
+  const r = Math.max(60, 0.96 * Math.min(x, W - x, y - top, low - y)), t = (r / (H / 2)) * Math.tan((camera.fov * Math.PI) / 360);
+  flyTo(at[0], at[1], Math.max(2.9, Math.min(11, Math.sqrt(1 + 1 / (t * t)))), { ms: 1400 }); spin = reg === 'all';
+}
 function showProgress() {
   const reg = $('#region').value, terr = $('#terr').checked, where = reg === 'all' ? '' : ` in ${reg}`;
   const pool = ERA ? DATA.filter((u) => u.quiz && (reg === 'all' || u.region === reg)) : DATA.filter((c) => (c.country || terr) && (reg === 'all' || c.region === reg) && c.shape);
   const n = { known: 0, learn: 0, miss: 0, none: 0 }; const missed = [];
   for (const u of pool) { const s = statusOf(u.id); n[s || 'none']++; if (s === 'miss') missed.push(u); }
+  const { rows, none } = progRows();
   const word = ERA ? 'states' : terr ? 'countries and territories' : 'countries';
-  const NAME = { globe: ERA ? 'Name the highlighted state' : 'Name the highlighted country', flags: 'Flags', script: 'Writing systems', endo: 'What it calls itself', bigc: 'Biggest cities', curq: 'Currencies', curc: 'Currency of each country', shape: 'Shapes alone', nbrs: 'Neighbours', capq: 'Name the capital', tz: 'Time zones', higher: 'Which is higher?', climq: 'Climate zones', langq: 'Languages', thennow: 'Then and now', whoruled: 'Who ruled here?', whatis: 'What is this?', volcanoes: 'Volcanoes', plates: 'Tectonic plates', journey: 'Border journeys', phys: 'Physical geography', findc: ERA ? 'Find states' : 'Find countries', findcap: 'Find capitals', findw: 'Find famous places', findg: 'Protected products' };
-  const rows = {};
-  for (const { q, it, r } of eraRecords()) { if (!inRegion(it, reg)) continue; const name = q === 'wonder' ? WCAT[it.cat] : NAME[q]; if (!name) continue; const t = (rows[name] ||= { known: 0, learn: 0, miss: 0 }); t[level(r[0])]++; }
   const due = dueList().length, tot = pool.length || 1, seg = (k) => `<i style="width:${(n[k] / tot) * 100}%;background:${PCOL[k]}"></i>`;
   $('#factsBody').innerHTML = `<div class="ov"><p class="kicker">${esc(ERA ? ERA.when : 'Today')}</p><h2>Your progress</h2>
     <p class="big">${n.known} of ${pool.length} ${word}${esc(where)} known, ${n.learn} still being learned, ${n.miss} missed last time. ${n.none ? `${n.none} not tried yet.` : 'You have tried them all.'}</p>
     <div class="pbar">${seg('known')}${seg('learn')}${seg('miss')}</div>
     <p class="pacts"><button class="main" data-act="review" ${due ? '' : 'disabled'}>${due ? `Review ${due} due now` : 'Nothing due for review'}</button></p>
-    ${Object.keys(rows).length ? `<table class="ptab"><tr><th>Quiz</th><th>Known</th><th>Learning</th><th>Missed</th></tr>${Object.entries(rows).map(([k, t]) => `<tr><td>${esc(k)}</td><td>${t.known}</td><td>${t.learn}</td><td>${t.miss}</td></tr>`).join('')}</table>` : '<p>Play any quiz and your results will show here, and on the globe.</p>'}
+    ${rows.length ? `<h3>Quiz by quiz</h3><ul class="plist">${rows.map((t) => `<li><span>${esc(t.name)}</span><b>${t.fresh ? `${t.known} known` : `${t.known} of ${t.n} known`}</b><i class="pbar" aria-hidden="true">${['known', 'learn', 'miss'].map((k) => `<i style="width:${(t[k] / (t.n || 1)) * 100}%;background:${PCOL[k]}"></i>`).join('')}</i><small>${[t.learn && `${t.learn} learning`, t.miss && `${t.miss} missed last time`, t.fresh && 'new questions every time'].filter(Boolean).join(' · ')}</small></li>`).join('')}</ul>${none ? `<p class="src">${none} other ${none === 1 ? 'quiz' : 'quizzes'} not tried yet${esc(where)}${ERA ? ' on this map' : ''}.</p>` : ''}` : '<p>Play any quiz and your results will show here, and on the globe.</p>'}
     ${missed.length ? `<p><b>Missed last time:</b></p><div class="chips">${missed.map((u) => `<button data-go="${esc(u.id)}">${esc(u.name)}</button>`).join('')}</div>` : ''}
     <p class="src">On the globe, ${ERA ? "a state" : "a country"} takes the colour of its weakest result across Name it, Flags, Find it and Capitals. A place counts as known once you get it with no hints and no misses. Review brings back what you missed straight away, and what you know after 1, 3, 7, 21 and then 60 days, so it sticks. Progress is kept only in this browser on this device, separately for each time period.</p>
     <div id="pCopy" dir="${LX ? LX.dir : 'ltr'}"><h3>Keep a copy of your progress</h3>
@@ -4493,13 +4513,17 @@ function qzFill() {
   const keep = [ERA, DATA, byId, feats, disp, ringsByOwner];
   try { ERA = null; ({ DATA, byId, feats, disp, ringsByOwner } = NOW); qzCount(); } finally { [ERA, DATA, byId, feats, disp, ringsByOwner] = keep; }
 }
+function qzKnown(id) { // a quiz's questions, for the region and level that are set, and the player's results for them
+  const pool = [...new Set(poolFor(id).map((c) => { const x = typeof c === 'string' ? c : c.id; return x.slice(x.indexOf('~') + 1); }))];
+  const q = WTYPES.has(id) ? 'wonder' : id in WHAT ? 'whatis' : id in PHM ? 'phys' : id, rec = pool.map((x) => PROG[`${eraKey()}|${q}|${x}`]).filter(Boolean), of = (l) => rec.filter((r) => level(r[0]) === l).length;
+  return { n: pool.length, rec, known: of('known'), learn: of('learn'), miss: of('miss') };
+}
 function qzCount() { // the counts and what the player knows, for the region and level that are set
   for (const [, L] of QZ) for (const [id] of L) {
     const k = $(`#qzList [data-q="${id}"] .qzk`); if (optOf('#quiz', id).disabled) { k.textContent = ''; continue; }
     if (QZNEW.has(id)) { k.textContent = 'New questions every time'; continue; }
     if (HIST.has(id) && (!ERA || ERA.approx)) { k.textContent = ''; continue; }
-    const pool = poolFor(id).map((c) => { const x = typeof c === 'string' ? c : c.id; return x.slice(x.indexOf('~') + 1); }), n = pool.length;
-    const q = WTYPES.has(id) ? 'wonder' : id in WHAT ? 'whatis' : id in PHM ? 'phys' : id, rec = pool.map((x) => PROG[`${eraKey()}|${q}|${x}`]).filter(Boolean), known = rec.filter((x) => level(x[0]) === 'known').length;
+    const { n, rec, known } = qzKnown(id);
     k.innerHTML = !n ? '' : rec.length ? `<i><u style="width:${known / n * 100}%"></u></i><span>${known} of ${n} known</span>` : `<span>${n} questions</span>`;
   }
   const due = FAM.on ? 0 : dueList().length; $('#qzDue').disabled = !due; $('#qzDueT').textContent = due ? `${due} due now` : 'Nothing due for review';
@@ -4570,7 +4594,7 @@ $('#peopleChk').onchange = () => {
   if (!showPeople && game.mode !== 'tour' && $('#facts').classList.contains('open') && byId[game.shown] && byId[game.shown].kind === 'people') { highlight(null); closeFacts(); }
   if (game.mode === 'tour') startTour();
 };
-$('#region').onchange = () => { CH.active = false; store.set('region', $('#region').value); if (game.mode === 'tour') startTour(); else if (game.mode === 'progress') showProgress(); else if (!BROWSE.has(game.mode)) startRound(); };
+$('#region').onchange = () => { CH.active = false; store.set('region', $('#region').value); if (game.mode === 'tour') startTour(); else if (game.mode === 'progress') { showProgress(); progView(); } else if (!BROWSE.has(game.mode)) startRound(); };
 $('#terr').onchange = () => { CH.active = false; store.set('terr', $('#terr').checked); if (game.mode === 'tour') startTour(); else if (game.mode === 'progress') showProgress(); else if (!BROWSE.has(game.mode)) startRound(); };
 $('#mc').onchange = () => { store.set('mc', $('#mc').checked); if (QUIZ.has(game.mode) && game.cur && !game.revealed) { showChoices(game.cur); if (!$('#mc').checked && !easy()) $('#choices').classList.add('hidden'); } };
 $('#easy').onchange = () => { CH.active = false; store.set('easy', $('#easy').checked); if (QUIZ.has(game.mode)) startRound(); };
