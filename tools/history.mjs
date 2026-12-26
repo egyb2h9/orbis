@@ -3,6 +3,7 @@
 // "approx" eras come from the historical-basemaps project: rough borders, labelled as approximate in the game.
 // Reviewed December 2026.
 
+import addIslands from './history-islands.mjs';
 export const eras = [
   { key: '1990', src: 'cshapes', date: 19900701, label: '1990', when: '1 July 1990', blurb: 'The Cold War is ending. Germany is still divided until 3 October, the Soviet Union and Yugoslavia still exist, and North and South Yemen united in May.' },
   { key: '1975', src: 'cshapes', date: 19750701, label: '1975', when: '1 July 1975', blurb: 'The Vietnam War ended in April. Portugal\'s African colonies are becoming independent: Mozambique on 25 June, Cape Verde on 5 July, Angola in November.' },
@@ -842,7 +843,7 @@ for (const y of ['1914', '1920', '1938', '1946']) ((eraFix[y] ||= {}).add ||= {}
 for (const y of ['1960', '1975']) ((eraFix[y] ||= {}).add ||= {}).Mayotte = { ...MAYOTTE, into: 'Comoro Islands' };
 ((eraFix['1990'] ||= {}).add ||= {}).Mayotte = {
   ...MAYOTTE, kind: 'dep', status: 'Administered by France; claimed by the Comoros', capital: 'Mamoudzou', label: [45.14, -12.82],
-  today: [['FRA', 1]], region: 'Europe', quiz: true, wiki: 'Mayotte', from: 'now',
+  today: [['FRA', 1]], region: 'Africa', quiz: true, wiki: 'Mayotte', from: 'now',
   note: 'Mayotte voted to stay French when the other Comoro islands became independent in 1975. UN General Assembly resolutions from 1976 to 1994 backed the Comoros\' claim to it.',
 };
 // 1920: CShapes draws only the British zone of occupied Togoland; the French zone (with Lomé) comes from the 1938 map
@@ -1034,3 +1035,5 @@ for (const [y, v] of Object.entries(leased)) {
   fixMore(y, { add: v.add, front: [...(BASUTO[y] ? [BASUTO[y]] : []), ...Object.entries(v.add).map(([n, a]) => a.into || n)] });
 }
 fixMore('1975', { front: [BASUTO['1975']] });
+// Islands, small countries and areas under special rule that CShapes leaves out (history-islands.mjs)
+addIslands((year, part, first) => { fixMore(year, part); eraFix[year].front = [...first, ...(eraFix[year].front || [])]; }); // in front of the states drawn around them

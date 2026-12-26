@@ -16,6 +16,9 @@
 //   split: { name: { unit, box, from?, parts?, ...fields } } – the rings of unit centred inside box become a unit of their own;
 //          with from and parts (as in add) they are replaced by those outlines; with into they join that existing unit.
 //          A unit left with no rings is removed.
+//   isles: [[country, into, box?], ...] – every ring of that country on today's map (3 km² or more, centred in the box) that is still blank here
+//          joins the unit called into: small islands the source leaves out. into '*': the unit with the nearest land of the same country today;
+//          into null: these stay blank. country '*': every country. Entries are used in order.
 //   front: [names] – their outlines go first, so a click inside an enclave finds it rather than the state drawn around it
 //   set:   { name: { name, ruler, status, note, kind, quiz, aliases, label, region, src, life, recount, area } } – a ruler gives "Ruled by <ruler>"; ruler '' makes it independent
 // A unit is chosen by its name, or by "name@ISO" (the present-day country holding most of its land) when two share a name.
@@ -41,7 +44,8 @@ const loadMap = (from) => {
   if (from === 'enclaves') return JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'enclaves.json'), 'utf8')); // enclaves-build.mjs
   if (from !== 'now') return JSON.parse(fs.readFileSync(path.join(ERAS, from + '.json'), 'utf8'));
   const s = JSON.parse(fs.readFileSync(path.join(ERAS, '../shapes.json'), 'utf8')), ids = [...new Set(s.f.map((f) => f.k))];
-  return { f: s.f, u: ids.map((id) => ({ id, name: id, today: [[id, 1]], src: 'ne', label: null, region: '' })) };
+  const C = Object.fromEntries(JSON.parse(fs.readFileSync(path.join(ERAS, '../countries.json'), 'utf8')).map((c) => [c.id, c]));
+  return { f: s.f, u: ids.map((id) => ({ id, name: id, today: [[id, 1]], src: 'ne', label: C[id] ? C[id].label : null, region: C[id] ? C[id].region : '' })) };
 };
 
 const inRing = (p, x, y) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const [xi, yi] = p[i], [xj, yj] = p[j]; if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c; } return c; };
@@ -147,17 +151,18 @@ export function applyEraFix(key, units, feats, problems = []) {
     const into = v.into ? units.find((u) => u.name === v.into || u.name === (fx.set || {})[v.into]?.name) : null;
     if (v.into && !into) { problems.push(`${key} eraFix add: no ${v.into}`); continue; }
     if (into ? (into.filled || []).includes(name) : units.some((u) => u.name === name && u.borrowed)) continue;
-    const src = loadMap(v.from), rings = []; let from0 = '', first = null;
+    const src = loadMap(v.from), rings = [], share = {}; let from0 = '', first = null;
     for (const p of v.parts) {
       const su = src.u.find((u) => u.name === p.unit); from0 = from0 || (su && su.src); first = first || su; if (!su) { problems.push(`${key} eraFix add ${name}: no ${p.unit} in ${v.from}`); continue; }
-      for (const f of src.f) if (f.k === su.id) for (const r of f.r) { const c = mean(dec(r)); if (!p.box || (c[0] > p.box[0] && c[1] > p.box[1] && c[0] < p.box[2] && c[1] < p.box[3])) rings.push(r); }
+      for (const f of src.f) if (f.k === su.id) for (const r of f.r) { const c = mean(dec(r)); if (!p.box || (c[0] > p.box[0] && c[1] > p.box[1] && c[0] < p.box[2] && c[1] < p.box[3])) { rings.push(r); share[su.id] = (share[su.id] || 0) + ringKm2(dec(r)); } }
     }
     if (!rings.length) { problems.push(`${key} eraFix add ${name}: no outline found`); continue; }
+    if (v.from === 'now' && v.parts.length > 1 && !v.today) { const t = Object.values(share).reduce((s, x) => s + x, 0); first = { ...first, today: Object.entries(share).map(([id, s]) => [id, +(s / t).toFixed(3)]).filter(([, s]) => s >= 0.001).sort((p, q) => q[1] - p[1]) }; }
     if (into) { feats.push({ k: into.id, r: rings }); const km2 = rings.map(dec).reduce((s, p) => s + ringKm2(p), 0); absorb(into, km2, v.today || todayOf(rings.map(dec), km2, first.today)); (into.filled ||= []).push(name); continue; }
     const id = key + '.add' + units.length, pts = rings.map(dec), { from, parts, ...rest } = v, label = v.label || first.label;
     const span = Math.max(...pts.flat().map((q) => gcDist(label, q)));
     feats.push({ k: id, r: rings });
-    units.push({ id, kind: 'state', status: '', ruler: '', group: '', note: '', wiki: name.replace(/ /g, '_'), aliases: [], quiz: true, today: first.today, region: first.region, ...rest, label, name, src: from0 === 'cshapes' || !from0 ? 'cshapes' : from0, borrowed: v.from, area: Math.round(pts.reduce((s, p) => s + ringKm2(p), 0)), span: +span.toFixed(2) });
+    units.push({ id, kind: 'state', status: '', ruler: '', group: '', note: '', wiki: name.replace(/ /g, '_'), aliases: [], quiz: true, today: first.today, region: first.region, ...rest, label, name, src: from0 === 'cshapes' || !from0 ? 'cshapes' : from0, borrowed: v.from, area: ((a) => (a < 10 ? +a.toFixed(2) : Math.round(a)))(pts.reduce((s, p) => s + ringKm2(p), 0)), span: +span.toFixed(2) });
   }
   for (const [name, v] of Object.entries(fx.fill || {})) {
     const tgt = v.into ? units.find((u) => u.name === v.into || u.name === (fx.set || {})[v.into]?.name) : null; // set may already have renamed it
@@ -181,7 +186,7 @@ export function applyEraFix(key, units, feats, problems = []) {
     units.splice(units.indexOf(a), 1);
   }
   for (const [name, v] of Object.entries(fx.split || {})) {
-    if (v.into ? !units.some((u) => u.name === v.unit) : units.some((u) => u.name === name)) continue; // done on an earlier run
+    if (v.into ? !units.some((u) => u.name === v.unit) || units.some((u) => (u.filled || []).includes('split ' + name)) : units.some((u) => u.name === name)) continue; // done on an earlier run
     const su = pick(v.unit); if (!su) { problems.push(`${key} eraFix split ${name}: no ${v.unit}`); continue; }
     const { unit, box, from, parts, into, ...rest } = v, inBox = (r) => { const c = mean(dec(r)); return c[0] > box[0] && c[1] > box[1] && c[0] < box[2] && c[1] < box[3]; };
     let rings = feats.filter((f) => f.k === su.id).flatMap((f) => f.r.filter(inBox)); if (!rings.length) { problems.push(`${key} eraFix split ${name}: nothing in the box`); continue; }
@@ -192,13 +197,34 @@ export function applyEraFix(key, units, feats, problems = []) {
         for (const f of src.f) if (f.k === pu.id) for (const r of f.r) { const c = mean(dec(r)); if (!p.box || (c[0] > p.box[0] && c[1] > p.box[1] && c[0] < p.box[2] && c[1] < p.box[3])) rings.push(r); } } }
     const pts = rings.map(dec), km2 = pts.reduce((s, p) => s + ringKm2(p), 0), label = v.label || mean(pts.flat()), id = key + '.split' + units.length;
     const rest0 = feats.filter((f) => f.k === su.id).flatMap((f) => f.r.map(dec)); su.area = Math.round(rest0.reduce((s, p) => s + ringKm2(p), 0));
-    su.today = todayOf(rest0, su.area, su.today).map(([k, s]) => [k, +s.toFixed(3)]).filter(([, s]) => s >= 0.001).sort((p, q) => q[1] - p[1]);
+    if (km2 > su.area * 0.01) su.today = todayOf(rest0, su.area, su.today).map(([k, s]) => [k, +s.toFixed(3)]).filter(([, s]) => s >= 0.001).sort((p, q) => q[1] - p[1]);
     const tgt = into && pick(into); if (into && !tgt) { problems.push(`${key} eraFix split ${name}: no ${into}`); continue; }
     feats.push({ k: tgt ? tgt.id : id, r: rings });
     if (!feats.some((f) => f.k === su.id)) units.splice(units.indexOf(su), 1);
-    if (tgt) { tgt.area = Math.round(tgt.area + km2); continue; }
+    if (tgt) { tgt.area = Math.round(tgt.area + km2); (tgt.filled ||= []).push('split ' + name); continue; }
     units.push({ ...su, id, kind: 'state', status: '', ruler: '', note: '', aliases: [], quiz: false, life: undefined, filled: undefined, borrowed: undefined, wiki: name.replace(/ /g, '_'), ...rest, name, label,
       area: Math.round(km2), span: +Math.max(...pts.flat().map((q) => gcDist(label, q))).toFixed(2), today: todayOf(pts, km2, su.today).map(([k, s]) => [k, +s.toFixed(3)]).filter(([, s]) => s >= 0.001) });
+  }
+  if (fx.isles) {
+    const src = loadMap('now'), B = boxed(feats.filter((f) => !f.p).flatMap((f) => f.r.map(dec))), left = new Set(); // left: rings that stay blank
+    const cos = (y) => Math.cos(y * rad), dx = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
+    const nearest = (id, c) => { let best = 1e9, u0 = null; for (const u of units) { if (u.kind === 'people' || !u.today.some(([t]) => t === id)) continue; for (const f of feats) if (f.k === u.id) for (const r of f.r) for (const q of decOf(r)) { const d = Math.hypot(dx(q[0], c[0]) * cos(c[1]), q[1] - c[1]); if (d < best) { best = d; u0 = u; } } } return u0; };
+    const memo = new Map(), decOf = (r) => { let p = memo.get(r); if (!p) memo.set(r, p = dec(r)); return p; };
+    for (const [id, name, box, min = 3] of fx.isles) {
+      const into = name && name !== '*' ? pick(name) : null, mark = 'isles ' + id + (box ? ' ' + box : ''); if (name && name !== '*' && !into) { problems.push(`${key} eraFix isles: no ${name}`); continue; } if (into && (into.filled || []).includes(mark)) continue;
+      const got = new Map(); let n0 = 0;
+      for (const f of src.f) if (f.k && f.k !== 'ATA' && (id === '*' || f.k === id)) for (const r of f.r) {
+        if (left.has(r)) continue; const p = decOf(r), km = ringKm2(p), c = mean(p); if (km < min || (box && !(c[0] > box[0] && c[1] > box[1] && c[0] < box[2] && c[1] < box[3]))) continue;
+        if (!name) { left.add(r); n0++; continue; }
+        const [b] = boxed([p]), L = B.filter((o) => o.x1 >= b.x0 && o.x0 <= b.x1 && o.y1 >= b.y0 && o.y0 <= b.y1); let n = 0, on = 0;
+        for (let i = 1; i < 14; i++) for (let j = 1; j < 14; j++) { const x = b.x0 + ((b.x1 - b.x0) * i) / 14, y = b.y0 + ((b.y1 - b.y0) * j) / 14; if (inRing(p, x, y)) { n++; if (hit(L, x, y)) on++; } }
+        if (n ? on / n > 0.02 : hit(L, c[0], c[1])) continue; // already on the map, at least in part
+        const u = into || nearest(f.k, c); if (!u) { problems.push(`${key} eraFix isles: nobody for ${f.k} at ${c.map((v) => v.toFixed(1))}`); continue; }
+        if (!got.has(u)) got.set(u, []); got.get(u).push([r, km, f.k]); B.push(b); n0++;
+      }
+      if (!n0 && id !== '*') problems.push(`${key} eraFix isles: nothing blank in ${id} for ${name}`);
+      for (const [u, l] of got) { feats.push({ k: u.id, r: l.map((g) => g[0]) }); for (const k of new Set(l.map((g) => g[2]))) absorb(u, l.filter((g) => g[2] === k).reduce((s, g) => s + g[1], 0), [[k, 1]]); if (into) (u.filled ||= []).push(mark); }
+    }
   }
   for (const sel of new Set([...Object.keys(fx.move || {}), ...Object.keys(fx.insert || {})])) {
     const u = pick(sel); if (!u) { problems.push(`${key} eraFix move/insert: not found: ${sel}`); continue; }
