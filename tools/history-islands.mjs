@@ -98,10 +98,27 @@ const PLACES = [
   // Islands without a settled population: shown, never asked
   ['French Southern Islands', N('ATF'), () => ({ quiz: false, kind: 'dep', status: 'French territory', label: [69.122, -49.304], wiki: 'French_Southern_and_Antarctic_Lands', aliases: ['Kerguelen'], note: 'Kerguelen, the Crozet Islands and other far southern islands, where no one lives permanently.' })],
   ['Heard Island', N('HMD'), (y) => ({ quiz: false, wiki: 'Heard_Island_and_McDonald_Islands', ...(y === '1900' ? { kind: 'none', status: 'No country', note: 'No one lives here. Britain claimed it a few years later, and passed it to Australia in December 1947.' } : { kind: 'dep', status: from(y, 1960) ? 'Australian territory' : 'British territory', note: 'No one lives here.' + (from(y, 1960) ? ' Britain passed it to Australia in December 1947.' : '') }) })],
+  // Added later: keep new places at the end, as the ids saved in players' progress count the outlines in order
+  ['Berlin', E('Berlin 1946'), (y) => y === '1946' && { kind: 'dep', region: 'Europe', status: 'Run jointly by the United States, the Soviet Union, Britain and France', label: [13.4, 52.52], today: [['DEU', 1]], note: 'The four Allies divided the city into four sectors and ran it together, in the middle of the Soviet zone of Germany. The split into West Berlin and East Berlin came later, from 1948.' }],
+  ['Bonin Islands', N(['JPN', [139, 24, 155, 28]]), (y) => (y === '1946' || y === '1960') && { kind: 'dep', terr: true, region: 'Asia', status: 'Run by the United States Navy', label: [142.2, 27.08], today: [['JPN', 1]], aliases: ['Ogasawara Islands', 'Ogasawara'], note: 'Shown with Iwo Jima and the other islands nearby. Most of the people were not allowed to return after the Second World War. The islands went back to Japan in 1968.' }],
 ];
+
+// Places the source gives to the wrong country: cut out of it and drawn from today's coastline. [name, the source's owner, box, outlines, function of the map year]
+const DOD = [26.1, 35.2, 28.4, 37.5], KAM = [42.5, 15.2, 42.7, 15.5], OKI = [[122, 24, 128.2, 27.2], [130.5, 24, 132, 27.2]];
+const WRONG = [
+  ['Dodecanese', 'Greece', DOD, N(['GRC', DOD]), (y) => ['1914', '1920', '1938', '1946'].includes(y) && { capital: 'Rhodes', aliases: ['Rhodes', 'Italian Islands of the Aegean'], wiki: 'Italian_Islands_of_the_Aegean', region: 'Europe', label: [27.95, 36.2], today: [['GRC', 1]],
+    status: { 1914: 'Occupied by Italy', 1920: 'Occupied by Italy', 1938: 'Italian possession', 1946: 'Under British military rule (in law still Italian)' }[y],
+    note: 'Rhodes and its neighbours. Italy took them from the Ottoman Empire in 1912' + (y === '1914' ? ' and had agreed to give them back, but never did.' : ', and Turkey gave up its claim in 1923.') + ' They joined Greece in 1947.' }],
+  ['Kamaran', 'Yemen (Mutawakkilite Kingdom)', KAM, N(['YEM', KAM]), (y) => ['1920', '1938', '1946', '1960'].includes(y) && { region: 'Asia', label: [42.59, 15.34], today: [['YEM', 1]], status: y === '1920' ? 'Occupied by Britain' : 'Run by Britain from Aden',
+    note: 'Britain took the island from the Ottoman Empire in June 1915. It ran the island until 1967 but never formally claimed it, and Yemen said it was Yemeni.' }],
+  ['Ryukyu Islands', 'Japan', [122, 24, 132, 30.05], N(['JPN', [122, 24, 132, 30.05]]), (y) => y === '1946' && { ...RYU, status: 'Under United States military rule', note: 'The United States took Okinawa in 1945 and ran these islands apart from Japan. The Amami Islands in the north went back to Japan in December 1953, and Okinawa and the rest in May 1972.' }],
+  ['Ryukyu Islands', 'Japan', [122, 24, 132, 27.2], N(...OKI.map((b) => ['JPN', b])), (y) => y === '1960' && { ...RYU, status: 'Run by the United States', note: 'The United States took Okinawa in 1945 and ran these islands apart from Japan until May 1972. The Amami Islands, further north, had gone back to Japan in December 1953.' }],
+];
+const RYU = { capital: 'Naha', aliases: ['Okinawa'], region: 'Asia', label: [127.97, 26.5], today: [['JPN', 1]] };
 
 // Places that join a unit already on the map: [name of the piece, outlines, function giving the unit]
 const JOINED = [
+  ['Zara (Zadar)', E('Zara'), (y) => ['1920', '1938'].includes(y) && 'Italy'],
   ['Chagos', N('IOT'), () => 'Mauritius'],
   ['Seychelles', N('SYC'), (y) => y === '1900' && 'Mauritius'],
   ['Qatar', N('QAT'), (y) => y === '1900' && 'Ottoman Empire'],
@@ -110,6 +127,7 @@ const JOINED = [
   ['Marshalls and Nauru', N('MHL', 'NRU'), (y) => y === '1914' && 'German New Guinea'],
 ];
 const PAR = [154.5, 49, 156.6, 51]; // Paramushir and its neighbours, the northern Kurils
+const CRES = [14.2, 44.4, 14.5, 45], KIN = [118.1, 24.3, 118.6, 24.6];
 const KUR = [145, 43.2, 156.6, 51];
 
 export default function addIslands(fixMore) {
@@ -118,23 +136,38 @@ export default function addIslands(fixMore) {
     for (const [name, parts, f] of PLACES) { const v = f(y); if (!v) continue;
       const src = typeof parts === 'function' ? parts(y) : parts, base = Array.isArray(src) ? { from: 'now', parts: src } : src, { parts: own, ...rest } = v;
       add[name] = { status: '', quiz: true, ...base, ...rest, ...(own ? { parts: own } : {}) }; if (base.from === 'enclaves' || name === 'Andorra' || name === 'Liechtenstein') front.push(name); }
-    for (const [name, parts, f] of JOINED) { const into = f(y); if (into) add[name] = { from: 'now', parts, into }; }
+    for (const [name, parts, f] of JOINED) { const into = f(y); if (into) add[name] = { ...(Array.isArray(parts) ? { from: 'now', parts } : parts), into }; }
     const ru = { 1900: 'Russian Empire', 1914: 'Russian Empire', 1920: 'Soviet Russia' }[y] || 'Soviet Union', fr = y === '1900' ? null : from(y, 1960) ? 'French Polynesia' : 'French Oceania';
     const jp = to(y, 1938), split = jp ? { 'Northern Kuril Islands': { unit: ru, box: PAR, into: 'Japan' } } : {};
+    for (const [name, unit, box, parts, f] of WRONG) { const v = f(y); if (v) { split[name] = { unit, box, from: 'now', parts, kind: 'dep', quiz: true, terr: true, src: 'ne1', ...v }; front.push(name); } }
+    const cede = {};
+    if (y === '1920' || y === '1938') { // Istria and the Julian March; the source gives Italy only Trieste and Gorizia
+      cede['Julian March'] = { unit: 'Yugoslavia', into: 'Italy', line: y === '1920' ? 'Italy-Yugoslavia 1920' : 'Italy-Yugoslavia 1924', start: [13.72, 46.52], corner: [13.72, 45.6], end: y === '1920' ? [14.32, 45.35] : [14.45, 45.32] };
+      split['Cres and Lošinj'] = { unit: 'Yugoslavia', box: CRES, into: 'Italy' }; front.push('Italy');
+    }
+    if (from(y, 1960)) split.Kinmen = { unit: "China (People's Republic of China)", box: KIN, from: 'now', parts: N(['TWN', KIN]), into: 'Taiwan (Republic of China)' };
     // smaller islands that the source leaves out join the country they belonged to: [country today, unit then, box?]
     const isles = [['RUS', jp ? 'Japan' : 'Soviet Union', KUR], ...(fr ? [['PYF', fr]] : []), ...EXCEPT.filter(([ys]) => ys.includes(y)).map(([, ...e]) => e), ['*', '*']];
     const set = {};
     if (from(y, 1975)) set.Mauritius = { note: 'The United Kingdom separated the Chagos Archipelago from Mauritius in 1965 and still ran it. The islands are shown with Mauritius, as on today\'s map: in 2019 the International Court of Justice advised that the separation was unlawful.' };
     if (y !== '1900' && to(y, 1960)) set.Mauritius = { note: 'The Chagos Archipelago, far to the north-east, was governed from Mauritius until 1965.' };
     if (y === '1900') set.Mauritius = { note: 'Seychelles and the Chagos Archipelago were governed from Mauritius. Seychelles became a separate colony in 1903.' };
+    if (from(y, 1960)) set['Taiwan (Republic of China)'] = { note: 'It also held Kinmen (Quemoy) and a few other small islands next to the mainland coast.' };
+    if (y === '1920') { set.Italy = { recount: true, note: 'The border with Yugoslavia is the one the two countries agreed in November 1920, by the Treaty of Rapallo. On the date of this map Italy already held Istria, Zadar and Lastovo, taken at the end of the First World War.' };
+      set.Yugoslavia = { recount: true, note: 'The port of Fiume (Rijeka) is shown inside it, but Italian nationalists led by Gabriele D\'Annunzio held the city from September 1919 to December 1920.' }; }
+    if (y === '1938') { set.Italy = { recount: true, note: 'Istria, Fiume (Rijeka), Zadar, and the islands of Cres, Lošinj and Lastovo belonged to Italy. They went to Yugoslavia by the peace treaty of 1947.' }; set.Yugoslavia = { recount: true }; }
+    if (y === '1946') set.Yugoslavia = { note: 'Yugoslavia had held most of Istria since 1945, but in law it was still Italian until the peace treaty of 1947.' };
     if (!jp) set['Soviet Union'] = { note: 'The Soviet Union took the Kuril Islands from Japan in 1945. Japan claims the four southernmost, and the two countries have never signed a peace treaty.' };
     for (const [n, region] of [['Guadeloupe', 'Americas'], ['Martinique', 'Americas'], ['French Guiana', 'Americas'], ['Réunion', 'Africa'], ...(y === '1938' ? [['Inini', 'Americas']] : [])]) set[n] = { region }; // the source counts them with France, in Europe
-    fixMore(y, { add, split, isles, set }, front);
+    // the source's dates for how long these borders lasted leave out the changes made here (Italy, Yugoslavia and Greece in 1947, Italy and Yugoslavia in 1954, Japan's islands)
+    for (const n of ['Japan', ...(from(y, 1920) ? ['Italy', 'Yugoslavia', 'Greece'] : [])]) set[n] = { ...set[n], undated: true };
+    fixMore(y, { add, split, cede, isles, set }, front);
   }
 }
 // Islands that did not follow the mainland of their country of today. null: left blank.
 const upTo = (n) => YEARS.filter((y) => to(y, n)), since = (n) => YEARS.filter((y) => from(y, n));
 const EXCEPT = [
+  [['1946', '1960'], 'JPN', 'Japan', [140, 30, 141, 31]], [['1960'], 'JPN', 'Japan', [128.3, 26.9, 131, 30]], // Torishima (Izu Islands) and Yoron (Amami Islands)
   [upTo(1960), 'MDV', 'Maldive Islands', null, 0.1], [since(1975), 'MDV', 'Maldives', null, 0.1], // coral islands, nearly all under 3 km²
   [upTo(1914), 'ALA', 'Russian Empire'], [since(1920), 'ALA', 'Finland'], [upTo(1914), 'KWT', 'Ottoman Empire'], [YEARS, 'UMI', 'United States'],
   [upTo(1938), 'AUS', 'Straits Settlements', [105, -11, 106, -10]], [['1946'], 'AUS', 'Singapore', [105, -11, 106, -10]], // Christmas Island: Australian from 1958
@@ -146,7 +179,5 @@ const EXCEPT = [
   [upTo(1920), 'FRA', null, [-110, 10, -109, 11]], [since(1938), 'FRA', 'France', [-110, 10, -109, 11]], // Clipperton: disputed with Mexico until 1931
   [upTo(1946), 'ZAF', null, [37, -47.5, 38.5, -46]], // Prince Edward Islands: South African from 1948
   [upTo(1960), 'IRN', null, [54.4, 25.7, 55.5, 26]], // Abu Musa and Sirri: disputed
-  [['1914', '1920', '1938', '1946'], 'GRC', null, [26.1, 35.2, 28.4, 37.5]], // Dodecanese: held by Italy until 1947, but the source shows the larger ones as Greek
-  [['1920', '1938'], 'HRV', null, [14.2, 44.45, 14.55, 45]], [['1920', '1938'], 'HRV', null, [16.6, 42.7, 17.1, 42.9]], // Lošinj and Lastovo: Italian, but the source shows Istria as Yugoslav
-  [['1946'], 'JPN', null, [122, 24, 131.5, 30]], [['1960'], 'JPN', null, [122, 24, 131.5, 27.2]], [['1946', '1960'], 'JPN', null, [139, 24, 155, 28]], // Ryukyu and Bonin Islands: run by the United States
+  [['1920', '1938'], 'HRV', 'Italy', [14.2, 44.4, 14.55, 45]], [['1920', '1938'], 'HRV', 'Italy', [16.6, 42.7, 17.1, 42.9]], // islets of Lošinj, and Lastovo
 ];

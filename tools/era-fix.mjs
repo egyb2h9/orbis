@@ -19,8 +19,10 @@
 //   isles: [[country, into, box?], ...] – every ring of that country on today's map (3 km² or more, centred in the box) that is still blank here
 //          joins the unit called into: small islands the source leaves out. into '*': the unit with the nearest land of the same country today;
 //          into null: these stay blank. country '*': every country. Entries are used in order.
+//   cede:  { name: { unit, into, line, start, end, corner } } – land of unit beyond a border line (enclaves.json l) goes to its neighbour into. start: the outline point
+//          both share where the line begins; end: the point of unit where it reaches the sea; corner: the other end of the border they shared before
 //   front: [names] – their outlines go first, so a click inside an enclave finds it rather than the state drawn around it
-//   set:   { name: { name, ruler, status, note, kind, quiz, aliases, label, region, src, life, recount, area } } – a ruler gives "Ruled by <ruler>"; ruler '' makes it independent
+//   set:   { name: { name, ruler, status, note, kind, quiz, aliases, label, region, src, life, undated, recount, area } } – a ruler gives "Ruled by <ruler>"; ruler '' makes it independent
 // A unit is chosen by its name, or by "name@ISO" (the present-day country holding most of its land) when two share a name.
 import fs from 'fs';
 import path from 'path';
@@ -202,8 +204,20 @@ export function applyEraFix(key, units, feats, problems = []) {
     feats.push({ k: tgt ? tgt.id : id, r: rings });
     if (!feats.some((f) => f.k === su.id)) units.splice(units.indexOf(su), 1);
     if (tgt) { tgt.area = Math.round(tgt.area + km2); (tgt.filled ||= []).push('split ' + name); continue; }
-    units.push({ ...su, id, kind: 'state', status: '', ruler: '', note: '', aliases: [], quiz: false, life: undefined, filled: undefined, borrowed: undefined, wiki: name.replace(/ /g, '_'), ...rest, name, label,
+    units.push({ ...su, id, kind: 'state', status: '', ruler: '', note: '', aliases: [], quiz: false, life: undefined, from: undefined, to: undefined, cs: undefined, capital: undefined, filled: undefined, borrowed: undefined, wiki: name.replace(/ /g, '_'), ...rest, name, label,
       area: Math.round(km2), span: +Math.max(...pts.flat().map((q) => gcDist(label, q))).toFixed(2), today: todayOf(pts, km2, su.today).map(([k, s]) => [k, +s.toFixed(3)]).filter(([, s]) => s >= 0.001) });
+  }
+  for (const [name, v] of Object.entries(fx.cede || {})) {
+    const a = pick(v.unit), b = pick(v.into); if (!a || !b) { problems.push(`${key} eraFix cede ${name}: no ${v.unit} or ${v.into}`); continue; }
+    if ((b.filled || []).includes('cede ' + name)) continue;
+    const find = (u, pts) => { for (const f of feats) if (f.k === u.id) for (let i = 0; i < f.r.length; i++) { const p = dec(f.r[i]); if (near(p[0], ...p[p.length - 1])) p.pop(); const at = pts.map((q) => p.findIndex((o) => near(o, ...q))); if (at.every((n) => n >= 0)) return { f, i, p, at }; } return null; };
+    const A = find(a, [v.start, v.corner, v.end]), B = find(b, [v.start, v.corner]); if (!A || !B) { problems.push(`${key} eraFix cede ${name}: outline points not found`); continue; }
+    const arc = (p, i, j) => { const o = []; for (let k = i; ; k = (k + 1) % p.length) { o.push(p[k]); if (k === j) return o; } }; // from i forwards to j
+    let cut = arc(A.p, A.at[0], A.at[2]), keep = arc(A.p, A.at[2], A.at[0]); if (!cut.includes(A.p[A.at[1]])) [cut, keep] = [keep.reverse(), cut.reverse()]; // cut: start, corner, end; keep: end round to start
+    const line = loadMap('enclaves').l[v.line].slice(1, -1), corner = cut.indexOf(A.p[A.at[1]]), old = cut.slice(1, corner);
+    let rest = arc(B.p, B.at[1], B.at[0]); if (rest.some((q) => old.some((o) => near(o, ...q)))) rest = arc(B.p, B.at[0], B.at[1]).reverse(); // corner round to start, away from the old border
+    const shut = (p) => encode([...p, p[0]]);
+    A.f.r[A.i] = shut([...keep, ...line]); B.f.r[B.i] = shut([...rest, ...line, ...cut.slice(corner + 1).reverse()]); (b.filled ||= []).push('cede ' + name);
   }
   if (fx.isles) {
     const src = loadMap('now'), B = boxed(feats.filter((f) => !f.p).flatMap((f) => f.r.map(dec))), left = new Set(); // left: rings that stay blank
@@ -244,6 +258,7 @@ export function applyEraFix(key, units, feats, problems = []) {
     if (v.ruler !== undefined) { u.ruler = v.ruler; u.kind = v.ruler ? 'dep' : 'state'; u.status = v.ruler ? `Ruled by ${v.ruler}` : ''; }
     if (v.status !== undefined) { u.status = v.status; if (v.status && u.kind === 'state') u.kind = 'dep'; }
     if (v.kind) { u.kind = v.kind; if (v.kind !== 'people') for (const f of feats) if (f.k === u.id) delete f.p; }
+    if (v.undated) { delete u.from; delete u.to; }
     if (v.src) u.src = v.src;
     if (v.life !== undefined) u.life = v.life;
     if (v.label) u.label = v.label;

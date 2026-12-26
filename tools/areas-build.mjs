@@ -6,6 +6,9 @@
 //     Saar: League of Nations territory (1920-1935), and the Saar as separated in February 1946; 109 more municipalities joined it on 20 July 1946,
 //     so the map of 1 July 1946 has the smaller outline.
 //     Alexandretta: the Hatay State of 1938-39 had the borders of the sanjak.
+// - Berlin in 1946: the city as enlarged in 1920 (OpenHistoricalMap, 1920-1945; small land swaps with the Soviet zone in August 1945 are not shown). Recorded area 878 km².
+// - Zara (Zadar) and the border line between Italy and Yugoslavia, as agreed at Rapallo in November 1920, and from 1924 with Fiume (Rijeka) in Italy:
+//     OpenHistoricalMap. The line is kept under l and used by the cede step of era-fix.mjs.
 // - West Berlin: today's localities of the twelve western boroughs, without the part of Staaken west of the Wall (East German from 1951);
 //     both from OpenStreetMap (ODbL), which maps the course of the Wall. Recorded area 480 km².
 // - Vatican City (0.49 km²), Monaco's land (2.1 km², some of it reclaimed since the 1960s), San Marino (61 km²): OpenStreetMap (ODbL).
@@ -44,8 +47,9 @@ const e = JSON.parse(fs.readFileSync(F, 'utf8'));
 for (const [name, src, R, en = enc] of [
   ['Tangier', 'tanger53', land([tangier], ['MAR'])], ['Panama Canal Zone 1914', 'ohm', land(r('Panama Canal Zone 1913'), ['PAN'])], ['Panama Canal Zone 1938', 'ohm', land(r('Panama Canal Zone 1935'), ['PAN'])],
   ['Saar 1920', 'ohm', r('Saar 1920')], ['Saar 1946', 'ohm', r('Saar 1946')], ['Alexandretta', 'ohm', land(r('Alexandretta'), ['TUR', 'SYR'])],
-  ['West Berlin', 'osm', r('West Berlin')], ['San Marino', 'osm', r('San Marino')], ['Vatican City', 'osm', r('Vatican City'), enc4], ['Monaco', 'osm', r('Monaco'), enc4]]) {
+  ['West Berlin', 'osm', r('West Berlin')], ['Berlin 1946', 'ohm', r('Berlin 1946')], ['Zara', 'ohm', r('Zara')], ['San Marino', 'osm', r('San Marino')], ['Vatican City', 'osm', r('Vatican City'), enc4], ['Monaco', 'osm', r('Monaco'), enc4]]) {
   e.u = e.u.filter((u) => u.name !== name); e.f = e.f.filter((f) => f.k !== name); e.u.push({ id: name, name, src }); e.f.push({ k: name, r: R.map(en) });
   console.log(name, R.map((p) => km2(p).toFixed(1) + ' (' + p.length + ')').join(' + '), '=', R.reduce((s, p) => s + km2(p), 0).toFixed(1), 'km²');
 }
+e.l = Object.fromEntries(Object.entries(A).filter(([, a]) => a.line).map(([k, a]) => [k, a.line]));
 fs.writeFileSync(F, JSON.stringify(e));
