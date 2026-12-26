@@ -21,6 +21,7 @@
 //          into null: these stay blank. country '*': every country. Entries are used in order.
 //   cede:  { name: { unit, into, line, start, end, corner } } – land of unit beyond a border line (enclaves.json l) goes to its neighbour into. start: the outline point
 //          both share where the line begins; end: the point of unit where it reaches the sea; corner: the other end of the border they shared before
+//   parallel: { north, south, lat } – the border between two neighbours becomes this line of latitude
 //   front: [names] – their outlines go first, so a click inside an enclave finds it rather than the state drawn around it
 //   set:   { name: { name, ruler, status, note, kind, quiz, aliases, label, region, src, life, undated, recount, area } } – a ruler gives "Ruled by <ruler>"; ruler '' makes it independent
 // A unit is chosen by its name, or by "name@ISO" (the present-day country holding most of its land) when two share a name.
@@ -218,6 +219,25 @@ export function applyEraFix(key, units, feats, problems = []) {
     let rest = arc(B.p, B.at[1], B.at[0]); if (rest.some((q) => old.some((o) => near(o, ...q)))) rest = arc(B.p, B.at[0], B.at[1]).reverse(); // corner round to start, away from the old border
     const shut = (p) => encode([...p, p[0]]);
     A.f.r[A.i] = shut([...keep, ...line]); B.f.r[B.i] = shut([...rest, ...line, ...cut.slice(corner + 1).reverse()]); (b.filled ||= []).push('cede ' + name);
+  }
+  if (fx.parallel) {
+    const { north, south, lat } = fx.parallel, a = pick(north), b = pick(south);
+    if (!a || !b) problems.push(`${key} eraFix parallel: no ${north} or ${south}`);
+    else if (!(a.filled || []).includes('parallel')) {
+      const open = (r) => { const p = dec(r); if (near(p[0], ...p[p.length - 1])) p.pop(); return p; }, ringsOf = (u) => feats.filter((f) => f.k === u.id).flatMap((f) => f.r.map(open)), big = (l) => l.reduce((m, p) => (ringKm2(p) > ringKm2(m) ? p : m));
+      const A = ringsOf(a), B = ringsOf(b), P = big(A), S = big(B), shared = (p, q) => p.map((v) => q.some((w) => near(v, ...w)));
+      const outer = (p, on) => { const n = p.length, i = on.findIndex((s, k) => s && !on[(k + 1) % n]); const o = []; for (let k = i; ; k = (k + 1) % n) { o.push(p[k]); if (o.length > 1 && on[k]) return o; } }; // from one end of the old border round the coast to the other end
+      const oa = outer(P, shared(P, S)); let ob = outer(S, shared(S, P)); if (!near(oa[oa.length - 1], ...ob[0])) ob = ob.reverse();
+      if (!near(oa[oa.length - 1], ...ob[0]) || !near(oa[0], ...ob[ob.length - 1])) problems.push(`${key} eraFix parallel: the two outlines do not meet`);
+      const all = [...oa, ...ob.slice(1, -1)], n = all.length, up = (q) => q[1] >= lat, cuts = [], walk = [];
+      all.forEach((q, i) => { walk.push(q); const w = all[(i + 1) % n]; if (up(q) !== up(w)) { const c = [q[0] + ((w[0] - q[0]) * (lat - q[1])) / (w[1] - q[1]), lat]; c.cut = true; cuts.push(c); walk.push(c); } });
+      cuts.sort((x, y) => x[0] - y[0]); cuts.forEach((c, i) => { c.mate = cuts[i ^ 1]; });
+      const m = walk.length, side = (north) => { const out = [], used = new Set(); for (const c0 of cuts) { if (used.has(c0)) continue; const i0 = walk.indexOf(c0), dir = up(walk[(i0 + 1) % m]) === north ? 1 : -1; if (dir < 0) continue; // each piece of coast is followed forwards
+        const ring = []; let c = c0; while (!used.has(c)) { used.add(c); let k = walk.indexOf(c); ring.push(c); do { k = (k + 1) % m; ring.push(walk[k]); } while (!walk[k].cut); used.add(walk[k]); c = walk[k].mate; } out.push(ring); } return out; };
+      const isles = [...A.filter((p) => p !== P), ...B.filter((p) => p !== S)], shut = (p) => encode([...p, p[0]]);
+      for (const [u, isN] of [[a, true], [b, false]]) { for (let i = feats.length - 1; i >= 0; i--) if (feats[i].k === u.id) feats.splice(i, 1); feats.push({ k: u.id, r: [...side(isN), ...isles.filter((p) => mean(p)[1] >= lat === isN)].map(shut).filter(Boolean) }); }
+      (a.filled ||= []).push('parallel');
+    }
   }
   if (fx.isles) {
     const src = loadMap('now'), B = boxed(feats.filter((f) => !f.p).flatMap((f) => f.r.map(dec))), left = new Set(); // left: rings that stay blank

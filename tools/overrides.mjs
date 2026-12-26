@@ -227,14 +227,15 @@ export const shapeFix = {
   LKA: { insert: [[79.85, 6.89, 79.85, 6.96, 79.84, 6.93]] }, // Colombo
   MAR: { insert: [[-6.93, 33.94, -6.82, 34.04, -6.87, 34]], // Rabat
     trace: [[-5.4, 35.92, -5.34, 35.85, CEUTA_LAND], [-2.95, 35.33, -2.9, 35.26, MELILLA_LAND]] },
-  MCO: { move: [[7.42, 43.73, 7.43, 43.73]] }, // Monaco
+  MCO: { outline: 'Monaco' }, VAT: { outline: 'Vatican City' }, ITA: { hole: 'Vatican City' }, // true size, from OpenStreetMap: Natural Earth draws Monaco about ten times too large and leaves out Vatican City
   MHL: { insert: [[171.39, 7.11, 171.37, 7.09, 171.39, 7.07]] }, // Majuro
   SGS: { insert: [[-36.5, -54.28, -36.5, -54.29, -36.48, -54.28]] }, // King Edward Point
   SXM: { move: [[-63.03, 18.02, -63.04, 18.02]] }, // Philipsburg
   TON: { insert: [[-175.22, -21.13, -175.22, -21.14, -175.18, -21.13]] }, // Nuku'alofa
   WSM: { insert: [[-171.79, -13.82, -171.65, -13.87, -171.75, -13.83]] }, // Apia
   'd:falklands': { insert: [[-36.5, -54.28, -36.5, -54.29, -36.48, -54.28]] }, // the same notch on the disputed-area outline over South Georgia
-  FRA: { insert: [[45.22, -12.78, 45.2, -12.81, 45.24, -12.77]] }, // Mamoudzou, Mayotte
+  FRA: { insert: [[45.22, -12.78, 45.2, -12.81, 45.24, -12.77]], // Mamoudzou, Mayotte
+    trace: [[7.45, 43.75, 7.37, 43.72, 'Monaco', [0, 31], [[7.4, 43.72]]]] }, // France up to Monaco's real border
   'd:mayotte': { insert: [[45.22, -12.78, 45.2, -12.81, 45.24, -12.77]] }, // the same notch on the disputed-area outline
   GIB: { move: GIB_BORDER }, ESP: { move: GIB_BORDER, ring: PLAZAS }, 'd:ceuta': { ring: PLAZAS }, 'd:gibraltar': { move: GIB_BORDER },
 };

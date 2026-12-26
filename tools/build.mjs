@@ -113,7 +113,7 @@ for (const c of wc) {
   const k = c.cca3;
   const isCountry = c.unMember && k !== 'VAT' || O.extraCountries.includes(k);
   if ((!playableOwners.has(k) && !isCountry) || k === 'IOT') continue; // territories with no shape of their own (Chagos is shown as Mauritius)
-  const g = geoInfo[k] || { label: [c.latlng[1], c.latlng[0]], span: 0.2 };
+  const g = k === 'MCO' ? { ...geoInfo[k], label: [7.42, 43.738] } : geoInfo[k] || { label: [c.latlng[1], c.latlng[0]], span: 0.2 };
   const pop = wbPop[k] ? { v: wbPop[k][0], y: wbPop[k][1], s: 'World Bank' } : O.population[k] ? { v: O.population[k][0], y: O.population[k][1], s: O.population[k][2] } : null;
   const caps = O.capitals[k] || (c.capital || []).map((n) => [O.capitalNames[n] || n, '']);
   const curr = O.currencies[k] || Object.entries(c.currencies || {}).map(([code, v]) => ({ code, name: v.name, symbol: v.symbol }));

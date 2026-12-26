@@ -159,9 +159,17 @@ export default function addIslands(fixMore) {
     if (y === '1946') set.Yugoslavia = { note: 'Yugoslavia had held most of Istria since 1945, but in law it was still Italian until the peace treaty of 1947.' };
     if (!jp) set['Soviet Union'] = { note: 'The Soviet Union took the Kuril Islands from Japan in 1945. Japan claims the four southernmost, and the two countries have never signed a peace treaty.' };
     for (const [n, region] of [['Guadeloupe', 'Americas'], ['Martinique', 'Americas'], ['French Guiana', 'Americas'], ['Réunion', 'Africa'], ...(y === '1938' ? [['Inini', 'Americas']] : [])]) set[n] = { region }; // the source counts them with France, in Europe
+    let parallel = null;
+    if (y === '1946') { // the source draws the ceasefire line of 1953 on this map too
+      parallel = { north: 'North Korea', south: 'South Korea', lat: 38 };
+      const K = 'The two zones met at the 38th parallel, the line of latitude chosen in August 1945. ';
+      set['South Korea'] = { recount: true, note: K + 'The Ongjin peninsula and the city of Kaesong were in the south then. Today\'s line dates from the ceasefire of 1953.' };
+      set['North Korea'] = { recount: true, note: K + 'The area around Sokcho on the east coast was in the north then. Today\'s line dates from the ceasefire of 1953.' };
+    }
+    if (from(y, 1960)) for (const n of ['North Korea', 'South Korea']) set[n] = { ...set[n], undated: true };
     // the source's dates for how long these borders lasted leave out the changes made here (Italy, Yugoslavia and Greece in 1947, Italy and Yugoslavia in 1954, Japan's islands)
     for (const n of ['Japan', ...(from(y, 1920) ? ['Italy', 'Yugoslavia', 'Greece'] : [])]) set[n] = { ...set[n], undated: true };
-    fixMore(y, { add, split, cede, isles, set }, front);
+    fixMore(y, { add, split, cede, ...(parallel ? { parallel } : {}), isles, set }, front);
   }
 }
 // Islands that did not follow the mainland of their country of today. null: left blank.
