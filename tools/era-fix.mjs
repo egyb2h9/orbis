@@ -5,7 +5,7 @@
 //   drop:  outlines to take off the map
 //   merge: { from: into } – the first outline becomes part of the second
 //   add:   { name: { from, parts: [{ unit, box? }], label, today, ...fields } } – a unit the source lacks, built from outlines on
-//          the built map of another year (from); box [w, s, e, n] keeps only the rings centred inside it
+//          the built map of another year (from); late: true adds it after split; box [w, s, e, n] keeps only the rings centred inside it
 //   fill:  { name: { from, unit, box?, into?, label, today, ...fields } } – like add, but keeps only the part of that outline
 //          that is blank on this map (traced on a 0.05° grid), so it cannot overlap a neighbour; into: add it to an existing unit
 //   move:  { name: [[lon, lat, newLon, newLat], ...] } – moves single outline points, to fix a coast drawn too coarsely
@@ -21,6 +21,7 @@
 //          into null: these stay blank. country '*': every country. Entries are used in order.
 //   cede:  { name: { unit, into, line, start, end, corner } } – land of unit beyond a border line (enclaves.json l) goes to its neighbour into. start: the outline point
 //          both share where the line begins; end: the point of unit where it reaches the sea; corner: the other end of the border they shared before
+//   cut:   { name: { unit, lat, box } } – the part of unit that lies in the box and south of that latitude comes off the map (before anything is added)
 //   parallel: { north, south, lat } – the border between two neighbours becomes this line of latitude
 //   front: [names] – their outlines go first, so a click inside an enclave finds it rather than the state drawn around it
 //   set:   { name: { name, ruler, status, note, kind, quiz, aliases, label, region, src, life, undated, recount, area } } – a ruler gives "Ruled by <ruler>"; ruler '' makes it independent
@@ -150,7 +151,20 @@ export function applyEraFix(key, units, feats, problems = []) {
     absorb(t, u.area, u.today); units.splice(units.indexOf(u), 1);
   }
   for (const sel of fx.drop || []) { const u = pick(sel); if (u) remove(u); }
+  for (const [name, v] of Object.entries(fx.cut || {})) {
+    const u = pick(v.unit); if (!u) { problems.push(`${key} eraFix cut ${name}: no ${v.unit}`); continue; } if ((u.filled || []).includes('cut ' + name)) continue;
+    const [w, s, e, n] = v.box, inside = (x, y) => x > w && x < e && y > s && y < n; let done = 0;
+    for (const f of feats) if (f.k === u.id) f.r = f.r.flatMap((r) => {
+      const p = dec(r); if (near(p[0], ...p[p.length - 1])) p.pop(); if (p.every(([x, y]) => inside(x, y) && y < v.lat)) { done++; return []; }
+      const walk = [], cuts = []; p.forEach((a, i) => { const b = p[(i + 1) % p.length]; walk.push(a); if (a[1] > v.lat !== b[1] > v.lat) { const c = [a[0] + ((b[0] - a[0]) * (v.lat - a[1])) / (b[1] - a[1]), v.lat]; if (inside(...c)) { walk.push(c); cuts.push(walk.length - 1); } } });
+      if (!cuts.length) return [r]; if (cuts.length !== 2) { problems.push(`${key} eraFix cut ${name}: the line crosses the outline ${cuts.length} times`); return [r]; }
+      const one = walk.slice(cuts[0], cuts[1] + 1), two = [...walk.slice(cuts[1]), ...walk.slice(0, cuts[0] + 1)], keep = inside(...one[1]) && one[1][1] < v.lat ? two : one; done++; return [encode([...keep, keep[0]])];
+    });
+    if (!done) problems.push(`${key} eraFix cut ${name}: nothing there`); (u.filled ||= []).push('cut ' + name);
+  }
+  const addAll = (late) => {
   for (const [name, v] of Object.entries(fx.add || {})) {
+    if (!!v.late !== late) continue;
     const into = v.into ? units.find((u) => u.name === v.into || u.name === (fx.set || {})[v.into]?.name) : null;
     if (v.into && !into) { problems.push(`${key} eraFix add: no ${v.into}`); continue; }
     if (into ? (into.filled || []).includes(name) : units.some((u) => u.name === name && u.borrowed)) continue;
@@ -162,11 +176,13 @@ export function applyEraFix(key, units, feats, problems = []) {
     if (!rings.length) { problems.push(`${key} eraFix add ${name}: no outline found`); continue; }
     if (v.from === 'now' && v.parts.length > 1 && !v.today) { const t = Object.values(share).reduce((s, x) => s + x, 0); first = { ...first, today: Object.entries(share).map(([id, s]) => [id, +(s / t).toFixed(3)]).filter(([, s]) => s >= 0.001).sort((p, q) => q[1] - p[1]) }; }
     if (into) { feats.push({ k: into.id, r: rings }); const km2 = rings.map(dec).reduce((s, p) => s + ringKm2(p), 0); absorb(into, km2, v.today || todayOf(rings.map(dec), km2, first.today)); (into.filled ||= []).push(name); continue; }
-    const id = key + '.add' + units.length, pts = rings.map(dec), { from, parts, ...rest } = v, label = v.label || first.label;
+    const id = key + '.add' + units.length, pts = rings.map(dec), { from, parts, late: _, ...rest } = v, label = v.label || first.label;
     const span = Math.max(...pts.flat().map((q) => gcDist(label, q)));
     feats.push({ k: id, r: rings });
     units.push({ id, kind: 'state', status: '', ruler: '', group: '', note: '', wiki: name.replace(/ /g, '_'), aliases: [], quiz: true, today: first.today, region: first.region, ...rest, label, name, src: from0 === 'cshapes' || !from0 ? 'cshapes' : from0, borrowed: v.from, area: ((a) => (a < 10 ? +a.toFixed(2) : Math.round(a)))(pts.reduce((s, p) => s + ringKm2(p), 0)), span: +span.toFixed(2) });
   }
+  };
+  addAll(false);
   for (const [name, v] of Object.entries(fx.fill || {})) {
     const tgt = v.into ? units.find((u) => u.name === v.into || u.name === (fx.set || {})[v.into]?.name) : null; // set may already have renamed it
     if (v.into ? !tgt || (tgt.filled || []).includes(name) : units.some((u) => u.name === name && u.borrowed)) { if (v.into && !tgt) problems.push(`${key} eraFix fill: no ${v.into}`); continue; }
@@ -208,6 +224,7 @@ export function applyEraFix(key, units, feats, problems = []) {
     units.push({ ...su, id, kind: 'state', status: '', ruler: '', note: '', aliases: [], quiz: false, life: undefined, from: undefined, to: undefined, cs: undefined, capital: undefined, filled: undefined, borrowed: undefined, wiki: name.replace(/ /g, '_'), ...rest, name, label,
       area: Math.round(km2), span: +Math.max(...pts.flat().map((q) => gcDist(label, q))).toFixed(2), today: todayOf(pts, km2, su.today).map(([k, s]) => [k, +s.toFixed(3)]).filter(([, s]) => s >= 0.001) });
   }
+  addAll(true); // late: after split, so that places added later leave the ids of the split units as they were
   for (const [name, v] of Object.entries(fx.cede || {})) {
     const a = pick(v.unit), b = pick(v.into); if (!a || !b) { problems.push(`${key} eraFix cede ${name}: no ${v.unit} or ${v.into}`); continue; }
     if ((b.filled || []).includes('cede ' + name)) continue;

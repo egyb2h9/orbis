@@ -14,6 +14,9 @@ const N = (...ids) => ids.map((x) => (typeof x === 'string' ? { unit: x } : { un
 const E = (...ids) => ({ from: 'enclaves', parts: ids.map((unit) => ({ unit })) });
 const ARG = ' Argentina also claims them, as the Islas Malvinas.';
 
+const ROUGH = 'No one had surveyed these borders, so they are only a rough guide. ';
+const ARAB = { late: true, terr: true, rough: true, kind: 'state', region: 'Asia', today: [['SAU', 1]] };
+
 // Each entry: name, outlines, and a function of the map year that gives the status (null: not on that map as its own unit)
 const PLACES = [
   // Europe
@@ -101,6 +104,18 @@ const PLACES = [
   // Added later: keep new places at the end, as the ids saved in players' progress count the outlines in order
   ['Berlin', E('Berlin 1946'), (y) => y === '1946' && { kind: 'dep', region: 'Europe', status: 'Run jointly by the United States, the Soviet Union, Britain and France', label: [13.4, 52.52], today: [['DEU', 1]], note: 'The four Allies divided the city into four sectors and ran it together, in the middle of the Soviet zone of Germany. The split into West Berlin and East Berlin came later, from 1948.' }],
   ['Bonin Islands', N(['JPN', [139, 24, 155, 28]]), (y) => (y === '1946' || y === '1960') && { kind: 'dep', terr: true, region: 'Asia', status: 'Run by the United States Navy', label: [142.2, 27.08], today: [['JPN', 1]], aliases: ['Ogasawara Islands', 'Ogasawara'], note: 'Shown with Iwo Jima and the other islands nearby. Most of the people were not allowed to return after the Second World War. The islands went back to Japan in 1968.' }],
+  // Arabia (outlines: arabia-build.mjs). rough: marked "Approximate borders". Checked on Wikipedia: "Emirate of Jabal Shammar", "Emirate of Nejd and Hasa",
+  // "Unification of Saudi Arabia", "Kingdom of Hejaz", "Idrisid Emirate of Asir", "Sheikdom of Upper Asir", "Aden Protectorate", "Qu'aiti"
+  ['Jabal Shammar', (y) => E(`Jabal Shammar ${y}`), (y) => to(y, 1920) && { ...ARAB, status: 'Emirate of the Rashidi family', capital: 'Ha\'il', label: y === '1900' ? [42.6, 26.7] : [41.8, 27.2], wiki: 'Emirate_of_Jabal_Shammar', aliases: ['Emirate of Ha\'il', 'Hail', 'Ha\'il', 'Rashidi Emirate', 'Emirate of Jabal Shammar'],
+    note: ROUGH + (y === '1900' ? 'The Rashidis had driven the Saudi family from Riyadh in 1891. Ibn Saud took the city back in January 1902.' : y === '1914' ? 'It was an ally of the Ottoman Empire and a rival of Ibn Saud in Riyadh. The Ruwalla tribe had taken the oasis of al-Jawf, to the north, in 1909.' : 'It surrendered to Ibn Saud on 2 November 1921.') }],
+  ['Nejd and Hasa', (y) => E(`Nejd and Hasa ${y}`), (y) => ['1914', '1920'].includes(y) && { ...ARAB, status: 'Emirate of the Saudi family', capital: 'Riyadh', label: [45.9, 24.6], wiki: 'Emirate_of_Nejd_and_Hasa', aliases: ['Nejd', 'Najd', 'Emirate of Nejd and Hasa', 'Emirate of Riyadh', 'Third Saudi State'],
+    note: ROUGH + 'Its ruler, Ibn Saud, took al-Hasa on the Gulf coast from the Ottomans in 1913. ' + (y === '1920' ? 'He signed a treaty of protection with Britain in December 1915. ' : '') + 'His lands became Saudi Arabia in 1932.' }],
+  ['Hejaz', () => E('Hejaz 1920'), (y) => y === '1920' && { ...ARAB, status: 'Kingdom of Sharif Hussein', capital: 'Mecca', label: [39.1, 23.6], wiki: 'Kingdom_of_Hejaz', aliases: ['Kingdom of Hejaz', 'Hijaz', 'Hedjaz'],
+    note: ROUGH + 'Hussein, the Sharif of Mecca, declared it independent of the Ottoman Empire in June 1916. Ibn Saud conquered it in 1924 and 1925.' }],
+  ['Asir', () => E('Asir 1920'), (y) => y === '1920' && { ...ARAB, status: 'Two small states, shown together', capital: '', label: [42.3, 18.9], wiki: 'Idrisid_Emirate_of_Asir', aliases: ['Emirate of Asir', 'Idrisid Emirate of Asir', 'Upper Asir'],
+    note: ROUGH + 'The Idrisi emirate, based at Sabya, held the coast. Upper Asir, the highlands around Abha, had its own ruler until Ibn Saud\'s forces took the town on 21 July 1920, three weeks after the date of this map.' }],
+  ['Aden Protectorate', E('Aden Protectorate'), (y) => to(y, 1920) && { late: true, terr: true, rough: true, kind: 'dep', region: 'Asia', status: 'States under British protection', today: [['YEM', 1]], label: [48.6, 16.2], wiki: 'Aden_Protectorate',
+    note: 'Sultanates and sheikhdoms around the port of Aden and in Hadhramaut, most of them bound to Britain by treaties signed from 1886 on. Britain left them to run their own affairs. The inland border was not fixed, so the outline of 1938 is used. The port itself was part of British India.' }],
 ];
 
 // Places the source gives to the wrong country: cut out of it and drawn from today's coastline. [name, the source's owner, box, outlines, function of the map year]
@@ -135,7 +150,7 @@ export default function addIslands(fixMore) {
     const add = {}, front = [];
     for (const [name, parts, f] of PLACES) { const v = f(y); if (!v) continue;
       const src = typeof parts === 'function' ? parts(y) : parts, base = Array.isArray(src) ? { from: 'now', parts: src } : src, { parts: own, ...rest } = v;
-      add[name] = { status: '', quiz: true, ...base, ...rest, ...(own ? { parts: own } : {}) }; if (base.from === 'enclaves' || name === 'Andorra' || name === 'Liechtenstein') front.push(name); }
+      add[name] = { status: '', quiz: true, ...base, ...rest, ...(own ? { parts: own } : {}) }; if ((base.from === 'enclaves' && !v.late) || name === 'Andorra' || name === 'Liechtenstein') front.push(name); }
     for (const [name, parts, f] of JOINED) { const into = f(y); if (into) add[name] = { ...(Array.isArray(parts) ? { from: 'now', parts } : parts), into }; }
     const ru = { 1900: 'Russian Empire', 1914: 'Russian Empire', 1920: 'Soviet Russia' }[y] || 'Soviet Union', fr = y === '1900' ? null : from(y, 1960) ? 'French Polynesia' : 'French Oceania';
     const jp = to(y, 1938), split = jp ? { 'Northern Kuril Islands': { unit: ru, box: PAR, into: 'Japan' } } : {};
@@ -169,7 +184,9 @@ export default function addIslands(fixMore) {
     if (from(y, 1960)) for (const n of ['North Korea', 'South Korea']) set[n] = { ...set[n], undated: true };
     // the source's dates for how long these borders lasted leave out the changes made here (Italy, Yugoslavia and Greece in 1947, Italy and Yugoslavia in 1954, Japan's islands)
     for (const n of ['Japan', ...(from(y, 1920) ? ['Italy', 'Yugoslavia', 'Greece'] : [])]) set[n] = { ...set[n], undated: true };
-    fixMore(y, { add, split, cede, ...(parallel ? { parallel } : {}), isles, set }, front);
+    if (y === '1914') set['Ottoman Empire'] = { recount: true, undated: true, note: 'Ibn Saud had taken al-Hasa, on the Gulf coast, from the Ottomans in 1913, so it is shown with Nejd. In the south-west, Muhammad al-Idrisi held part of Asir against them.' };
+    const cut = y === '1914' ? { 'al-Hasa': { unit: 'Ottoman Empire', lat: 28.53, box: [46, 23, 51, 29] } } : {}; // taken by Ibn Saud in 1913
+    fixMore(y, { cut, add, split, cede, ...(parallel ? { parallel } : {}), isles, set }, front);
   }
 }
 // Islands that did not follow the mainland of their country of today. null: left blank.
@@ -182,7 +199,6 @@ const EXCEPT = [
   [['1914', '1920', '1938'], 'MYS', 'Straits Settlements', [115, 5.1, 115.4, 5.5]], // Labuan
   [upTo(1920), 'YEM', 'British India', [43.3, 12.5, 43.6, 12.8]], [['1938', '1946', '1960'], 'YEM', 'Aden Colony', [43.3, 12.5, 43.6, 12.8]], // Perim, run with Aden
   [since(1920), 'YEM', null, [42.5, 13.5, 43, 13.9]], // Hanish Islands: no agreed owner until 1998
-  [['1920'], 'SAU', null], // no outline for Arabia's states yet
   [upTo(1920), 'NOR', null, [-10, 70, -7, 72]], [upTo(1920), 'NOR', null, [3, -55, 4, -54]], // Jan Mayen (Norwegian from 1929) and Bouvet Island (1928)
   [upTo(1920), 'FRA', null, [-110, 10, -109, 11]], [since(1938), 'FRA', 'France', [-110, 10, -109, 11]], // Clipperton: disputed with Mexico until 1931
   [upTo(1946), 'ZAF', null, [37, -47.5, 38.5, -46]], // Prince Edward Islands: South African from 1948
