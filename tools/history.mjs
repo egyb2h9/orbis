@@ -965,7 +965,10 @@ for (const y of ['1900', '1914', '1920', '1938', '1946', '1960']) {
   if (y !== '1960') add['French India'] = dated({ from: 'enclaves', parts: FI_ALL, status: 'French colony', capital: 'Pondichéry', label: [79.81, 11.93], wiki: 'French_India', aliases: ['Pondicherry', 'Établissements français de l\'Inde'],
     note: FI_NOTE + ' They passed to India in 1950 (Chandernagore) and 1954.' });
   if (['1900', '1914', '1920'].includes(y)) add.Aden = { from: 'enclaves', parts: [{ unit: 'Aden' }], into: 'British India', today: [['YEM', 1]] };
-  else { fixMore(y, { give: { 'Aden Colony': WAP } });
+  // the source's rough coast of the protectorate runs over the harbour, Aden town and Little Aden, which were the colony's: it now stays behind the colony's own outline
+  // (the outline of the Aden Protectorate on the maps of 1900-1920 is made from this one, in arabia-build.mjs)
+  else { fixMore(y, { give: { 'Aden Colony': WAP }, coast: { 'port of Aden': { unit: WAP.name, from: [44.78, 12.75], to: [45.13, 12.97],
+      via: [[44.81, 12.77], [44.84, 12.75], [44.88, 12.75], [44.88, 12.77], [44.87, 12.8], [44.95, 12.83], [44.98, 12.86], [45.05, 12.91], [45.08, 12.92], [45.11, 12.95]] } } });
     add['Aden Colony'] = { from: 'enclaves', parts: [{ unit: 'Aden' }], kind: 'dep', status: 'British colony', capital: 'Aden', label: [45.0, 12.83], today: [['YEM', 1]], region: 'Asia', quiz: true, wiki: 'Aden_Colony', aliases: ['Aden'],
       note: 'The port of Aden with Little Aden and Sheikh Othman, about 192 km². It was part of British India until 1 April 1937.' + ADEN_LINE }; }
   fixMore(y, { add, front: [...Object.keys(add).filter((n) => !add[n].into), 'Spain'] });

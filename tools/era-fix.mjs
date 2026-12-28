@@ -22,6 +22,7 @@
 //   cede:  { name: { unit, into, line, start, end, corner } } – land of unit beyond a border line (enclaves.json l) goes to its neighbour into. start: the outline point
 //          both share where the line begins; end: the point of unit where it reaches the sea; corner: the other end of the border they shared before
 //   cut:   { name: { unit, lat, box } } – the part of unit that lies in the box and south of that latitude comes off the map (before anything is added)
+//   coast: { name: { unit, from, to, via } } – the stretch of unit's outline between two of its points (the shorter way round) is redrawn through the points via
 //   parallel: { north, south, lat } – the border between two neighbours becomes this line of latitude
 //   front: [names] – their outlines go first, so a click inside an enclave finds it rather than the state drawn around it
 //   set:   { name: { name, ruler, status, note, kind, quiz, aliases, label, region, src, life, undated, recount, area } } – a ruler gives "Ruled by <ruler>"; ruler '' makes it independent
@@ -161,6 +162,16 @@ export function applyEraFix(key, units, feats, problems = []) {
       const one = walk.slice(cuts[0], cuts[1] + 1), two = [...walk.slice(cuts[1]), ...walk.slice(0, cuts[0] + 1)], keep = inside(...one[1]) && one[1][1] < v.lat ? two : one; done++; return [encode([...keep, keep[0]])];
     });
     if (!done) problems.push(`${key} eraFix cut ${name}: nothing there`); (u.filled ||= []).push('cut ' + name);
+  }
+  for (const [name, v] of Object.entries(fx.coast || {})) {
+    const u = pick(v.unit); if (!u) { problems.push(`${key} eraFix coast ${name}: no ${v.unit}`); continue; } if ((u.filled || []).includes('coast ' + name)) continue;
+    let done = 0;
+    for (const f of feats) if (f.k === u.id) f.r = f.r.map((r) => {
+      const p = dec(r); if (near(p[0], ...p[p.length - 1])) p.pop(); const n = p.length, a = p.findIndex((q) => near(q, ...v.from)), b = p.findIndex((q) => near(q, ...v.to)); if (a < 0 || b < 0) return r;
+      const fwd = (b - a + n) % n <= n / 2, [s, e] = fwd ? [a, b] : [b, a], keep = []; for (let k = e; ; k = (k + 1) % n) { keep.push(p[k]); if (k === s) break; }
+      const all = [...keep, ...(fwd ? v.via : [...v.via].reverse())]; done++; return encode([...all, all[0]]);
+    });
+    if (done !== 1) problems.push(`${key} eraFix coast ${name}: ${done} outlines have both points`); (u.filled ||= []).push('coast ' + name);
   }
   const addAll = (late) => {
   for (const [name, v] of Object.entries(fx.add || {})) {
