@@ -279,8 +279,13 @@ jobs.push((async () => { // Pangaea to today
     for (const age of [0, 60, 150, 250, 300]) { await to(age); for (const [id, p] of Object.entries(at)) { const q = O.pgThen(...p), b = q && O.pgToday(...q); if (b !== id) out.push(age + ': ' + id + ' comes back as ' + b); if (!age && q && Math.hypot(q[0] - p[0], q[1] - p[1]) > 0.05) out.push(id + ' is not in its place today'); } }
     await to(100); const lat = (id) => O.pgThen(...at[id])[1]; ok(lat('IND') < -25 && lat('AUS') < -40, 'India or Australia is not far south 100 million years ago');
     await to(200); const a = O.pgThen(8, 6), b = O.pgThen(-37, -8); ok(Math.hypot(a[0] - b[0], a[1] - b[1]) < 20, 'Brazil does not touch Africa 200 million years ago');
-    S('#answer').value = 'India'; S('#form').requestSubmit(); await zz(1700); ok(O.PG.sel === 'IND' && /India/.test(S('#fb').textContent), 'India was not chosen'); const p = O.pgThen(79, 22); ok(Math.abs(O.view.lat - p[1]) < 8, 'the view did not go to India');
-    S('#answer').blur(); const f = O.frames; await zz(1200); ok(O.frames - f < 8, (O.frames - f) + ' drawings at rest');
+    S('#answer').value = 'India'; S('#form').requestSubmit(); await zz(1700); ok(O.PG.sel?.id === 'IND' && O.pgPath.visible && O.pgDot.visible && /India/.test(S('#fb').textContent), 'India was not chosen'); const p = O.pgThen(79, 22); ok(Math.abs(O.view.lat - p[1]) < 8, 'the view did not go to India');
+    const cities = await O.pgCities(), was = O.PG.age; if (cities.length < 270) out.push('only ' + cities.length + ' cities'); // cities, and the path
+    O.PG.age = 0; for (const c of cities) { const q = O.pgThen(...c.label); if (!q || Math.hypot(q[0] - c.label[0], q[1] - c.label[1]) > 0.05) out.push(c.name + ' is not in its place today'); } O.PG.age = was;
+    for (const [w, n] of [['mumbai', 'Mumbai'], ['New York', 'New York City'], ['Sao Paulo', 'São Paulo'], ['George Town', 'George Town'], ['Georgetown', 'Georgetown'], ['Singapore', 'Singapore'], ['Reykjavik', 'Reykjavik'], ['Nairobbi', 'Nairobi'], ['France', 'France']]) if (O.pgFind(w)?.name !== n) out.push(w + ' finds ' + O.pgFind(w)?.name); if (O.pgFind('Xyzzy')) out.push('Xyzzy finds a place');
+    const ask = async (n) => { S('#answer').value = n; S('#form').requestSubmit(); await zz(1700); };
+    await ask('Jerusalem'); ok(O.PG.sel.name === 'Jerusalem' && !O.PG.sel.home && O.pgDot.visible, 'Jerusalem is not shown on its own'); await ask('Reykjavik'); ok(!O.pgDot.visible && /isn't shown/.test(S('#fb').textContent), 'Reykjavik shows before its land formed'); await to(0); ok(O.pgDot.visible, 'Reykjavik is missing today'); await to(200); await ask('Lima'); ok(/Following Lima/.test(S('#pgTitle').textContent) && O.pgPath.visible, 'no path for Lima');
+    await ask('India'); S('#answer').blur(); const f = O.frames; await zz(1200); ok(O.frames - f < 8, (O.frames - f) + ' drawings at rest');
     S('#pgPlay').click(); await zz(1500); ok(O.PG.age < 196 && O.PG.age > 150, 'playing: ' + O.PG.age); S('#pgPlay').click(); const g = O.PG.age; await zz(300); ok(O.PG.age === g, 'it does not pause');
     await to(0); ok(/^Today/.test(S('#pgWhen').textContent), 'Today does not say so'); S('#pgPlay').click(); await zz(200); ok(O.PG.age > 290, 'Play at the end does not start again');
     S('#pgPlay').click(); S('[data-mode=explore]').click(); await zz(700); S('[data-mode=pangaea]').click(); await zz(1500); const T = O.PG_STOPS, marked = () => { let n = 0; O.earth.parent.traverse((o) => { if (o.visible && o.isLineSegments && o.material.color.getHex() === 0xffd24d) n = o.geometry.index.count; }); return n; }; // the stops
@@ -288,7 +293,7 @@ jobs.push((async () => { // Pangaea to today
     for (let i = 1; i < T.length; i++) { S('#pgNext').click(); for (let k = 0; k < 60 && O.PG.to != null; k++) await zz(100); await zz(120); const s = T[i]; if (O.PG.age !== s.t || S('#pgTitle').textContent !== s.name || S('#fb').textContent !== s.text) out.push('stop ' + s.name + ' went wrong: ' + O.PG.age + ', ' + S('#pgTitle').textContent); if (s.show && !marked()) out.push(s.name + ': nothing in gold'); }
     ok(S('#pgNext').disabled, 'Next still works at today'); S('#pgPrev').click(); await zz(2600); ok(O.PG.age === 3, 'Earlier went to ' + O.PG.age);
     await to(100); ok(!S('#pgTitle').textContent && !marked(), 'between two stops it still shows one'); S('#pgPlay').click(); await zz(1500); ok(S('#pgTitle').textContent && !S('#fb').textContent, 'playing does not name the stop'); S('#pgPlay').click(); await zz(100); ok(S('#fb').textContent.length > 80, 'pausing does not tell the story');
-    await play('globe'); await zz(2200); ok(O.earth.visible && O.borders.shown.every((L) => L.visible) && !shown(S('#pgbox')) && !O.PG.play, 'the globe of today did not come back');
+    await ask('India'); await play('globe'); await zz(2200); ok(!O.pgPath.visible && !O.pgDot.visible, 'the path stays on the globe of today'); ok(O.earth.visible && O.borders.shown.every((L) => L.visible) && !shown(S('#pgbox')) && !O.PG.play, 'the globe of today did not come back');
     return out;
   });
   out.push(...await t.ev(async () => { // the quiz "Moving continents"
@@ -299,7 +304,7 @@ jobs.push((async () => { // Pangaea to today
       if (i === 1) { B.find((b) => b.textContent === c.wrong[0]).click(); if (O.game.revealed) out.push('a wrong pick ended it'); } if (i === 2) [...document.querySelectorAll('#reveal')].find(shown).click(); else B.find((b) => b.textContent === c.right).click();
       for (let k = 0; k < 50 && !(O.PG.show && O.PG.to == null); k++) await zz(100); await zz(300); if (O.PG.age !== c.t || O.earth.visible || !S('#fb').textContent.includes(c.right.slice(1))) out.push(c.id + ': the answer does not show ' + c.t + ' million years ago'); S('#next').click(); await zz(200);
     }
-    await play('globe'); await zz(1500); if (O.PG.show || !O.earth.visible) out.push('the old globe stays after the quiz'); return out;
+    await play('globe'); await zz(1500); if (O.PG.show || !O.earth.visible || O.pgPath?.visible || O.pgDot?.visible) out.push('the old globe stays after the quiz'); return out;
   }));
   return () => { test('Pangaea to today', out); test('no errors in it either', t.errors); };
 })().catch((e) => () => test('Pangaea to today', 'could not finish: ' + e.message)));
