@@ -282,7 +282,9 @@ export const UI = {
   'Start the challenge': ['Empezar el reto', 'Relever le défi', 'Começar o desafio', 'Anza changamoto', 'Fara ƙalubalen', 'चुनौती शुरू करें', '开始挑战', '挑戦を始める', 'ابدأ التحدي'],
   'Not now': ['Ahora no', 'Pas maintenant', 'Agora não', 'Si sasa', 'Ba yanzu ba', 'अभी नहीं', '以后再说', '今はしない', 'ليس الآن'],
   // answer boxes
-  'Type a country or big city': ['Escribe un país o una gran ciudad', 'Tape un pays ou une grande ville', 'Digite um país ou uma grande cidade', 'Andika nchi au mji mkubwa', 'Rubuta ƙasa ko babban birni', 'देश या बड़े शहर का नाम लिखें', '输入国家或大城市', '国名か大都市名を入力', 'اكتب اسم بلد أو مدينة كبيرة'],
+  'Country, big city or dinosaur': ['País, gran ciudad o dinosaurio', 'Pays, grande ville ou dinosaure', 'País, grande cidade ou dinossauro', 'Nchi, mji mkubwa au dinosaria', 'Ƙasa, babban birni ko dinosaur', 'देश, बड़ा शहर या डायनासोर', '国家、大城市或恐龙', '国・大都市・恐竜の名前', 'بلد أو مدينة كبيرة أو ديناصور'],
+  'Dinosaurs': ['Dinosaurios', 'Dinosaures', 'Dinossauros', 'Dinosaria', 'Dinosaurai', 'डायनासोर', '恐龙', '恐竜', 'الديناصورات'],
+  'Dinosaurs and fossils': ['Dinosaurios y fósiles', 'Dinosaures et fossiles', 'Dinossauros e fósseis', 'Dinosaria na visukuku', 'Dinosaur da burbushin halittu', 'डायनासोर और जीवाश्म', '恐龙和化石', '恐竜と化石', 'الديناصورات والأحافير'],
   'Type a country name': ['Escribe un país', 'Tape un nom de pays', 'Digite um país', 'Andika jina la nchi', 'Rubuta sunan ƙasa', 'देश का नाम लिखें', '输入国家名称', '国名を入力', 'اكتب اسم بلد'],
   'Type the country': ['Escribe el país', 'Tape le pays', 'Digite o país', 'Andika nchi', 'Rubuta ƙasar', 'देश लिखें', '输入国家', '国名を入力', 'اكتب البلد'],
   'Type your answer': ['Escribe tu respuesta', 'Tape ta réponse', 'Digite sua resposta', 'Andika jibu lako', 'Rubuta amsarka', 'अपना उत्तर लिखें', '输入你的答案', '答えを入力', 'اكتب إجابتك'],

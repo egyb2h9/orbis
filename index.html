@@ -231,7 +231,7 @@ body.pj header .score{display:none}
 #dnbox,#pgbox{margin-top:4px}#dnbox .when,#pgbox .when{font:600 16px Sora;margin:0 0 6px}#dnbox .when small,#pgbox .when small{display:block;font:400 13px Figtree;color:var(--mute)}
 #dnbox label{display:grid;grid-template-columns:5.5em 1fr;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin:0}
 #dnbox input[type=range],#pgbox input[type=range]{width:100%;accent-color:#ffc24d;min-height:28px}
-#pgbox .row{margin-top:6px}#pgDots{position:relative;height:6px;margin:-4px 8px 4px}#pgDots i{position:absolute;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--mute)}#pgDots i.on{background:#ffc24d}#pgTitle{font:600 15px Sora;margin:12px 0 0}#pgTitle:empty{display:none}#pgbox .row>*{flex:1 1 auto;font-size:14px;padding:8px 10px;min-height:38px}
+#pgbox .pgtop{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}#pgFos{flex:0 1 200px;min-width:0;max-width:50%;min-height:38px;font-size:14px;text-overflow:ellipsis}#pgWhen{flex:1 0 180px}#pgbox .row{margin-top:6px}#pgDots{position:relative;height:6px;margin:-4px 8px 4px}#pgDots i{position:absolute;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--mute)}#pgDots i.on{background:#ffc24d}#pgTitle{font:600 15px Sora;margin:12px 0 0}#pgTitle:empty{display:none}#pgbox .row>*{flex:1 1 auto;font-size:14px;padding:8px 10px;min-height:38px}
 #dnbox .row{margin-top:6px}#dnbox .row>*{flex:1 1 auto;font-size:14px;padding:8px 10px;min-height:38px}#dnbox select{border-radius:10px}#dnbox button[aria-pressed=true]{background:rgba(255,194,77,.25);border-color:#ffc24d}
 #choices{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .lbchips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.lbchip{min-height:44px;padding:6px 14px;border-radius:22px;font:600 16px/1.2 Sora;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.lbchip.sel{outline:2px solid var(--gold,#ffd76a);outline-offset:2px}.lbchip.lifted{opacity:.35}.lbchip.shake{animation:shake .4s}
@@ -488,7 +488,7 @@ body.touring .score{display:none}
     <div class="row"><select id="pjSel" aria-label="Map projection"></select><button type="button" id="pjCircles" aria-pressed="false" title="Circles that are all the same size on the real Earth">Circles</button><button type="button" id="pjZoomOut" aria-label="Zoom out">−</button><button type="button" id="pjZoomIn" aria-label="Zoom in">+</button></div>
   </div>
   <div id="pgbox" class="hidden">
-    <p class="when" id="pgWhen"></p>
+    <div class="pgtop"><p class="when" id="pgWhen"></p><select id="pgFos" aria-label="Dinosaurs and fossils"><option value="">Dinosaurs</option></select></div>
     <input type="range" id="pgAge" min="0" max="300" step="1" aria-label="How long ago"><div id="pgDots" aria-hidden="true"></div>
     <div class="row"><button type="button" id="pgPrev">◀ Earlier</button><button type="button" id="pgPlay" class="primary" aria-pressed="false">▶ Play</button><button type="button" id="pgNext">Next ▶</button></div>
     <p id="pgTitle"></p>
@@ -609,7 +609,9 @@ body.touring .score{display:none}
     <li><b>World data and Which is higher?:</b> figures from the World Bank's World Development Indicators (CC BY 4.0), downloaded on <span id="wdWhen">12 December 2026</span>. Most are for 2024 or 2025, and the year is always shown beside a figure; anything older than 2015 is left out rather than shown as current. Countries are coloured in seven groups with roughly the same number of places in each, so the colours show rank more than size. Places the World Bank has no figure for, such as Taiwan, Vatican City and Western Sahara, are grey. In Which is higher?, the two places always differ clearly (for example by at least 3 years of life expectancy, or 15% for most figures), so small differences in how countries count don't decide the answer.</li>
     <li><b>Top producers:</b> 51 crops, metals and other goods, and the country that produces the most of each: Africa 11, Asia 19, the Americas 13, Europe 6 and Oceania 2. The figures come from the production tables in English Wikipedia, which use the UN Food and Agriculture Organization for crops and the US Geological Survey for minerals; their years run from 2020 to 2026, and each shows its year. Where there is no table (such as cobalt, saffron and maple syrup), a sentence in the Wikipedia article is the source. Left out: goods where the lead is close or changes from year to year, such as wine and pineapples. China leads many more lists (steel, coal, cotton, wheat and others); only five are here, so that it does not take over the quiz.</li>
     <li><b>Time zones:</b> local times come from the IANA time zone database, the one that phones and computers use, read through your own browser, so summer time is applied on the dates each country really changes its clocks. Each country is given the time zone of its capital (zone list from the database's zone.tab, checked by hand for the 29 countries and territories with more than one zone); where a country has several, the answer says so. Questions use today's date, because some time differences change during the year. Kosovo, which has no entry of its own, keeps Central European Time, the same as Belgrade.</li>
-    <li><b>Pangaea to today:</b> the heights of the land and the sea floor are the PALEOMAP elevation maps of <a href="https://zenodo.org/records/5460860">Scotese and Wright (2018)</a>, one for every 5 million years on a grid of 1 degree, slightly smoothed; in between, the globe blends from one to the next. The drift is the PALEOMAP plate model in <a href="https://zenodo.org/records/7828387">Kocsis and Scotese's PaleoCoastlines data</a>. Both are CC BY 4.0. Orbis cuts its own borders of today along the plates and moves them with that model. The path line joins the places of the middle of a country, or of a city, every 2.5 million years. The cities are the capitals and about 3,700 more from Natural Earth's populated places (public domain), with names and places cross-checked against Wikidata (CC0). A stretch of border is left out before the date when the maps show no land or shallow sea under it. The colours show height only, not plants, deserts or ice. No one can know these positions exactly: compared for seven cities, four leading plate models differed by about 500 to 1,500 km between 50 and 100 million years ago, mostly 1,000 to 3,600 km between 200 and 300 million years ago, and up to 7,000 km for Beijing. The stops were each checked against at least two sources, and where experts disagree on a date the stop says so. The quiz <b>Moving continents</b> asks 12 questions about the same story, checked the same way. The periods follow the <a href="https://stratigraphy.org/chart">International Chronostratigraphic Chart</a>.</li>
+    <li><b>Pangaea to today:</b> the heights of the land and the sea floor are the PALEOMAP elevation maps of <a href="https://zenodo.org/records/5460860">Scotese and Wright (2018)</a>, one for every 5 million years on a grid of 1 degree, slightly smoothed; in between, the globe blends from one to the next. The drift is the PALEOMAP plate model in <a href="https://zenodo.org/records/7828387">Kocsis and Scotese's PaleoCoastlines data</a>. Both are CC BY 4.0. Orbis cuts its own borders of today along the plates and moves them with that model. The path line joins the places of the middle of a country, or of a city, every 2.5 million years. The cities are the capitals and about 3,700 more from Natural Earth's populated places (public domain), with names and places cross-checked against Wikidata (CC0).</li>
+    <li><b>Dinosaurs and fossils:</b> 34 dinosaurs and four other fossils. The places are from the <a href="https://paleobiodb.org/">Paleobiology Database</a> (CC BY 4.0), downloaded in December 2026; finds close together share a dot. Dates, countries and facts were checked against each animal's Wikipedia article. Doubtful records are left out: those named with a question mark, from a country the article does not give, or from rock of another time. The dots show where fossils were found, not everywhere the animal lived, and the dates are the oldest and youngest known, which new finds can change.</li>
+    <li><b>More about the moving map:</b> A stretch of border is left out before the date when the maps show no land or shallow sea under it. The colours show height only, not plants, deserts or ice. No one can know these positions exactly: compared for seven cities, four leading plate models differed by about 500 to 1,500 km between 50 and 100 million years ago, mostly 1,000 to 3,600 km between 200 and 300 million years ago, and up to 7,000 km for Beijing. The stops were each checked against at least two sources, and where experts disagree on a date the stop says so. The quiz <b>Moving continents</b> asks 12 questions about the same story, checked the same way. The periods follow the <a href="https://stratigraphy.org/chart">International Chronostratigraphic Chart</a>.</li>
     <li><b>Day and night:</b> the sun's position is worked out for the exact moment with the formulas of the US National Oceanic and Atmospheric Administration's solar calculator (after Jean Meeus), accurate to within about a minute. Twilight bands are drawn where the sun is 0–6° (civil), 6–12° (nautical) and 12–18° (astronomical) below the horizon. Sunrise and sunset are when the top of the sun meets a flat horizon, allowing for the usual bending of light by the air, so real times can differ by a minute or two, more near the poles or among mountains. The night side shows the Earth's lights from space: NASA Earth Observatory's Black Marble 2016 (Joshua Stevens, using Suomi NPP VIIRS data from Miguel Román, NASA Goddard; public domain).</li>
   </ul>
   </details>
@@ -2650,11 +2652,13 @@ function pgSync() {
   document.querySelectorAll('#pgDots i').forEach((e, i) => e.classList.toggle('on', i === PG.stop)); $('#pgPrev').disabled = PG.age >= 300; $('#pgNext').disabled = PG.age < 0.5;
   $('#pgPlay').textContent = PG.play ? '❚❚ Pause' : '▶ Play'; $('#pgPlay').setAttribute('aria-pressed', PG.play);
 }
-function pgMark() { const ix = [], who = PG.show || PG.sel ? PG.show || (PG.sel.city ? (PG.sel.home ? [PG.sel.home] : []) : [PG.sel.id]) : (PG_STOPS[PG.stop] || {}).show || []; if (who.length) for (const [s, n, , , k] of PGD.span) if (who.includes(k)) for (let i = 1; i < n; i++) ix.push(s + i - 1, s + i); pgSelLines.geometry.setIndex(ix); redraw = true; }
+function pgMark() { const ix = [], who = PG.show || PG.sel ? PG.show || (PG.sel.fossil ? (PG.sel.lands.length > 6 ? [] : PG.sel.lands) : PG.sel.city ? (PG.sel.home ? [PG.sel.home] : []) : [PG.sel.id]) : (PG_STOPS[PG.stop] || {}).show || []; if (who.length) for (const [s, n, , , k] of PGD.span) if (who.includes(k)) for (let i = 1; i < n; i++) ix.push(s + i - 1, s + i); pgSelLines.geometry.setIndex(ix); redraw = true; }
 function pgWhere(c) { // where the middle of a country was; null if the maps do not show it then
+  if (c.fossil) { const v = [0, 0, 0], far = []; for (const p of c.at) { const q = pgThen(...p), a = q && pgVec(...q); if (a && !far.some((b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2] > 0.97)) { far.push(a); a.forEach((x, i) => (v[i] += x)); } } const d = Math.hypot(...v); return d > 1e-6 ? pgLL(...v.map((x) => x / d)) : null; } // the middle of its finds; a crowd of finds in one area counts once
   const at = c.label && pgThen(c.label[0], c.label[1]), here = PGD.span.some(([, , , old, k]) => k === (c.of || c.id) && old + 2.5 >= PG.age); return at && here ? at : null;
 }
 function pgSay(c) {
+  if (c.fossil) return bonesSay(c);
   const at = pgWhere(c), n = c.city ? c.name : countryThe(c.name), N = n[0].toUpperCase() + n.slice(1);
   const line = PG.path ? ' The line is its path, from blue (long ago) to gold (today), with a dot every 50 million years.' : '';
   if (PG.age < 0.5) return setFb(`${N}, where it is today.${line} Move the slider to follow it back in time.`);
@@ -2666,10 +2670,37 @@ function pgFit() { // how far away the whole globe fits above the box (or beside
   const W = stage.clientWidth, H = stage.clientHeight, [sx, sy] = factsShift(), x = W / 2 - sx, y = H / 2 - sy, low = sideOn() ? H : H - $('#dock').offsetHeight + 20, r = Math.max(60, 0.96 * Math.min(x, W - x, y - $('header').getBoundingClientRect().bottom, low - y)), t = (r / (H / 2)) * Math.tan((camera.fov * Math.PI) / 360);
   return Math.max(2.9, Math.min(11, Math.sqrt(1 + 1 / (t * t))));
 }
-function pgPick(c, go) { PG.sel = c || null; PG.stop = -1; PG.to = null; $('#pgTitle').textContent = c ? `Following ${c.city ? pgFull(c) : countryThe(c.name)}` : ''; pgTrail(c); pgMark(); pgSync(); PG.at = c && pgWhere(c); if (!c) return; pgSay(c); if (go && PG.at) flyTo(PG.at[0], PG.at[1], pgFit(), { ms: 1200 }); }
+function pgPick(c, go) { PG.sel = c || null; PG.stop = -1; PG.to = null; $('#pgTitle').textContent = c ? c.fossil ? c.name : `Following ${c.city ? pgFull(c) : countryThe(c.name)}` : ''; $('#pgFos').value = c?.fossil ? c.name : ''; pgTrail(c); pgMark(); pgSync(); PG.at = c && pgWhere(c); if (!c) return; if (c.fossil) return bonesGo(c); pgSay(c); if (go && PG.at) flyTo(PG.at[0], PG.at[1], pgFit(), { ms: 1200 }); }
 let pgPath = null, pgDot = null;
+// ---------- fossils: where a dinosaur's bones were found, on the globe of its own time (data/fossils.json, tools/fossils-build.mjs) ----------
+let FOSS = [], bones = null; const bonesNow = (c) => (PG.age < 0.5 ? 'today' : PG.age > c.from + 1 ? 'before' : PG.age < c.to - 1 ? 'after' : 'alive');
+async function loadFoss() {
+  if (FOSS.length) return FOSS; const r = await fetch('data/fossils.json'); if (!r.ok) throw new Error('fossils ' + r.status); FOSS = (await r.json()).map((f) => ({ ...f, fossil: true, id: 'fossil', key: norm(f.name) }));
+  const by = {}; for (const f of FOSS) (by[f.group] ||= []).push(f); if ($('#pgFos').options.length < 2) for (const g in by) { const o = document.createElement('optgroup'); o.label = g; for (const f of by[g]) o.append(new Option(f.name, f.name)); $('#pgFos').append(o); } return FOSS;
+}
+function fossFind(k, loose) { if (/^t ?rex$|^tyrannosaurus rex$/.test(k)) k = 'tyrannosaurus'; return FOSS.find((f) => f.key === k) || (loose && k.length > 5 && (FOSS.find((f) => f.key.startsWith(k)) || FOSS.find((f) => lev(f.key, k, 2) <= 2))) || null; }
+function bonesSay(c) {
+  const L = c.lands.map((id) => countryThe(NOW.byId[id].name)), list = L.length > 1 ? L.slice(0, -1).join(', ') + ' and ' + L.at(-1) : L[0], one = c.at.length < 2, when = c.from === c.to ? `about ${c.from}` : `about ${c.from} to ${c.to}`, s = bonesNow(c), back = ` Known from ${when} million years ago.`; PG.phase = s;
+  const lands = `in what ${L.length > 1 ? 'are' : 'is'} now ${list}`;
+  setFb(`${c.what[0].toUpperCase() + c.what.slice(1)}. ` + (s === 'alive' ? `It lived ${when} million years ago. The orange dot${one ? ' shows' : 's show'} where its fossils have been found, ${lands}. ${c.fact}`
+    : s === 'today' ? `Its fossils have been found ${lands.replace('in what are now', 'in').replace('in what is now', 'in')}.${back} ${c.fact}`
+    : s === 'before' ? `None are known from this early.${back} The grey dot${one ? ' shows' : 's show'} the land where its fossils would later form.`
+    : `${/Glossopteris/.test(c.name) ? 'It had' : 'By now it had'} died out.${back} The grey dot${one ? ' is its fossil place, carried' : 's are its fossil places, carried'} along in the rock as the land moves.`));
+}
+function bonesGo(c) { // glide to its time, and turn to where it lived
+  const was = PG.age; PG.age = c.t; const at = pgWhere(c); PG.age = was; PG.play = false; PG.to = c.t; PG.speed = reduce ? 1e9 : Math.max(20, Math.abs(c.t - was) / 1.8); PG.phase = 'alive'; spin = false; PG.age = c.t; bonesSay(c); PG.age = was; if (at) flyTo(at[0], at[1], pgFit(), { ms: 2300 });
+}
+function bonesPut(c) { // the dots, worked out again whenever the date changes
+  const N = c.at.length, SEG = 16, R = [[1.3, 1.0044, [11, 20, 36]], [1.05, 1.005, [255, 255, 255]], [0.72, 1.0056, [224, 84, 27]]], V = SEG + 1;
+  if (!bones) { const g = new THREE.BufferGeometry(), ix = []; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3 * V * 3), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(N * 3 * V * 3), 3));
+    for (let l = 0; l < 3; l++) for (let n = 0; n < N; n++) { const o = (l * N + n) * V; for (let i = 0; i < SEG; i++) ix.push(o, o + 1 + i, o + 1 + ((i + 1) % SEG)); } g.setIndex(ix); bones = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })); bones.renderOrder = 3; bones.frustumCulled = false; scene.add(bones); }
+  const pos = bones.geometry.attributes.position, col = bones.geometry.attributes.color, w = N > 30 ? 0.014 : N > 12 ? 0.018 : 0.023, live = bonesNow(c), lit = live === 'alive' || live === 'today'; let shown = 0;
+  c.at.forEach((p, n) => { const q = pgThen(...p), v = q && toVec(...q); if (v) shown++; const a = v && new THREE.Vector3(Math.abs(v.y) > 0.9 ? 1 : 0, Math.abs(v.y) > 0.9 ? 0 : 1, 0).cross(v).normalize(), b = v && v.clone().cross(a);
+    R.forEach(([s, r, c0], l) => { const o = (l * N + n) * V, k = (l === 2 && !lit ? [120, 128, 142] : c0).map((x) => (x / 255) ** 2.2); for (let i = 0; i < V; i++) { if (!v) pos.setXYZ(o + i, 0, 0, 0); else { const h = ((i - 1) / SEG) * Math.PI * 2, u = i ? w * s * Math.cos(h) : 0, t = i ? w * s * Math.sin(h) : 0; pos.setXYZ(o + i, r * (v.x + a.x * u + b.x * t), r * (v.y + a.y * u + b.y * t), r * (v.z + a.z * u + b.z * t)); } col.setXYZ(o + i, ...k); } }); });
+  pos.needsUpdate = col.needsUpdate = true; bones.shown = shown; bones.age = PG.age; redraw = true;
+}
 function pgTrail(c) { // the path of the chosen land: a ribbon from its oldest place the maps show to today, dark at the edges so it stands out on land and sea
-  for (const m of [pgPath, pgDot]) if (m) { scene.remove(m); m.geometry.dispose(); m.material.dispose(); } pgPath = pgDot = null; PG.path = 0; redraw = true; if (!c) return;
+  for (const m of [pgPath, pgDot, bones]) if (m) { scene.remove(m); m.geometry.dispose(); m.material.dispose(); } pgPath = pgDot = bones = null; PG.path = 0; redraw = true; if (!c || c.fossil) return;
   const now = PG.age, P = []; for (let t = 0; t <= 300; t += 2.5) { PG.age = t; const at = pgWhere(c); if (!at) break; P.push(toVec(at[0], at[1])); } PG.age = now;
   const pos = [], col = [], tri = [], ink = (...c) => c.map((x) => (x / 255) ** 2.2), old = ink(63, 139, 255), young = ink(255, 204, 77), dark = ink(11, 20, 36), n = P.length;
   const put = (v, r, c) => { const p = v.clone().normalize().multiplyScalar(r); pos.push(p.x, p.y, p.z); col.push(...c); return pos.length / 3 - 1; };
@@ -2696,10 +2727,10 @@ async function pgCities() {
   if (more.length) PG_CITY = L; return L;
 }
 function pgFind(text) { // a country or a city, from what was typed
-  const k = norm(text), low = plain(text.trim()); if (k.length < 2) return null; const l = names.get(k); if (l) return byId[l[0].id]; const C = PG_CITY || [];
+  const k = norm(text), low = plain(text.trim()); if (k.length < 2) return null; const f = fossFind(k); if (f) return f; const l = names.get(k); if (l) return byId[l[0].id]; const C = PG_CITY || [];
   const cut = text.indexOf(','); // "Birmingham, United States" or "Portland, Maine"
   if (cut > 0) { const head = norm(text.slice(0, cut)), tail = norm(text.slice(cut + 1)), land = names.get(tail)?.[0].id, hit = C.filter((c) => c.keys.some((n) => n[1] === head)); const at = hit.find((c) => (tail && norm(c.region) === tail) || c.of === land); if (at) return at; if (tail && !land && hit.length) return hit[0]; if (land && hit.length) return null; }
-  return C.find((c) => c.keys.some((n) => n[0] === low)) || C.find((c) => c.keys.some((n) => n[1] === k)) || judgeAny(text) || (k.length > 2 && C.find((c) => c.keys[0][1].startsWith(k))) || (k.length > 5 && C.find((c) => lev(c.keys[0][1], k, 1) <= 1)) || null;
+  return C.find((c) => c.keys.some((n) => n[0] === low)) || C.find((c) => c.keys.some((n) => n[1] === k)) || fossFind(k, true) || judgeAny(text) || (k.length > 2 && C.find((c) => c.keys[0][1].startsWith(k))) || (k.length > 5 && C.find((c) => lev(c.keys[0][1], k, 1) <= 1)) || null;
 }
 const pgFull = (c) => { const land = c.home && NOW.byId[c.home].name; return [c.name, c.region, land !== c.name && land].filter(Boolean).join(', '); }; // "Portland, Maine, United States"
 function pgTwins(c, text) { // other places of the same name, for the text under the slider
@@ -2725,20 +2756,22 @@ function pgStep(d) { // glide to the next stop, or the one before; a chosen coun
 $('#pgDots').innerHTML = PG_STOPS.map((s) => `<i style="left:${(300 - s.t) / 3}%"></i>`).join('');
 function pgIntro() {
   highlight(null); closeFacts(); spin = false; $('#go').textContent = 'Go'; $('#ptext').textContent = 'Pangaea to today'; $('#pnote').textContent = '';
-  PG.age = 255; PG.play = false; PG.sel = null; PG.to = null; pgTrail(null); pgAt(-1); pgCities().catch(() => {});
-  setFb('Press Play to watch the continents drift, or Next to go from one big event to the next. The thin lines are the countries of today: click one, or type a country or a big city, to follow its land. Colours show height, not plants or ice. Scientists worked this out from rocks, so positions are approximate.');
+  PG.age = 255; PG.play = false; PG.sel = null; PG.to = null; pgTrail(null); $('#pgFos').value = ''; pgAt(-1); pgCities().catch(() => {}); loadFoss().catch(() => {});
+  setFb('Press Play to watch the continents drift, or Next to go from one big event to the next. The thin lines are the countries of today: click one, or type a country or a big city, to follow its land. Pick a dinosaur to see where it lived. Colours show height, not plants or ice. Scientists worked this out from rocks, so positions are approximate.');
   flyTo(20, 0, pgFit(), { ms: 1200 });
 }
 function pgTick(dt) {
   const on = (game.mode === 'pangaea' || PG.show) && PGD; PG.on = toward(PG.on, on ? 1 : 0, Math.min(1, dt * 5), 0.004); if (!PGD) return;
   const u = pgMesh.material.uniforms; u.op.value = PG.on; pgMesh.visible = PG.on > 0; earth.visible = PG.on < 1; pgLines.visible = PG.on > 0.5; pgSelLines.visible = pgLines.visible && (!!PG.sel || !!PG.show || PG.stop >= 0);
   if (PG.on > 0 && PG.on < 1) redraw = true;
+  if (bones) bones.visible = !!on && PG.on > 0.5;
   if (pgDot && !(on && PG.sel)) { pgDot.visible = false; if (pgPath) pgPath.visible = false; }
   for (const L of borders.shown) L.visible = PG.on < 0.5; dispLines.visible = !ERA && PG.on < 0.5; if (!on) return;
   if (PG.play) { const was = PG.age; PG.age = Math.max(0, was - dt * 12); if (!PG.age) PG.play = false; const i = PG_STOPS.findIndex((s) => s.t < was && s.t >= PG.age); if (PG.sel) { if (!PG.age) pgSay(PG.sel); } else if (i >= 0) pgAt(i, PG.play); pgSync(); }
   else if (PG.to != null) { const d = PG.to - PG.age, k = Math.min(Math.abs(d), dt * PG.speed); PG.age += Math.sign(d) * k; if (Math.abs(PG.to - PG.age) < 0.01) { PG.age = PG.to; PG.to = null; if (PG.sel) pgSay(PG.sel); } pgSync(); }
   if (PG.age !== PG.drawn) { pgDraw(); pgFollow(); }
   if (pgDot) pgPut();
+  if (PG.sel?.fossil) { if (!bones || bones.age !== PG.age) bonesPut(PG.sel); if (PG.to == null && bonesNow(PG.sel) !== PG.phase) bonesSay(PG.sel); }
 }
 $('#pgAge').oninput = (e) => pgGo(300 - +e.target.value);
 $('#pgPlay').onclick = () => {
@@ -2746,6 +2779,7 @@ $('#pgPlay').onclick = () => {
   else { PG.to = null; if (PG.age < 0.5) PG.age = 300; PG.play = true; spin = false; if (!PG.sel) pgAt(PG_STOPS.findLastIndex((s) => s.t >= PG.age), true); }
   pgSync();
 };
+$('#pgFos').onchange = (e) => { const f = FOSS.find((x) => x.name === e.target.value); if (f) pgPick(f, true); else { pgPick(null); pgAt(PG_STOPS.findIndex((s) => Math.abs(s.t - PG.age) <= 1)); } };
 $('#pgPrev').onclick = () => pgStep(-1); $('#pgNext').onclick = () => pgStep(1);
 
 // ---------- "Moving continents": the quiz about Pangaea ----------
@@ -4227,7 +4261,7 @@ $('#form').addEventListener('submit', (e) => {
   e.preventDefault(); ansTap = !e.submitter; // typed answers come from the Check button or the Enter key
   const text = $('#answer').value;
   if (game.mode === 'size') { const r = judgeAny(text); if (r && byId[r.id]) { addShape(r); $('#answer').value = ''; } else setFb(ERA ? `Nothing by that name on the ${ERA.label} map.` : 'No country by that name.', 'bad'); return; }
-  if (game.mode === 'pangaea') { pgCities().catch(() => {}).then(() => { if (game.mode !== 'pangaea') return; const r = pgFind(text); if (r) { PG.play = false; pgPick(r, true); const twins = pgTwins(r, text); if (twins) setFb($('#fb').textContent + twins); $('#answer').value = ''; } else setFb('Orbis does not know that name. It can follow every country and about 4,000 cities, mostly those with 100,000 people or more.', 'bad'); }); return; }
+  if (game.mode === 'pangaea') { Promise.allSettled([pgCities(), loadFoss()]).then(() => { if (game.mode !== 'pangaea') return; const r = pgFind(text); if (r) { PG.play = false; pgPick(r, true); const twins = pgTwins(r, text); if (twins) setFb($('#fb').textContent + twins); $('#answer').value = ''; } else setFb('Orbis does not know that name. It can follow every country, about 4,000 cities, mostly those with 100,000 people or more, and the dinosaurs and fossils in the list.', 'bad'); }); return; }
   if (game.mode === 'dn') { const r = judgeAny(text); if (r && byId[r.id]) { DN.sel = r; highlight(r.id); flyTo(r.label[0], r.label[1], Math.max(2.4, distFor(r))); dnSay(r); $('#answer').value = ''; } else setFb(ERA ? `Nothing by that name on the ${ERA.label} map.` : 'No country by that name.', 'bad'); return; }
   if (game.mode === 'proj') { const r = judgeAny(text); if (r && byId[r.id] && pjBuild(PJS.key).ctry[r.id]) { PJS.sel = r.id; pjDraw(); pjSay(r.id); } else setFb(r ? `${countryThe(r.name)} is too small to show on this map.` : "Hmm, that isn't a country name I know.", 'bad'); ansAgain(); return; }
   if (game.mode === 'wdata') { const r = judgeAny(text); if (r && byId[r.id]) { highlight(r.id); flyTo(r.label[0], r.label[1], distFor(r)); if (wdKey === 'lang') { const n = lgIn(r.id); setFb(n ? `Glottolog places ${fmt(n)} language${n > 1 ? 's' : ''} inside ${countryThe(r.name)} (each dot marks where a language is centred).` : `Glottolog places no language's centre inside ${countryThe(r.name)}, though languages from nearby are spoken there.`); } else if (ER_KEYS.has(wdKey)) { const cp = capOf(r), p = cp && erPlate(cp.at[0], cp.at[1]); setFb(p ? `${countryThe(r.name)}: its capital, ${cp.name}, sits on the ${p.name} Plate${p.part ? `, which many maps count as part of the ${p.part} Plate` : ''}. Hover over the map, or click it, to read more.` : `Hover over the map, or click it, to read more.`); if (ER_KEYS.has(wdKey)) setFb(erTouch($('#fb').textContent)); } else if (wdKey.startsWith('clim')) { const cp = capOf(r); cp ? clSay(cp.at[0], cp.at[1], r, cp) : setFb(`No capital is listed for ${countryThe(r.name)}.`); } else wdSay(r); $('#answer').value = ''; } else setFb(`Nothing called “${text}” on this map.`); return; }
@@ -4515,7 +4549,7 @@ async function setMode(m) {
   game.mode = m; store.set('mode', m); document.body.classList.toggle('flat', m === 'proj');
   if (QUIZ.has(m) && m !== 'daily') $('#quiz').value = m;
   document.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === m || (b.dataset.mode === 'quiz' && QUIZ.has(m) && m !== 'daily'))); barState();
-  $('#answer').placeholder = m === 'pangaea' ? 'Type a country or big city' : m === 'thennow' ? 'Type a country of today' : ERA ? (ERA.approx ? 'Type the name of a state' : 'Type the name used then') : WTYPES.has(m) ? 'Type the country' : m === 'review' ? 'Type your answer' : m === 'capq' ? 'Type the capital' : m === 'curc' ? 'Type the currency' : m === 'journey' ? 'Type the next country' : m in PHM ? 'Type its name' : 'Type a country name';
+  $('#answer').placeholder = m === 'pangaea' ? 'Country, big city or dinosaur' : m === 'thennow' ? 'Type a country of today' : ERA ? (ERA.approx ? 'Type the name of a state' : 'Type the name used then') : WTYPES.has(m) ? 'Type the country' : m === 'review' ? 'Type your answer' : m === 'capq' ? 'Type the capital' : m === 'curc' ? 'Type the currency' : m === 'journey' ? 'Type the next country' : m in PHM ? 'Type its name' : 'Type a country name';
   uni.pv.value = m === 'progress' || m === 'wdata' ? 1 : 0; if (m === 'progress') drawProgress(); if (m === 'wdata') wdDraw();
   $('#wq').style.display = 'none'; $('#sq').style.display = 'none'; $('#shq').style.display = 'none';
   const ex = BROWSE.has(m), tr = m === 'tour';
@@ -5154,7 +5188,7 @@ roundWait = false; if (firstVisit && !ERA && QUIZ.has(game.mode)) welShow();
 if (!wantDaily && game.mode !== 'daily' && !location.hash.startsWith('#c=')) roundOffer();
 if (CHALLENGES && location.hash.startsWith('#c=')) chOpen(location.hash.slice(3));
 window.addEventListener('hashchange', () => { if (CHALLENGES && location.hash.startsWith('#c=')) chOpen(location.hash.slice(3)); else if (CHALLENGES && location.hash === '#daily') { history.replaceState(null, '', location.pathname + location.search); if (!ERA || eraAuto === 'now') setMode('daily'); } });
-window.__orbis = { PG, pgCities, pgFind, get pgPath() { return pgPath; }, get pgDot() { return pgDot; }, PG_STOPS, PQ, pgThen, pgToday, earth, get frames() { return frames; }, hold(on) { held = on; }, again() { uni.t.value = drawnT; marker.scale.setScalar(drawnS); renderer.render(scene, camera); }, get borders() { return borders; }, uni, get sharp() { return sharp; }, get FLAGS() { return FLAGS; }, physWrong, EASY, get PHY() { return PHY; }, flyTo, highlight, dailyDeck, drawShapeQ, SHAPEQ, hist: () => { histBuild(); return { TN, WR }; }, tour, stopOf, hints: (c, q = 'globe') => buildHints(c, q), norm, itemOf, game, get byId() { return byId; }, judge, countryAt, disputeAt, view, setEra, showFacts: (id) => showFacts(byId[id]), showHist: (id) => showHistFacts(byId[id]), findClick, capOf, get PROG() { return PROG; }, get ERA() { return ERA; } };
+window.__orbis = { PG, loadFoss, get bones() { return bones; }, bonesNow, pgCities, pgFind, get pgPath() { return pgPath; }, get pgDot() { return pgDot; }, PG_STOPS, PQ, pgThen, pgToday, earth, get frames() { return frames; }, hold(on) { held = on; }, again() { uni.t.value = drawnT; marker.scale.setScalar(drawnS); renderer.render(scene, camera); }, get borders() { return borders; }, uni, get sharp() { return sharp; }, get FLAGS() { return FLAGS; }, physWrong, EASY, get PHY() { return PHY; }, flyTo, highlight, dailyDeck, drawShapeQ, SHAPEQ, hist: () => { histBuild(); return { TN, WR }; }, tour, stopOf, hints: (c, q = 'globe') => buildHints(c, q), norm, itemOf, game, get byId() { return byId; }, judge, countryAt, disputeAt, view, setEra, showFacts: (id) => showFacts(byId[id]), showHist: (id) => showHistFacts(byId[id]), findClick, capOf, get PROG() { return PROG; }, get ERA() { return ERA; } };
 }
 </script>
 </body>
