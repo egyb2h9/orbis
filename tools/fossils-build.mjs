@@ -1,7 +1,7 @@
 // Quiz "Dinosaurs" (DQ in index.html): hints and follow-up facts checked 2026-12-28 against the English Wikipedia article of each animal named, and "Dinosaur" for 1842; wrong countries checked against tools/fossils-source.json.
 // Builds data/fossils.json: the dinosaurs and other fossils of "Pangaea to today".
 //   node tools/fossils-build.mjs
-// Places: the Paleobiology Database, paleobiodb.org (CC BY 4.0), downloaded 2026-12-28. tools/fossils-source.json holds every record of the 43 names:
+// Places: the Paleobiology Database, paleobiodb.org (CC BY 4.0), downloaded 2026-12-28. tools/fossils-source.json holds every record of the 46 names:
 //   [name, name as identified (empty: same as accepted), accepted name, oldest, youngest (million years), country, lon, lat, record number].
 // Dates, countries and facts: the introduction (and dating box) of each English Wikipedia article, read 2026-12-28, compared with the database.
 // A record is used only if (1) it was named without a doubt sign (cf., aff., ?, quotes); (2) its country is one the article also gives, so odd ones fall away:
@@ -13,12 +13,14 @@ const ISO = { ZA: 'ZAF', ZW: 'ZWE', LS: 'LSO', EG: 'EGY', MA: 'MAR', NE: 'NER', 
 // [name, group, from, to, moment shown, countries, what it was, one fact, extra: species, oldest record allowed, spacing of dots in degrees]
 const L = [
   ['Massospondylus', 'Africa', 201, 184, 195, 'ZA LS ZW', 'an early relative of the giant long-necked dinosaurs', 'It was one of the first dinosaurs ever named, in 1854.'],
+  ['Suchomimus', 'Africa', 112, 112, 112, 'NE', 'a large hunter that ate mostly fish', 'Its name means "crocodile mimic", after its long, narrow snout.'],
   ['Spinosaurus', 'Africa', 100, 94, 97, 'EG MA NE', 'a huge meat-eater with tall spines on its back', 'The first bones, found in Egypt in 1912, were destroyed in World War II.'],
   ['Giraffatitan', 'Africa', 150, 145, 148, 'TZ', 'a giant long-necked plant-eater', 'Its name means "titanic giraffe".'],
   ['Nigersaurus', 'Africa', 115, 105, 112, 'NE', 'a plant-eater with a wide muzzle', 'It had more than 500 teeth and replaced them about every 14 days.'],
   ['Ouranosaurus', 'Africa', 121, 113, 116, 'NE', 'a plant-eater about 7 to 8 metres long', 'Its full name can be read as "brave lizard from Niger".'],
   ['Majungasaurus', 'Africa', 70, 66, 68, 'MG', 'a meat-eater with one rounded horn on its head', 'Its closest known relatives lived in India, not in mainland Africa.'],
   ['Velociraptor', 'Asia', 75, 71, 74, 'MN CN', 'a feathered meat-eater the size of a turkey', 'One famous fossil shows it locked in a fight with a Protoceratops.'],
+  ['Therizinosaurus', 'Asia', 72, 66, 70, 'MN', 'a very large long-necked dinosaur that ate plants', 'Its claws were over 50 centimetres long, the longest known of any land animal.'],
   ['Protoceratops', 'Asia', 75, 71, 74, 'MN CN', 'a small plant-eater with a neck frill and a beak', 'One famous fossil shows it locked in a fight with a Velociraptor.'],
   ['Psittacosaurus', 'Asia', 125, 105, 118, 'CN MN RU TH', 'a small plant-eater with a parrot-like beak', 'Hundreds of them have been found, from hatchlings to adults.'],
   ['Yutyrannus', 'Asia', 125, 125, 125, 'CN', 'a large meat-eater with feathers', 'It is the largest dinosaur whose fossils show the feathers themselves.'],
@@ -45,6 +47,7 @@ const L = [
   ['Eoraptor', 'South America', 231, 228, 230, 'AR', 'a small, lightly built early dinosaur', 'It is one of the oldest dinosaurs known.'],
   ['Herrerasaurus', 'South America', 231, 229, 230, 'AR', 'an early meat-eater about 6 metres long', 'It is named after the rancher who found the first one.'],
   ['Argentinosaurus', 'South America', 110, 106, 108, 'AR', 'a giant long-necked plant-eater', 'It was one of the largest land animals of all time, perhaps 30 to 35 metres long.'],
+  ['Patagotitan', 'South America', 111, 102, 106, 'AR', 'a giant long-necked plant-eater', 'It was about 31 metres long and may have weighed 50 to 60 tonnes.'],
   ['Giganotosaurus', 'South America', 111, 106, 108, 'AR', 'a giant meat-eater', 'It was about as large as Tyrannosaurus, but lived some 40 million years earlier.'],
   ['Carnotaurus', 'South America', 69, 66, 67, 'AR', 'a meat-eater with two thick horns above its eyes', 'Its one known skeleton came with prints of its scaly skin.'],
   ['Muttaburrasaurus', 'Australia and Antarctica', 106, 94, 103, 'AU', 'a plant-eater', 'It is named after Muttaburra and is the fossil emblem of Queensland.'],

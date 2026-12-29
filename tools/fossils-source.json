@@ -2825,5 +2825,10 @@
 ["Pachycephalosaurus","Pachycephalosaurus sp.","Pachycephalosaurus",72.2,66,"US",-105.079,45.678,"1350475"],
 ["Pachycephalosaurus","Pachycephalosaurus sp.","Pachycephalosaurus",72.2,66,"US",-103.189,45,"1588497"],
 ["Pachycephalosaurus","Dracorex hogwartsia","Pachycephalosaurus wyomingensis",72.2,66,"US",-103.189,45,"1588498"],
-["Pachycephalosaurus","Pachycephalosaurus sp.","Pachycephalosaurus",72.2,66,"US",-104.457,43.49,"1626811"]
+["Pachycephalosaurus","Pachycephalosaurus sp.","Pachycephalosaurus",72.2,66,"US",-104.457,43.49,"1626811"],
+["Therizinosaurus","Therizinosaurus cheloniformis n. gen. n. sp.","Therizinosaurus cheloniformis",72.2,66,"MN",101.275,43.492,"809200"],
+["Therizinosaurus","","Therizinosaurus cheloniformis",72.2,66,"MN",99.833,43.475,"1333017"],
+["Suchomimus","Suchomimus tenerensis n. gen. n. sp.","Suchomimus tenerensis",121.4,100.5,"NE",9.1,16.417,"571960"],
+["Suchomimus","","Suchomimus tenerensis",121.4,100.5,"NE",9.118,16.438,"1074934"],
+["Patagotitan","Patagotitan mayorum n. gen. n. sp.","Patagotitan mayorum",113.2,100.5,"AR",-68.584,-43.842,"1374882"]
 ]
