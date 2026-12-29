@@ -287,7 +287,7 @@ jobs.push((async () => { // Pangaea to today
     if (O.pgFind('Xyzzy')) out.push('Xyzzy finds a place');
     const ask = async (n) => { S('#answer').value = n; S('#form').requestSubmit(); await zz(1700); };
     await ask('Jerusalem'); ok(O.PG.sel.name === 'Jerusalem' && !O.PG.sel.home && O.pgDot.visible, 'Jerusalem is not shown on its own'); await ask('Reykjavik'); ok(!O.pgDot.visible && /isn't shown/.test(S('#fb').textContent), 'Reykjavik shows before its land formed'); await to(0); ok(O.pgDot.visible, 'Reykjavik is missing today'); await to(200); await ask('Lima'); ok(/Following Lima/.test(S('#pgTitle').textContent) && O.pgPath.visible, 'no path for Lima');
-    const F = await O.loadFoss(), base = O.PG.age; if (F.length !== 38 || S('#pgFos').querySelectorAll('optgroup option').length !== 38) out.push('not 38 fossils in the list'); // dinosaurs and other fossils
+    const F = await O.loadFoss(), base = O.PG.age; if (F.length !== 43 || S('#pgFos').querySelectorAll('optgroup option').length !== 43) out.push('not 43 fossils in the list'); // dinosaurs and other fossils
     for (const x of F) { for (const [t, want] of [[0, x.at.length], [x.t, Math.ceil(x.at.length * 0.95)]]) { O.PG.age = t; const n = x.at.filter((p) => O.pgThen(...p)).length; if (n < want) out.push(x.name + ': ' + n + ' of ' + x.at.length + ' dots at ' + t); } O.PG.age = 0;
       for (const p of x.at) { let id = null; for (const [a, b] of [[0, 0], [0.3, 0], [-0.3, 0], [0, 0.3], [0, -0.3]]) id = x.lands.includes(id) ? id : O.countryAt(p[0] + a, p[1] + b); if (!x.lands.includes(id)) out.push(x.name + ' dot at ' + p + ' is in ' + id); } if (O.pgFind(x.name) !== x) out.push(x.name + ' cannot be typed'); } O.PG.age = base;
     if (O.pgFind('T. rex')?.name !== 'Tyrannosaurus' || O.pgFind('velocirapter')?.name !== 'Velociraptor') out.push('T. rex or a misspelt Velociraptor is not found');
@@ -312,7 +312,14 @@ jobs.push((async () => { // Pangaea to today
       if (i === 1) { B.find((b) => b.textContent === c.wrong[0]).click(); if (O.game.revealed) out.push('a wrong pick ended it'); } if (i === 2) [...document.querySelectorAll('#reveal')].find(shown).click(); else B.find((b) => b.textContent === c.right).click();
       for (let k = 0; k < 50 && !(O.PG.show && O.PG.to == null); k++) await zz(100); await zz(300); if (O.PG.age !== c.t || O.earth.visible || !S('#fb').textContent.includes(c.right.slice(1))) out.push(c.id + ': the answer does not show ' + c.t + ' million years ago'); S('#next').click(); await zz(200);
     }
-    await play('globe'); await zz(1500); if (O.PG.show || !O.earth.visible || O.pgPath?.visible || O.pgDot?.visible) out.push('the old globe stays after the quiz'); return out;
+    { const F = Object.fromEntries((await O.loadFoss()).map((f) => [f.name, f])); if (O.DQ.length !== 24) out.push('there are ' + O.DQ.length + ' dinosaur questions'); // the quiz "Dinosaurs"
+      for (const c of O.DQ) { if (c.wrong.length !== 3 || new Set([c.right, ...c.wrong]).size !== 4 || !c.hint || c.hint.includes(c.right) || c.q.includes(c.right) || !F[c.f]) out.push(c.id + ': the question is broken'); }
+      const age = (n) => [F[n].from, F[n].to], by = (id) => O.DQ.find((c) => c.id === id), T = age('Tyrannosaurus'); // the answers about time agree with the dates on the map
+      if (by('dq-first').wrong.some((n) => age(n)[0] >= age('Eoraptor')[1]) || by('dq-last').wrong.some((n) => age(n)[1] <= T[0]) || by('dq-neighbour').wrong.some((n) => age(n)[1] <= T[0]) || age('Ankylosaurus')[1] > T[0] || by('dq-closest').wrong.some((n) => age(n)[1] - T[0] <= T[1])) out.push('an answer about time is wrong');
+      await play('dinoq'); await zz(800); if (!/24/.test(S('#lenBtn').textContent)) out.push('not 24 dinosaur questions to choose from');
+      for (let i = 0; i < 4; i++) { const c = O.game.cur, B = [...document.querySelectorAll('#choices button')]; if (O.bones?.visible) out.push('dots show before the answer'); (i === 1 ? [...document.querySelectorAll('#reveal')].find(shown) : B.find((b) => b.textContent === c.right)).click(); for (let k = 0; k < 60 && !(O.PG.show && O.PG.to == null); k++) await zz(100); await zz(300);
+        if (O.PG.age !== F[c.f].t || !O.bones?.visible || O.bones.shown < F[c.f].at.length || !S('#fb').textContent.includes('orange dot')) out.push(c.id + ': the answer does not show the finds'); S('#next').click(); await zz(1800); } }
+    await play('globe'); await zz(1500); if (O.bones?.visible || O.PG.show || !O.earth.visible || O.pgPath?.visible || O.pgDot?.visible) out.push('the old globe stays after the quiz'); return out;
   }));
   return () => { test('Pangaea to today', out); test('no errors in it either', t.errors); };
 })().catch((e) => () => test('Pangaea to today', 'could not finish: ' + e.message)));

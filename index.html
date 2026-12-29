@@ -416,7 +416,7 @@ body.touring .score{display:none}
       <optgroup label="Find it on the globe"><option value="findc">Find countries</option><option value="findcap">Find capitals</option><option value="findw">Find famous places</option><option value="findg">Protected products</option><option value="labelm">Label the map</option></optgroup>
       <optgroup label="Rivers, mountains and deserts"><option value="rivers">Rivers</option><option value="ranges">Mountain ranges</option><option value="deserts">Deserts</option><option value="falls">Waterfalls, canyons and caves</option><option value="peak">Highest points</option><option value="phys">All three</option></optgroup>
       <optgroup label="Seas, straits, lakes and islands"><option value="seas">Seas and gulfs</option><option value="straits">Straits</option><option value="lakes">Lakes</option><option value="islands">Islands</option><option value="water">All four</option></optgroup>
-      <optgroup label="Restless Earth"><option value="volcanoes">Volcanoes</option><option value="plates">Tectonic plates</option><option value="pangq">Moving continents</option></optgroup>
+      <optgroup label="Restless Earth"><option value="volcanoes">Volcanoes</option><option value="plates">Tectonic plates</option><option value="pangq">Moving continents</option><option value="dinoq">Dinosaurs</option></optgroup>
       <optgroup label="Languages"><option value="langq">Languages</option></optgroup>
       <optgroup label="Climate"><option value="climq">Climate zones</option></optgroup>
       <optgroup label="Day and night"><option value="tz">Time zones</option></optgroup>
@@ -610,7 +610,7 @@ body.touring .score{display:none}
     <li><b>Top producers:</b> 51 crops, metals and other goods, and the country that produces the most of each: Africa 11, Asia 19, the Americas 13, Europe 6 and Oceania 2. The figures come from the production tables in English Wikipedia, which use the UN Food and Agriculture Organization for crops and the US Geological Survey for minerals; their years run from 2020 to 2026, and each shows its year. Where there is no table (such as cobalt, saffron and maple syrup), a sentence in the Wikipedia article is the source. Left out: goods where the lead is close or changes from year to year, such as wine and pineapples. China leads many more lists (steel, coal, cotton, wheat and others); only five are here, so that it does not take over the quiz.</li>
     <li><b>Time zones:</b> local times come from the IANA time zone database, the one that phones and computers use, read through your own browser, so summer time is applied on the dates each country really changes its clocks. Each country is given the time zone of its capital (zone list from the database's zone.tab, checked by hand for the 29 countries and territories with more than one zone); where a country has several, the answer says so. Questions use today's date, because some time differences change during the year. Kosovo, which has no entry of its own, keeps Central European Time, the same as Belgrade.</li>
     <li><b>Pangaea to today:</b> the heights of the land and the sea floor are the PALEOMAP elevation maps of <a href="https://zenodo.org/records/5460860">Scotese and Wright (2018)</a>, one for every 5 million years on a grid of 1 degree, slightly smoothed; in between, the globe blends from one to the next. The drift is the PALEOMAP plate model in <a href="https://zenodo.org/records/7828387">Kocsis and Scotese's PaleoCoastlines data</a>. Both are CC BY 4.0. Orbis cuts its own borders of today along the plates and moves them with that model. The path line joins the places of the middle of a country, or of a city, every 2.5 million years. The cities are the capitals and about 3,700 more from Natural Earth's populated places (public domain), with names and places cross-checked against Wikidata (CC0).</li>
-    <li><b>Dinosaurs and fossils:</b> 34 dinosaurs and four other fossils. The places are from the <a href="https://paleobiodb.org/">Paleobiology Database</a> (CC BY 4.0), downloaded in December 2026; finds close together share a dot. Dates, countries and facts were checked against each animal's Wikipedia article. Doubtful records are left out: those named with a question mark, from a country the article does not give, or from rock of another time. The dots show where fossils were found, not everywhere the animal lived, and the dates are the oldest and youngest known, which new finds can change.</li>
+    <li><b>Dinosaurs and fossils:</b> 39 dinosaurs and four other fossils, and a quiz about them. The places are from the <a href="https://paleobiodb.org/">Paleobiology Database</a> (CC BY 4.0), downloaded in December 2026; finds close together share a dot. Dates, countries and facts were checked against each animal's Wikipedia article. Doubtful records are left out: those named with a question mark, from a country the article does not give, or from rock of another time. The dots show where fossils were found, not everywhere the animal lived, and the dates are the oldest and youngest known, which new finds can change.</li>
     <li><b>More about the moving map:</b> A stretch of border is left out before the date when the maps show no land or shallow sea under it. The colours show height only, not plants, deserts or ice. No one can know these positions exactly: compared for seven cities, four leading plate models differed by about 500 to 1,500 km between 50 and 100 million years ago, mostly 1,000 to 3,600 km between 200 and 300 million years ago, and up to 7,000 km for Beijing. The stops were each checked against at least two sources, and where experts disagree on a date the stop says so. The quiz <b>Moving continents</b> asks 12 questions about the same story, checked the same way. The periods follow the <a href="https://stratigraphy.org/chart">International Chronostratigraphic Chart</a>.</li>
     <li><b>Day and night:</b> the sun's position is worked out for the exact moment with the formulas of the US National Oceanic and Atmospheric Administration's solar calculator (after Jean Meeus), accurate to within about a minute. Twilight bands are drawn where the sun is 0–6° (civil), 6–12° (nautical) and 12–18° (astronomical) below the horizon. Sunrise and sunset are when the top of the sun meets a flat horizon, allowing for the usual bending of light by the air, so real times can differ by a minute or two, more near the poles or among mountains. The night side shows the Earth's lights from space: NASA Earth Observatory's Black Marble 2016 (Joshua Stevens, using Suomi NPP VIIRS data from Miguel Román, NASA Goddard; public domain).</li>
   </ul>
@@ -1567,7 +1567,7 @@ $('#factsBody').addEventListener('click', (e) => { const s = e.target.closest('.
 $('#close').onclick = () => closeFacts();
 
 // ---------- famous art, architecture and nature (today's map only) ----------
-const WTYPES = new Set(['art', 'arch', 'nature', 'animal', 'plant', 'insect', 'instrument', 'textile', 'boat', 'sport', 'falls', 'peak', 'prod', 'fest', 'lit', 'story']), QUIZ = new Set(['falls', 'peak', 'prod', 'fest', 'whatb', 'whatn', 'whati', 'whatt', 'whatbo', 'whatsp', 'whatall', 'thennow', 'whoruled', 'labelm', 'globe', 'flags', 'mixed', 'script', 'endo', 'bigc', 'curq', 'curc', 'shape', 'nbrs', 'capq', 'journey', 'art', 'arch', 'nature', 'animal', 'plant', 'insect', 'instrument', 'textile', 'boat', 'sport', 'lit', 'story', 'findc', 'findcap', 'findw', 'findg', 'review', 'rivers', 'ranges', 'deserts', 'phys', 'seas', 'straits', 'lakes', 'islands', 'water', 'volcanoes', 'plates', 'langq', 'climq', 'tz', 'higher', 'pangq', 'daily']);
+const WTYPES = new Set(['art', 'arch', 'nature', 'animal', 'plant', 'insect', 'instrument', 'textile', 'boat', 'sport', 'falls', 'peak', 'prod', 'fest', 'lit', 'story']), QUIZ = new Set(['falls', 'peak', 'prod', 'fest', 'whatb', 'whatn', 'whati', 'whatt', 'whatbo', 'whatsp', 'whatall', 'thennow', 'whoruled', 'labelm', 'globe', 'flags', 'mixed', 'script', 'endo', 'bigc', 'curq', 'curc', 'shape', 'nbrs', 'capq', 'journey', 'art', 'arch', 'nature', 'animal', 'plant', 'insect', 'instrument', 'textile', 'boat', 'sport', 'lit', 'story', 'findc', 'findcap', 'findw', 'findg', 'review', 'rivers', 'ranges', 'deserts', 'phys', 'seas', 'straits', 'lakes', 'islands', 'water', 'volcanoes', 'plates', 'langq', 'climq', 'tz', 'higher', 'pangq', 'dinoq', 'daily']);
 const PHM = { rivers: 'river', ranges: 'range', deserts: 'desert', phys: ['river', 'range', 'desert'], seas: 'sea', straits: 'strait', lakes: 'lake', islands: 'island', water: ['sea', 'strait', 'lake', 'island'], volcanoes: 'volcano', plates: 'plate' }; // the physical quizzes, and the kinds each asks
 const FIND = new Set(['findc', 'findcap', 'findw', 'findg']); // the name is given; the player clicks the globe
 const ERA_OK = new Set(['globe', 'findc', 'review', 'art', 'arch', 'findw', 'thennow', 'whoruled']); // quizzes that also work on the maps of the past
@@ -2764,13 +2764,14 @@ function pgTick(dt) {
   const on = (game.mode === 'pangaea' || PG.show) && PGD; PG.on = toward(PG.on, on ? 1 : 0, Math.min(1, dt * 5), 0.004); if (!PGD) return;
   const u = pgMesh.material.uniforms; u.op.value = PG.on; pgMesh.visible = PG.on > 0; earth.visible = PG.on < 1; pgLines.visible = PG.on > 0.5; pgSelLines.visible = pgLines.visible && (!!PG.sel || !!PG.show || PG.stop >= 0);
   if (PG.on > 0 && PG.on < 1) redraw = true;
-  if (bones) bones.visible = !!on && PG.on > 0.5;
+  if (bones) bones.visible = !!on && PG.on > 0.5 && !!(PG.dig || PG.sel);
   if (pgDot && !(on && PG.sel)) { pgDot.visible = false; if (pgPath) pgPath.visible = false; }
   for (const L of borders.shown) L.visible = PG.on < 0.5; dispLines.visible = !ERA && PG.on < 0.5; if (!on) return;
   if (PG.play) { const was = PG.age; PG.age = Math.max(0, was - dt * 12); if (!PG.age) PG.play = false; const i = PG_STOPS.findIndex((s) => s.t < was && s.t >= PG.age); if (PG.sel) { if (!PG.age) pgSay(PG.sel); } else if (i >= 0) pgAt(i, PG.play); pgSync(); }
   else if (PG.to != null) { const d = PG.to - PG.age, k = Math.min(Math.abs(d), dt * PG.speed); PG.age += Math.sign(d) * k; if (Math.abs(PG.to - PG.age) < 0.01) { PG.age = PG.to; PG.to = null; if (PG.sel) pgSay(PG.sel); } pgSync(); }
   if (PG.age !== PG.drawn) { pgDraw(); pgFollow(); }
   if (pgDot) pgPut();
+  if (PG.dig && (!bones || bones.age !== PG.age)) bonesPut(PG.dig);
   if (PG.sel?.fossil) { if (!bones || bones.age !== PG.age) bonesPut(PG.sel); if (PG.to == null && bonesNow(PG.sel) !== PG.phase) bonesSay(PG.sel); }
 }
 $('#pgAge').oninput = (e) => pgGo(300 - +e.target.value);
@@ -2810,7 +2811,58 @@ const PQ = [
   { id: 'pg-order', name: 'What happened first', q: 'Which of these happened first?', right: 'North America and Africa part', wrong: ['South America and Africa part', 'India meets Asia', 'Panama joins the Americas'], t: 165, show: ['USA', 'MAR'], at: [-9, 31],
     hint: 'It is the earliest break in Pangaea.', text: 'The order: North America and Africa part (about 200 to 175 million years ago), South America and Africa part (about 138 to 100), India meets Asia (about 50, debated), Panama joins the Americas (about 3, though some say 15 to 13).' },
 ];
-const PQBY = Object.fromEntries(PQ.map((x) => [x.id, x])); for (const x of PQ) x.regions = ['Africa', 'Americas', 'Asia', 'Europe', 'Oceania']; // it is about the whole world, whichever region is set
+// ---------- "Dinosaurs": the quiz. f: the fossil whose time and finds come with the answer (data/fossils.json). Sources: tools/fossils-build.mjs ----------
+const DQ = [
+  { id: 'dq-velociraptor', name: "Where Velociraptor was found", q: "Where was Velociraptor found?", right: "Mongolia", wrong: ["United States", "Argentina", "Australia"], f: 'Velociraptor',
+    hint: "Think of the Gobi Desert.", text: "It lived about 75 to 71 million years ago. Finds are also known from northern China. The film Jurassic Park made it famous, but it was never found in America." },
+  { id: 'dq-spinosaurus', name: "The first Spinosaurus bones", q: "Where were the first Spinosaurus bones found, in 1912?", right: "Egypt", wrong: ["Argentina", "China", "Canada"], f: 'Spinosaurus',
+    hint: "The country is better known for much younger remains, in tombs.", text: "Those bones were destroyed in World War II. More have since been found in Morocco and Niger." },
+  { id: 'dq-giraffatitan', name: "Where Giraffatitan was found", q: "Where was Giraffatitan found?", right: "Tanzania", wrong: ["India", "China", "France"], f: 'Giraffatitan',
+    hint: "Real giraffes live there today.", text: "This giant lived about 150 to 145 million years ago. For a long time it was thought to be a kind of Brachiosaurus." },
+  { id: 'dq-giganotosaurus', name: "Where Giganotosaurus was found", q: "Where was Giganotosaurus found?", right: "Argentina", wrong: ["Mongolia", "South Africa", "Canada"], f: 'Giganotosaurus',
+    hint: "Look to Patagonia.", text: "It was about as large as Tyrannosaurus, but lived some 40 million years earlier." },
+  { id: 'dq-muttaburrasaurus', name: "Where Muttaburrasaurus was found", q: "Where was Muttaburrasaurus found?", right: "Australia", wrong: ["Japan", "Madagascar", "Brazil"], f: 'Muttaburrasaurus',
+    hint: "It is named after a small town in the state of Queensland.", text: "The town is Muttaburra. This plant-eater is the fossil emblem of Queensland." },
+  { id: 'dq-cryolophosaurus', name: "Where Cryolophosaurus was found", q: "Where was Cryolophosaurus found?", right: "Antarctica", wrong: ["Australia", "Greenland", "Chile"], f: 'Cryolophosaurus',
+    hint: "\"Cryo\" means cold.", text: "It was the first meat-eating dinosaur found there. The place where it was found is about 650 kilometres from the South Pole today, and was about 1,000 kilometres further north when it lived." },
+  { id: 'dq-majungasaurus', name: "Where Majungasaurus was found", q: "Where was Majungasaurus found?", right: "Madagascar", wrong: ["Indonesia", "Malaysia", "Mozambique"], f: 'Majungasaurus',
+    hint: "It is a large island.", text: "It lived there about 70 to 66 million years ago. Its closest known relatives lived in India, not in mainland Africa." },
+  { id: 'dq-rajasaurus', name: "Where Rajasaurus was found", q: "Where was Rajasaurus found?", right: "India", wrong: ["Thailand", "Iran", "Egypt"], f: 'Rajasaurus',
+    hint: "\"Raja\" means king or prince there.", text: "Its name means \"king lizard\". It lived about 69 to 66 million years ago." },
+  { id: 'dq-fukuiraptor', name: "Where Fukuiraptor was found", q: "Where was Fukuiraptor found?", right: "Japan", wrong: ["China", "South Korea", "Mongolia"], f: 'Fukuiraptor',
+    hint: "Fukui is a place on the coast of its largest island.", text: "Its name means \"thief of Fukui\". It lived about 125 to 115 million years ago." },
+  { id: 'dq-plateosaurus', name: "The land of Plateosaurus", q: "Which country has the most Plateosaurus finds?", right: "Germany", wrong: ["Brazil", "United States", "China"], f: 'Plateosaurus',
+    hint: "Many come from its south, in the region of Swabia.", text: "More than 100 skeletons have been found in all. Others come from France and Switzerland." },
+  { id: 'dq-portugal', name: "Dinosaurs on both sides of the Atlantic", q: "Stegosaurus and Allosaurus are found in the United States. In which European country are both found too?", right: "Portugal", wrong: ["Norway", "Italy", "Poland"], f: 'Allosaurus',
+    hint: "It lies on the Atlantic.", text: "The Atlantic was still narrow when they lived, about 150 million years ago." },
+  { id: 'dq-psittacosaurus', name: "Where else Psittacosaurus lived", q: "Psittacosaurus is found in China, Mongolia and Russia. Where else?", right: "Thailand", wrong: ["Japan", "India", "Kazakhstan"], f: 'Psittacosaurus',
+    hint: "It is in Southeast Asia.", text: "It is one of the best-known dinosaurs: hundreds have been found, from hatchlings to adults." },
+  { id: 'dq-first', name: "The earliest dinosaur of four", q: "Which of these lived first?", right: "Eoraptor", wrong: ["Stegosaurus", "Velociraptor", "Tyrannosaurus"], f: 'Eoraptor',
+    hint: "\"Eo\" means dawn.", text: "The order: Eoraptor (about 230 million years ago), Stegosaurus (150), Velociraptor (75 to 71), Tyrannosaurus (69 to 66)." },
+  { id: 'dq-last', name: "The latest dinosaur of four", q: "Which of these lived last?", right: "Triceratops", wrong: ["Allosaurus", "Plateosaurus", "Iguanodon"], f: 'Triceratops',
+    hint: "It had three horns.", text: "The order: Plateosaurus (about 210 million years ago), Allosaurus (150), Iguanodon (130 to 120), Triceratops (69 to 66)." },
+  { id: 'dq-neighbour', name: "A dinosaur of T. rex's time", q: "Which of these lived at the same time as T. rex?", right: "Ankylosaurus", wrong: ["Stegosaurus", "Diplodocus", "Eoraptor"], f: 'Ankylosaurus',
+    hint: "It had armour and a club on its tail.", text: "Both lived in western North America close to 66 million years ago. Stegosaurus and Diplodocus were gone about 80 million years earlier, and Eoraptor long before that." },
+  { id: 'dq-closest', name: "Closest in time to T. rex", q: "Which is closest in time to T. rex?", right: "People today", wrong: ["Stegosaurus", "Allosaurus", "Diplodocus"], f: 'Tyrannosaurus',
+    hint: "T. rex lived about 69 to 66 million years ago.", text: "It is about 66 million years from T. rex to us, but more than 70 million from the last Stegosaurus, Allosaurus or Diplodocus to T. rex." },
+  { id: 'dq-island', name: "India in the time of Rajasaurus", q: "What was India when Rajasaurus lived there?", right: "An island", wrong: ["Part of Asia", "Joined to Africa", "All under the sea"], f: 'Rajasaurus',
+    hint: "It was on a long journey north.", text: "India had left the southern lands and had not yet reached Asia. Rajasaurus lived there about 69 to 66 million years ago." },
+  { id: 'dq-archaeopteryx', name: "Europe in the time of Archaeopteryx", q: "What was Europe like when Archaeopteryx lived there?", right: "Islands in a warm sea", wrong: ["One dry desert", "Covered in ice", "A high mountain range"], f: 'Archaeopteryx',
+    hint: "The rock its fossils are found in was once mud under water.", text: "It lived about 150 million years ago in what is now southern Germany, much closer to the equator than today." },
+  { id: 'dq-lystrosaurus', name: "Where else Lystrosaurus lived", q: "Lystrosaurus is found in South Africa and India. In which icy land is it found too?", right: "Antarctica", wrong: ["Greenland", "Iceland", "Svalbard"], f: 'Lystrosaurus',
+    hint: "Look to the far south.", text: "These lands were joined about 250 million years ago, so it could walk between them. Finds like this helped to show that the continents move." },
+  { id: 'dq-turkey', name: "The real size of Velociraptor", q: "The real Velociraptor was about the size of which animal?", right: "A turkey", wrong: ["A horse", "An elephant", "A mouse"], f: 'Velociraptor',
+    hint: "It was much smaller than in the films.", text: "It weighed about 14 to 20 kilograms and had feathers. The large ones in the Jurassic Park films were based on a relative, Deinonychus." },
+  { id: 'dq-named', name: "The first dinosaur name", q: "Which was the first dinosaur to get a scientific name, in 1824?", right: "Megalosaurus", wrong: ["Iguanodon", "Tyrannosaurus", "Triceratops"], f: 'Megalosaurus',
+    hint: "Its name means \"great lizard\".", text: "It was found in England. Iguanodon came second, in 1825. The word \"dinosaur\" itself is from 1842." },
+  { id: 'dq-fight', name: "The fighting dinosaurs", q: "A famous fossil shows Velociraptor in a fight with which animal?", right: "Protoceratops", wrong: ["Triceratops", "Stegosaurus", "Iguanodon"], f: 'Protoceratops',
+    hint: "It was a small plant-eater with a frill and a beak.", text: "The two died locked together. Both lived in what is now Mongolia about 75 to 71 million years ago." },
+  { id: 'dq-thumbs', name: "The spikes of Iguanodon", q: "Where did Iguanodon have large spikes?", right: "On its thumbs", wrong: ["On its tail", "On its nose", "Along its back"], f: 'Iguanodon',
+    hint: "Look at its hands.", text: "They may have been used for defence. The most complete skeletons came from Belgium, where they were found in 1878." },
+  { id: 'dq-odd', name: "The one that is not a dinosaur", q: "Which of these was not a dinosaur?", right: "Lystrosaurus", wrong: ["Baryonyx", "Coelophysis", "Carnotaurus"], f: 'Lystrosaurus',
+    hint: "It lived before the first dinosaurs known.", text: "It was a plant-eater with two tusks, from an older group that is closer to mammals. It lived about 253 to 248 million years ago." },
+];
+const PQBY = Object.fromEntries([...PQ, ...DQ].map((x) => [x.id, x])), PGQ = new Set(['pangq', 'dinoq']); for (const x of [...PQ, ...DQ]) x.regions = ['Africa', 'Americas', 'Asia', 'Europe', 'Oceania']; // it is about the whole world, whichever region is set
 function pqAsk(c) {
   $('#flagq').style.display = 'none'; highlight(null); $('#ptext').textContent = c.q; spin = true; fly = null;
   flyTo(view.lon + 20, 12, pgFit(), { ms: 1400 }); choiceButtons(shuffle([c.right, ...c.wrong]));
@@ -2825,11 +2877,11 @@ async function pqReveal(gotIt, pts) { // the globe goes back to the moment the q
   $('#qbtns').classList.add('hidden'); $('#nbtns').classList.remove('hidden'); $('#clues').innerHTML = '';
   const say = (extra) => setFb(`${gotIt ? 'Yes: ' : ''}${gotIt && c.right.startsWith('The ') ? 't' + c.right.slice(1) : c.right}. ${c.text}` + extra + (gotIt ? ` +${pts}` : ' It will come back later in this round.'), gotIt ? 'good' : 'bad');
   say(''); $('#next').focus({ preventScroll: true });
-  try { await loadPangaea(); } catch { return; } // no connection: the answer is enough
-  if (game.cur !== c || !game.revealed || game.q !== 'pangq') return; // they have moved on
-  spin = false; PG.sel = null; pgTrail(null); PG.stop = -1; PG.play = false; PG.age = c.t; const at = c.look || pgThen(...c.at) || c.at;
-  PG.show = c.show; PG.age = reduce ? c.t : 0; PG.to = c.t; PG.speed = c.t / 1.8; pgMark();
-  say(` The globe now shows ${c.t} million years ago. Positions are approximate.`); flyTo(at[0], at[1], pgFit(), { ms: 1800 });
+  let f = null; try { await loadPangaea(); if (c.f) f = (await loadFoss()).find((x) => x.name === c.f); } catch { return; } // no connection: the answer is enough
+  if (game.cur !== c || !game.revealed || !PGQ.has(game.q)) return; // they have moved on
+  spin = false; PG.sel = null; pgTrail(null); PG.stop = -1; PG.play = false; const t = f ? f.t : c.t; PG.age = t; const at = f ? pgWhere(f) : c.look || pgThen(...c.at) || c.at;
+  PG.dig = f; PG.show = f ? (f.lands.length > 6 ? [] : f.lands) : c.show; PG.age = reduce ? t : 0; PG.to = t; PG.speed = t / 1.8; pgMark();
+  say(` The globe now shows ${t} million years ago. ${f ? `The orange ${f.at.length < 2 ? 'dot shows' : 'dots show'} where ${c.right === f.name || c.q.includes(f.name) || c.text.includes(f.name) ? f.name : 'T. rex'} was found. ` : ''}Positions are approximate.`); flyTo(at[0], at[1], pgFit(), { ms: 1800 });
 }
 
 // ---------- time zones quiz ----------
@@ -3083,6 +3135,7 @@ function poolFor(m = game.mode) {
   if (m === 'higher') return hiDeck(reg, terr);
   if (m === 'climq') return clDeck(reg, terr);
   if (m === 'pangq') return PQ.map((x) => 'pangq~' + x.id);
+  if (m === 'dinoq') return DQ.map((x) => 'dinoq~' + x.id);
   if (m === 'langq') return lgDeck(reg, terr);
   if (m in PHM) return (PHY || []).filter((x) => [].concat(PHM[m]).includes(x.kind) && (reg === 'all' || (x.regions || [x.region]).includes(reg)) && (!easy() || x.easy));
   if (m === 'capq') return DATA.filter((c) => (c.country || terr) && (reg === 'all' || c.region === reg) && c.shape && c.capitals.length && (!easy() || EASY.has(c.id)));
@@ -3127,7 +3180,7 @@ function fairWrong(main, right, { kind = '', text = '', ok = () => true } = {}) 
 // easy level: four names to pick from (the right one and three others)
 function showChoices(c) {
   const box = $('#choices'); box.innerHTML = '';
-  if (game.q === 'tz' || game.q === 'higher' || game.q === 'climq' || game.q === 'pangq') return; // these show their own answers to pick from
+  if (game.q === 'tz' || game.q === 'higher' || game.q === 'climq' || PGQ.has(game.q)) return; // these show their own answers to pick from
   if (game.q === 'langq') { if (choicesOn()) lgChoices(c); else box.classList.add('hidden'); return; }
   if (game.q === 'thennow') { if (choicesOn()) tnChoices(c); else box.classList.add('hidden'); return; }
   if (game.q === 'whoruled') return wrChoices(c);
@@ -3163,7 +3216,7 @@ function choiceButtons(names) {
   box.querySelectorAll('button').forEach((b) => (b.onclick = () => {
     if (game.revealed || b.disabled) return;
     $('#answer').value = b.textContent; $('#form').requestSubmit();
-    const right = game.q === 'higher' ? game.hiWin : game.q === 'climq' ? (game.revealed ? game.clRight : null) : game.q === 'pangq' ? (game.revealed ? game.cur.right : null) : game.q === 'tz' && game.tz ? game.tz.right : null; // two-way questions end on a wrong pick too
+    const right = game.q === 'higher' ? game.hiWin : game.q === 'climq' ? (game.revealed ? game.clRight : null) : PGQ.has(game.q) ? (game.revealed ? game.cur.right : null) : game.q === 'tz' && game.tz ? game.tz.right : null; // two-way questions end on a wrong pick too
     if (game.revealed) b.classList.add(right && b.textContent !== right ? 'no' : 'yes'); else { b.disabled = true; b.classList.add('no'); }
   }));
   box.classList.remove('hidden');
@@ -4042,11 +4095,11 @@ function nextQ() {
   if (!c) { game.deck.splice(game.i, 1); if (game.turnOf) game.turnOf.splice(game.i, 1); return nextQ(); }
   FAM.cur = game.turnOf ? FAM.players[game.turnOf[game.i]] : null; famBar(); $('#skip').classList.toggle('hidden', !!game.turnOf || game.mode === 'daily' || CH.active); $('#studyBtn').classList.toggle('hidden', STUDY.on || game.i > 0 || game.done > 0 || !stOk()); updateScore(); // not on this map any more
   const fq = raw.includes('~') ? raw.slice(0, raw.indexOf('~')) : null;
-  PG.show = null; PG.to = null; game.cur = c; game.raw = raw; game.wrong = []; game.tries = 0; game.hints = 0; game.revealed = false; game.hit = null;
+  PG.show = PG.dig = null; PG.to = null; game.cur = c; game.raw = raw; game.wrong = []; game.tries = 0; game.hints = 0; game.revealed = false; game.hit = null;
   game.q = fq || (c.ph ? 'phys' : c.cat ? (game.mode === 'findw' || game.mode === 'findg' ? game.mode : 'wonder') : game.mode === 'mixed' ? (Math.random() < 0.5 ? 'globe' : 'flags') : game.mode);
   if (game.q === 'flags' && (c.flagNote || !hasFlag(c.id))) game.q = 'globe'; // no undisputed flag to ask about
-  $('#jback').classList.toggle('hidden', game.q !== 'journey'); $('#jback').disabled = true; { const lab = game.q === 'phys' || game.q === 'whatis' || game.q === 'tz' || game.q === 'higher' || game.q === 'climq' || game.q === 'pangq' || game.q === 'langq' || HIST.has(game.q) ? 'Next' : 'Next country'; $('#next').textContent = lab + ' ⏎'; $('#next2').textContent = lab; }
-  $('#qbtns').classList.remove('hidden'); $('#nbtns').classList.add('hidden'); $('#fnext').classList.add('hidden'); $('#form').classList.toggle('hidden', FIND.has(game.q) || game.q === 'tz' || game.q === 'higher' || game.q === 'climq' || game.q === 'pangq' || game.q === 'whoruled' || game.q === 'whatis');
+  $('#jback').classList.toggle('hidden', game.q !== 'journey'); $('#jback').disabled = true; { const lab = game.q === 'phys' || game.q === 'whatis' || game.q === 'tz' || game.q === 'higher' || game.q === 'climq' || PGQ.has(game.q) || game.q === 'langq' || HIST.has(game.q) ? 'Next' : 'Next country'; $('#next').textContent = lab + ' ⏎'; $('#next2').textContent = lab; }
+  $('#qbtns').classList.remove('hidden'); $('#nbtns').classList.add('hidden'); $('#fnext').classList.add('hidden'); $('#form').classList.toggle('hidden', FIND.has(game.q) || game.q === 'tz' || game.q === 'higher' || game.q === 'climq' || PGQ.has(game.q) || game.q === 'whoruled' || game.q === 'whatis');
   $('#answer').value = ''; setFb(''); setupHints(c); showChoices(c);
   $('#pnote').textContent = `${game.i + 1} of ${game.deck.length}`;
   $('#wq').style.display = 'none'; $('#sq').style.display = 'none'; $('#shq').style.display = 'none';
@@ -4073,7 +4126,7 @@ function nextQ() {
     hiAsk(c);
   } else if (game.q === 'climq') {
     clAsk(c);
-  } else if (game.q === 'pangq') {
+  } else if (PGQ.has(game.q)) {
     pqAsk(c);
   } else if (game.q === 'thennow') {
     tnAsk(c);
@@ -4178,7 +4231,7 @@ function reveal(gotIt, extra = '') {
   if (game.q === 'tz') return tzReveal(gotIt, pts);
   if (game.q === 'higher') return hiReveal(gotIt, pts);
   if (game.q === 'climq') return clReveal(gotIt, pts);
-  if (game.q === 'pangq') return pqReveal(gotIt, pts);
+  if (PGQ.has(game.q)) return pqReveal(gotIt, pts);
   if (game.q === 'langq') return lgReveal(gotIt, pts);
   if (game.q === 'thennow') return tnReveal(gotIt, pts);
   if (game.q === 'whoruled') return wrReveal(gotIt, pts);
@@ -4275,7 +4328,7 @@ $('#form').addEventListener('submit', (e) => {
   if (game.q === 'tz') return tzAnswer(text);
   if (game.q === 'higher') return hiAnswer(text);
   if (game.q === 'climq') return clAnswer(text);
-  if (game.q === 'pangq') return pqAnswer(text);
+  if (PGQ.has(game.q)) return pqAnswer(text);
   if (game.q === 'langq') return lgAnswer(text);
   if (game.q === 'thennow') return tnAnswer(text);
   if (game.q === 'whoruled' || game.q === 'whatis') return;
@@ -4448,7 +4501,7 @@ function buildHints(c, q) {
   if (q === 'phys') return physHints(c);
   if (q === 'tz' || q === 'higher') return [];
   if (q === 'climq') return clHints(c);
-  if (q === 'pangq') return [{ cost: 2, label: 'A clue', text: c.hint }];
+  if (PGQ.has(q)) return [{ cost: 2, label: 'A clue', text: c.hint }];
   if (q === 'langq') return lgHints(c);
   if (q === 'thennow') return tnHints(c);
   if (q === 'whoruled') return wrHints(c);
@@ -4478,7 +4531,7 @@ function letterOrder(name) {
   return firsts.concat(rest).slice(0, Math.max(1, idx.length - 1)); // always leave one letter to work out
 }
 function setupHints(c) {
-  game.h = { list: buildHints(c, game.q), idx: 0, cost: 0, shown: new Set(), order: letterOrder(ansName(c)), tiles: false, flagAt: -1, noTiles: FIND.has(game.q) || game.q === 'nbrs' || game.q === 'journey' || game.q === 'tz' || game.q === 'higher' || game.q === 'climq' || game.q === 'pangq' || game.q === 'langq' || game.q === 'whatis' || HIST.has(game.q) };
+  game.h = { list: buildHints(c, game.q), idx: 0, cost: 0, shown: new Set(), order: letterOrder(ansName(c)), tiles: false, flagAt: -1, noTiles: FIND.has(game.q) || game.q === 'nbrs' || game.q === 'journey' || game.q === 'tz' || game.q === 'higher' || game.q === 'climq' || PGQ.has(game.q) || game.q === 'langq' || game.q === 'whatis' || HIST.has(game.q) };
   $('#clues').innerHTML = ''; $('#tiles').innerHTML = ''; $('#flagq img').classList.remove('blur'); updateHintBtn();
 }
 function ptsLeft() { const n = qPts(); return n + (n === 1 ? ' point' : ' points'); }
@@ -4528,7 +4581,7 @@ async function setMode(m) {
   DAILY.replay = false;
   if (FAM.on && m === 'review') m = 'globe'; // review is personal: it follows one player's progress
   clearNbrs(); clearShapes(); lbClear(); stEnd(); $('#sbtns').classList.toggle('hidden', m !== 'size');
-  PG.show = null; PG.to = null; if (m === 'pangq') loadPangaea().catch(() => {}); // the quiz works without the ancient globe too
+  PG.show = PG.dig = null; PG.to = null; if (PGQ.has(m)) loadPangaea().catch(() => {}); if (m === 'dinoq') loadFoss().catch(() => {}); // the quiz works without the ancient globe too
   if (m === 'pangaea') { try { await loadPangaea(); } catch (e) { setFb('Could not load the ancient maps: ' + e.message, 'bad'); m = 'explore'; } }
   PG.play = false; $('#pgbox').classList.toggle('hidden', m !== 'pangaea'); $('#dnbox').classList.toggle('hidden', m !== 'dn'); $('#wdbox').classList.toggle('hidden', m !== 'wdata'); $('#pjbox').classList.toggle('hidden', m !== 'proj'); $('#pjCv').classList.toggle('hidden', m !== 'proj'); document.body.classList.toggle('pj', m === 'proj'); $('#hoverTip').classList.add('hidden'); dnTarget = m === 'dn' ? 1 : 0; DN.play = false; DN.live = true;
   if (ERA && QUIZ.has(m) && (!ERA_OK.has(m) || $('#quiz').querySelector(`[value="${m}"]`).disabled)) m = 'globe';
@@ -4594,7 +4647,7 @@ function record(q, id, ok, perfect) {
   store.set('prog', PROG);
 }
 const level = (box) => (box === 0 ? 'miss' : box >= 3 ? 'known' : 'learn');
-const itemFor = (q, id) => (q === 'wonder' || q === 'findw' || q === 'findg' || q === 'whatis' ? wItem(id) : q === 'phys' ? PBY[id] : q === 'langq' ? LBY[id] : q === 'pangq' ? PQBY[id] : q === 'higher' ? hiItem(id) : HIST.has(q) ? histItem(id) : byId[id]);
+const itemFor = (q, id) => (q === 'wonder' || q === 'findw' || q === 'findg' || q === 'whatis' ? wItem(id) : q === 'phys' ? PBY[id] : q === 'langq' ? LBY[id] : PGQ.has(q) ? PQBY[id] : q === 'higher' ? hiItem(id) : HIST.has(q) ? histItem(id) : byId[id]);
 const inRegion = (it, reg) => reg === 'all' || (it.regions ? it.regions.includes(reg) : it.lg ? (NOW.byId[it.main] || {}).region === reg : it.hi ? it.a.region === reg || it.b.region === reg : it.cat ? wCountries(it).some((x) => x.region === reg) : it.region === reg);
 function eraRecords() { const pre = eraKey() + '|', out = []; for (const [k, r] of Object.entries(PROG)) if (k.startsWith(pre)) { const [, q, id] = k.split('|'); const it = itemFor(q, id); if (it) out.push({ q, id, it, r }); } return out; }
 function dueList() {
@@ -4872,6 +4925,7 @@ const QZ = [
     ['findg', 'Protected products', 'Where does it come from?', 16, 'food origin'],
     ['higher', 'Which is higher?', 'Compare two countries', 'bars', 'world data population'],
     ['pangq', 'Moving continents', 'Pangaea and how it broke up', 'map:pangq', 'pangaea gondwana plates drift supercontinent geology'],
+    ['dinoq', 'Dinosaurs', 'Where and when they lived', 'claw', 'fossils t rex tyrannosaurus jurassic cretaceous triassic bones prehistoric'],
     ['climq', 'Climate zones', 'Tropical, dry, cold or in between', 31, 'weather'],
     ['tz', 'Time zones', 'What time is it there?', 'clock', 'day night']]],
   ['History and puzzles', [
@@ -4879,7 +4933,7 @@ const QZ = [
     ['whoruled', 'Who ruled here?', 'Empires and colonies', 'crown', 'old maps 1914 history'],
     ['journey', 'Border journeys', 'Cross the world one border at a time', 'path', 'puzzle route'],
     ['labelm', 'Label the map', 'Put the names in place', 'tag', 'puzzle drag']]]];
-const QZI = { star: '<path d="m12 3 2.700 5.800 6.300.8-4.600 4.400 1.200 6.300L12 17.200l-5.600 3.100 1.200-6.300L3 9.600l6.300-.8z"/>', city: '<path d="M3 21h18M5 21V9l5-3v15M10 21V3h9v18M13 7h3M13 11h3M13 15h3"/>', talk: '<path d="M4 5h16v11H11l-5 4v-4H4zM8 9h8M8 12h5"/>', coin: '<circle cx="9" cy="9" r="6"/><path d="M14.500 6.500a6 6 0 1 1-6.500 9M9 6v6M7.500 7.500h3"/>', ask: '<circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.8.4-1 .9-1 1.700M12 16.800v.1"/>', bars: '<path d="M4 20h16M7 20v-7h4v7M13 20V5h4v15"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/>', crown: '<path d="M4 18h16M4 15 3 7l5 4 4-6 4 6 5-4-1 8z"/>', path: '<circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M7 18h7a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h7" stroke-dasharray="2 3"/>', tag: '<path d="M3 12V4h8l10 10-7 7zM7.500 8.500v.1"/>' };
+const QZI = { claw: '<path d="M12 21.500c-3 0-4.300-1.700-4.300-3.600 0-2.200 2-3.200 2.300-5.400L10.200 5 12 2l1.800 3 .2 7.500c.3 2.200 2.300 3.200 2.300 5.400 0 1.900-1.300 3.600-4.300 3.600zM8.600 14.500 4 9.500 3.500 6l3.200 1.700 3.400 4.600M15.400 14.500l4.600-5 .5-3.500-3.200 1.700-3.400 4.600"/>', star: '<path d="m12 3 2.700 5.800 6.300.8-4.600 4.400 1.200 6.300L12 17.200l-5.600 3.100 1.200-6.300L3 9.600l6.300-.8z"/>', city: '<path d="M3 21h18M5 21V9l5-3v15M10 21V3h9v18M13 7h3M13 11h3M13 15h3"/>', talk: '<path d="M4 5h16v11H11l-5 4v-4H4zM8 9h8M8 12h5"/>', coin: '<circle cx="9" cy="9" r="6"/><path d="M14.500 6.500a6 6 0 1 1-6.500 9M9 6v6M7.500 7.500h3"/>', ask: '<circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.8.4-1 .9-1 1.700M12 16.800v.1"/>', bars: '<path d="M4 20h16M7 20v-7h4v7M13 20V5h4v15"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/>', crown: '<path d="M4 18h16M4 15 3 7l5 4 4-6 4 6 5-4-1 8z"/>', path: '<circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M7 18h7a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h7" stroke-dasharray="2 3"/>', tag: '<path d="M3 12V4h8l10 10-7 7zM7.500 8.500v.1"/>' };
 const QZM = { pangq: [[-62, -36, 24, 13], { BRA: '#ffcc4d', URY: '#ffcc4d', NGA: '#28436e', CMR: '#2f5080', GNQ: '#28436e', GAB: '#345a90', COG: '#28436e', AGO: '#2f5080', NAM: '#345a90', ZAF: '#28436e', BEN: '#345a90', TGO: '#2f5080', GHA: '#28436e', CIV: '#345a90', LBR: '#2f5080' }], shape: [[5.5, 35.5, 19.5, 48], { ITA: '#ffcc4d' }], nbrs: [[4, 43.8, 12.5, 50], { FRA: '#28436e', ITA: '#28436e', LIE: '#28436e', DEU: '#2f5080', AUT: '#345a90', CHE: '#ffcc4d' }], thennow: [[9, 42, 23.5, 51.5], { AUT: '#ffcc4d', HUN: '#e0a94a', CZE: '#c9893f', SVK: '#d69a45', SVN: '#b87a38', HRV: '#c9893f' }] };
 function qzPic(p) {
   if (typeof p === 'number') return `<span class="qzp j" style="background-position:${(p % 8) / 7 * 100}% ${Math.floor(p / 8) / 4 * 100}%"></span>`;
@@ -5188,7 +5242,7 @@ roundWait = false; if (firstVisit && !ERA && QUIZ.has(game.mode)) welShow();
 if (!wantDaily && game.mode !== 'daily' && !location.hash.startsWith('#c=')) roundOffer();
 if (CHALLENGES && location.hash.startsWith('#c=')) chOpen(location.hash.slice(3));
 window.addEventListener('hashchange', () => { if (CHALLENGES && location.hash.startsWith('#c=')) chOpen(location.hash.slice(3)); else if (CHALLENGES && location.hash === '#daily') { history.replaceState(null, '', location.pathname + location.search); if (!ERA || eraAuto === 'now') setMode('daily'); } });
-window.__orbis = { PG, loadFoss, get bones() { return bones; }, bonesNow, pgCities, pgFind, get pgPath() { return pgPath; }, get pgDot() { return pgDot; }, PG_STOPS, PQ, pgThen, pgToday, earth, get frames() { return frames; }, hold(on) { held = on; }, again() { uni.t.value = drawnT; marker.scale.setScalar(drawnS); renderer.render(scene, camera); }, get borders() { return borders; }, uni, get sharp() { return sharp; }, get FLAGS() { return FLAGS; }, physWrong, EASY, get PHY() { return PHY; }, flyTo, highlight, dailyDeck, drawShapeQ, SHAPEQ, hist: () => { histBuild(); return { TN, WR }; }, tour, stopOf, hints: (c, q = 'globe') => buildHints(c, q), norm, itemOf, game, get byId() { return byId; }, judge, countryAt, disputeAt, view, setEra, showFacts: (id) => showFacts(byId[id]), showHist: (id) => showHistFacts(byId[id]), findClick, capOf, get PROG() { return PROG; }, get ERA() { return ERA; } };
+window.__orbis = { PG, loadFoss, get bones() { return bones; }, bonesNow, pgCities, pgFind, get pgPath() { return pgPath; }, get pgDot() { return pgDot; }, PG_STOPS, PQ, DQ, pgThen, pgToday, earth, get frames() { return frames; }, hold(on) { held = on; }, again() { uni.t.value = drawnT; marker.scale.setScalar(drawnS); renderer.render(scene, camera); }, get borders() { return borders; }, uni, get sharp() { return sharp; }, get FLAGS() { return FLAGS; }, physWrong, EASY, get PHY() { return PHY; }, flyTo, highlight, dailyDeck, drawShapeQ, SHAPEQ, hist: () => { histBuild(); return { TN, WR }; }, tour, stopOf, hints: (c, q = 'globe') => buildHints(c, q), norm, itemOf, game, get byId() { return byId; }, judge, countryAt, disputeAt, view, setEra, showFacts: (id) => showFacts(byId[id]), showHist: (id) => showHistFacts(byId[id]), findClick, capOf, get PROG() { return PROG; }, get ERA() { return ERA; } };
 }
 </script>
 </body>

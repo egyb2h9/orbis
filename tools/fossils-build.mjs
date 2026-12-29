@@ -1,10 +1,11 @@
+// Quiz "Dinosaurs" (DQ in index.html): hints and follow-up facts checked 2026-12-28 against the English Wikipedia article of each animal named, and "Dinosaur" for 1842; wrong countries checked against tools/fossils-source.json.
 // Builds data/fossils.json: the dinosaurs and other fossils of "Pangaea to today".
 //   node tools/fossils-build.mjs
-// Places: the Paleobiology Database, paleobiodb.org (CC BY 4.0), downloaded 2026-12-28. tools/fossils-source.json holds every record of the 38 names:
+// Places: the Paleobiology Database, paleobiodb.org (CC BY 4.0), downloaded 2026-12-28. tools/fossils-source.json holds every record of the 43 names:
 //   [name, name as identified (empty: same as accepted), accepted name, oldest, youngest (million years), country, lon, lat, record number].
 // Dates, countries and facts: the introduction (and dating box) of each English Wikipedia article, read 2026-12-28, compared with the database.
 // A record is used only if (1) it was named without a doubt sign (cf., aff., ?, quotes); (2) its country is one the article also gives, so odd ones fall away:
-//   Coelophysis in Japan and California (ice age: another animal of that name), Plateosaurus in Greenland, Stegosaurus in China, Velociraptor in Canada...;
+//   Coelophysis in Japan and California (ice age: another animal of that name), Plateosaurus in Greenland, Stegosaurus in China, Velociraptor in Canada, Brachiosaurus in Tanzania (now Giraffatitan)...;
 //   (3) its rock can be of the animal's own time; (4) it is of the named species, where old finds were lumped together (Megalosaurus, Iguanodon).
 import fs from 'node:fs';
 const root = new URL('../', import.meta.url), read = (f) => JSON.parse(fs.readFileSync(new URL(f, root), 'utf8')), S = read('tools/fossils-source.json'), C = Object.fromEntries(read('data/countries.json').map((c) => [c.id, c]));
@@ -34,6 +35,11 @@ const L = [
   ['Dilophosaurus', 'North America', 195, 184, 186, 'US', 'a meat-eater with two crests on its head', 'It was the largest land animal known from North America in its time.'],
   ['Allosaurus', 'North America', 156, 143, 150, 'US PT', 'a large meat-eater', 'It is found on both sides of the Atlantic, which was still narrow then.'],
   ['Stegosaurus', 'North America', 155, 145, 150, 'US PT', 'a plant-eater with plates on its back and spikes on its tail', 'It is found on both sides of the Atlantic, which was still narrow then.', '', 0, undefined, 1],
+  ['Brachiosaurus', 'North America', 156, 145, 150, 'US', 'a giant plant-eater with front legs longer than its back legs', 'Most pictures of it are really based on Giraffatitan, its relative from Tanzania.'],
+  ['Diplodocus', 'North America', 152, 149, 150, 'US', 'a giant long-necked plant-eater', 'Its name means "double beam", after the shape of bones under its tail.'],
+  ['Parasaurolophus', 'North America', 76.5, 73, 75, 'US CA', 'a large duck-billed plant-eater', 'It had a long, hollow crest curving back from its head, perhaps used to make sounds.'],
+  ['Ankylosaurus', 'North America', 70, 66, 67, 'US CA', 'an armoured plant-eater with a club on its tail', 'It was one of the last dinosaurs, apart from birds.'],
+  ['Pachycephalosaurus', 'North America', 70, 66, 67, 'US', 'a plant-eater that walked on two legs', 'The bone on top of its skull could be 22 centimetres thick.', '', 0, undefined, 0, /Stygimoloch|Dracorex/],
   ['Triceratops', 'North America', 69, 66, 67, 'US CA', 'a plant-eater with three horns and a bony frill', 'It was one of the last dinosaurs, apart from birds.', '', 72.5],
   ['Tyrannosaurus', 'North America', 69, 66, 67, 'US CA', 'a giant meat-eater, best known as T. rex', 'Its bite is thought to be the strongest of any land animal.', 'Tyrannosaurus rex', 72.5],
   ['Eoraptor', 'South America', 231, 228, 230, 'AR', 'a small, lightly built early dinosaur', 'It is one of the oldest dinosaurs known.'],
@@ -51,8 +57,8 @@ const L = [
   ['Glossopteris', 'Clues to Pangaea', 299, 252, 265, 'ZA ZW ZM MZ TZ BW MG IN AU AQ AR BR', 'a kind of tree with tongue-shaped leaves', 'Its leaves are found across the southern lands, which helped to show that they were once joined as Gondwana.', '', 300, 2],
 ];
 const out = [];
-for (const [name, group, from, to, t, lands, what, fact, species, oldest, gap = 0.6, cfOk] of L) {
-  const cc = lands.split(' '), R = S.filter((r) => r[0] === name), use = R.filter((r) => cc.includes(r[5]) && (!/cf\.|aff\.|\?|"|informal/.test(r[1]) || (cfOk && r[5] === 'PT' && !/\?/.test(r[1]))) && r[3] >= to - 1 && r[4] <= from + 1 && r[3] - r[4] < (name === 'Glossopteris' ? 50 : 36) && (!species || r[2] === species) && (!oldest || r[3] <= oldest)), at = [];
+for (const [name, group, from, to, t, lands, what, fact, species, oldest, gap = 0.6, cfOk, not] of L) {
+  const cc = lands.split(' '), R = S.filter((r) => r[0] === name), use = R.filter((r) => cc.includes(r[5]) && !not?.test(r[1]) && (!/cf\.|aff\.|\?|"|informal/.test(r[1]) || (cfOk && r[5] === 'PT' && !/\?/.test(r[1]))) && r[3] >= to - 1 && r[4] <= from + 1 && r[3] - r[4] < (name === 'Glossopteris' ? 50 : 36) && (!species || r[2] === species) && (!oldest || r[3] <= oldest)), at = [];
   for (const r of use) if (!at.some((a) => Math.hypot((a[0] - r[6]) * Math.cos((r[7] * Math.PI) / 180), a[1] - r[7]) < gap)) at.push([+r[6].toFixed(2), +r[7].toFixed(2)]);
   for (const c of cc) { if (!C[ISO[c]]) throw new Error('no country ' + c); if (!use.some((r) => r[5] === c)) throw new Error(`${name}: no sound record in ${c}`); }
   if (t > from || t < to) throw new Error(name + ': moment outside its time');

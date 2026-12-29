@@ -90,6 +90,7 @@ export const UI = {
   'Explore': ['Explorar', 'Explorer', 'Explorar', 'Gundua', 'Bincika', 'खोजें', '探索', '探検', 'استكشف'],
   'True size': ['Tamaño real', 'Taille réelle', 'Tamanho real', 'Ukubwa halisi', 'Girma na gaskiya', 'असली आकार', '真实大小', '本当の大きさ', 'الحجم الحقيقي'],
   'Moving continents': ['Continentes en movimiento', 'Continents en mouvement', 'Continentes em movimento', 'Mabara yanayosonga', 'Nahiyoyi masu motsi', 'खिसकते महाद्वीप', '移动的大陆', '動く大陸', 'القارات المتحركة'],
+  'Where and when they lived': ['Dónde y cuándo vivieron', 'Où et quand ils vivaient', 'Onde e quando viveram', 'Waliishi wapi na lini', 'Inda da lokacin da suka rayu', 'वे कहाँ और कब रहते थे', '它们生活在何时何地', 'いつどこで生きていたか', 'أين ومتى عاشت'],
   'Pangaea and how it broke up': ['Pangea y cómo se separó', 'La Pangée et sa séparation', 'A Pangeia e como se separou', 'Pangaea na jinsi ilivyogawanyika', 'Pangaea da yadda ta rabu', 'पैंजिया और वह कैसे टूटा', '泛大陆及其分裂', 'パンゲアとその分裂', 'بانجيا وكيف انقسمت'],
   'Pangaea to today': ['De Pangea a hoy', 'De la Pangée à aujourd’hui', 'Da Pangeia até hoje', 'Kutoka Pangaea hadi leo', 'Daga Pangaea zuwa yau', 'पैंजिया से आज तक', '从泛大陆到今天', 'パンゲアから現在まで', 'من بانجيا إلى اليوم'],
   'Flat maps': ['Mapas planos', 'Cartes planes', 'Mapas planos', 'Ramani bapa', 'Taswirori masu faɗi', 'समतल नक़्शे', '平面地图', '平らな地図', 'خرائط مسطحة'],
