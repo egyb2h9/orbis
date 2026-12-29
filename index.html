@@ -2949,11 +2949,19 @@ const DQ = [
   { id: 'dq-odd', name: "The one that is not a dinosaur", q: "Which of these was not a dinosaur?", right: "Lystrosaurus", wrong: ["Baryonyx", "Coelophysis", "Carnotaurus"], f: 'Lystrosaurus',
     hint: "It lived before the first dinosaurs known.", text: "It was a plant-eater with two tusks, from an older group that is closer to mammals. It lived about 253 to 248 million years ago." },
 ];
-const PQBY = Object.fromEntries([...PQ, ...DQ].map((x) => [x.id, x])), PGQ = new Set(['pangq', 'dinoq']); const PICKQ = new Set([...PGQ, 'sealife']); // questions with their own four answers
+const PQBY = Object.fromEntries([...PQ, ...DQ].map((x) => [x.id, x])), PGQ = new Set(['pangq', 'dinoq']), PQ_T = 250; const PICKQ = new Set([...PGQ, 'sealife']); // questions with their own four answers
 for (const x of [...PQ, ...DQ]) x.regions = ['Africa', 'Americas', 'Asia', 'Europe', 'Oceania']; // it is about the whole world, whichever region is set
 function pqAsk(c) {
   $('#flagq').style.display = 'none'; highlight(null); $('#ptext').textContent = c.q; spin = true; fly = null;
-  flyTo(view.lon + 20, 12, pgFit(), { ms: 1400 }); choiceButtons(shuffle([c.right, ...c.wrong]));
+  const old = game.q === 'pangq'; flyTo(old ? 20 : view.lon + 20, old ? 0 : 12, pgFit(), { ms: 1400 }); choiceButtons(shuffle([c.right, ...c.wrong]));
+  if (old) pqPangaea(c);
+}
+async function pqPangaea(c) { // "Moving continents" asks over Pangaea: the same moment for every question and nothing in gold, so the globe itself does not point at the answer
+  try { await loadPangaea(); } catch { return; } // no connection: today's globe will do
+  if (game.cur !== c || game.revealed || game.q !== 'pangq') return;
+  PG.sel = null; pgTrail(null); PG.stop = -1; PG.play = false; PG.show = [];
+  if (reduce || PG.on < 0.05) { PG.age = PQ_T; PG.to = null; } else { PG.to = PQ_T; PG.speed = Math.max(1, Math.abs(PQ_T - PG.age) / 1.2); }
+  pgMark(); if (!$('#fb').textContent) setFb(`The globe shows Pangaea, ${PQ_T} million years ago, with the countries of today as thin lines.`);
 }
 function pqAnswer(text) {
   if (text === game.cur.right) return reveal(true);
@@ -2967,8 +2975,8 @@ async function pqReveal(gotIt, pts) { // the globe goes back to the moment the q
   say(''); $('#next').focus({ preventScroll: true });
   let f = null; try { await loadPangaea(); if (c.f) f = (await loadFoss()).find((x) => x.name === c.f); } catch { return; } // no connection: the answer is enough
   if (game.cur !== c || !game.revealed || !PGQ.has(game.q)) return; // they have moved on
-  spin = false; PG.sel = null; pgTrail(null); PG.stop = -1; PG.play = false; const t = f ? f.t : c.t; PG.age = t; const at = f ? pgWhere(f) : c.look || pgThen(...c.at) || c.at;
-  PG.dig = f; PG.show = f ? (f.lands.length > 6 ? [] : f.lands) : c.show; PG.age = reduce ? t : 0; PG.to = t; PG.speed = t / 1.8; pgMark();
+  spin = false; PG.sel = null; pgTrail(null); PG.stop = -1; PG.play = false; const t = f ? f.t : c.t, from = game.q === 'pangq' && PG.on > 0.5 ? PG.age : 0; PG.age = t; const at = f ? pgWhere(f) : c.look || pgThen(...c.at) || c.at;
+  PG.dig = f; PG.show = f ? (f.lands.length > 6 ? [] : f.lands) : c.show; PG.age = reduce ? t : from; PG.to = t; PG.speed = Math.max(1, Math.abs(t - from) / 1.8); pgMark();
   say(` The globe now shows ${t} million years ago. ${f ? `The orange ${f.at.length < 2 ? 'dot shows' : 'dots show'} where ${c.right === f.name || c.q.includes(f.name) || c.text.includes(f.name) ? f.name : 'T. rex'} was found. ` : ''}Positions are approximate.`); flyTo(at[0], at[1], pgFit(), { ms: 1800 });
 }
 
