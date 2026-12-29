@@ -1,8 +1,8 @@
 // For each item in wonders-list.mjs: the English Wikipedia intro, coordinates, lead image, and that image's
 // licence and author from Wikimedia Commons. Only freely licensed Commons images are kept.
-// usage: node wonders-fetch.mjs <out.json>    (resumable via <out.json>.cache)
+// usage: node wonders-fetch.mjs <out.json> [./ocean-list.mjs]    (resumable via <out.json>.cache)
 import fs from 'node:fs';
-import { WONDERS } from './wonders-list.mjs';
+const { WONDERS = [], LIFE = [] } = await import(process.argv[3] || './wonders-list.mjs'); WONDERS.push(...LIFE.map((x) => ({ cat: 'sealife', ...x }))); // or the sea life in ocean-list.mjs
 // remove every match, again and again until none is left (one pass can leave a new match behind)
 const stripAll = (s, re) => { let p; do { p = s; s = s.replace(re, ''); } while (s !== p); return s; };
 const UA = 'OrbisGeographyQuiz/1.0 (educational globe game)';

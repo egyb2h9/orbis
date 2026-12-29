@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, 'packs');
-const W = JSON.parse(fs.readFileSync(path.join(root, 'data/wonders.json'), 'utf8'));
+const W = [...JSON.parse(fs.readFileSync(path.join(root, 'data/wonders.json'), 'utf8')), ...JSON.parse(fs.readFileSync(path.join(root, 'data/ocean.json'), 'utf8')).life.map((x) => ({ ...x, cat: 'sealife' }))];
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out);
 const MAX = 1.5e6;

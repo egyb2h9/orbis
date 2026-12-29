@@ -17,7 +17,7 @@ test('every entry has its own id', twice(W.map((w) => w.id)));
 test('every entry names real countries', W.filter((w) => !w.c.length || w.c.some((id) => !byC[id])).map((w) => w.id));
 test('every photo is there, with its credit', W.filter((w) => w.img && (!fs.existsSync(path.join(ROOT, w.img)) || !w.credit?.license || !w.credit.page)).map((w) => w.id));
 test('every photo licence is a free one', W.filter((w) => w.img && !/^(CC0|CC BY|CC-BY|Public domain|No restrictions|PD|Attribution|KOGL|OGL|GODL|FAL|Copyrighted free use|GFDL|GPL)/i.test(w.credit?.license || '')).map((w) => `${w.id}: ${w.credit?.license}`));
-test('no photo is left over', fs.readdirSync(path.join(ROOT, 'data/wonders')).map((f) => 'data/wonders/' + f).filter((f) => !new Set(W.map((w) => w.img)).has(f)));
+test('no photo is left over', fs.readdirSync(path.join(ROOT, 'data/wonders')).map((f) => 'data/wonders/' + f).filter((f) => !new Set([...W, ...json('data/ocean.json').life].map((w) => w.img)).has(f)));
 test('every entry has a text about it', W.filter((w) => !w.about || w.about.length < 40).map((w) => w.id));
 test('sentences read well ("X comes from Y")', W.filter((w) => w.sent && (/\b(was|is|were|are)\b/.test(w.sent) || w.sent.length > 70)).map((w) => `${w.id}: ${w.sent}`));
 // protected products (gi) are asked only by "Find the product", which has its own name
@@ -319,7 +319,15 @@ jobs.push((async () => { // Pangaea to today
       await play('dinoq'); await zz(800); if (!/24/.test(S('#lenBtn').textContent)) out.push('not 24 dinosaur questions to choose from');
       for (let i = 0; i < 4; i++) { const c = O.game.cur, B = [...document.querySelectorAll('#choices button')]; if (O.bones?.visible) out.push('dots show before the answer'); (i === 1 ? [...document.querySelectorAll('#reveal')].find(shown) : B.find((b) => b.textContent === c.right)).click(); for (let k = 0; k < 60 && !(O.PG.show && O.PG.to == null); k++) await zz(100); await zz(300);
         if (O.PG.age !== F[c.f].t || !O.bones?.visible || O.bones.shown < F[c.f].at.length || !S('#fb').textContent.includes('orange dot')) out.push(c.id + ': the answer does not show the finds'); S('#next').click(); await zz(1800); } }
-    await play('globe'); await zz(1500); if (O.bones?.visible || O.PG.show || !O.earth.visible || O.pgPath?.visible || O.pgDot?.visible) out.push('the old globe stays after the quiz'); return out;
+    { await play('sealife'); await zz(2500); if (!/43/.test(S('#lenBtn').textContent)) out.push('not 43 kinds of sea life to choose from'); // the ocean quizzes
+      const D = await (await fetch('data/ocean.json')).json(), SN = new Set(Object.values(D.seas).map((s) => s.name)); for (const x of D.life) if (!D.seas[x.sea] || x.also.some((k) => !D.seas[k]) || !x.at.length || !x.clue || x.clue.includes(D.seas[x.sea].name)) out.push(x.id + ': the entry is broken');
+      for (let i = 0; i < 4; i++) { const c = O.game.cur, B = [...document.querySelectorAll('#choices button')]; if (!c.right || B.length !== 4 || B.some((b) => !SN.has(b.textContent) || c.also.some((k) => D.seas[k].name === b.textContent)) || !shown(S('#wq'))) { out.push('sea life: no good question ' + i); break; } (i === 1 ? [...document.querySelectorAll('#reveal')].find(shown) : B.find((b) => b.textContent === c.right)).click(); await zz(1200); if (!O.game.revealed || O.game.ph !== c || shown(S('#wq')) || !S('#factsBody').textContent.includes(c.sci)) out.push(c.id + ': the answer is not shown'); S('#next').click(); await zz(500); }
+      if (O.uni.sv.value < 0.5) out.push('the sea floor does not show');
+      await play('ofloor'); await zz(1500); const F = O.PHY.filter((x) => x.kind === 'trench' || x.kind === 'ridge' || x.kind === 'ocean' || x.kind === 'seamount' || x.kind === 'plateau' || x.kind === 'seabed'); if (F.length !== 35) out.push('there are ' + F.length + ' places on the sea floor');
+      for (const m of ['ofloor', 'findo']) { await play(m); await zz(1500); if (!/35/.test(S('#lenBtn').textContent)) out.push(m + ': not 35 places to choose from'); const c = O.game.cur; if (!F.includes(c)) { out.push(m + ' asks something else'); continue; }
+        if (m === 'findo') { const p = c.at || (c.line ? c.line[0] : c.poly ? c.poly[0] : D.seas[c.seas[0]].poly[0]), far = c.seas ? [10, 47] : [-p[0], -p[1]]; O.findClick(far[0], far[1], null); if (O.game.revealed || !S('#fb').textContent) out.push('a click far away counts'); if (!c.seas) O.findClick(p[0], p[1], null); else [...document.querySelectorAll('#reveal')].find(shown).click(); }
+        else { S('#answer').value = c.name; S('#form').requestSubmit(); } await zz(900); if (!O.game.revealed || O.game.ph !== c) out.push(m + ', ' + c.name + ': the answer is not shown'); } }
+    await play('globe'); await zz(3500); if (O.uni.sv.value > 0) out.push('the sea floor stays after the quiz'); if (O.bones?.visible || O.PG.show || !O.earth.visible || O.pgPath?.visible || O.pgDot?.visible) out.push('the old globe stays after the quiz'); return out;
   }));
   return () => { test('Pangaea to today', out); test('no errors in it either', t.errors); };
 })().catch((e) => () => test('Pangaea to today', 'could not finish: ' + e.message)));

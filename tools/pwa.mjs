@@ -55,7 +55,7 @@ export function writePwa(out) {
       const buf = fs.readFileSync(p), h = crypto.createHash('sha256').update(buf).digest('hex').slice(0, 12);
       if (url === '/app.js') url = '/app.js?v=' + (fs.readFileSync(path.join(out, 'index.html'), 'utf8').match(/app\.js\?v=([0-9a-f]+)/) || [])[1];
       files[url] = h; sizes[url] = buf.length;
-      if (/^\/data\/(eras|wonders|pangaea)\//.test(url)) extra.push(url); // old maps and photos: saved as they are looked at, or all at once on request
+      if (/^\/data\/((eras|wonders|pangaea)\/|seabed\.jpg)/.test(url)) extra.push(url); // old maps and photos: saved as they are looked at, or all at once on request
     }
   })(out);
   const extraSize = Object.fromEntries(extra.map((u) => [u, sizes[u]]));
