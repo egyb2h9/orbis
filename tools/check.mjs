@@ -18,6 +18,8 @@ test('every entry names real countries', W.filter((w) => !w.c.length || w.c.some
 test('every photo is there, with its credit', W.filter((w) => w.img && (!fs.existsSync(path.join(ROOT, w.img)) || !w.credit?.license || !w.credit.page)).map((w) => w.id));
 test('every photo licence is a free one', W.filter((w) => w.img && !/^(CC0|CC BY|CC-BY|Public domain|No restrictions|PD|Attribution|KOGL|OGL|GODL|FAL|Copyrighted free use|GFDL|GPL)/i.test(w.credit?.license || '')).map((w) => `${w.id}: ${w.credit?.license}`));
 test('no photo is left over', fs.readdirSync(path.join(ROOT, 'data/wonders')).map((f) => 'data/wonders/' + f).filter((f) => !new Set([...W, ...json('data/ocean.json').life].map((w) => w.img)).has(f)));
+{ const box = (L) => { let m = [1e9, 1e9, -1e9, -1e9]; for (const r of L) for (let i = 0; i < r.length; i += 2) m = [Math.min(m[0], r[i]), Math.min(m[1], r[i + 1]), Math.max(m[2], r[i]), Math.max(m[3], r[i + 1])]; return (m[2] - m[0]) * (m[3] - m[1]); }, area = (r) => { let a = 0; for (let i = 0; i < r.length; i += 2) { const j = (i + 2) % r.length; a += r[i] * r[j + 1] - r[j] * r[i + 1]; } return Math.abs(a) / 2; };
+  test('every sea, strait, lake and island can be seen', Object.values(P).flat().filter((x) => x && x.poly && !x.ring && x.poly.reduce((n, r) => n + area(r), 0) < box(x.poly) * 0.06).map((x) => x.name + ': its shape is only slivers')); }
 test('every entry has a text about it', W.filter((w) => !w.about || w.about.length < 40).map((w) => w.id));
 test('sentences read well ("X comes from Y")', W.filter((w) => w.sent && (/\b(was|is|were|are)\b/.test(w.sent) || w.sent.length > 70)).map((w) => `${w.id}: ${w.sent}`));
 // protected products (gi) are asked only by "Find the product", which has its own name
@@ -201,12 +203,13 @@ jobs.push((async () => {
   const tap = async (key, mod) => { await down(key, mod); await up(key); };
   const st = () => t.ev(() => ({ lon: __orbis.view.lon, lat: __orbis.view.lat, d: __orbis.view.d, aim: seen(S('#aim')), on: document.activeElement === S('#stage canvas'), rev: __orbis.game.revealed, i: __orbis.game.i, score: __orbis.game.score, set: S('#lbox .lbchip.sel')?.dataset.id, chips: document.querySelectorAll('#lbox .lbchip').length }));
   const calm = () => t.ev(async () => { const v = __orbis.view, k = () => [v.lat, v.d].join(); let a = k(), n = 0; for (let i = 0; i < 80 && n < 4; i++) { await zz(150); const b = k(); n = a === b ? n + 1 : 0; a = b; } }); // until no flight is left
-  const steer = async (id) => { // press arrows until the crosshair is on the country
+  const steer = async (id) => { // press arrows until the crosshair is on the country, at the point on land nearest to its label: the middle of an island group can be in the sea
+    const to = await t.ev((id) => { const [x, y] = __orbis.byId[id].label; for (let r = 0; r < 8; r += 0.1) for (let a = 0; a < 360; a += 20) { const lon = x + r * Math.cos(a / 57.3), lat = y + r * Math.sin(a / 57.3); if (__orbis.countryAt(((lon + 540) % 360 + 360) % 360 - 180, lat) === id) return [lon, lat]; if (!r) break; } return [x, y]; }, id);
     await tap('ArrowUp', 8); // stops the slow turning
     for (let k = 0; k < 400; k++) {
       if (k % 50 === 49) await tap('+'); // very small countries need a closer look
-      const g = await t.ev((id) => { const v = __orbis.view, c = __orbis.byId[id]; const w = (x) => ((x + 540) % 360 + 360) % 360 - 180; return { at: __orbis.countryAt(w(v.lon), v.lat), x: w(c.label[0] - v.lon), y: c.label[1] - v.lat, d: v.d }; }, id);
-      if (g.at === id || Math.hypot(g.x, g.y) < 0.12) return true; // the middle of an island group can be in the sea, which counts too
+      const g = await t.ev(([id, to]) => { const v = __orbis.view; const w = (x) => ((x + 540) % 360 + 360) % 360 - 180; return { at: __orbis.countryAt(w(v.lon), v.lat), x: w(to[0] - v.lon), y: to[1] - v.lat, d: v.d }; }, [id, to]);
+      if (g.at === id) return true;
       const s = 1.6 * (g.d - 1), big = Math.max(Math.abs(g.x), Math.abs(g.y)); await tap(Math.abs(g.x) > Math.abs(g.y) ? (g.x > 0 ? 'ArrowRight' : 'ArrowLeft') : g.y > 0 ? 'ArrowUp' : 'ArrowDown', big < s ? 8 : 0);
     } return false;
   };
@@ -234,6 +237,7 @@ jobs.push((async () => {
   if (!(await seen())) out.push('not shown on a first visit');
   await t.ev(() => S('#welX').click()); if (await seen()) out.push('closing it does nothing'); await t.open(); if (await seen()) out.push('back after it was closed');
   await t.ev(() => localStorage.clear()); await t.open(); if (!(await seen())) out.push('not shown with nothing saved');
+  { const n = await t.ev(async () => { localStorage.setItem('orbis.prog', '{}'); const got = []; for (let i = 0; i < 6; i++) { S('#pickBtn').click(); await zz(300); S('#qzSur').click(); for (let k = 0; k < 60 && !S('#chooser').classList.contains('hidden'); k++) await zz(100); await zz(1200); got.push(__orbis.game.mode); if (!__orbis.game.cur && __orbis.game.mode !== 'labelm') got.push('NO QUESTION in ' + __orbis.game.mode); } return got; }); if (n.some((x) => x.startsWith('NO') || x === 'daily') || n.some((x, i) => i && x === n[i - 1])) out.push('Surprise me: ' + n.join(', ')); await t.ev(() => localStorage.clear()); await t.open(); }
   if (!(await t.ev(async () => { S('#welAll').click(); await zz(400); return window.seen(S('#chooser')) && !window.seen(S('#wel')); }))) out.push('its first button does not open the quizzes');
   await t.ev(() => localStorage.clear()); await t.open(); if (!(await t.ev(async () => { S('#welEasy').click(); await zz(400); return S('#easy').checked && __orbis.game.mode === 'globe' && !window.seen(S('#wel')); }))) out.push('Easy level does not switch on');
   await t.ev(() => localStorage.clear()); await t.open(); if (!(await t.ev(async () => { S('#welDay').click(); await zz(1200); return __orbis.game.mode === 'daily' && !window.seen(S('#wel')); }))) out.push('Daily does not open');

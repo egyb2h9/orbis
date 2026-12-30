@@ -135,7 +135,7 @@ const STRAITS = [
   ['taiwan', 'Taiwan Strait', 'Taiwan Strait', ['Asia'], ['Formosa Strait'], { m: ['Taiwan Strait'] }],
   ['beringstrait', 'Bering Strait', 'Bering Strait', ['Americas', 'Asia'], [], { pt: [-168.97, 65.75] }],
   ['magellan', 'Strait of Magellan', 'Strait of Magellan', ['Americas'], ['Magellan Strait', 'Estrecho de Magallanes'], { m: ['Strait of Magellan'] }],
-  ['drake', 'Drake Passage', 'Drake Passage', ['Americas'], ['Mar de Hoces'], { m: ['Drake Passage'] }],
+  ['drake', 'Drake Passage', 'Drake Passage', ['Americas'], ['Mar de Hoces'], { pt: [-65, -59.2], r: 3.3, view: [-64, -56, 2.6] }], // Natural Earth has only slivers for it; the ring lies between Cape Horn and the South Shetland Islands
   ['florida', 'Straits of Florida', 'Straits of Florida', ['Americas'], ['Florida Strait', 'Florida Straits', 'Strait of Florida'], { m: ['Florida Strait'] }],
   ['bass', 'Bass Strait', 'Bass Strait', ['Oceania'], [], { m: ['Bass Strait'] }],
   ['torres', 'Torres Strait', 'Torres Strait', ['Oceania'], [], { m: ['Torres Strait'] }],
@@ -236,7 +236,7 @@ for (const [list, kind] of [[SEAS, 'sea'], [STRAITS, 'strait'], [LAKES, 'lake'],
   const x = { id, kind, name, wiki, region: regions[0], alt };
   if (regions.length > 1) x.regions = regions;
   if (type) x.type = type;
-  if (src.pt) { x.at = src.pt; x.ring = pack([ringAt(src.pt, 0.7)]); }
+  if (src.pt) { x.at = src.pt; x.ring = pack([ringAt(src.pt, src.r || 0.7)]); if (src.view) x.view = src.view; }
   else {
     x.poly = pack(ls.map(thin));
     // small places get a ring drawn round them too, so they can be found on the globe

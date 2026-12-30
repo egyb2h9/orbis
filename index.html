@@ -162,14 +162,14 @@ body.menu header,body.lenon header{z-index:8}
 /* the welcome line, for a first visit only */
 #wel{position:fixed;top:calc(var(--hb,70px) + 10px);left:50%;transform:translateX(-50%);z-index:3;display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 8px 6px 16px;font-size:15px;width:max-content;max-width:calc(100% - 16px)}#wel.hidden,body.fo #wel{display:none}
 #wel button{min-height:44px;padding:0 12px;font-size:14px;white-space:nowrap}#wel b{margin-inline-end:4px;white-space:nowrap}#wel #welX{padding:0;min-width:44px;background:none;border-color:transparent}
-@media (max-width:520px){#wel{flex-wrap:wrap;width:calc(100% - 16px);padding:4px 6px 8px;gap:4px 6px}#wel b{flex:1 0 calc(100% - 66px);margin:0;padding-inline-start:8px;box-sizing:border-box}#wel #welX{order:1}#wel #welAll,#wel #welDay,#wel #welEasy{order:2;flex:1 1 auto;padding:0 8px;white-space:normal}}
+@media (max-width:520px){#wel{width:calc(100% - 16px);padding:4px;gap:4px}#wel b{display:none}#wel #welAll,#wel #welDay,#wel #welEasy{flex:1 1 auto;padding:0 6px;white-space:normal;line-height:1.2}}
 /* the quiz chooser */
 #chooser{position:fixed;inset:0;z-index:8;background:var(--bg);display:flex;flex-direction:column}#chooser.hidden,#chooser .hidden{display:none}
 #qzTop{padding:14px clamp(12px,4vw,40px) 0;border-bottom:1px solid var(--line)}#qzRow,#qzNav,#qzIn{max-width:1240px;margin:0 auto}#qzRow{display:flex;gap:12px;align-items:center}
 #qzRow h2{flex:1;margin:0;font:700 22px/1.2 Sora}#qzRow h2:focus{outline:none}#qzFind{flex:0 1 320px;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:12px;background:rgba(143,211,255,.08);padding:0 14px;font:inherit;font-size:16px;color:inherit}#qzClose{flex:none;width:44px;padding:0}
 #qzNav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-top:8px}#qzNav button{flex:none;border:0;background:none;border-radius:0;color:var(--mute);padding:0 12px;border-bottom:3px solid transparent}#qzNav button[aria-current=true]{color:var(--ink);border-color:var(--gold)}
 #qzBody{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:18px clamp(12px,4vw,40px) 60px;scrollbar-width:thin}#qzIn{position:relative}
-#qzNow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}#qzNow button{text-align:start;padding:12px 16px;border-radius:16px;min-height:76px;line-height:1.35}#qzNow b{display:block;font:600 17px/1.3 Sora}#qzNow span{color:var(--mute);font-size:15px}#qzNow button:disabled{opacity:.55;cursor:default}#qzDaily:not(.done){background:var(--gold);color:#1a1200;border:0}#qzDaily:not(.done) span{color:#4a3700}
+#qzNow{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}#qzNow button{text-align:start;padding:12px 16px;border-radius:16px;min-height:76px;line-height:1.35}#qzNow b{display:block;font:600 17px/1.3 Sora}#qzNow span{color:var(--mute);font-size:15px}#qzNow button:disabled{opacity:.55;cursor:default}#qzDaily:not(.done){background:var(--gold);color:#1a1200;border:0}#qzDaily:not(.done) span{color:#4a3700}
 #qzEra{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:14px 0 0;color:#ffd9a0}#qzNone{color:var(--mute);padding:24px 0}
 #qzIn h3{margin:26px 0 12px;font:600 18px/1.3 Sora}.qzs{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
 .qz{display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:rgba(143,211,255,.05)}.qz:hover{border-color:rgba(143,211,255,.5)}.qz.on{border-color:var(--gold)}
@@ -177,7 +177,7 @@ body.menu header,body.lenon header{z-index:8}
 .qzp{width:72px;height:72px;border-radius:10px;overflow:hidden;background:#10203f;color:var(--sky);display:grid;place-items:center}.qzp.j{background:url(data/chooser.jpg) 0 0/800% auto}.qzp svg{width:38px;height:38px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.qzp svg.m{width:58px;height:58px;stroke:#10203f;stroke-width:1}.qzp em{font:600 26px/1 system-ui,sans-serif;white-space:nowrap}.qzp.f{grid-template-columns:1fr 1fr;gap:4px;padding:7px;align-content:center}.qzp.f img{width:100%;display:block;border-radius:2px}
 .qz b{display:block;font:600 16px/1.25 Sora}.qzl{display:block;margin-top:3px;color:var(--mute);font-size:14.5px;line-height:1.3}.qzk{display:flex;align-items:center;gap:8px;min-height:19px;margin-top:5px;color:var(--mute);font-size:13px;line-height:1.45}.qzk i{flex:1;max-width:90px;height:5px;border-radius:9px;overflow:hidden;background:rgba(143,211,255,.16)}.qzk u{display:block;height:100%;background:#4fd18b}
 .qz2{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}.qz2 button{min-height:44px;padding:4px 6px;border:0;border-radius:0;background:rgba(143,211,255,.05);font-size:14.5px;line-height:1.2}.qz2 button+button{border-inline-start:1px solid var(--line)}.qz2 button:hover{background:rgba(143,211,255,.16)}
-@media (max-width:640px){#qzTop{padding-top:10px}#qzRow{flex-wrap:wrap;gap:8px}#qzRow h2{font-size:19px}#qzFind{order:3;flex:1 1 100%}#qzNav{margin-top:4px}#qzBody{padding-top:12px}#qzNow{grid-template-columns:1fr 1fr;gap:8px}#qzDaily{grid-column:1/-1}#qzNow button{padding:10px 12px;min-height:66px}#qzNow b{font-size:15.5px}#qzNow span{font-size:14px}#qzIn h3{margin:20px 0 8px}.qzs{grid-template-columns:1fr;gap:8px}.qz>button{grid-template-columns:60px 1fr;padding:8px}.qzp{width:60px;height:60px}.qzp em{font-size:22px}}
+@media (max-width:640px){#qzTop{padding-top:10px}#qzRow{flex-wrap:wrap;gap:8px}#qzRow h2{font-size:19px}#qzFind{order:3;flex:1 1 100%}#qzNav{margin-top:4px}#qzBody{padding-top:12px}#qzNow{grid-template-columns:1fr 1fr;gap:8px}#qzNow button{padding:10px 12px;min-height:66px}#qzNow b{font-size:15.5px}#qzNow span{font-size:14px}#qzIn h3{margin:20px 0 8px}.qzs{grid-template-columns:1fr;gap:8px}.qz>button{grid-template-columns:60px 1fr;padding:8px}.qzp{width:60px;height:60px}.qzp em{font-size:22px}}
 @media (max-height:520px){#qzTop{padding-top:6px}#qzNav{margin-top:0}}
 #topBar #lenBtn{background:rgba(143,211,255,.08);color:var(--ink);padding:0 10px;font-size:15px}#lenBtn i{font-style:normal;color:var(--mute);font-size:13px}#lenBtn::after{content:"▾";margin-inline-start:6px;font-size:11px;color:var(--mute)}
 #lenPop{position:absolute;top:calc(100% + 8px);inset-inline-end:0;width:250px;max-width:calc(100vw - 16px);z-index:6;padding:12px 14px 14px;border-radius:16px;background:#0b1630;border:1px solid rgba(143,211,255,.25);box-shadow:0 14px 40px rgba(0,0,0,.5)}#lenPop.hidden,#lenBtn.hidden{display:none}
@@ -378,6 +378,7 @@ body.touring .score{display:none}
 @media (max-width:600px){
   #menuBtn{padding:0 13px}#menuBtn span{display:none}
   #topBar{flex:1 1 180px;min-width:0}.score>div:nth-child(2){display:none}#topBar #pickBtn{flex:1 1 0;max-width:none;padding:0 10px}#topBar #lenBtn{flex:none;padding:0 7px}
+  #pickName{white-space:normal;text-align:start;font-size:13.5px;line-height:1.2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}html:not([lang=en]) #pickName{font-size:12px;line-height:1.15;-webkit-line-clamp:3}
   .score{gap:9px;padding:5px 10px;font-size:12px}.score b{font-size:15px}
   #setChip{order:5;min-height:34px;padding:0 12px;font-size:13px}
   #prompt{font-size:16px;flex-wrap:wrap;gap:2px 10px}#prompt span{max-width:none;text-align:left}
@@ -588,7 +589,7 @@ body.touring .score{display:none}
   <details><summary>Rivers, seas, mountains and climate</summary>
   <ul>
     <li><b>Rivers, mountains and deserts:</b> name 55 great rivers, 44 mountain ranges and 22 deserts from their shapes on the globe, with every inhabited continent included. Until 23 December 2026 there were 24, 23 and 13; the new ones join the Daily on 28 December. The shapes come from Natural Earth's public-domain maps of physical features, which are simplified: the edges of a desert or a mountain range are not sharp lines in real life. Lengths, areas, highest peaks and countries come from Wikidata, and were checked by hand against Wikipedia, which settled any disagreement; figures are rounded, because sources measure rivers and deserts in different ways. The countries listed are the ones the drawn shape crosses. Left out: the Nubian and Libyan deserts, which are parts of the Sahara; the Mojave and Patagonian deserts, because Natural Earth has no outline for them; the Chalbi Desert and the Brooks Range, because it draws them far too large; and the St. Lawrence and Murrumbidgee, which it draws only in part or not at all.</li>
-    <li><b>Seas, straits, lakes and islands:</b> name 27 seas, gulfs and bays, 29 straits and channels, 49 lakes and 54 islands from their shapes, with every inhabited continent included. The outlines are Natural Earth's public-domain marine areas, lakes and islands; a sea includes the smaller seas and gulfs that are part of it (the Mediterranean includes the Adriatic and Aegean, for example). Natural Earth has no outline for the Strait of Hormuz, the Bering Strait, the Sunda Strait, the Strait of Dover, the Strait of Messina, Foveaux Strait or (none that can be used) the Yucatán Channel, so a ring marks where they are, and small places get a ring too, so they can be found. Areas, depths, highest points and countries come from Wikidata and were checked against Wikipedia by hand, which corrected several. Where names are disputed, both are accepted and the facts say so: the Persian Gulf (Arabian Gulf), the Sea of Japan (East Sea), the South China Sea, and the Gulf of Mexico, which the United States government has called the Gulf of America since 2025. Lake Chad's outline is only approximate, because its size changes so much. Left out: Cyprus, the Falkland Islands, Socotra, the Kerch Strait and the Straits of Tiran, which are disputed or divided, and the Aral Sea, which has shrunk so much that the outline may be out of date.</li>
+    <li><b>Seas, straits, lakes and islands:</b> name 27 seas, gulfs and bays, 29 straits and channels, 49 lakes and 54 islands from their shapes, with every inhabited continent included. The outlines are Natural Earth's public-domain marine areas, lakes and islands; a sea includes the smaller seas and gulfs that are part of it (the Mediterranean includes the Adriatic and Aegean, for example). Natural Earth has no outline for the Strait of Hormuz, the Bering Strait, the Sunda Strait, the Strait of Dover, the Strait of Messina, Foveaux Strait or (none that can be used) the Yucatán Channel and the Drake Passage, so a ring marks where they are, and small places get a ring too, so they can be found. Areas, depths, highest points and countries come from Wikidata and were checked against Wikipedia by hand, which corrected several. Where names are disputed, both are accepted and the facts say so: the Persian Gulf (Arabian Gulf), the Sea of Japan (East Sea), the South China Sea, and the Gulf of Mexico, which the United States government has called the Gulf of America since 2025. Lake Chad's outline is only approximate, because its size changes so much. Left out: Cyprus, the Falkland Islands, Socotra, the Kerch Strait and the Straits of Tiran, which are disputed or divided, and the Aral Sea, which has shrunk so much that the outline may be out of date.</li>
     <li><b>Sea life:</b> 43 animals and plants that are found only, or mostly, in one part of the sea: Arctic Ocean 4, North Atlantic 6, Caribbean and Gulf of Mexico 4, South Atlantic 4, Mediterranean 2, Indian Ocean 3, North Pacific 7, South Pacific 3, the seas around Australia and Southeast Asia 4, and the Southern Ocean 6. Each was checked against its English Wikipedia article in December 2026. The answer lights up the part of the sea and marks a few well-known places, instead of drawing an exact range. A part of the sea where the animal is also seen is never offered as a wrong answer. Ocean edges are Natural Earth's; where one part of the sea ends and the next begins is a choice, not something you could see in the water. Photos are from Wikimedia Commons; the colossal squid is a drawing.</li>
     <li><b>Ocean floor:</b> 35 places: the five oceans, 8 trenches, 7 ridges, 4 undersea mountains or chains, 5 undersea plateaus and 6 others, such as the Sargasso Sea and a field of hot springs. The picture of the sea floor is made from <a href="https://www.ncei.noaa.gov/products/etopo-global-relief-model">ETOPO1</a>, a depth map by Amante and Eakins (2009) at the US National Oceanic and Atmospheric Administration, free to use; the shading makes slopes look much steeper than they are. Lines and outlines come from the GEBCO Gazetteer of Undersea Feature Names, from Peter Bird's plate edges (see below), and, for Tamu Massif, four of the plateaus and two chains, from the depths themselves; each answer says which. Facts were checked against Wikipedia in December 2026, and depths differ a little between surveys. Seas with a name of their own that are nearly closed in, such as the Mediterranean, Baltic, Red Sea and Persian Gulf, are not coloured in with the oceans, although they are often counted as part of them. Left out: the Lomonosov Ridge, which several countries claim, and the South Sandwich Trench, the Chagos–Laccadive Ridge and the Kuril–Kamchatka Trench, because islands beside them are or have been disputed.</li>
     <li><b>Waterfalls, canyons and caves:</b> 69 places: 31 waterfalls, 17 canyons and gorges, and 21 caves (counting the Great Blue Hole, a sinkhole in the sea, and the cenotes of the Yucatán). Africa 13, Asia 15, Europe 15, the Americas 18 and Oceania 8. 55 are new; the other 14 are the waterfalls, canyons and caves also in Famous nature, such as Victoria Falls, the Grand Canyon and the Great Blue Hole. Countries, places, heights, lengths and depths come from each Wikipedia article (heights in feet turned into metres); a size is left out where the article gives none. Left out: Taroko Gorge and Krubera Cave, which are in disputed areas; the Cascata delle Marmore, which is man-made; and waterfalls and caves on the Pacific islands, which have no English Wikipedia article. Photos are from Wikimedia Commons.</li>
@@ -682,7 +683,7 @@ body.touring .score{display:none}
 <div id="chooser" class="hidden" role="dialog" aria-modal="true" aria-labelledby="qzTitle">
   <div id="qzTop"><div id="qzRow"><h2 id="qzTitle" tabindex="-1">Choose a quiz</h2><input id="qzFind" type="search" placeholder="Search quizzes" aria-label="Search quizzes" autocomplete="off"><button type="button" id="qzClose" aria-label="Close">✕</button></div><div id="qzNav"></div></div>
   <div id="qzBody"><div id="qzIn">
-    <div id="qzNow"><button type="button" id="qzDaily"><b>Daily</b><span id="qzDailyT"></span></button><button type="button" id="qzDue"><b>Review what's due</b><span id="qzDueT"></span></button><button type="button" id="qzAgain"><b>Play again</b><span id="qzAgainT"></span></button></div>
+    <div id="qzNow"><button type="button" id="qzDaily"><b>Daily</b><span id="qzDailyT"></span></button><button type="button" id="qzDue"><b>Review what's due</b><span id="qzDueT"></span></button><button type="button" id="qzAgain"><b>Play again</b><span id="qzAgainT"></span></button><button type="button" id="qzSur"><b>Surprise me</b><span>A quiz you haven't tried, if any are left</span></button></div>
     <div id="qzEra" class="hidden"><span>Only some quizzes work on an old map.</span><button type="button" id="qzToday">Back to today's map</button></div>
     <div id="qzList"></div><p id="qzNone" class="hidden">No quiz matches that. Try a broader word.</p>
   </div></div>
@@ -748,7 +749,8 @@ const TR = (() => {
     pats.push({ re: new RegExp('^' + re + escRe(k.slice(last)) + '$'), order, v, len: k.length - order.length * 3 });
   }
   pats.sort((a, b) => b.len - a.len);
-  const one = (t) => { if (exact.has(t)) return exact.get(t); for (const p of pats) { const m = p.re.exec(t); if (m) return p.v.replace(/\{(\d)\}/g, (_, d) => inner(m[p.order.indexOf(+d) + 1])); } return null; };
+  const one = (t) => one0(t) ?? (/\b[Tt]ap/.test(t) ? one0(t.replace(/\b(T|t)ap(ping)?\b/g, (_, c, g) => (c === 'T' ? 'C' : 'c') + 'lick' + (g ? 'ing' : ''))) : null); // the words are kept for "click"
+  const one0 = (t) => { if (exact.has(t)) return exact.get(t); for (const p of pats) { const m = p.re.exec(t); if (m) return p.v.replace(/\{(\d)\}/g, (_, d) => inner(m[p.order.indexOf(+d) + 1])); } return null; };
   // a whole sentence caught by {0}, as in "Yes! {0}. +{1}", is translated too
   const inner = (g) => { if (!g || g.length < 16 || !/\s/.test(g)) return g; const x = one(g) ?? sentences(g + '.'); return x == null ? g : x.replace(/[.。।]$/, ''); };
   const joiner = /^(zh|ja)$/.test(LX.lang) ? '' : ' ';
@@ -1254,7 +1256,7 @@ function pickAt(lon, lat) { // a click on the globe, or Enter with the crosshair
 let offX = 0, offY = 0;
 const sideMQ = matchMedia('(min-width:680px) and (min-height:440px)'); // same as in the styles
 const sideOn = () => sideMQ.matches && document.body.classList.contains('side') && !document.body.classList.contains('flat'); // the question box is at the left
-function factsShift() { const open = $('#facts').classList.contains('open'); const wide = innerWidth >= 900; if (sideOn() && (wide || !open)) return [((open ? $('#facts').offsetWidth : 0) - $('#dock').offsetWidth) / 2 - (open ? 0 : 6), 0]; const dockY = $('#dock').offsetHeight * 0.45; return open ? (wide ? [($('#facts').offsetWidth + 12) / 2, dockY] : [0, Math.min(innerHeight * 0.9, $('#facts').offsetHeight) / 2]) : [0, dockY]; }
+function factsShift() { const open = $('#facts').classList.contains('open'); const wide = innerWidth >= 900; if (sideOn() && (wide || !open)) return [((open ? $('#facts').offsetWidth : 0) - $('#dock').offsetWidth) / 2 - (open ? 0 : 6), 0]; const dockY = $('#dock').offsetHeight * 0.45 - (welOn ? $('#wel').offsetHeight / 2 : 0); return open ? (wide ? [($('#facts').offsetWidth + 12) / 2, dockY] : [0, Math.min(innerHeight * 0.9, $('#facts').offsetHeight) / 2]) : [0, dockY]; }
 function resize() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); redraw = true; camera.aspect = w / h; camera.updateProjectionMatrix(); }
 new ResizeObserver(resize).observe(stage); resize();
 
@@ -1758,6 +1760,14 @@ function openLineGeo(lines, r) {
   for (const a of lines) for (let i = 0; i < a.length; i += 2) { const p = toVec(a[i], a[i + 1], r); pos.set([p.x, p.y, p.z], v * 3); if (i) { idx[e++] = v - 1; idx[e++] = v; } v++; }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(new THREE.BufferAttribute(idx, 1)); return g;
 }
+// The outline of a place made of several pieces, without the lines where two pieces meet (as in the Gulf of Mexico and the Bay of Campeche)
+function outerLines(rings) {
+  const key = (a, i) => { const p = a[i] + ',' + a[i + 1], q = a[i + 2] + ',' + a[i + 3]; return p < q ? p + '|' + q : q + '|' + p; }, n = new Map(), out = [];
+  const R = rings.map((a) => (a[0] === a[a.length - 2] && a[1] === a[a.length - 1] ? a : [...a, a[0], a[1]]));
+  for (const a of R) for (const k of new Set(a.map((_, i) => (i % 2 || i + 3 >= a.length ? null : key(a, i))))) if (k) n.set(k, (n.get(k) || 0) + 1); // in how many pieces each stretch is
+  for (const a of R) { let L = []; for (let i = 0; i + 3 < a.length; i += 2) { if (n.get(key(a, i)) > 1) { if (L.length) out.push(L); L = []; } else { if (!L.length) L.push(a[i], a[i + 1]); L.push(a[i + 2], a[i + 3]); } } if (L.length) out.push(L); }
+  return out;
+}
 let phLines = null;
 function physPaint(x) {
   const W = pCanvas.width, H = pCanvas.height; pctx.clearRect(0, 0, W, H);
@@ -1779,7 +1789,7 @@ function physPaint(x) {
       const path = () => { pctx.beginPath(); for (const a of x.ring) for (let i = 0; i < a.length; i += 2) { const px = ((a[i] + 180) / 360) * W, py = ((90 - a[i + 1]) / 180) * H; i ? pctx.lineTo(px, py) : pctx.moveTo(px, py); } };
       path(); pctx.strokeStyle = '#0a2c55'; pctx.lineWidth = 5; pctx.stroke(); path(); pctx.strokeStyle = '#ffe066'; pctx.lineWidth = 2.5; pctx.stroke();
     }
-    phLines = new THREE.LineSegments(lineGeo([...(x.poly || []), ...(x.ring || [])], 1.001), new THREE.LineBasicMaterial({ color: edge }));
+    phLines = new THREE.LineSegments(openLineGeo(outerLines([...(x.poly || []), ...(x.ring || [])]), 1.001), new THREE.LineBasicMaterial({ color: edge }));
   }
   scene.add(phLines); pTex.needsUpdate = true; uni.pv.value = 1;
 }
@@ -4164,7 +4174,8 @@ function stShow(i) {
 }
 function stGo() { const d = STUDY.deck.slice(); stEnd(); closeFacts(); startRound(d); setFb(`Now the quiz: the same ${d.length} you just studied, in a new order.`); }
 function updateScore() { const p = game.turnOf && FAM.cur; $('#sScore').textContent = p ? p.score : game.score; $('#sStreak').textContent = p ? p.streak : game.streak; $('#sDone').textContent = `${game.done}/${game.deck.length}`; }
-function setFb(msg, cls = '') { msg = String(msg).replace(/(?<!\.)\.\.(?!\.)/g, '.'); // "Washington, D.C.." at the end of a sentence
+const tapWord = (t) => (matchMedia('(pointer:coarse)').matches ? t.replace(/\b(C|c)lick(ing)?(?= (it|one|on|any|anywhere|another|closer|or type|today's|the country|the state|a (country|state|name|dot|plate|language))\b)/g, (_, c, g) => (c === 'C' ? 'T' : 't') + (g ? 'apping' : 'ap')) : t); // phones tap
+function setFb(msg, cls = '') { msg = tapWord(String(msg)).replace(/(?<!\.)\.\.(?!\.)/g, '.'); // "Washington, D.C.." at the end of a sentence
   if (game.turnOf || game.mode === 'daily' || CH.active || STUDY.on) msg = msg.replace(' It will come back later in this round.', ''); const f = $('#fb'); f.textContent = msg; f.className = cls; if (sideOn()) $('#dock').scrollTop = msg ? 1e6 : 0; $('#fbReport').classList.toggle('hidden', !FEEDBACK_URL || !msg || !game.revealed); }
 // the bar names the current view when it is not a quiz, and shows any setting that changes which questions come up
 function barState() {
@@ -4214,13 +4225,14 @@ function nextQ() {
     $('#wq').style.display = 'block';
   } else if (FIND.has(game.q)) {
     highlight(null); $('#flagq').style.display = 'none'; spin = false; fly = null;
-    if (view.d < 2.9) flyTo(view.lon, Math.max(-35, Math.min(45, view.lat)), 3.3, { ms: 1200 });
+    { const far = Math.min(MAX_D, pgFit()); if (view.d < far - 0.3) flyTo(view.lon, Math.max(-35, Math.min(45, view.lat)), far, { ms: 1200 }); } // the whole globe, so that the view gives nothing away
     if (game.q === 'findo') { $('#ptext').textContent = `Find ${physThe(c)}`; $('#pnote').textContent += ' · click it on the globe'; }
     else if (game.q === 'findcap') { $('#ptext').textContent = `Find ${capOf(c).name}`; $('#pnote').textContent += ' · click the country it is the capital of'; }
     else if (game.q === 'findw' && c.eraName) { $('#ptext').textContent = `Find ${wCaption(c).name}`; $('#pnote').textContent += ` · click the state it was ${madeIn(c)} in, on the map of ${ERA.label}`; }
     else if (game.q === 'findg') { $('#ptext').textContent = `Where ${c.pl ? 'do' : 'does'} ${sentName(c)} come from?`; $('#pnote').textContent += ' · click the country'; }
     else if (game.q === 'findw') { $('#ptext').textContent = `Find ${wCaption(c).name}`; $('#pnote').textContent += (c.cat === 'art' ? ' · click the country it was made in' : ' · click the country it is in') + (c.c.length > 1 ? ' (more than one is right)' : ''); }
     else { $('#ptext').textContent = `Find ${c.name}`; $('#pnote').textContent += ERA ? ` · on the map of ${ERA.label}` : ' · click it on the globe'; }
+    $('#pnote').textContent = tapWord($('#pnote').textContent);
   } else if (game.q === 'higher') {
     hiAsk(c);
   } else if (game.q === 'climq') {
@@ -4652,7 +4664,7 @@ $('#hint').onclick = () => {
   h.cost += cost; game.hints++;
   if (h.idx < h.list.length) {
     const it = h.list[h.idx++]; if (it.act) it.act(); const mapHint = it.act && /globe/.test(it.text) && $('#dock').offsetHeight > innerHeight * 0.45;
-    const li = document.createElement('li'); li.innerHTML = `<small>${esc(it.label)} · −${it.cost}</small>`; li.append(it.text); $('#clues').append(li); $('#clues').scrollTop = 1e6; if (mapHint) setMini(true);
+    const li = document.createElement('li'); li.innerHTML = `<small>${esc(it.label)} · −${it.cost}</small>`; li.append(tapWord(it.text)); $('#clues').append(li); $('#clues').scrollTop = 1e6; if (mapHint) setMini(true);
   } else {
     h.tiles = true; h.shown.add(h.order[h.shown.size]);
   }
@@ -4723,7 +4735,7 @@ async function setMode(m) {
   else if (m === 'wdata') wdIntro();
   else if (m === 'proj') { closeFacts(); highlight(null); pjIntro(); }
   else if (m === 'progress') { highlight(null); $('#ptext').textContent = 'Your progress'; $('#pnote').textContent = ERA ? `on the map of ${ERA.label}` : ''; $('#go').textContent = 'Go'; $('#fb').className = ''; $('#fb').innerHTML = `<span class="lg"><i style="background:${pBg('known')}"></i>Known</span><span class="lg"><i style="background:${pBg('learn')}"></i>Learning</span><span class="lg"><i style="background:${pBg('miss')}"></i>Missed last time</span>`; showProgress(); progView(); }
-  else if (ex) { highlight(null); $('#ptext').textContent = ERA ? 'Click anywhere on the map, or type a name' : 'Click any country, or type a name to fly there'; $('#pnote').textContent = ''; $('#go').textContent = 'Go'; setFb(''); spin = true; closeFacts(); }
+  else if (ex) { highlight(null); $('#ptext').textContent = tapWord(ERA ? 'Click anywhere on the map, or type a name' : 'Click any country, or type a name to fly there'); $('#pnote').textContent = ''; $('#go').textContent = 'Go'; setFb(''); spin = true; closeFacts(); }
   else if (tr) startTour();
   else if (m === 'daily') { $('#go').textContent = 'Check'; dailyIntro(); }
   else { $('#go').textContent = 'Check'; startRound(); }
@@ -5061,14 +5073,15 @@ let qzBuilt = false;
 function qzBuild() {
   qzBuilt = true;
   $('#qzNav').innerHTML = QZ.map(([g], i) => `<button type="button" data-g="${i}">${esc(g)}</button>`).join('');
-  $('#qzList').innerHTML = QZ.map(([g, L], i) => `<section data-g="${i}"><h3>${esc(g)}</h3><div class="qzs">${L.map(([id, n, l, p, , two]) => `<div class="qz" data-q="${id}"><button type="button" data-go="${id}">${qzPic(p)}<span><b>${esc(n)}</b><span class="qzl">${esc(l)}</span><span class="qzk"></span></span></button>${two ? `<div class="qz2"><button type="button" data-go="${id}">${esc(two[0])}</button><button type="button" data-go="${two[1]}">${esc(two[2])}</button></div>` : ''}</div>`).join('')}</div></section>`).join('');
+  $('#qzList').innerHTML = QZ.map(([g, L], i) => `<section data-g="${i}"><h3>${esc(g)}</h3><div class="qzs">${L.map(([id, n, l, p, , two]) => `<div class="qz" data-q="${id}"><button type="button" data-go="${id}">${qzPic(p)}<span><b>${esc(n)}</b><span class="qzl">${esc(tapWord(l))}</span><span class="qzk"></span></span></button>${two ? `<div class="qz2"><button type="button" data-go="${id}">${esc(two[0])}</button><button type="button" data-go="${two[1]}">${esc(two[2])}</button></div>` : ''}</div>`).join('')}</div></section>`).join('');
 }
 const QZNEW = new Set(['journey', 'higher', 'labelm']); // these make up new questions every round, so there is no list to count
-function qzFill() {
-  if (!ERA || eraAuto !== 'now') return qzCount();
+const qzFill = () => qzToday(qzCount);
+function qzToday(f) {
+  if (!ERA || eraAuto !== 'now') return f();
   // the map was changed by a history quiz and goes back afterwards, so count today's world
   const keep = [ERA, DATA, byId, feats, disp, ringsByOwner];
-  try { ERA = null; ({ DATA, byId, feats, disp, ringsByOwner } = NOW); qzCount(); } finally { [ERA, DATA, byId, feats, disp, ringsByOwner] = keep; }
+  try { ERA = null; ({ DATA, byId, feats, disp, ringsByOwner } = NOW); return f(); } finally { [ERA, DATA, byId, feats, disp, ringsByOwner] = keep; }
 }
 function qzKnown(id) { // a quiz's questions, for the region and level that are set, and the player's results for them
   const pool = [...new Set(poolFor(id).map((c) => { const x = typeof c === 'string' ? c : c.id; return x.slice(x.indexOf('~') + 1); }))];
@@ -5108,11 +5121,26 @@ function qzMark() {
 // ---- The welcome line: shown on the very first visit, until it is used or closed, the first question is done, or another quiz is chosen ----
 let welOn = false;
 const welDone = () => { if (!welOn) return; welOn = false; store.set('wel', 1); $('#wel').classList.add('hidden'); };
-function welShow() { $('#welAll').textContent = `All ${QZ.reduce((n, g) => n + g[g.length - 1].length, 0)} quizzes`; $('#wel').classList.remove('hidden'); welOn = true; }
+function welShow() { $('#welAll').textContent = `All ${QZ.reduce((n, g) => n + g[g.length - 1].length, 0)} quizzes`; $('#wel').classList.remove('hidden'); welOn = true;
+  if (!sideOn()) { const far = (d) => Math.min(MAX_D, 1 + (d - 1) * 1.3); if (fly) fly.d = far(fly.d); else flyTo(view.lon, view.lat, far(view.d), { ms: 600 }); } // the line takes room from the globe, so step back a little
+}
 $('#welAll').onclick = () => qzOpen(true); // opening the list, from here or from the top, ends the welcome
 $('#welDay').onclick = () => $('#qzDaily').onclick();
 $('#welEasy').onclick = () => { welDone(); $('#easy').checked = true; $('#easy').onchange(); };
 $('#welX').onclick = () => { welDone(); ansFocus(); };
+let qzReady = null, surLast = null;
+async function qzSurprise() { // a quiz picked at random: first from those with no results yet on this device
+  const b = $('#qzSur'); b.disabled = true; await Promise.race([qzReady, new Promise((r) => setTimeout(r, 4000))]); b.disabled = false; if (!qzIsOpen()) return; // the lists say what has been tried
+  const keys = Object.keys(PROG), done = (id) => keys.some((k) => k.split('|')[1] === id), now = $('#quiz').value, all = [];
+  for (const [, L] of QZ) for (const [id, , , , , two] of L) {
+    if (id === surLast || id === now || (two && two[1] === now) || optOf('#quiz', id).disabled) continue;
+    if (QZNEW.has(id) || HIST.has(id)) { all.push([id, done(id)]); continue; }
+    const { n, rec } = qzToday(() => qzKnown(id)); if (n >= 4) all.push([id, rec.length > 0 || (two && done(two[1]))]); // some quizzes have nothing to ask for some regions
+  }
+  const fresh = all.filter((x) => !x[1]), from = fresh.length ? fresh : all; if (!from.length) return;
+  surLast = from[(Math.random() * from.length) | 0][0]; qzOpen(false); $('#quiz').value = surLast; setMode(surLast);
+}
+$('#qzSur').onclick = qzSurprise;
 const qzIsOpen = () => !$('#chooser').classList.contains('hidden');
 function qzOpen(on, focus = true) {
   $('#chooser').classList.toggle('hidden', !on); $('header').inert = $('#dock').inert = $('#facts').inert = on; $('#pickBtn').setAttribute('aria-expanded', String(on));
@@ -5126,7 +5154,7 @@ function qzOpen(on, focus = true) {
   $('#qzAgain').classList.toggle('hidden', cur === 'review'); $('#qzAgainT').innerHTML = qzName(cur); $('#qzAgain').dataset.go = cur; $('#qzDue').classList.toggle('hidden', FAM.on);
   qzShow(); $('#qzTitle').focus({ preventScroll: true });
   // the counts need every quiz's list; what is still missing is fetched now
-  Promise.allSettled([loadWonders(), ...(lock ? [] : [loadScripts(), loadCurr(), loadBigc(), loadEndo(), loadPhys(), loadTz(), loadLang(), loadCaps(), loadClim()])]).then(() => { if (qzIsOpen()) qzFill(); });
+  qzReady = Promise.allSettled([loadWonders(), ...(lock ? [] : [loadScripts(), loadCurr(), loadBigc(), loadEndo(), loadPhys(), loadTz(), loadLang(), loadCaps(), loadClim()])]).then(() => { if (qzIsOpen()) qzFill(); });
 }
 $('#pickBtn').onclick = () => qzOpen(true);
 $('#qzClose').onclick = () => qzOpen(false);
