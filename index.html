@@ -734,6 +734,11 @@ const LX = await (async () => { const l = store.get('lang', 'en'); if (!/^(es|fr
 if (LX) for (const c of DATA) { c.en = c.name; if (LX.names[c.id]) c.name = LX.names[c.id]; }
 // The name of a place, animal or plant in the player's language, where one is published (tools/i18n-names.mjs); the English name is kept in x.en
 const lxGeo = (x, id = x.id) => { const n = LX && LX.geo && LX.geo[id]; if (n) { x.en = x.name; x.name = n; } return x; };
+// A word that fills a gap in a sentence: a region, language, currency, plate... (tools/i18n-build.mjs, partsOf), and a list of them
+const pt = (x) => (LX && LX.part && (LX.part[x] ?? LX.part[String(x).replace(/^the /i, '')])) || x;
+const hl = (a) => (LX ? lxList(a.map(pt)) : andList(a));
+const lxNum = (n) => n.toLocaleString(LX.lang + '-u-nu-latn');
+const lxClue = (x, id = x.id) => { const c = LX && LX.clues && LX.clues[id]; if (c) x.clue = c; };
 const TR = (() => {
   if (!LX) return null;
   document.documentElement.lang = LX.lang; document.documentElement.dir = LX.dir;
@@ -745,26 +750,35 @@ const TR = (() => {
     let re = '', last = 0; const order = [];
     k.replace(/\{(\d)\}/g, (m, d, i) => {
       const before = k.slice(0, i), after = k.slice(i + m.length);
-      const num = /(#|−|\+|up to |all |same |Studying |Stop |ever: |\} of )$/.test(before) || /^( of \{| names| questions$| known$| due now$| points?\b| perfect| to practise| \(approx| BCE)/.test(after);
-      re += escRe(k.slice(last, i)) + (num ? '(\\d+)' : '((?:(?![.!?] ).)+?)'); last = i + m.length; order.push(+d); return m;
+      const num = /(#|−|\+|up to |all |same |Studying |Stop |ever: |\} of )$/.test(before) || /^( of \{| names| questions$| known$| due now$| points?\b| perfect| to practise| \(approx| BCE| (other )?countr(y|ies)\b| hours?\b| minutes| years$)/.test(after);
+      re += escRe(k.slice(last, i)) + (num ? '([\\d.,]*\\d)' : '((?:(?!(?<!D\\.C|\\bSt)[.!?] ).)+?)'); last = i + m.length; order.push(+d); return m;
     });
-    pats.push({ re: new RegExp('^' + re + escRe(k.slice(last)) + '$'), order, v, len: k.length - order.length * 3 });
+    pats.push({ re: new RegExp('^' + (/^\{/.test(k) ? '(?!(?:It|Its|All of) |(?:Tap|Click) or |every )' : '') + // a whole English sentence is not a name
+       re + escRe(k.slice(last)) + '$'), open: /\}$/.test(k), order, v, len: k.length - order.length * 3 });
   }
   pats.sort((a, b) => b.len - a.len);
   const one = (t) => one0(t) ?? (/\b[Tt]ap/.test(t) ? one0(t.replace(/\b(T|t)ap(ping)?\b/g, (_, c, g) => (c === 'T' ? 'C' : 'c') + 'lick' + (g ? 'ing' : ''))) : null); // the words are kept for "click"
-  const one0 = (t) => { if (exact.has(t)) return exact.get(t); for (const p of pats) { const m = p.re.exec(t); if (m) return p.v.replace(/\{(\d)\}/g, (_, d) => inner(m[p.order.indexOf(+d) + 1])); } return null; };
+  const one0 = (t) => { if (exact.has(t)) return exact.get(t); for (const p of pats) { const dot = p.open && /[^.]\.$/.test(t) && !/\b(St|Jr|Dr|D\.C)\.$/.test(t), m = p.re.exec(dot ? t.slice(0, -1) : t); if (m) return p.v.replace(/\{(\d)\}/g, (_, d) => inner(m[p.order.indexOf(+d) + 1])) + (dot ? stop || '.' : ''); } return null; }; // dot: the full stop goes after the whole sentence, not after the last name
   // a whole sentence caught by {0}, as in "Yes! {0}. +{1}", is translated too
-  const inner = (g) => { if (!g || g.length < 16 || !/\s/.test(g)) return g; const x = one(g) ?? sentences(g + '.'); return x == null ? g : x.replace(/[.。।]$/, ''); };
+  const inner = (g) => {
+    if (!g) return g; const h = pt(g); if (h !== g) return h; let m;
+    if (/^\d{1,3}(,\d{3})+$/.test(g)) return lxNum(+g.replace(/,/g, ''));
+    if ((m = /^([\d.]+) (million|billion)$/.exec(g))) return new Intl.NumberFormat(LX.lang + '-u-nu-latn', { notation: 'compact', compactDisplay: 'long', maximumSignificantDigits: 3 }).format(m[1] * (m[2] === 'million' ? 1e6 : 1e9));
+    if ((m = /^(\d+)(st|nd|rd|th)$/.exec(g))) return m[1];
+    if (!/\s/.test(g) || (g.length < 16 && !/^\d/.test(g))) return g.replace(/^The (?=[a-z])/, ''); const x = one(g) ?? sentences(g + '.'); return x == null ? g.replace(/^The (?=[a-z])/, '') /* "The jade vine" */ : x.replace(/[.。।]$/, '');
+  };
+  const stop = { zh: '。', ja: '。', hi: '।' }[LX.lang];
   const joiner = /^(zh|ja)$/.test(LX.lang) ? '' : ' ';
-  const sentences = (t) => { const w = one(t); if (w != null) return w; const bits = t.split(/(?<=[.!?])\s+/); if (bits.length < 2) return null; let any = false; const out = bits.map((b) => { const x = one(b); if (x != null) { any = true; return x; } return b; }); return any ? out.join(joiner) : null; };
+  const sentences = (t) => { const w = one(t); if (w != null) return w; const bits = t.split(/(?<=[.!?])(?<!D\.C\.|\bSt\.)\s+/); if (bits.length < 2) return null; let any = false; const out = bits.map((b) => { const x = one(b); if (x != null) { any = true; return x; } return stop ? b.replace(/(?<=[^\x00-\x7f]|\))\.$/, stop) : b; }); return any ? out.join(joiner) : null; };
   const tr = (t, split) => {
+    t = t.replace(/^(Its capital is Washington), D\.C\.$/, '$1.').replace(/Washington, D\.C\.\.?(?=(\s+(?![A-Z][a-z]))?)(?=(\s+[A-Z]|$)?)/g, (m, a, b) => 'Washington' + (b != null ? '.' : '')); // its full stops look like the end of a sentence
     const w = one(t); if (w != null) return w;
     if (!split) return null;
     const segs = t.split(' · '); // "1 of 10 · click it on the globe"
     let any = false; const out = segs.map((g) => { const x = sentences(g); if (x != null) { any = true; return x; } return g; });
     return any ? out.join(' · ') : null;
   };
-  const SPLIT = '#fb, #ptext, #pnote, #sumBody';
+  const SPLIT = '#fb, #ptext, #pnote, #sumBody, #clues';
   const done = new WeakMap();
   const skip = (e) => e.closest('[lang="en"], #factsBody, #about') && !e.closest('#pCopy'); // #pCopy: the buttons at the end of the Progress page
   const doText = (n) => {
@@ -1601,10 +1615,10 @@ async function loadCurr() { if (CURR) return CURR; const r = await fetch('data/c
 const curQ = (c) => (CURR && c && !c.hist && CURR.qById[c.id]) || null; // "which country issues this currency?"
 const curOf = (c) => (CURR && c && !c.hist && CURR.byId[c.id]) || null; // the codes of a country's currencies
 const curName = (k) => CURR.codes[k].name, curThe = (k) => (k === 'ZWG' ? 'Zimbabwe Gold' : 'the ' + curName(k).replace(/^(Euro|Renminbi|Pound)/, (w) => w.toLowerCase()));
-function curSaid(c) { const L = curOf(c), cT = countryThe(c.name); return L.length === 1 ? `The currency of ${cT} is ${curThe(L[0])}` : `${capFirst(cT)} uses ${andList(L.map(curThe))}`; }
+function curSaid(c) { const L = curOf(c), cT = countryThe(c.name); if (LX) return `The currency of ${cT} is ${lxList(L.map((k) => pt(curName(k))))}`; return L.length === 1 ? `The currency of ${cT} is ${curThe(L[0])}` : `${capFirst(cT)} uses ${andList(L.map(curThe))}`; }
 function curIndex() { // typed name -> codes it could mean
   if (CURR.idx) return CURR.idx; const M = new Map(), add = (n, k) => { const x = norm(n); if (!x) return; if (!M.has(x)) M.set(x, new Set()); M.get(x).add(k); };
-  for (const [k, v] of Object.entries(CURR.codes)) { add(v.name, k); add(v.wiki, k); add(k, k); for (const a of v.alias || []) add(a, k); add(v.name.replace(/\s*\(.*\)/, '').split(' ').pop(), k); }
+  for (const [k, v] of Object.entries(CURR.codes)) { add(v.name, k); if (LX) add(pt(v.name), k); add(v.wiki, k); add(k, k); for (const a of v.alias || []) add(a, k); add(v.name.replace(/\s*\(.*\)/, '').split(' ').pop(), k); }
   return (CURR.idx = M);
 }
 function curJudge(text, c) {
@@ -1664,7 +1678,7 @@ async function loadOcean() {
   if (OCN) return OCN;
   const r = await fetch('data/ocean.json'); if (!r.ok) throw new Error('ocean ' + r.status); const o = await r.json(); if (OCN) return OCN;
   for (const x of o.floor) { x.regions = ALLREG; x.aka ||= []; } // the oceans belong to no one region, so the region that is set makes no difference
-  for (const x of o.life) { x.regions = ALLREG; x.right = o.seas[x.sea].name; lxGeo(x); PQBY[x.id] = x; }
+  for (const x of o.life) { x.regions = ALLREG; x.right = o.seas[x.sea].name; lxGeo(x); lxClue(x); PQBY[x.id] = x; }
   return (OCN = o);
 }
 const seabedOn = () => !!game.cur && !BROWSE.has(game.mode) && game.mode !== 'tour' && (game.q === 'sealife' || game.q === 'findo' || (game.q === 'phys' && FLOORK.has(game.cur.kind)));
@@ -1694,7 +1708,7 @@ function flClick(lon, lat) { // Find it: a click on the globe
   setFb(`${o ? `That's ${physThe(o)}.` : c.seas ? (countryAt(lon, lat) ? "That's land." : "That's outside it, as it is drawn here.") : `Not there: the nearest part of it is about ${fmt(km)} km away.`} Try again. Worth up to ${ptsLeft()} now.`, 'bad');
 }
 function flFindHints(x) {
-  const v = physView(x), H = []; if (x.ocean) H.push({ cost: 1, label: 'Which ocean', text: `${physIs(x) === 'are' ? 'They are' : 'It is'} in the ${x.ocean}${x.water ? ` (the ${x.water})` : ''}.` });
+  const v = physView(x), H = []; if (x.ocean) H.push({ cost: 1, label: 'Which ocean', text: `${physIs(x) === 'are' ? 'They are' : 'It is'} in the ${pt(x.ocean)}${x.water ? ` (${LX ? '' : 'the '}${pt(x.water)})` : ''}.` });
   H.push({ cost: 1, label: 'A clue', text: x.clue }, { cost: 3, label: 'Where on the globe', text: 'The globe has turned towards it.', act: () => { const j = () => (Math.random() - 0.5) * 12; flyTo(v.ctr[0] + j(), v.ctr[1] + j() * 0.5, Math.max(3, fitD(v.d)), { ms: 1600 }); } });
   return [...H, { cost: 4, label: 'Outline', text: 'It is now marked. Click it.', act: () => { physPaint(x); flyTo(v.ctr[0], v.ctr[1], Math.min(MAX_D, fitD(v.d) + 0.4), { ms: 1400 }); } }];
 }
@@ -1736,7 +1750,7 @@ async function loadPhys() {
   const [r] = await Promise.all([fetch('data/physical.json'), loadEarth(), loadOcean()]); if (!r.ok) throw new Error('physical ' + r.status);
   const P = await r.json(), taken = new Set(P.map((x) => x.id)); // Lake Taupō and Tierra del Fuego share an id with a volcano, so the volcano's gets a suffix
   PHY = [...P, ...EARTH.items.map((x) => (taken.has(x.id) ? { ...x, id: x.id + '-' + x.kind } : x)), ...OCN.floor].map((x) => ({ ...x, key: x.id, id: 'ph-' + x.id, ph: true, easy: x.easy ?? PH_EASY.has(x.id) }));
-  if (LX) for (const x of PHY) { lxGeo(x, x.key); if (x.en) { x.aka = [x.en, ...(x.aka || x.alt)]; x.alt = [...x.alt, x.en, ...((LX.geoAlt || {})[x.key] || [])]; } } // the English name is right too
+  if (LX) for (const x of PHY) { lxGeo(x, x.key); if (FLOORK.has(x.kind)) lxClue(x, x.key); if (x.en) { x.aka = [x.en, ...(x.aka || x.alt)]; x.alt = [...x.alt, x.en, ...((LX.geoAlt || {})[x.key] || [])]; } } // the English name is right too
   PBY = Object.fromEntries(PHY.map((x) => [x.id, x])); return PHY;
 }
 const PH_WORD = { river: 'river', range: 'mountain range', desert: 'desert', sea: 'sea, gulf or bay', strait: 'strait or channel', lake: 'lake', island: 'island', volcano: 'volcano', plate: 'tectonic plate', ocean: 'ocean', trench: 'ocean trench', ridge: 'undersea ridge', seamount: 'undersea mountain or chain', plateau: 'undersea plateau', seabed: 'place on the sea floor' }; // as asked
@@ -1745,7 +1759,7 @@ const PH_OLD = new Set(['river', 'range', 'desert']);
 const physWord = (x) => x.type || (x.kind === 'plate' ? 'tectonic plate' : x.kind === 'strait' ? (/Channel/.test(x.en || x.name) ? 'channel' : /Passage/.test(x.en || x.name) ? 'passage' : 'strait') : x.kind === 'range' ? 'mountain range' : FLOORK.has(x.kind) ? (x.kind === 'seamount' ? 'undersea mountain' : PH_WORD[x.kind]) : x.kind);
 const aWord = (w) => (/^[aeiou]/.test(w) ? 'an ' : 'a ') + w;
 const PH_NOART = new Set(['hudson', 'cook', 'bass', 'vanern', 'issykkul', 'greatbear', 'greatslave', 'qinghai', 'carrera', 'saimaa', 'tonlesap', 'davis', 'hudsonstrait', 'foveaux', 'nafud', 'kavir', 'lut']);
-const physThe = (x) => (x.en || x.noArt || x.kind === 'island' || x.kind === 'volcano' || /^(Lake|Kati) /.test(x.name) || PH_NOART.has(x.key) ? x.name : 'the ' + x.name);
+const physThe = (x) => (LX || x.en || x.noArt || x.kind === 'island' || x.kind === 'volcano' || /^(Lake|Kati) /.test(x.name) || PH_NOART.has(x.key) ? x.name : 'the ' + x.name);
 const physIs = (x) => (x.pl || (x.kind === 'range' && /s$/.test(x.en || x.name)) ? 'are' : 'is'); // the Alps are, the Indus is
 const physAlso = (x) => { const seen = new Set([norm(x.name)]), al = (x.aka || x.alt).filter((a) => !seen.has(norm(a)) && seen.add(norm(a))).slice(0, 3); return al.length < 2 ? al.join('') : al.slice(0, -1).join(', ') + ' or ' + al[al.length - 1]; };
 const physKey = (t) => norm(t).replace(/^(river|rio|mounts?|riviere)(?=.{3})/, '').replace(/(river|mountains?|range|desert|highlands)$/, '') || norm(t);
@@ -1804,13 +1818,13 @@ function physHints(x) {
   const many = { river: 'It flows through', range: 'It stretches across', desert: 'It covers parts of', sea: 'Its coasts touch', strait: 'It lies between', lake: 'It is shared by', island: 'It is shared by', volcano: 'It stands on the border between' }[x.kind];
   if (cs.length && !shown) H.push({ cost: 2, label: 'Countries', text: x.kind === 'island' ? (norm(cs[0].name) === norm(x.name) ? `The ${cs[0].country ? 'country' : 'territory'} on it has the same name.` : `Its name is part of the name of the ${cs[0].country ? 'country' : 'territory'} it belongs to.`) : `It shares its name with the country ${x.kind === 'sea' ? 'on its coast' : 'it lies in'}.` });
   else if (cs.length) H.push({ cost: 2, label: 'Countries', text: cs.length === 1 ? one : `${many} ${cs.length} ${cs.every((c) => c.country) ? 'countries' : 'countries and territories'}, including ${first}.` });
-  if (FLOORK.has(x.kind)) { if (x.ocean) H.push({ cost: 1, label: 'Which ocean', text: `${physIs(x) === 'are' ? 'They are' : 'It is'} in the ${x.ocean}${x.water ? ` (the ${x.water})` : ''}.` }); H.push({ cost: 2, label: 'A clue', text: x.clue }); }
+  if (FLOORK.has(x.kind)) { if (x.ocean) H.push({ cost: 1, label: 'Which ocean', text: `${physIs(x) === 'are' ? 'They are' : 'It is'} in the ${pt(x.ocean)}${x.water ? ` (${LX ? '' : 'the '}${pt(x.water)})` : ''}.` }); H.push({ cost: 2, label: 'A clue', text: x.clue }); }
   if (x.kind === 'volcano') {
     H.push({ cost: 2, label: 'Height', text: `Its summit is ${fmt(x.elev)} m above sea level.` });
     H.push({ cost: 2, label: 'Latest eruption', text: erupted(x.erupt, true) });
     if (VTYPE[x.vtype]) H.push({ cost: 1, label: 'Type', text: `It is ${aWord(x.vtype.toLowerCase())}: ${VTYPE[x.vtype]}.` });
   }
-  if (x.kind === 'plate' && x.nb.length) H.push({ cost: 3, label: 'Neighbours', text: `Of the plates in this quiz, it meets ${x.nb.length > 3 ? x.nb.slice(0, 3).map((n) => 'the ' + n).join(', ') + ' and others' : listAnd(x.nb.map((n) => 'the ' + n))}.` });
+  if (x.kind === 'plate' && x.nb.length) H.push({ cost: 3, label: 'Neighbours', text: `Of the plates in this quiz, it meets ${LX ? (x.nb.length > 3 ? x.nb.slice(0, 3).map(pt).join(/zh|ja/.test(LX.lang) ? '、' : LX.lang === 'ar' ? '، ' : ', ') + ' and others' : hl(x.nb)) : x.nb.length > 3 ? x.nb.slice(0, 3).map((n) => 'the ' + n).join(', ') + ' and others' : listAnd(x.nb.map((n) => 'the ' + n))}.` });
   if (x.depth) H.push({ cost: 2, label: 'Depth', text: `It is up to ${fmt(x.depth)} m deep.` });
   if (x.km) H.push({ cost: 2, label: 'Length', text: `It is about ${fmt(+x.km.toPrecision(3))} km long.` });
   if (x.km2) H.push({ cost: 2, label: 'Size', text: `It covers about ${fmt(+x.km2.toPrecision(3))} km².` });
@@ -1947,7 +1961,7 @@ function showWonder(w) {
 function eraWonderHints(w, find) {
   const u = byId[w.c[0]], H = [], T = (x) => { let o = x; for (const a of [w.eraName, ...w.alt, u.name]) o = maskName(o, a).out; return o; };
   if (u.region) H.push({ cost: 1, label: 'Part of the world', text: `It is in ${u.region}.` });
-  const now = andList(w.cNow.map((id) => NOW.byId[id] && NOW.byId[id].name).filter(Boolean));
+  const now = hl(w.cNow.map((id) => NOW.byId[id] && NOW.byId[id].name).filter(Boolean));
   if (now) H.push({ cost: 2, label: "On today's map", text: `Today this place is in ${now}.` });
   H.push({ cost: 2, label: 'Where on the globe', text: 'The globe has turned towards it.', act: () => { const j = () => (Math.random() - 0.5) * 14; flyTo(w.at[0] + j(), w.at[1] + j() * 0.5, 3.0, { ms: 1600 }); } });
   if (find) { H.push({ cost: 4, label: 'Outline', text: 'The state is now lit up. Click it.', act: () => { highlight(u.id); flyTo(u.label[0], u.label[1], distFor(u) + 0.6, { ms: 1400 }); } }); return H; }
@@ -1960,6 +1974,15 @@ function eraWonderHints(w, find) {
 const ansWords = (c) => [c.name, c.en, ...(c.names || []), ...(c.aliases || []).filter((a) => !a.endsWith('*')).map((a) => a.split('>')[0])].filter((n) => n && n.length >= 4).sort((a, b) => b.length - a.length);
 const escRx = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, (m) => '\\' + m);
 const maskAns = (text, cs) => { let t = String(text); for (const c of cs) for (const n of ansWords(c)) t = t.replace(new RegExp(`(?<!\\p{L})${escRx(n)}(?!\\p{L})`, 'giu'), '___'); return t; };
+// A language, currency or script for a hint, in the player's language. It is hidden where the English gives the country away, and also where only
+// the translation does: Khmer is "Kikambodia" in Swahili, Dutch is 荷兰语 in Chinese
+function ptHint(x, cs) {
+  const m = maskAns(x, cs), v = pt(x); if (!LX || v === x) return m;
+  const cjk = /^(zh|ja)$/.test(LX.lang), min = cjk ? 2 : LX.lang === 'hi' ? 3 : 4; let t = v;
+  const cut = cs.flatMap((c) => [c.name, ...(cjk ? [] : [c.name.slice(0, -1), ...(LX.lang === 'sw' ? [c.name.slice(1)] : [])])]).filter((n) => n.length >= min);
+  for (const n of cut) t = cjk ? t.split(n).join('___') : t.replace(/[\p{L}\p{M}]+/gu, (w) => (norm(w).includes(norm(n)) ? '___' : w));
+  return t === v && m !== x ? m : t;
+}
 // "Australia and New Zealand" or "Micronesia" would name the answer: say the continent instead
 const regThe = (r) => (r === 'Caribbean' ? 'the Caribbean' : r);
 const hintRegs = (cs) => [...new Set(cs.map((x) => { const r = x.subregion || x.region; return regThe([x.name, x.en].some((n) => n && r.includes(n)) ? x.region : r); }))];
@@ -1971,12 +1994,12 @@ const capHint = (c, pre = 'Its capital is') => {
 function wonderHints(w) {
   if (w.eraName) return eraWonderHints(w);
   const cs = wCountries(w), c = cs[0], H = [];
-  H.push({ cost: 1, label: 'Part of the world', text: `It is in ${andList(hintRegs(cs))}.` });
+  H.push({ cost: 1, label: 'Part of the world', text: `It is in ${hl(hintRegs(cs))}.` });
   H.push({ cost: 2, label: 'Where on the globe', text: 'The globe has turned towards it.', act: () => { const j = () => (Math.random() - 0.5) * 14; flyTo(w.at[0] + j(), w.at[1] + j() * 0.5, 3.0, { ms: 1600 }); } });
   if (c) {
     const nb = c.borders.filter((b) => NOW.byId[b] && !w.c.includes(b));
     H.push({ cost: 2, label: 'Neighbour', text: nb.length ? `${cs.length > 1 ? 'One of the countries' : 'The country'} borders ${NOW.byId[nb[(Math.random() * nb.length) | 0]].name}.` : `${cs.length > 1 ? 'One of the countries' : 'The country'} has no land border with any other country.` });
-    const L = c.languages.slice(0, 2); if (L.length) H.push({ cost: 2, label: 'Language', text: maskAns(`People there speak ${andList(L)}${c.languages.length > 2 ? ', among others' : ''}.`, cs) });
+    const L = c.languages.slice(0, 2); if (L.length) H.push({ cost: 2, label: 'Language', text: LX ? `People there speak ${lxList(L.map((x) => ptHint(x, cs)))}${c.languages.length > 2 ? ', among others' : ''}.` : maskAns(`People there speak ${andList(L)}${c.languages.length > 2 ? ', among others' : ''}.`, cs) });
     if (c.capitals[0]) H.push({ cost: 3, label: 'Capital', text: capHint({ ...c, capitals: [c.capitals[0]] }, cs.length > 1 ? 'One of the countries has the capital' : 'Its capital is') });
   }
   return H;
@@ -2060,7 +2083,7 @@ function capAnswer(text) {
 }
 function capSaid(c) {
   const L = c.capitals, n = L.length, who = countryThe(c.name);
-  const t = n === 1 ? `${L[0][0]} is the capital of ${who}` : `${capFirst(who)} has ${n === 2 ? 'two' : 'three'} capitals: ${andList(L.map(([x, role]) => (role ? `${x} (${role})` : x)))}`;
+  const t = n === 1 ? `${L[0][0]} is the capital of ${who}` : `${capFirst(who)} has ${n === 2 ? 'two' : 'three'} capitals: ${hl(L.map(([x, role]) => (role ? `${x} (${pt(role)})` : x)))}`;
   if (c.id === 'ISR') return CAP_NOTE.ISR.replace(/\.$/, ''); // said with care: not stated as plain fact
   return CAP_NOTE[c.id] ? `${t}. ${CAP_NOTE[c.id].replace(/\.$/, '')}` : t;
 }
@@ -2088,7 +2111,7 @@ function capHints(c) {
   const H = [], p = capOf(c), the = capFirst(countryThe(c.name));
   if (p && c.capitals.length === 1 && byId[c.id]) {
     const { dir, coast } = capPlace(c, p);
-    H.push({ cost: 1, label: 'Part of the country', text: dir ? `The capital is in the ${dir} of ${countryThe(c.name)}.` : `The capital is near the middle of ${countryThe(c.name)}.` });
+    H.push({ cost: 1, label: 'Part of the country', text: dir ? `The capital is in the ${dir}${LX ? ' part' : ''} of ${countryThe(c.name)}.` : `The capital is near the middle of ${countryThe(c.name)}.` });
     H.push({ cost: 1, label: 'Coast', text: c.landlocked ? `${the} is landlocked, so its capital is inland too.` : coast ? 'The capital is on or near the coast.' : `${the} has a coast, but its capital is inland.` });
   }
   if (p) H.push({ cost: 2, label: 'Where it is', text: 'The capital is now marked on the globe.', act: () => { game.capPin = p.at; pin(p.at); flyTo(p.at[0], p.at[1], Math.min(distFor(c), 2.4), { ms: 1200 }); } });
@@ -2205,7 +2228,7 @@ function mixShow(main) {
   pTex.needsUpdate = true; uni.pv.value = 1; paintSharp([{ rings, col: '#ff6a2a' }]);
   mixLines = new THREE.LineSegments(lineGeo(rings, 1.001), new THREE.LineBasicMaterial({ color: 0xffb27a })); scene.add(mixLines);
   const nm = (x) => countryThe(byId[x.id].name), next = (byId[main].borders || []).includes(last.id);
-  $('#mixT').textContent = last.cap && L.length === 1 ? `${last.cap} is the capital of ${nm(last)}, shown in orange.` : L.length > 1 ? `Your guesses, ${andList(L.map(nm))}, are in orange.` : `Your guess, ${nm(last)}, is ${next ? 'next door, ' : ''}in orange.`;
+  $('#mixT').textContent = last.cap && L.length === 1 ? `${last.cap} is the capital of ${nm(last)}, shown in orange.` : L.length > 1 ? `Your guesses, ${hl(L.map(nm))}, are in orange.` : `Your guess, ${nm(last)}, is ${next ? 'next door, ' : ''}in orange.`;
   $('#mixB').textContent = `Show ${nm(last)}`; $('#mix').classList.remove('hidden');
 }
 function mixClear() {
@@ -2239,14 +2262,14 @@ function nbView(c, all) {
 function nbrNote() { const g = game.nb; $('#pnote').textContent = `${game.i + 1} of ${game.deck.length} · ${g.found.size} of ${g.all.length} found`; }
 function nbrExtra(c) {
   const t = $('#terr').checked ? [] : (c.borders || []).map((b) => byId[b]).filter((x) => x && x.shape && !x.country);
-  return [t.length ? `It also borders ${andList(t.map((x) => x.name))}, ${t.length > 1 ? 'which are territories' : 'a territory'} rather than ${t.length > 1 ? 'countries' : 'a country'}.` : '', NB_NOTE[c.id] || ''].filter(Boolean).join(' ');
+  return [t.length ? LX ? `It also borders these territories: ${lxList(t.map((x) => x.name))}.` : `It also borders ${andList(t.map((x) => x.name))}, ${t.length > 1 ? 'which are territories' : 'a territory'} rather than ${t.length > 1 ? 'countries' : 'a country'}.` : '', NB_NOTE[c.id] || ''].filter(Boolean).join(' ');
 }
 function nbrHints(c) {
   const left = () => game.nb.all.filter((id) => !game.nb.found.has(id)).map((id) => byId[id]);
   return [
     { cost: 1, label: 'Outlines', text: '', act() { game.nb.outline = true; paintNbrs(false); this.text = 'Their borders are now outlined on the globe. Click one, or type its name.'; } },
-    { cost: 1, label: 'Where they are', text: '', act() { const by = {}; for (const x of left()) by[x.subregion || x.region] = (by[x.subregion || x.region] || 0) + 1; this.text = 'Still to find: ' + andList(Object.entries(by).map(([r, n]) => `${n} in ${r}`)) + '.'; } },
-    { cost: 2, label: 'First letters', text: '', act() { this.text = 'The ones left begin with ' + andList(left().map((x) => x.name[0]).sort()) + '.'; } },
+    { cost: 1, label: 'Where they are', text: '', act() { const by = {}; for (const x of left()) by[x.subregion || x.region] = (by[x.subregion || x.region] || 0) + 1; this.text = 'Still to find: ' + hl(Object.entries(by).map(([r, n]) => (LX ? `${pt(r)} (${n})` : `${n} in ${r}`))) + '.'; } },
+    { cost: 2, label: 'First letters', text: '', act() { this.text = 'The ones left begin with ' + hl(left().map((x) => x.name[0]).sort()) + '.'; } },
     { cost: 3, label: 'One for free', text: '', act() { const L = left(), x = L[(Math.random() * L.length) | 0]; this.text = `${x.name} is one of them.`; } },
   ];
 }
@@ -2295,7 +2318,7 @@ let HI_ERA = null, TN = {}, WR = {}, histLines = null, NOWR = null, NOWN = null;
 const nowRings = (id) => { if (!NOWR) NOWR = ownerIndex(NOW.feats); return NOWR[id] || []; };
 const nowAt = (lon, lat) => { for (const f of NOW.feats) if (f.k && NOW.byId[f.k] && inRings(f.rings, f.bb, lon, lat)) return f.k; return null; };
 // "the Ottoman Empire", "the East Africa Protectorate", but "Ethiopia", "Persia"
-const uThe = (n) => (/^the /i.test(n) || !/\b(Empire|Kingdom|Caliphate|Sultanate|Protectorate|Republic|Confederation|Confederacy|Dynasty|Khanate|Khaganate|Colony|Territory|Territories|Union|States|Islands|Emirate|Shogunate|Federation|Principality|Duchy|Commonwealth|Raj|Mandate|Dominion|Realm|League|Lands|Coast|Congo|Free State|Imamate|Regency|Viceroyalty|Captaincy|of)\b/.test(n) ? n : 'the ' + n);
+const uThe = (n) => (LX || /^the /i.test(n) || !/\b(Empire|Kingdom|Caliphate|Sultanate|Protectorate|Republic|Confederation|Confederacy|Dynasty|Khanate|Khaganate|Colony|Territory|Territories|Union|States|Islands|Emirate|Shogunate|Federation|Principality|Duchy|Commonwealth|Raj|Mandate|Dominion|Realm|League|Lands|Coast|Congo|Free State|Imamate|Regency|Viceroyalty|Captaincy|of)\b/.test(n) ? n : 'the ' + n);
 // "a British colony", "ruled by France as part of France", "part of the Macedonian Empire"
 const stPhrase = (s, appos) => { // 'a British colony', 'run by France', 'part of the British Indian Empire'
   if (/^Foreign affairs/.test(s)) return 'a state whose ' + s.replace(/^Foreign affairs controlled/, 'foreign affairs were controlled');
@@ -2305,7 +2328,7 @@ const stPhrase = (s, appos) => { // 'a British colony', 'run by France', 'part o
   const t = /^(British|French|German|Portuguese|Spanish|Belgian|Dutch|Italian|Danish|Japanese|Ottoman|Russian|American|Egyptian|Norwegian|Australian|South African|New Zealand|Chinese|Qing|Anglo|League|US|UN)\b/.test(s) ? s : s[0].toLowerCase() + s.slice(1);
   return /^([\w-]+ )?(protectorates|colonies|territories|sheikhdoms)\b/i.test(t) ? t : art(t); // 'French protectorates and colony' takes no article
 };
-const rulerTag = (u) => { if (!u.status) return u.kind === 'dep' ? 'dependency' : 'independent'; const ps = PW.filter(([, rx]) => rx.test(u.status)).map(([p]) => p); return ps.length ? 'under ' + andList(ps.map(pwName)) : u.status.length > 30 ? u.status.slice(0, 28) + '…' : u.status; }; // a short line under each answer
+const rulerTag = (u) => { if (!u.status) return u.kind === 'dep' ? 'dependency' : 'independent'; const ps = PW.filter(([, rx]) => rx.test(u.status)).map(([p]) => p); return ps.length ? 'under ' + (LX ? lxList : andList)(ps.map(pwName)) : u.status.length > 30 ? u.status.slice(0, 28) + '…' : u.status; }; // a short line under each answer
 const PW = [['Britain', /Brit|English|United Kingdom/], ['France', /French|France/], ['Portugal', /Portug/], ['Spain', /Spanish|Spain/], ['Germany', /German/], ['Italy', /Italian|Italy/], ['Belgium', /Belgi/], ['the Netherlands', /Dutch|Netherlands/], ['Denmark', /Danish|Denmark/], ['Japan', /Japan/], ['the United States', /United States|\bUS\b/], ['Australia', /Australia/], ['New Zealand', /New Zealand/], ['South Africa', /South Africa/], ['the Ottoman Empire', /Ottoman/], ['Egypt', /Egypt/], ['Austria-Hungary', /Austria/]];
 const pwName = (p) => (LX && LX.ui['power:' + capFirst(p)]) || p; // a power's name in the player's language
 const powerOf = (st) => { if (/contested|proclaimed|influence/i.test(st || '')) return null; const m = PW.filter(([, rx]) => rx.test(st || '')); return m.length === 1 ? m[0][0] : null; }; // "jointly by Britain and Egypt" names two: not asked
@@ -2386,7 +2409,7 @@ function tnHints(t) {
   const left = () => t.all.filter((id) => !game.tn.found.has(id)).map((id) => NOW.byId[id]);
   return [
     { cost: 1, label: 'Outlines', text: '', act() { game.tn.outline = true; tnPaint(false); this.text = "Only the borders of today's countries that count are drawn now. Click one, or type its name."; } },
-    { cost: 2, label: 'First letters', text: '', act() { this.text = 'The ones left begin with ' + andList(left().map((x) => countryThe(x.name).replace(/^the /, '').charAt(0).toUpperCase()).sort()) + '.'; } },
+    { cost: 2, label: 'First letters', text: '', act() { this.text = 'The ones left begin with ' + hl(left().map((x) => countryThe(x.name).replace(/^the /, '').charAt(0).toUpperCase()).sort()) + '.'; } },
     { cost: 3, label: 'One for free', text: '', act() { const L = left(), x = L[(Math.random() * L.length) | 0]; this.text = `${capFirst(countryThe(x.name))} is one of them.`; } },
   ];
 }
@@ -2459,17 +2482,18 @@ function wiPick(c, b) {
 function wiHints(c) {
   const cs = wCountries(c);
   return [
-    { cost: 1, label: 'Part of the world', text: `It ${wiMade(c) ? 'comes from' : 'is in'} ${andList(hintRegs(cs))}.` },
-    { cost: 2, label: 'Which country', text: `It ${wiMade(c) ? 'comes from' : 'is in'} ${andList(cs.map((x) => countryThe(x.name)))}.`, act: () => { if (cs[0]) highlight(cs[0].id); flyTo(c.at[0], c.at[1], Math.max(cs[0] ? distFor(cs[0]) : 2, 2.2), { ms: 1400 }); } },
+    { cost: 1, label: 'Part of the world', text: `It ${wiMade(c) ? 'comes from' : 'is in'} ${hl(hintRegs(cs))}.` },
+    { cost: 2, label: 'Which country', text: `It ${wiMade(c) ? 'comes from' : 'is in'} ${hl(cs.map((x) => countryThe(x.name)))}.`, act: () => { if (cs[0]) highlight(cs[0].id); flyTo(c.at[0], c.at[1], Math.max(cs[0] ? distFor(cs[0]) : 2, 2.2), { ms: 1400 }); } },
     { cost: 2, label: 'Fifty-fifty', text: '', act() { const bs = shuffle([...$('#choices').querySelectorAll('button:not(:disabled)')].filter((b) => b.dataset.id !== c.id)); bs.slice(0, Math.max(0, bs.length - 1)).forEach((b) => { b.disabled = true; b.classList.add('no'); }); this.text = 'Two wrong answers are now crossed out.'; } },
   ];
 }
 function wiReveal(gotIt, pts) {
-  const c = game.cur, cs = wCountries(c), where = andList(cs.map((x) => countryThe(x.name)));
+  const c = game.cur, cs = wCountries(c), where = hl(cs.map((x) => countryThe(x.name)));
   if (cs[0]) highlight(cs[0].id); pin(c.at); flyTo(c.at[0], c.at[1], Math.max(cs[0] ? distFor(cs[0]) : 2, 1.9), { ms: 1600 });
   setTimeout(() => { if (game.cur === c) { showWonder(c); pin(c.at); } }, reduce ? 0 : 700);
   $('#qbtns').classList.add('hidden'); $('#nbtns').classList.remove('hidden'); $('#fnext').classList.remove('hidden'); $('#wq').style.display = 'none'; $('#clues').innerHTML = '';
-  setFb(gotIt ? `Yes! ${c.name}, ${wiFrom(c)} ${where}. +${pts}` : `The answer: ${c.name}, ${wiFrom(c)} ${where}. It will come back later in this round.`, gotIt ? 'good' : 'bad');
+  const it = LX ? `${c.name} (${where})` : `${c.name}, ${wiFrom(c)} ${where}`;
+  setFb(gotIt ? `Yes! ${it}. +${pts}` : `The answer: ${it}. It will come back later in this round.`, gotIt ? 'good' : 'bad');
   $('#next').focus({ preventScroll: true }); game.i++;
 }
 function wrChoices(w) {
@@ -2512,8 +2536,8 @@ function wrReveal(gotIt, pts) {
   highlight(u.id); histPaint([[x.id, '#ffd76a', 0.45]], [x.id]); flyTo(u.label[0], u.label[1], Math.min(MAX_D, fitD(Math.max(distFor(u), 2.2))), { ms: 1400 });
   $('#choices').querySelectorAll('button').forEach((b) => { b.disabled = true; if (b.dataset.id === w.key) b.classList.add('yes'); });
   $('#qbtns').classList.add('hidden'); $('#nbtns').classList.remove('hidden'); $('#fnext').classList.remove('hidden'); $('#clues').innerHTML = '';
-  const who = `${uThe(u.name)}${u.status ? `, ${stPhrase(u.status, true)}` : ''}`;
-  const what = w.pw ? `In ${ERA.label}, ${countryThe(x.name)} ${/^the .*s$/i.test(countryThe(x.en || x.name)) ? 'were' : 'was'} ${stPhrase(u.status)}.` : `In ${ERA.label}, ${w.f >= 0.9 ? '' : 'most of '}the land that is now ${countryThe(x.name)} was part of ${who}.${w.others.length ? ` Some of it was in ${lxList(w.others.slice(0, 3).map((o) => uThe(o.name)))}.` : ''}`;
+  const who = `${uThe(u.name)}${u.status && !LX ? `, ${stPhrase(u.status, true)}` : ''}`;
+  const what = LX && w.pw ? `In ${ERA.label}, ${x.name} was under ${pwName(w.pw)}.` : w.pw ? `In ${ERA.label}, ${countryThe(x.name)} ${/^the .*s$/i.test(countryThe(x.en || x.name)) ? 'were' : 'was'} ${stPhrase(u.status)}.` : `In ${ERA.label}, ${w.f >= 0.9 ? '' : 'most of '}the land that is now ${countryThe(x.name)} was part of ${who}.${w.others.length ? ` Some of it was in ${lxList(w.others.slice(0, 3).map((o) => uThe(o.name)))}.` : ''}`;
   setFb(gotIt ? `Yes! ${what} +${pts}` : `${what} It will come back later in this round.`, gotIt ? 'good' : 'bad');
   setTimeout(() => { if (game.cur === w && game.revealed) showHistFacts(u); }, reduce ? 0 : 700);
   $('#next').focus({ preventScroll: true }); game.i++;
@@ -2565,7 +2589,7 @@ function tzF(z) {
 function tzParts(z, ms) { const p = {}; for (const x of tzF(z).formatToParts(new Date(ms))) if (x.type !== 'literal') p[x.type] = +x.value; if (p.hour === 24) p.hour = 0; return p; }
 const tzOff = (z, ms) => { const s = Math.floor(ms / 1000) * 1000, p = tzParts(z, s); return Math.round((Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - s) / 6e4); }; // minutes ahead of UTC
 const utcLbl = (m) => (m === 0 ? 'UTC' : `UTC${m > 0 ? '+' : '−'}${Math.floor(Math.abs(m) / 60)}${Math.abs(m) % 60 ? ':' + String(Math.abs(m) % 60).padStart(2, '0') : ''}`);
-const clk = (h, m) => (h === 12 && !m ? 'noon' : h === 0 && !m ? 'midnight' : `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`);
+const clk = (h, m) => (LX ? `${h}:${String(m).padStart(2, '0')}` : h === 12 && !m ? 'noon' : h === 0 && !m ? 'midnight' : `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`);
 const WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const tzClock = (z, ms) => { const p = tzParts(z, ms); return { ...p, txt: clk(p.hour, p.minute), wd: WEEK[new Date(Date.UTC(p.year, p.month - 1, p.day)).getUTCDay()] }; };
 const gapTxt = (m) => { const h = Math.floor(m / 60), r = m % 60; return (h ? `${h} hour${h === 1 ? '' : 's'}` : '') + (r ? `${h ? ' and ' : ''}${r} minutes` : ''); };
@@ -2598,7 +2622,7 @@ function tzNotes(list, ms) {
     else if (o % 60) out.push(`${capFirst(countryThe(c.name))} keeps time ${o % 30 ? 'a quarter of an hour' : 'half an hour'} off the hour (${utcLbl(o)}).`);
     if (hasSummer(z, ms)) sum.push(cap.name);
   }
-  if (sum.length) out.push(`${sum.join(' and ')} ${sum.length > 1 ? 'move their' : 'moves its'} clocks forward for summer, so ${sum.length > 1 || list.length < 2 ? 'time differences change' : 'the time difference changes'} during the year.`);
+  if (sum.length) out.push(`${LX ? lxList(sum) : sum.join(' and ')} ${sum.length > 1 ? 'move their' : 'moves its'} clocks forward for summer, so ${sum.length > 1 || list.length < 2 ? 'time differences change' : 'the time difference changes'} during the year.`);
   return out.join(' ');
 }
 // sunrise and sunset on the local date: when the sun's top edge crosses the horizon, allowing for the air bending light (-0.833°)
@@ -2620,7 +2644,7 @@ function sunTxt(z, lon, lat, ms, past) {
   const f = (t) => tzClock(z, t).txt;
   return `${past ? 'That day' : 'Today'} there: ${[s.rise != null && `sunrise about ${f(s.rise)}`, s.set != null && `sunset about ${f(s.set)}`].filter(Boolean).join(', ')}.`;
 }
-const overhead = (s) => { const id = countryAt(s.lon, s.lat); return `${latTxt(s.lat)}, ${lonTxt(s.lon)}${id && byId[id] ? `, over ${countryThe(byId[id].name)}` : ', over the sea'}`; };
+const overhead = (s) => { const id = countryAt(s.lon, s.lat); if (LX) return `${latTxt(s.lat)}, ${lonTxt(s.lon)} (${id && byId[id] ? byId[id].name : pt('over the sea')})`; return `${latTxt(s.lat)}, ${lonTxt(s.lon)}${id && byId[id] ? `, over ${countryThe(byId[id].name)}` : ', over the sea'}`; };
 function dnSync() {
   const t = dnTime(), d = new Date(t), s = sunPos(t), y0 = Date.UTC(d.getUTCFullYear(), 0, 1);
   $('#dnHour').value = d.getUTCHours() * 60 + d.getUTCMinutes();
@@ -3056,7 +3080,7 @@ function tzReveal(gotIt, pts) {
     const k = tzClock(g.z, g.at);
     msg = `It is ${k.txt} in ${g.cap.name}, and the sun is ${g.el > 0 ? `up, about ${Math.round(g.el)}° above the horizon` : `down, about ${Math.round(-g.el)}° below the horizon`}. ${sunTxt(g.z, g.cap.at[0], g.cap.at[1], g.at, false)} The globe now shows the sunlight right now: the sun is overhead at ${overhead(s)}.`;
   } else {
-    msg = `${g.cap.name} is ${gapTxt(Math.abs(g.diff))} ${g.diff > 0 ? 'ahead of' : 'behind'} ${g.ocap.name} today (${utcLbl(g.offC)} and ${utcLbl(g.offA)}), so when it is ${clk(g.H, 0)} in ${g.ocap.name}, it is ${g.right} in ${g.cap.name}. The globe shows the sunlight at that moment.`;
+    msg = LX ? `${g.cap.name} is ${gapTxt(Math.abs(g.diff))} ${g.diff > 0 ? 'ahead of' : 'behind'} ${g.ocap.name} today (${utcLbl(g.offC)} and ${utcLbl(g.offA)}). When it is ${clk(g.H, 0)} in ${g.ocap.name}, it is ${g.right} in ${g.cap.name}. The globe shows the sunlight at that moment.` : `${g.cap.name} is ${gapTxt(Math.abs(g.diff))} ${g.diff > 0 ? 'ahead of' : 'behind'} ${g.ocap.name} today (${utcLbl(g.offC)} and ${utcLbl(g.offA)}), so when it is ${clk(g.H, 0)} in ${g.ocap.name}, it is ${g.right} in ${g.cap.name}. The globe shows the sunlight at that moment.`;
   }
   const notes = tzNotes(g.kind === 'sun' ? [c] : [c, g.o], g.at);
   $('#qbtns').classList.add('hidden'); $('#nbtns').classList.remove('hidden'); $('#clues').innerHTML = ''; $('#choices').classList.add('hidden');
@@ -3325,7 +3349,7 @@ function showChoices(c) {
 }
 function choiceButtons(names) {
   const box = $('#choices');
-  box.innerHTML = names.map((n) => `<button type="button" value="${esc(n)}">${esc(n)}</button>`).join(''); // the value stays as it is when the words on the button are translated
+  box.innerHTML = names.map((n) => `<button type="button" value="${esc(n)}">${esc(pt(n))}</button>`).join(''); // the value stays as it is when the words on the button are translated
   box.querySelectorAll('button').forEach((b) => (b.onclick = () => {
     if (game.revealed || b.disabled) return;
     $('#answer').value = b.value; $('#form').requestSubmit();
@@ -3446,7 +3470,8 @@ function hiReveal(gotIt, pts) {
   const yr = A[1] === B[1] ? ` (${A[1]})` : '', one = (u, v) => `${u.name} ${wdFmt(ind, v[0])}${yr ? '' : ` (${v[1]})`}`;
   $('#qbtns').classList.add('hidden'); $('#nbtns').classList.remove('hidden'); $('#clues').innerHTML = '';
   $('#choices').querySelectorAll('button').forEach((bt) => { bt.disabled = true; if (bt.value === win.name) bt.classList.add('yes'); });
-  const msg = `${ind.name}${yr}: ${one(c.a, A)}, ${one(c.b, B)}. ${countryThe(win.name)[0].toUpperCase() + countryThe(win.name).slice(1)} has ${ind.more}.`;
+  const wf = (v) => { const t = wdFmt(ind, v[0]), m = /^([\d.]+) years$/.exec(t); return m ? m[1] : t.replace(/ per km²$/, ''); }, uL = (k) => LX.ui[k] || k;
+  const msg = LX ? `${uL(ind.name)}${yr}: ${c.a.name} ${wf(A)}${yr ? '' : ` (${A[1]})`}, ${c.b.name} ${wf(B)}${yr ? '' : ` (${B[1]})`}. The answer: ${win.name}.` : `${ind.name}${yr}: ${one(c.a, A)}, ${one(c.b, B)}. ${countryThe(win.name)[0].toUpperCase() + countryThe(win.name).slice(1)} has ${ind.more}.`;
   setFb(gotIt ? `Yes! ${msg} +${pts}` : `${msg} It will come back later in this round.`, gotIt ? 'good' : 'bad');
   $('#next').focus({ preventScroll: true }); game.i++;
 }
@@ -3723,7 +3748,7 @@ function lgReveal(gotIt, pts) {
   $('#qbtns').classList.add('hidden'); $('#nbtns').classList.remove('hidden'); $('#clues').innerHTML = '';
   $('#choices').querySelectorAll('button').forEach((bt) => { bt.disabled = true; if (x.c.some((id) => NOW.byId[id] && NOW.byId[id].name === bt.value)) bt.classList.add('yes'); });
   const hit = game.hit && game.hit !== x.main && NOW.byId[game.hit];
-  const where = `${x.name} is spoken mainly in ${countryThe(main.name)}${others.length ? `, and also in ${others.length > 4 ? `${others.length} other countries and territories` : listAnd(others.map((c) => countryThe(c.name)))}` : ''}.`;
+  const where = `${x.name} is spoken mainly in ${countryThe(main.name)}${others.length ? `, and also in ${others.length > 4 ? `${others.length} other countries and territories` : lxList(others.map((c) => countryThe(c.name)))}` : ''}.`;
   setFb(gotIt ? `Yes${hit ? `, it is spoken in ${countryThe(hit.name)}` : ''}! ${where} +${pts}` : `${where} It will come back later in this round.`, gotIt ? 'good' : 'bad');
   showLang(x); $('#next').focus({ preventScroll: true }); game.i++;
 }
@@ -3786,7 +3811,7 @@ const ER_INTRO = {
 const ER_LINE = { c: ['#ff4d4d', 'Pushing together'], d: ['#ffd84d', 'Pulling apart'], t: ['#5ad2ff', 'Sliding past'] };
 const ER_FILL = ['#5b8def', '#4fbf8f', '#c98be0', '#e8a85a', '#e0607e'];
 const VTYPE = { Stratovolcano: 'a steep cone built up from layers of lava and ash', 'Shield volcano': 'a broad, gently sloping volcano built from runny lava', Caldera: 'a huge hollow left when the ground collapses after a large eruption', 'Volcanic field': 'an area with many small vents and cones' };
-const lxList = (a) => (LX && a.length > 1 ? new Intl.ListFormat(LX.lang, { type: 'conjunction' }).format(a) : listAnd(a)); // 'A, B and C' in the player's language
+const lxList = (a) => (LX && a.length > 1 ? LX.lang === 'ha' ? a.slice(0, -1).join(', ') + ' da ' + a[a.length - 1] : new Intl.ListFormat(LX.lang, { type: 'conjunction' }).format(a) : listAnd(a)); // 'A, B and C' in the player's language (browsers have no Hausa for this)
 const listAnd = (a) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
 // The Smithsonian gives the year the latest known eruption began; older dates come from radiocarbon and other methods.
 function erupted(y, sentence) {
@@ -3939,7 +3964,8 @@ function clReveal(gotIt, pts) {
   clDraw(false); // show the climates around it
   $('#qbtns').classList.add('hidden'); $('#nbtns').classList.remove('hidden'); $('#clues').innerHTML = '';
   $('#choices').querySelectorAll('button').forEach((bt) => { bt.disabled = true; if (bt.value === g[0]) bt.classList.add('yes'); });
-  const msg = `${k.cp.name} has ${aWord(cl[1].toLowerCase().replace('mediterranean', 'Mediterranean'))} climate (${cl[0]}): ${cl[2]}. That is one of the ${g[0].toLowerCase()} climates: ${g[2]}. The globe now shows the five climate groups.`;
+  const cap1 = (t) => t[0].toLocaleUpperCase(LX.lang) + t.slice(1);
+  const msg = LX ? `${k.cp.name}: ${pt(cl[1])} (${cl[0]}). ${cap1(pt(cl[2]))}. That is one of the ${g[0].toLowerCase()} climates: ${g[2]}. The globe now shows the five climate groups.` : `${k.cp.name} has ${aWord(cl[1].toLowerCase().replace('mediterranean', 'Mediterranean'))} climate (${cl[0]}): ${cl[2]}. That is one of the ${g[0].toLowerCase()} climates: ${g[2]}. The globe now shows the five climate groups.`;
   setFb(gotIt ? `Yes! ${msg} +${pts}` : `${msg} It will come back later in this round.`, gotIt ? 'good' : 'bad');
   $('#next').focus({ preventScroll: true }); game.i++;
 }
@@ -4385,10 +4411,11 @@ function reveal(gotIt, extra = '') {
     highlight(main.id); if (c.cat !== 'prod') pin(c.at); flyTo(c.at[0], c.at[1], Math.max(distFor(main), 1.9), { ms: 1600 }); // a top producer has no one spot to pin
     setTimeout(() => { if (game.cur === c) { showWonder(c); if (c.cat !== 'prod') pin(c.at); } }, reduce ? 0 : 700);
     $('#qbtns').classList.add('hidden'); $('#nbtns').classList.remove('hidden'); $('#fnext').classList.remove('hidden'); $('#wq').style.display = 'none'; $('#clues').innerHTML = ''; showTiles(true);
-    const where = c.eraName ? theName(c.eraName) : andList((c.c[0] === 'PRI' ? cs.filter((x) => x.id !== 'USA') : cs).map((x) => countryThe(x.name))), verb = c.eraName ? `was ${madeIn(c)} in` : c.cat === 'peak' || (game.mode === 'peak' && HPN.has(c.id)) ? 'is the highest point of' : c.cat === 'fest' ? (c.pl ? 'are held in' : 'is held in') : c.cat === 'gi' ? (c.pl ? 'come from' : 'comes from') : c.cat === 'animal' || c.cat === 'insect' ? (c.pl ? 'live wild only in' : 'lives wild only in') : c.cat === 'plant' ? 'grows wild only in' : c.cat === 'art' ? `${artPl(c) ? 'were' : 'was'} made in` : c.sent ? (c.pl ? 'come from' : 'comes from') : 'is in';
+    const where = c.eraName ? theName(c.eraName) : hl((c.c[0] === 'PRI' ? cs.filter((x) => x.id !== 'USA') : cs).map((x) => countryThe(x.name))), verb = c.eraName ? `was ${madeIn(c)} in` : c.cat === 'peak' || (game.mode === 'peak' && HPN.has(c.id)) ? 'is the highest point of' : c.cat === 'fest' ? (c.pl ? 'are held in' : 'is held in') : c.cat === 'gi' ? (c.pl ? 'come from' : 'comes from') : c.cat === 'animal' || c.cat === 'insect' ? (c.pl ? 'live wild only in' : 'lives wild only in') : c.cat === 'plant' ? 'grows wild only in' : c.cat === 'art' ? `${artPl(c) ? 'were' : 'was'} made in` : c.sent ? (c.pl ? 'come from' : 'comes from') : 'is in';
     const who = c.sent ? capFirst(sentName(c)) : c.name;
+    if (LX && !/^(animal|insect|plant)$/.test(c.cat)) { setFb(gotIt ? `Yes! ${c.name}: ${where}. +${pts}${extra ? ' · ' + extra : ''}` : `${c.name}: ${where}. It will come back later in this round.`, gotIt ? 'good' : 'bad'); if (c.cat !== 'prod') mixShow(main.id); $('#next').focus({ preventScroll: true }); game.i++; return; }
     if (c.cat === 'prod') { const t = `${capFirst(where)} produces the most ${c.name.toLowerCase()}`; setFb(gotIt ? `Yes! ${t}. +${pts}${extra ? ' · ' + extra : ''}` : `${t}. It will come back later in this round.`, gotIt ? 'good' : 'bad'); $('#next').focus({ preventScroll: true }); game.i++; return; }
-    setFb(gotIt ? `Yes! ${who} ${verb} ${where}. +${pts}${extra ? ' · ' + extra : ''}` : `${who} ${verb} ${where}. It will come back later in this round.`, gotIt ? 'good' : 'bad'); mixShow(main.id);
+    setFb(gotIt ? `Yes! ${LX ? who.replace(/^The /, '') : who} ${verb} ${where}. +${pts}${extra ? ' · ' + extra : ''}` : `${LX ? who.replace(/^The /, '') : who} ${verb} ${where}. It will come back later in this round.`, gotIt ? 'good' : 'bad'); mixShow(main.id);
     $('#next').focus({ preventScroll: true }); game.i++; return;
   }
   highlight(c.id); flyTo(c.label[0], c.label[1], distFor(c), { ms: game.q === 'flags' ? 2200 : 900 });
@@ -4398,7 +4425,7 @@ function reveal(gotIt, extra = '') {
   $('#qbtns').classList.add('hidden'); $('#nbtns').classList.remove('hidden'); $('#fnext').classList.remove('hidden'); $('#flagq').style.display = 'none'; $('#sq').style.display = 'none'; $('#shq').style.display = 'none'; $('#clues').innerHTML = ''; showTiles(true);
   const sq = game.q === 'script' && scrOf(c), eq = game.q === 'endo' && endoOf(c), cT = countryThe(c.name);
   const cq = game.q === 'curq' && curQ(c);
-  const said = cq ? `The ${cq.unit} is the currency of ${cT}` : game.q === 'curc' ? curSaid(c) : bq ? `${bq.city} is the biggest city of ${cT}` : eq ? `${cT[0].toUpperCase() + cT.slice(1)} calls itself ${eq.show}` : sq ? `${sq.t} (${sq.rom}) is ${c.name}` : game.q === 'capq' ? capSaid(c) : cp ? `${cp.name} is the capital of ${countryThe(c.name)}` : game.q === 'findc' ? (gotIt ? `That's ${countryThe(c.name)}` : `Here is ${countryThe(c.name)}`) : null;
+  const said = cq ? `The ${cq.unit} is the currency of ${cT}` : game.q === 'curc' ? curSaid(c) : bq ? `${bq.city} is the biggest city of ${cT}` : eq ? `${cT[0].toUpperCase() + cT.slice(1)} calls itself ${eq.show}` : sq ? `${sq.t} (${sq.rom})${LX ? ':' : ' is'} ${c.name}` : game.q === 'capq' ? capSaid(c) : cp ? `${cp.name} is the capital of ${countryThe(c.name)}` : game.q === 'findc' ? (gotIt ? `That's ${countryThe(c.name)}` : `Here is ${countryThe(c.name)}`) : null;
   setFb(gotIt ? `Yes! ${said || c.name}. +${pts}${extra ? ' · ' + extra : ''}` : `${said ? said + '.' : `That was ${countryThe(c.name)}.`} It will come back later in this round.`, gotIt ? 'good' : 'bad'); mixShow(c.id);
   $('#next').focus({ preventScroll: true });
   game.i++;
@@ -4492,12 +4519,12 @@ function histHints(u) {
   const when = ERA.approx ? `around ${ERA.label}` : `in ${ERA.label}`;
   const who = u.kind === 'state' ? `It was an independent state ${when}.` : u.kind === 'unrec' ? 'It had declared independence, but no country recognised it.' : u.ruler ? `It was ruled by ${u.ruler}.` : u.status ? `Status ${when}: ${u.status}.` : '';
   if (who) H.push({ cost: 1, label: 'Who ruled it', text: T(who).out });
-  if (!ERA.approx) H.push({ cost: 1, label: 'Size', text: `It covered about ${sigKm(u.area)} km² (${sigKm(u.area * 0.386102)} square miles).` });
+  if (!ERA.approx) H.push({ cost: 1, label: 'Size', text: LX ? `It covered about ${sigKm(u.area)} km².` : `It covered about ${sigKm(u.area)} km² (${sigKm(u.area * 0.386102)} square miles).` });
   else if (u.life) H.push({ cost: 1, label: 'When it existed', text: `This state lasted from ${u.life}.` });
   const tl = u.today.filter(([id]) => NOW.byId[id]); const solo = tl.length && tl[0][1] >= 0.97;
   const list = (solo ? tl.slice(0, 1) : tl.slice(0, 4)).map(([id, s]) => NOW.byId[id].name + (!solo && tl.length > 1 ? ` (${Math.max(1, Math.round(s * 100))}%)` : ''));
   if (list.length) {
-    const m = T(list.length === 1 ? `Today this land is part of ${list[0]}.` : `Today this land lies in ${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}.`);
+    const m = T(list.length === 1 ? `Today this land is part of ${list[0]}.` : `Today this land lies in ${hl(list)}.`);
     H.push({ cost: 2, label: 'On today\'s map', text: m.hidden && list.length === 1 ? 'Today it is part of a country with the same name, or nearly the same.' : m.out });
   }
   if (u.capital) { const m = T(`Its capital was ${u.capital}.`); if (!m.hidden || /\p{L}{3}/u.test(m.out.replace('Its capital was', ''))) H.push({ cost: 3, label: 'Capital', text: m.out }); }
@@ -4509,14 +4536,14 @@ function findHints(c, q) {
   if (q === 'findw' && c.eraName) return eraWonderHints(c, true);
   if (q === 'findw' || q === 'findg') {
     const cs = wCountries(c);
-    H.push({ cost: 1, label: 'Part of the world', text: `It is in ${andList(hintRegs(cs))}.` });
+    H.push({ cost: 1, label: 'Part of the world', text: `It is in ${hl(hintRegs(cs))}.` });
     H.push({ cost: 2, label: 'Where on the globe', text: 'The globe has turned towards it.', act: () => { const j = () => (Math.random() - 0.5) * 14; flyTo(c.at[0] + j(), c.at[1] + j() * 0.5, 3.0, { ms: 1600 }); } });
-    H.push({ cost: 3, label: 'Country', text: `It is in ${andList(cs.map((x) => x.name))}.` });
+    H.push({ cost: 3, label: 'Country', text: `It is in ${hl(cs.map((x) => x.name))}.` });
     return H;
   }
   const reg = regThe(c.subregion || c.region);
   if (reg) H.push({ cost: 1, label: 'Part of the world', text: q === 'findcap' ? `It is the capital of a country in ${reg}.` : `It is in ${reg}.` });
-  if (c.hist) { const tl = (c.today || []).filter(([id]) => NOW.byId[id]).slice(0, 3).map(([id]) => NOW.byId[id].name); if (tl.length) H.push({ cost: 2, label: "On today's map", text: `Today this land lies in ${andList(tl)}.` }); }
+  if (c.hist) { const tl = (c.today || []).filter(([id]) => NOW.byId[id]).slice(0, 3).map(([id]) => NOW.byId[id].name); if (tl.length) H.push({ cost: 2, label: "On today's map", text: `Today this land lies in ${hl(tl)}.` }); }
   else { const nb = (c.borders || []).filter((b) => byId[b]); H.push({ cost: 2, label: 'Neighbour', text: nb.length ? `${q === 'findcap' ? 'Its country' : 'It'} borders ${byId[rnd(nb)].name}.` : `${q === 'findcap' ? 'Its country' : 'It'} has no land border with any other country.` }); }
   H.push({ cost: 2, label: 'Where on the globe', text: 'The globe has turned towards it.', act: () => { const j = () => (Math.random() - 0.5) * 12; flyTo(c.label[0] + j(), c.label[1] + j() * 0.5, 3.0, { ms: 1600 }); } });
   if (q === 'findcap') H.push({ cost: 3, label: 'Country', text: `It is the capital of ${countryThe(c.name)}.` });
@@ -4566,9 +4593,9 @@ function scriptHints(c) {
   const nb = c.borders.filter((b) => byId[b]);
   H.push({ cost: 2, label: 'Neighbour', text: nb.length ? `It borders ${byId[nb[(Math.random() * nb.length) | 0]].name}${nb.length > 1 ? ` and ${nb.length - 1} other countr${nb.length > 2 ? 'ies' : 'y'}` : ''}.` : 'It has no land border with any other country.' });
   const others = Object.entries(SCR.countries).filter(([id, x]) => x.sc === sc.sc && id !== c.id).length;
-  H.push({ cost: 2, label: 'Script', text: `It is written in the ${maskAns(S.name, [c])}${others ? `, used by ${others} other place${others === 1 ? '' : 's'} in this quiz` : ', used by no other place in this quiz'}.` });
+  H.push({ cost: 2, label: 'Script', text: LX ? `The script is: ${ptHint(S.name, [c])}. Other places in this quiz that use it: ${others}.` : `It is written in the ${maskAns(S.name, [c])}${others ? `, used by ${others} other place${others === 1 ? '' : 's'} in this quiz` : ', used by no other place in this quiz'}.` });
   if (c.capitals[0]) H.push({ cost: 3, label: 'Capital', text: capHint(c) });
-  H.push({ cost: 3, label: 'How it sounds', text: `In ${sc.lang}, it is said roughly like this: ${sc.rom}.` });
+  H.push({ cost: 3, label: 'How it sounds', text: `In ${ptHint(sc.lang, [c])}, it is said roughly like this: ${LX ? `“${sc.rom}”` : sc.rom}.` });
   return H;
 }
 function shapeHints(c) { // the outline is drawn to fill the box, so its size is a fair clue
@@ -4593,13 +4620,13 @@ function curcHints(c) {
   const L = curOf(c), k = L[0], v = CURR.codes[k], H = [], more = L.length > 1 ? ' (one of them)' : '';
   if (v.sym) H.push({ cost: 1, label: 'Symbol', text: `Its symbol${more} is ${v.sym}.` });
   const others = NOW.DATA.filter((x) => x.country && x.id !== c.id && (curOf(x) || []).includes(k));
-  H.push({ cost: 1, label: 'Shared?', text: others.length ? `${others.length === 1 ? 'One other country also uses' : `${others.length} other countries also use`} it, such as ${others[(Math.random() * others.length) | 0].name}.` : 'No other country uses it.' });
+  H.push({ cost: 1, label: 'Shared?', text: others.length ? LX ? `Other countries that use it: ${others.length}, such as ${others[(Math.random() * others.length) | 0].name}.` : `${others.length === 1 ? 'One other country also uses' : `${others.length} other countries also use`} it, such as ${others[(Math.random() * others.length) | 0].name}.` : 'No other country uses it.' });
   H.push({ cost: 2, label: 'Code', text: `Its international code${more} is ${k}.` });
   return H;
 }
 function bigcHints(c) { // never the capital: it would give the country away
   const b = bigOf(c), H = [];
-  H.push({ cost: 1, label: 'Size', text: b.pop });
+  H.push({ cost: 1, label: 'Size', text: LX ? `About ${b.pop.match(/\d[\d.,]*( million)?/)[0]} people.` : b.pop });
   H.push({ cost: 2, label: 'Where in the world', text: `The globe has turned towards its part of the world: ${hintRegs([c])[0]}.`, act: () => { const j = () => (Math.random() - 0.5) * 18; flyTo(b.at[0] + j(), b.at[1] + j() * 0.5, 3.0, { ms: 1600 }); } });
   const nb = c.borders.filter((x) => byId[x]);
   H.push({ cost: 2, label: 'Neighbour', text: nb.length ? `The country borders ${byId[nb[(Math.random() * nb.length) | 0]].name}${nb.length > 1 ? ` and ${nb.length - 1} other countr${nb.length > 2 ? 'ies' : 'y'}` : ''}.` : 'The country has no land border with any other country.' });
@@ -4612,7 +4639,7 @@ function endoHints(c) {
   const nb = c.borders.filter((b) => byId[b]);
   H.push({ cost: 2, label: 'Neighbour', text: nb.length ? `It borders ${byId[nb[(Math.random() * nb.length) | 0]].name}${nb.length > 1 ? ` and ${nb.length - 1} other countr${nb.length > 2 ? 'ies' : 'y'}` : ''}.` : 'It has no land border with any other country.' });
   if (c.capitals[0]) H.push({ cost: 3, label: 'Capital', text: capHint(c) });
-  H.push({ cost: 3, label: 'Language', text: `It is in ${maskAns(e.forms.map((f) => f.lang).filter((l, i, a) => a.indexOf(l) === i).join(', '), [c])}.` });
+  H.push({ cost: 3, label: 'Language', text: LX ? `Language: ${lxList([...new Set(e.forms.map((f) => f.lang))].map((l) => ptHint(l, [c])))}.` : `It is in ${maskAns(e.forms.map((f) => f.lang).filter((l, i, a) => a.indexOf(l) === i).join(', '), [c])}.` });
   return H;
 }
 function buildHints(c, q) {
@@ -4629,7 +4656,7 @@ function buildHints(c, q) {
   if (q === 'phys') return physHints(c);
   if (q === 'tz' || q === 'higher') return [];
   if (q === 'climq') return clHints(c);
-  if (PICKQ.has(q)) return [{ cost: 2, label: 'A clue', text: c.hint || c.clue }];
+  if (PICKQ.has(q)) return [{ cost: 2, label: 'A clue', text: c.hint || c.clue, en: q !== 'sealife' }];
   if (q === 'langq') return lgHints(c);
   if (q === 'thennow') return tnHints(c);
   if (q === 'whoruled') return wrHints(c);
@@ -4637,15 +4664,16 @@ function buildHints(c, q) {
   if (c.hist) return histHints(c);
   if (c.cat) return wonderHints(c);
   const H = [], f = c.facts || [];
-  if (f[0]) H.push({ cost: 1, label: 'Clue', text: f[0] });
+  if (f[0]) H.push({ cost: 1, label: 'Clue', text: f[0], en: 1 });
   if (q === 'flags') H.push({ cost: 2, label: 'Where in the world', text: `The globe has turned towards its part of the world: ${hintRegs([c])[0]}.`, act: () => { const j = () => (Math.random() - 0.5) * 18; flyTo(c.label[0] + j(), c.label[1] + j() * 0.5, 3.0, { ms: 1600 }); } });
   const L = c.languages, langs = L.slice(0, 3).join(', ') + (L.length > 3 ? ` and ${L.length - 3} more` : '');
   const money = c.currencies.map((x) => x.name).join(' and ');
   const popTxt = c.pop ? `About ${people(c.pop.v)} people${popRank[c.id] ? ` (${ordinal(popRank[c.id])} most populous)` : ''}.` : '';
-  const pm = maskAns([popTxt, langs && `Language${L.length > 1 ? 's' : ''}: ${langs}.`, money && `Money: ${money}.`].filter(Boolean).join(' '), [c]);
+  const own = (x) => ptHint(x, [c]);
+  const pm = LX ? [popTxt, L.length && `Language${L.length > 1 ? 's' : ''}: ${lxList(L.slice(0, 3).map(own))}${L.length > 3 ? '…' : ''}.`, c.currencies.length && `Money: ${lxList(c.currencies.map((x) => own(x.name)))}.`].filter(Boolean).join(' ') : maskAns([popTxt, langs && `Language${L.length > 1 ? 's' : ''}: ${langs}.`, money && `Money: ${money}.`].filter(Boolean).join(' '), [c]);
   if (pm) H.push({ cost: 2, label: 'People and money', text: pm }); // Antarctica has none of these
   if (q === 'globe' && hasFlag(c.id) && !c.flagNote) H.push({ cost: 2, label: 'Flag', text: 'Here is its flag, blurred. Every hint after this sharpens it.', act: () => { const im = $('#flagq img'); setFlag(im, c.id); im.alt = 'Blurred flag hint'; im.classList.add('blur'); $('#flagq').style.display = 'flex'; game.h.flagAt = game.h.idx; blurFlag(); } });
-  if (f[1]) H.push({ cost: 1, label: 'Another clue', text: f[1] });
+  if (f[1]) H.push({ cost: 1, label: 'Another clue', text: f[1], en: 1 });
   const nb = c.borders.filter((b) => byId[b]);
   H.push({ cost: 2, label: 'Neighbour', text: nb.length ? `It borders ${byId[nb[(Math.random() * nb.length) | 0]].name}${nb.length > 1 ? ` and ${nb.length - 1} other countr${nb.length > 2 ? 'ies' : 'y'}` : ''}.` : 'It has no land border with any other country.' });
   if (q === 'flags') H.push({ cost: 3, label: 'Outline', text: 'Its outline is now lit up on the globe.', act: () => { highlight(c.id); flyTo(c.label[0], c.label[1], distFor(c) + 0.5, { ms: 1400 }); } });
@@ -4676,7 +4704,7 @@ $('#hint').onclick = () => {
   h.cost += cost; game.hints++;
   if (h.idx < h.list.length) {
     const it = h.list[h.idx++]; if (it.act) it.act(); const mapHint = it.act && /globe/.test(it.text) && $('#dock').offsetHeight > innerHeight * 0.45;
-    const li = document.createElement('li'); li.innerHTML = `<small>${esc(it.label)} · −${it.cost}</small>`; li.append(tapWord(it.text)); $('#clues').append(li); $('#clues').scrollTop = 1e6; if (mapHint) setMini(true);
+    const li = document.createElement('li'); li.innerHTML = `<small>${esc(it.label)} · −${it.cost}</small>`; if (LX && it.en) { const e = document.createElement('span'); e.lang = 'en'; e.dir = 'ltr'; e.textContent = tapWord(it.text); li.append(e); } else li.append(tapWord(it.text)); /* it.en: a fact that is only in English */ $('#clues').append(li); $('#clues').scrollTop = 1e6; if (mapHint) setMini(true);
   } else {
     h.tiles = true; h.shown.add(h.order[h.shown.size]);
   }

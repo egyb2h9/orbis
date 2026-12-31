@@ -248,7 +248,7 @@ jobs.push((async () => {
 // b2. the other languages: the right button is taken as right, names are in the language, and nothing gives the answer away
 jobs.push((async () => {
   const t = await tab(), out = []; await t.open();
-  for (const l of names.map((f) => f.slice(0, -5))) {
+  for (const l of ['en', ...names.map((f) => f.slice(0, -5))]) {
     await t.ev((l) => { localStorage.clear(); localStorage.setItem('orbis.lang', JSON.stringify(l)); localStorage.setItem('orbis.mc', 'true'); }, l); await t.open();
     out.push(...(await t.ev(async (l) => {
       const out = [], O = __orbis;
@@ -259,6 +259,18 @@ jobs.push((async () => {
         if (c.cat) continue; if (!b) { if (m !== 'climq') out.push(m + ': the right answer is not on a button: ' + good); continue; }
         b.click(); await zz(250); if (!O.game.revealed || !S('#fb').classList.contains('good')) out.push(m + ': "' + b.textContent + '" is marked wrong');
       }
+      // hints and answers: no English sentence left, whole or in part (facts that are only in English are marked so, and names may be English)
+      if (l === 'en') { await play('globe'); S('#hint').click(); await zz(50); return S('#clues').textContent.trim() ? [] : ['the hint button shows no hint']; }
+      const EN = /\b(is|are|was|were|borders|belongs|lies|flows|comes|lives|people|there|its|today)\b/;
+      for (const m of ['globe', 'capq', 'findcap', 'curc', 'endo', 'nbrs', 'journey', 'whati', 'rivers', 'islands', 'seas', 'volcanoes', 'plates', 'findo', 'langq', 'climq', 'higher', 'tz', 'thennow', 'whoruled']) {
+        if (![...S('#quiz').options].some((o) => o.value === m)) { out.push('no quiz called ' + m); continue; }
+        await play(m); let hints = 0; for (let i = 0; i < 7 && !S('#hint').disabled && S('#hint').checkVisibility(); i++) { S('#hint').click(); hints++; await zz(50); }
+        if (hints && !S('#clues').textContent.trim()) out.push(m + ': the hint button shows no hint');
+        for (const step of [0, 1]) { // the hints go away when the answer is shown, so look before and after
+        if (step) { if (S('#reveal').checkVisibility()) S('#reveal').click(); await zz(300); }
+        const tw = document.createTreeWalker(S('#dock') || document.body, NodeFilter.SHOW_TEXT); let n; while ((n = tw.nextNode())) { const p = n.parentElement; if (!p.closest('script,style,svg,option,[lang=en],#factsBody,#about') && p.closest('#fb,#clues,#ptext,#pnote') && EN.test(n.nodeValue)) out.push(m + ': still English: ' + n.nodeValue.trim().slice(0, 120)); }
+        }
+      }
       const L = await (await fetch('data/i18n/' + l + '.json')).json(), strip = (x) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
       const ids = O.PHY.map((x) => x.id), twice = ids.filter((x, i) => ids.indexOf(x) !== i); if (twice.length) out.push('two places share an id: ' + twice);
       for (const x of O.PHY) if ((L.geo[x.key] || x.name) !== x.name) out.push(x.key + ' is called ' + x.name);
@@ -266,7 +278,7 @@ jobs.push((async () => {
       return out;
     }, l)).map((x) => l + ', ' + x));
   }
-  return () => { test('answers and names in the other languages', out.slice(0, 12)); test('no errors in the other languages', t.errors); };
+  return () => { test('answers, hints and names in the other languages', out.slice(0, 30)); test('no errors in the other languages', t.errors); };
 })().catch((e) => () => test('answers and names in the other languages', 'could not finish: ' + e.message)));
 // c. phone width, in every language
 jobs.push((async () => {
