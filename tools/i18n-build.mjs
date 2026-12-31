@@ -9,11 +9,14 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LANGS, UI as UI0 } from './i18n-ui.mjs';
 import { GAME, PART, CLUES } from './i18n-game.mjs';
+import { quizTexts, animalNames } from './i18n-quiz.mjs';
 import { names as geoNames } from './i18n-names.mjs';
 
 for (const k in GAME) if (k in UI0) throw new Error(`"${k}" is in both i18n-ui.mjs and i18n-game.mjs`);
 const UI = { ...UI0, ...GAME };
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+// "Moving continents" and "Dinosaurs": the English is in index.html
+const QUIZQ = ['PQ', 'DQ'].flatMap((n) => { const m = new RegExp(`^const ${n} = (\\[[\\s\\S]*?^\\]);`, 'm').exec(fs.readFileSync(path.join(root, 'index.html'), 'utf8')); return new Function('return ' + m[1])(); });
 const raw = JSON.parse(fs.readFileSync(path.join(root, 'data/countries.json'), 'utf8'));
 const LIST = Array.isArray(raw) ? raw : raw.DATA;
 const LANGQ = JSON.parse(fs.readFileSync(path.join(root, 'data/languages.json'), 'utf8')).items;
@@ -91,7 +94,7 @@ LANGS.forEach((lang, li) => {
   // places, animals and plants (tools/i18n-names.mjs)
   const g = geoNames(lang, Object.fromEntries(LIST.filter((c) => names[c.id]).map((c) => [c.name, names[c.id]])));
   if (g.odd.length) console.warn(lang, g.odd.join('\n'));
-  const out = { lang, dir: lang === 'ar' ? 'rtl' : 'ltr', cldr: process.versions.cldr, names, alt, langs, geo: g.geo, geoAlt: g.alt, part: partsOf(lang, li, g.geo, names), clues: Object.fromEntries(Object.entries(CLUES).map(([k, r]) => [k, r[li]])), ui };
+  const out = { lang, dir: lang === 'ar' ? 'rtl' : 'ltr', cldr: process.versions.cldr, names, alt, langs, geo: g.geo, geoAlt: g.alt, part: partsOf(lang, li, g.geo, names), clues: Object.fromEntries(Object.entries(CLUES).map(([k, r]) => [k, r[li]])), quiz: quizTexts(lang, QUIZQ, Object.fromEntries(LIST.filter((c) => names[c.id]).map((c) => [c.name, names[c.id]]))), animals: animalNames(lang), ui };
   fs.writeFileSync(path.join(root, `data/i18n/${lang}.json`), JSON.stringify(out));
   console.log(lang, Object.keys(names).length, 'names,', Object.keys(ui).length, 'interface texts,', Object.keys(g.geo).length, 'places, animals and plants,', Object.keys(out.part).length, 'other names');
 });

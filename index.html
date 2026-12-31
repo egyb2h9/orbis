@@ -738,6 +738,8 @@ const lxGeo = (x, id = x.id) => { const n = LX && LX.geo && LX.geo[id]; if (n) {
 const pt = (x) => (LX && LX.part && (LX.part[x] ?? LX.part[String(x).replace(/^the /i, '')])) || x;
 const hl = (a) => (LX ? lxList(a.map(pt)) : andList(a));
 const lxNum = (n) => n.toLocaleString(LX.lang + '-u-nu-latn');
+const lxFill = (k, ...a) => (LX.ui[k] || k).replace(/\{(\d)\}/g, (_, i) => a[i]); // a sentence with its gaps filled, for texts too long to be put together again by TR
+const lxAge = (t) => ({ hi: () => t / 10 + ' करोड़', zh: () => (t < 100 ? t * 100 + '万' : t / 100 + '亿'), ja: () => (t < 100 ? '' : Math.floor(t / 100) + '億') + (t % 100 ? (t % 100) * 100 + '万' : '') }[LX.lang] || (() => t))(); // millions of years, counted the way the language does
 const lxClue = (x, id = x.id) => { const c = LX && LX.clues && LX.clues[id]; if (c) x.clue = c; };
 const TR = (() => {
   if (!LX) return null;
@@ -2989,9 +2991,12 @@ const DQ = [
     hint: "It lived before the first dinosaurs known.", text: "It was a plant-eater with two tusks, from an older group that is closer to mammals. It lived about 253 to 248 million years ago." },
 ];
 const PQBY = Object.fromEntries([...PQ, ...DQ].map((x) => [x.id, x])), PGQ = new Set(['pangq', 'dinoq']), PQ_T = 250; const PICKQ = new Set([...PGQ, 'sealife']); // questions with their own four answers
-for (const x of [...PQ, ...DQ]) x.regions = ['Africa', 'Americas', 'Asia', 'Europe', 'Oceania']; // it is about the whole world, whichever region is set
+for (const x of [...PQ, ...DQ]) {
+  x.regions = ['Africa', 'Americas', 'Asia', 'Europe', 'Oceania']; // it is about the whole world, whichever region is set
+  const L = LX && LX.quiz && LX.quiz[x.id]; if (L) { x.L = L; x.en = x.name; x.name = L.n; } // tools/i18n-quiz.mjs; q, right and text stay English, for the game itself
+}
 function pqAsk(c) {
-  $('#flagq').style.display = 'none'; highlight(null); $('#ptext').textContent = c.q; spin = true; fly = null;
+  $('#flagq').style.display = 'none'; highlight(null); $('#ptext').textContent = c.L ? c.L.q : c.q; spin = true; fly = null;
   const old = game.q === 'pangq'; flyTo(old ? 20 : view.lon + 20, old ? 0 : 12, pgFit(), { ms: 1400 }); choiceButtons(shuffle([c.right, ...c.wrong]));
   if (old) pqPangaea(c);
 }
@@ -3000,7 +3005,7 @@ async function pqPangaea(c) { // "Moving continents" asks over Pangaea: the same
   if (game.cur !== c || game.revealed || game.q !== 'pangq') return;
   PG.sel = null; pgTrail(null); PG.stop = -1; PG.play = false; PG.show = [];
   if (reduce || PG.on < 0.05) { PG.age = PQ_T; PG.to = null; } else { PG.to = PQ_T; PG.speed = Math.max(1, Math.abs(PQ_T - PG.age) / 1.2); }
-  pgMark(); if (!$('#fb').textContent) setFb(`The globe shows Pangaea, ${PQ_T} million years ago, with the countries of today as thin lines.`);
+  pgMark(); if (!$('#fb').textContent) setFb(c.L ? lxFill('The globe shows Pangaea, {0} million years ago, with the countries of today as thin lines.', lxAge(PQ_T)) : `The globe shows Pangaea, ${PQ_T} million years ago, with the countries of today as thin lines.`);
 }
 function pqAnswer(text) {
   if (text === game.cur.right) return reveal(true);
@@ -3010,13 +3015,16 @@ function pqAnswer(text) {
 async function pqReveal(gotIt, pts) { // the globe goes back to the moment the question is about
   const c = game.cur; game.i++;
   $('#qbtns').classList.add('hidden'); $('#nbtns').classList.remove('hidden'); $('#clues').innerHTML = '';
-  const say = (extra) => setFb(`${gotIt ? 'Yes: ' : ''}${gotIt && c.right.startsWith('The ') ? 't' + c.right.slice(1) : c.right}. ${c.text}` + extra + (gotIt ? ` +${pts}` : ' It will come back later in this round.'), gotIt ? 'good' : 'bad');
+  const gap = c.L && /^(zh|ja)$/.test(LX.lang) ? '' : ' ';
+  const LOOK = 'Look through each answer, then take the quiz on the same {0} in a new order.', look = STUDY.on && STUDY.i === 0 ? LOOK : ''; // Study first: nothing comes back, and the first one says what to do
+  const say = (extra) => setFb(c.L ? [gotIt ? lxFill('Yes: {0}.', c.L.a[c.right]) : c.L.a[c.right] + ({ zh: '。', ja: '。', hi: '।' }[LX.lang] || '.'), c.L.x, extra, gotIt ? ` +${pts}` : STUDY.on ? look && lxFill(LOOK, STUDY.deck.length) : lxFill('It will come back later in this round.')].filter(Boolean).join(gap) : `${gotIt ? 'Yes: ' : ''}${gotIt && c.right.startsWith('The ') ? 't' + c.right.slice(1) : c.right}. ${c.text}` + extra + (gotIt ? ` +${pts}` : STUDY.on ? look && ' ' + LOOK.replace('{0}', STUDY.deck.length) : ' It will come back later in this round.'), gotIt ? 'good' : STUDY.on ? '' : 'bad');
   say(''); $('#next').focus({ preventScroll: true });
   let f = null; try { await loadPangaea(); if (c.f) f = (await loadFoss()).find((x) => x.name === c.f); } catch { return; } // no connection: the answer is enough
   if (game.cur !== c || !game.revealed || !PGQ.has(game.q)) return; // they have moved on
   spin = false; PG.sel = null; pgTrail(null); PG.stop = -1; PG.play = false; const t = f ? f.t : c.t, from = game.q === 'pangq' && PG.on > 0.5 ? PG.age : 0; PG.age = t; const at = f ? pgWhere(f) : c.look || pgThen(...c.at) || c.at;
   PG.dig = f; PG.show = f ? (f.lands.length > 6 ? [] : f.lands) : c.show; PG.age = reduce ? t : from; PG.to = t; PG.speed = Math.max(1, Math.abs(t - from) / 1.8); pgMark();
-  say(` The globe now shows ${t} million years ago. ${f ? `The orange ${f.at.length < 2 ? 'dot shows' : 'dots show'} where ${c.right === f.name || c.q.includes(f.name) || c.text.includes(f.name) ? f.name : 'T. rex'} was found. ` : ''}Positions are approximate.`); flyTo(at[0], at[1], pgFit(), { ms: 1800 });
+  const who = f && (c.right === f.name || c.q.includes(f.name) || c.text.includes(f.name) ? f.name : 'T. rex');
+  say(c.L ? [lxFill('The globe now shows {0} million years ago.', lxAge(t)), f && lxFill(f.at.length < 2 ? 'The orange dot shows where {0} was found.' : 'The orange dots show where {0} was found.', LX.animals[who] || who), lxFill('Positions are approximate.')].filter(Boolean).join(gap) : ` The globe now shows ${t} million years ago. ${f ? `The orange ${f.at.length < 2 ? 'dot shows' : 'dots show'} where ${who} was found. ` : ''}Positions are approximate.`); flyTo(at[0], at[1], pgFit(), { ms: 1800 });
 }
 
 // ---------- time zones quiz ----------
@@ -3349,7 +3357,7 @@ function showChoices(c) {
 }
 function choiceButtons(names) {
   const box = $('#choices');
-  box.innerHTML = names.map((n) => `<button type="button" value="${esc(n)}">${esc(pt(n))}</button>`).join(''); // the value stays as it is when the words on the button are translated
+  box.innerHTML = names.map((n) => `<button type="button" value="${esc(n)}">${esc((PICKQ.has(game.q) && game.cur.L && game.cur.L.a[n]) || pt(n))}</button>`).join(''); // the value stays as it is when the words on the button are translated
   box.querySelectorAll('button').forEach((b) => (b.onclick = () => {
     if (game.revealed || b.disabled) return;
     $('#answer').value = b.value; $('#form').requestSubmit();
@@ -4199,7 +4207,7 @@ function stShow(i) {
   $('#stBack').classList.toggle('hidden', i === 0); $('#stGo').classList.remove('hidden');
   $('#next').textContent = i === n - 1 ? 'Start the quiz ⏎' : 'Next ▶'; $('#next2').textContent = $('#next').textContent.replace(' ⏎', '');
   $('#stGo').textContent = 'Quiz me now'; $('#stGo').classList.toggle('hidden', i === n - 1);
-  if (i === 0) $('#fb').textContent += ` Look through each answer, then take the quiz on the same ${n} in a new order.`;
+  if (i === 0 && !PGQ.has(game.q)) $('#fb').textContent += ` Look through each answer, then take the quiz on the same ${n} in a new order.`;
   $('#fb').textContent = capFirst($('#fb').textContent.replace(/^That was /, 'This is ').replace(/ You found 0 of \d+\./, ''));
   $('#fb').className = ''; // nothing was got wrong
 }
@@ -4656,7 +4664,7 @@ function buildHints(c, q) {
   if (q === 'phys') return physHints(c);
   if (q === 'tz' || q === 'higher') return [];
   if (q === 'climq') return clHints(c);
-  if (PICKQ.has(q)) return [{ cost: 2, label: 'A clue', text: c.hint || c.clue, en: q !== 'sealife' }];
+  if (PICKQ.has(q)) return [{ cost: 2, label: 'A clue', text: c.L ? c.L.h : c.hint || c.clue, en: q !== 'sealife' && !c.L }];
   if (q === 'langq') return lgHints(c);
   if (q === 'thennow') return tnHints(c);
   if (q === 'whoruled') return wrHints(c);

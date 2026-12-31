@@ -262,12 +262,12 @@ jobs.push((async () => {
       // hints and answers: no English sentence left, whole or in part (facts that are only in English are marked so, and names may be English)
       if (l === 'en') { await play('globe'); S('#hint').click(); await zz(50); return S('#clues').textContent.trim() ? [] : ['the hint button shows no hint']; }
       const EN = /\b(is|are|was|were|borders|belongs|lies|flows|comes|lives|people|there|its|today)\b/;
-      for (const m of ['globe', 'capq', 'findcap', 'curc', 'endo', 'nbrs', 'journey', 'whati', 'rivers', 'islands', 'seas', 'volcanoes', 'plates', 'findo', 'langq', 'climq', 'higher', 'tz', 'thennow', 'whoruled']) {
+      for (const m of ['globe', 'capq', 'findcap', 'curc', 'endo', 'nbrs', 'journey', 'whati', 'rivers', 'islands', 'seas', 'volcanoes', 'plates', 'findo', 'langq', 'climq', 'higher', 'tz', 'thennow', 'whoruled', 'pangq', 'dinoq']) {
         if (![...S('#quiz').options].some((o) => o.value === m)) { out.push('no quiz called ' + m); continue; }
         await play(m); let hints = 0; for (let i = 0; i < 7 && !S('#hint').disabled && S('#hint').checkVisibility(); i++) { S('#hint').click(); hints++; await zz(50); }
         if (hints && !S('#clues').textContent.trim()) out.push(m + ': the hint button shows no hint');
         for (const step of [0, 1]) { // the hints go away when the answer is shown, so look before and after
-        if (step) { if (S('#reveal').checkVisibility()) S('#reveal').click(); await zz(300); }
+        if (step) { if (S('#reveal').checkVisibility()) S('#reveal').click(); await zz(300); if (/^(pang|dino)q$/.test(m)) for (let i = 0; i < 30 && !O.PG.dig && !(O.PG.show || []).length; i++) await zz(100); }
         const tw = document.createTreeWalker(S('#dock') || document.body, NodeFilter.SHOW_TEXT); let n; while ((n = tw.nextNode())) { const p = n.parentElement; if (!p.closest('script,style,svg,option,[lang=en],#factsBody,#about') && p.closest('#fb,#clues,#ptext,#pnote') && EN.test(n.nodeValue)) out.push(m + ': still English: ' + n.nodeValue.trim().slice(0, 120)); }
         }
       }
