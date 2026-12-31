@@ -400,6 +400,8 @@ export const UI = {
   '{0} names to place': ['{0} nombres por colocar', '{0} noms à placer', '{0} nomes para colocar', 'Majina {0} ya kuweka', 'Sunaye {0} da za a sanya', '{0} नाम लगाने हैं', '要放置{0}个名字', '置く名前は{0}個', '{0} أسماء لوضعها'],
   'Stop {0} of {1}': ['Parada {0} de {1}', 'Étape {0} sur {1}', 'Parada {0} de {1}', 'Kituo {0} kati ya {1}', 'Tasha {0} cikin {1}', 'पड़ाव {1} में से {0}', '第{0}站，共{1}站', '{0} / {1} か所目', 'المحطة {0} من {1}'],
   // feedback
+  '{0} lives wild only in {1}': ['{0}: en estado salvaje solo vive en {1}', "{0} : à l'état sauvage, ne vit que dans ce pays : {1}", '{0}: na natureza, só vive em {1}', '{0}: porini huishi {1} pekee', '{0}: a daji, {1} kaɗai ake samunsa', '{0}: जंगल में केवल {1} में पाया जाता है', '{0}：野外仅见于{1}', '{0}：野生では{1}だけに生息', '{0}: لا يعيش في البرية إلا في {1}'],
+  '{0} grows wild only in {1}': ['{0}: en estado silvestre solo crece en {1}', "{0} : à l'état sauvage, ne pousse que dans ce pays : {1}", '{0}: na natureza, só cresce em {1}', '{0}: porini huota {1} pekee', '{0}: a daji, {1} kaɗai yake tsirowa', '{0}: जंगल में केवल {1} में उगता है', '{0}：野外仅生长于{1}', '{0}：野生では{1}だけに自生', '{0}: لا ينمو في البرية إلا في {1}'],
   'Yes! {0}. +{1}': ['¡Sí! {0}. +{1}', 'Oui ! {0}. +{1}', 'Sim! {0}. +{1}', 'Ndiyo! {0}. +{1}', 'Haka ne! {0}. +{1}', 'हाँ! {0}। +{1}', '对！{0}。+{1}', '正解！{0}。+{1}', 'نعم! {0}. +{1}'],
   'Yes!': ['¡Sí!', 'Oui !', 'Sim!', 'Ndiyo!', 'Haka ne!', 'हाँ!', '对！', '正解！', 'نعم!'],
   'Yes, {0}! +{1}': ['¡Sí, {0}! +{1}', 'Oui, {0} ! +{1}', 'Sim, {0}! +{1}', 'Ndiyo, {0}! +{1}', 'Haka ne, {0}! +{1}', 'हाँ, {0}! +{1}', '对，{0}！+{1}', '正解、{0}！+{1}', 'نعم، {0}! +{1}'],

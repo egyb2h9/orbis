@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LANGS, UI } from './i18n-ui.mjs';
+import { names as geoNames } from './i18n-names.mjs';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const raw = JSON.parse(fs.readFileSync(path.join(root, 'data/countries.json'), 'utf8'));
@@ -60,7 +61,10 @@ LANGS.forEach((lang, li) => {
   // language names for the Languages quiz (CLDR, where it has one)
   const ln = new Intl.DisplayNames([lang], { type: 'language', fallback: 'none' }), langs = {};
   for (const x of LANGQ) { if (SKIP_LANG.has(x.id)) continue; let n; try { n = ln.of(x.id); } catch {} if (n && n !== x.id) langs[x.id] = n; }
-  const out = { lang, dir: lang === 'ar' ? 'rtl' : 'ltr', cldr: process.versions.cldr, names, alt, langs, ui };
+  // places, animals and plants (tools/i18n-names.mjs)
+  const g = geoNames(lang, Object.fromEntries(LIST.filter((c) => names[c.id]).map((c) => [c.name, names[c.id]])));
+  if (g.odd.length) console.warn(lang, g.odd.join('\n'));
+  const out = { lang, dir: lang === 'ar' ? 'rtl' : 'ltr', cldr: process.versions.cldr, names, alt, langs, geo: g.geo, geoAlt: g.alt, ui };
   fs.writeFileSync(path.join(root, `data/i18n/${lang}.json`), JSON.stringify(out));
-  console.log(lang, Object.keys(names).length, 'names,', Object.keys(ui).length, 'interface texts');
+  console.log(lang, Object.keys(names).length, 'names,', Object.keys(ui).length, 'interface texts,', Object.keys(g.geo).length, 'places, animals and plants');
 });

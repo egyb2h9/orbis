@@ -245,6 +245,29 @@ jobs.push((async () => {
   await t.ev(() => { localStorage.clear(); localStorage.setItem('orbis.prog', '{"globe":{}}'); }); await t.open(); if (await seen()) out.push('shown to someone who has played');
   return () => test('the welcome line', out);
 })().catch((e) => () => test('the welcome line', 'could not finish: ' + e.message)));
+// b2. the other languages: the right button is taken as right, names are in the language, and nothing gives the answer away
+jobs.push((async () => {
+  const t = await tab(), out = []; await t.open();
+  for (const l of names.map((f) => f.slice(0, -5))) {
+    await t.ev((l) => { localStorage.clear(); localStorage.setItem('orbis.lang', JSON.stringify(l)); localStorage.setItem('orbis.mc', 'true'); }, l); await t.open();
+    out.push(...(await t.ev(async (l) => {
+      const out = [], O = __orbis;
+      for (const [m, times] of [['sealife', 3], ['straits', 2], ['volcanoes', 1], ['plates', 1], ['ofloor', 1], ['animal', 1], ['climq', 1], ['dinoq', 1], ['pangq', 2]]) for (let i = 0; i < times; i++) {
+        if (![...S('#quiz').options].some((o) => o.value === m)) { out.push('no quiz called ' + m); break; }
+        await play(m); const c = O.game.cur, bs = [...document.querySelectorAll('#choices button')]; if (!bs.length) { out.push(m + ': no buttons'); continue; }
+        const good = c.right || (m === 'climq' ? O.game.clRight : c.cat ? null : c.name), b = c.cat ? null : bs.find((x) => x.value === good);
+        if (c.cat) continue; if (!b) { if (m !== 'climq') out.push(m + ': the right answer is not on a button: ' + good); continue; }
+        b.click(); await zz(250); if (!O.game.revealed || !S('#fb').classList.contains('good')) out.push(m + ': "' + b.textContent + '" is marked wrong');
+      }
+      const L = await (await fetch('data/i18n/' + l + '.json')).json(), strip = (x) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      const ids = O.PHY.map((x) => x.id), twice = ids.filter((x, i) => ids.indexOf(x) !== i); if (twice.length) out.push('two places share an id: ' + twice);
+      for (const x of O.PHY) if ((L.geo[x.key] || x.name) !== x.name) out.push(x.key + ' is called ' + x.name);
+      for (const w of O.WON) if (w.en) { const cap = strip(O.wCaption(w).name); for (const id of w.c) { const n = strip(L.names[id] || ''); if (n.length > 1 && cap.split(/[^\p{L}\p{M}]+/u).join(' ').includes(n) && (n.length > 3 || /^(zh|ja)$/.test(l))) out.push(w.id + ': the question says ' + n); } }
+      return out;
+    }, l)).map((x) => l + ', ' + x));
+  }
+  return () => { test('answers and names in the other languages', out.slice(0, 12)); test('no errors in the other languages', t.errors); };
+})().catch((e) => () => test('answers and names in the other languages', 'could not finish: ' + e.message)));
 // c. phone width, in every language
 jobs.push((async () => {
   const t = await tab(), wide = []; await t.cmd('Emulation.setDeviceMetricsOverride', { width: 375, height: 740, deviceScaleFactor: 1, mobile: true }); await t.open();
